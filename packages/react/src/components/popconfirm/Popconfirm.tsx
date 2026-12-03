@@ -6,7 +6,7 @@ import { Button } from '../button/Button.js';
 import { Popover, PopoverClose } from '../popover/Popover.js';
 import { severityIcon } from '../../internal/icons.js';
 import { confirmMessages, useMessages } from '../../internal/i18n.js';
-import { cx, gapClasses } from '../../internal/styles.js';
+import { cx, gapClasses, iconClasses } from '../../internal/styles.js';
 import type { NebaAlign, NebaColor, NebaSide, NebaSize, NebaSlots } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
 
@@ -152,9 +152,16 @@ export function Popconfirm(rawProps: PopconfirmProps) {
     >
       <div className={cx('flex', gapClasses[size])}>
         {mark ? (
+          // Sized by the text, as an Alert's glyph is, and centred on the
+          // first line. The `<svg>` carries no size of its own, so in a bare
+          // `shrink-0` span it measured 0×0 and was not drawn.
           <span
             aria-hidden="true"
-            className={cx('mt-px shrink-0 text-(--n-accent)', classNames?.icon)}
+            className={cx(
+              'flex h-[1lh] shrink-0 items-center text-(--n-accent)',
+              iconClasses,
+              classNames?.icon
+            )}
           >
             {mark}
           </span>

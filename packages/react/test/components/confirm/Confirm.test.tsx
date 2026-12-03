@@ -328,7 +328,7 @@ describe('ConfirmProvider', () => {
     }
 
     const screen = await render(
-      <ConfirmProvider defaults={{ confirmLabel: 'Yes please' } as never}>
+      <ConfirmProvider defaults={{ confirmLabel: 'Yes please' }}>
         <Asks onAnswer={() => {}} />
       </ConfirmProvider>
     );

@@ -12416,10 +12416,10 @@ export const propTables: Record<string, PropRow[]> = {
     },
     {
       name: 'defaults',
-      type: "Pick<ConfirmOptions, 'color' | 'size' | 'width' | 'locale'>",
+      type: 'ConfirmOptions',
       description: {
-        ko: '그 아래 모든 질문이 공유하는 기본값. 각 호출이 덮어씁니다',
-        en: 'Shared by every question raised under it. Each call overrides them'
+        ko: '그 아래 모든 질문이 공유하는 기본값. 색이나 크기뿐 아니라 버튼 라벨 같은 어떤 옵션이든 됩니다. 각 호출이 덮어씁니다',
+        en: 'Shared by every question raised under it: any of its options, the button labels as much as the colour. Each call overrides them'
       }
     }
   ],

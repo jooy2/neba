@@ -53,8 +53,12 @@ const ConfirmContext = React.createContext<ConfirmFunction | null>(null);
 
 export interface ConfirmProviderProps {
   children?: React.ReactNode;
-  /** Defaults for every confirm raised under it. Each call can override them. */
-  defaults?: Pick<ConfirmOptions, 'color' | 'size' | 'width' | 'locale'>;
+  /**
+   * Defaults for every confirm raised under it — any of a confirm's own
+   * options, the labels of its buttons as much as its colour. Each call can
+   * override them.
+   */
+  defaults?: ConfirmOptions;
 }
 
 /** One pending question: what to ask, and the promise waiting on the answer. */

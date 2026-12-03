@@ -44,6 +44,10 @@
 
 - **A vertical `Slider` fills a height it is given**, and is 10rem tall where it is given none. The box holding its track was fixed at 10rem, so a height on the slider left the track as it was.
 
+- **A `Popconfirm` draws its severity mark**, at the size of the question beside it. Its `<svg>` had no size of its own, so it measured nothing and the bubble showed the question alone.
+
+- **`ConfirmProvider`'s `defaults` takes any of a confirm's options**, as it already merged every one of them: a `confirmLabel` or a `cancelLabel` set there no longer needs a cast.
+
 - **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.
 
 ## 1.20.0 (2026-11-10)
