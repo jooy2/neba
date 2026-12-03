@@ -328,18 +328,24 @@ export function PickerShell({
         </span>
       </Popover.Trigger>
 
-      {clearable && !empty && !inert ? (
-        <button
-          type="button"
-          aria-label={clearLabel}
-          className={cx(chipRemoveClasses, 'text-(--neba-muted-fg)')}
-          onClick={(event) => {
-            event.stopPropagation();
-            onClear();
-          }}
-        >
-          <CloseIcon />
-        </button>
+      {clearable ? (
+        !empty && !inert ? (
+          <button
+            type="button"
+            aria-label={clearLabel}
+            className={cx(chipRemoveClasses, 'text-(--neba-muted-fg)')}
+            onClick={(event) => {
+              event.stopPropagation();
+              onClear();
+            }}
+          >
+            <CloseIcon />
+          </button>
+        ) : (
+          // The ×'s room, kept while there is nothing to clear: the × is
+          // outside the width sizer, so a picker grew when a value arrived.
+          <span aria-hidden="true" className={cx(chipRemoveClasses, 'invisible')} />
+        )
       ) : null}
 
       {notched ? (
@@ -403,6 +409,11 @@ export function PickerShell({
               subtree a host may have scoped its CSS reset to. */}
           <Popover.Positioner
             className="neba-portal z-(--neba-z-portal) [outline:none]"
+            // What the popup hangs off: the field's edge, where a Select's list
+            // starts, rather than the trigger button inside its padding. Found
+            // when the popup opens rather than held in a ref, since nothing in
+            // this module may call a hook a server build lacks.
+            anchor={() => document.getElementById(triggerId)?.parentElement ?? null}
             sideOffset={sideOffset}
             align="start"
           >

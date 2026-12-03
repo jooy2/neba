@@ -60,6 +60,10 @@
 
 - **A `Calendar` is one width in every month and every view, with its grid centred.** Its day view's header is wider than seven cells at every size in English, and it set the calendar's width, so the calendar grew in September, shrank back in May and in the month and year views, and left the grid at the start under a wider header. The calendar, and every picker's popup, now keeps the width of the header with the language's longest month in it. A calendar at `month` or `year` granularity keeps no room for a header it never shows.
 
+- **A picker's popup starts at the edge of its field**, as a `Select`'s list does. It hung off the trigger button inside the field's padding, so it started about 17 pixels in at `md`. This holds for every picker: `DatePicker`, `DateRangePicker`, `DateTimePicker`, `TimePicker`, `TreeSelect` and `ColorPicker`.
+
+- **A `clearable` picker stays one width when a value arrives.** The × was outside the width the field is held at, so the field grew by about 23 pixels at `md` when it appeared; its room is now kept while there is nothing to clear.
+
 - **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.
 
 ## 1.20.0 (2026-11-10)

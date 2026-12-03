@@ -416,11 +416,12 @@ class _NebaPickerFieldState extends State<NebaPickerField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         // The trigger at the width of the longest thing it could say, and
-        // the × beside it while it shows.
+        // the × beside it on a picker that clears, whether or not it shows,
+        // so the field does not grow when a value arrives.
         Padding(
           padding: EdgeInsetsDirectional.only(
             start: padX + border + (startIcon == null ? 0 : text * 1.2 + gap),
-            end: padX + border + (clears ? gap + removeWidth : 0),
+            end: padX + border + (widget.clearable ? gap + removeWidth : 0),
           ),
           child: switch (widget.sizer) {
             null => NebaWidthSizer(

@@ -472,6 +472,20 @@ void main() {
       expect(find.bySemanticsLabel('Clear'), findsNothing);
     });
 
+    // The × sat outside the width the field is held at, so a picker grew
+    // when a value arrived and shrank when it was cleared.
+    testWidgets('stays one width as its value is cleared', (WidgetTester tester) async {
+      await pump(tester, NebaDatePicker(defaultValue: day, clearable: true));
+
+      final double filled = tester.getSize(find.byType(NebaFieldShell)).width;
+
+      await tester.tap(find.bySemanticsLabel('Clear'));
+      await settle(tester);
+
+      expect(find.bySemanticsLabel('Clear'), findsNothing);
+      expect(tester.getSize(find.byType(NebaFieldShell)).width, filled);
+    });
+
     testWidgets('empties the value from the footer, and closes', (WidgetTester tester) async {
       final List<DateTime?> reported = <DateTime?>[];
 
