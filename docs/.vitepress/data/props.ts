@@ -11120,8 +11120,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'string',
       default: "locale's word",
       description: {
-        ko: '스크롤 영역의 이름, "Categories", "Recent files". 띠는 키보드로 움직일 수 있어야 하므로 언제나 tab 정거장이며, 이름을 주지 않으면 locale의 일반 명사가 대신 쓰입니다',
-        en: 'What the scrollable region is called: "Categories", "Recent files". The strip is always a tab stop, because a reader with no pointer has to be able to move it; without a name the locale\'s generic word stands in'
+        ko: '스크롤 영역의 이름, "Categories", "Recent files". 내용이 넘치는 동안 스트립은 tab stop이므로 포커스를 받을 때 이 이름이 읽히고, 이름을 주지 않으면 locale의 일반 명사가 대신 쓰입니다',
+        en: 'What the scrollable region is called: "Categories", "Recent files". While its content overflows the strip is a tab stop, and this is the name it is announced by; without one the locale\'s generic word stands in'
       }
     },
     {
