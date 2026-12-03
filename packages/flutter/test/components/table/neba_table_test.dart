@@ -144,6 +144,40 @@ void main() {
     );
   });
 
+  testWidgets('lets a screen reader press each row, and offers no press on the table', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    final List<int> pressed = <int>[];
+
+    await pump(
+      tester,
+      NebaTable<_Record>(
+        headers: _columns,
+        items: _rows,
+        onRowPressed: (_Record row, int index) => pressed.add(index),
+      ),
+    );
+
+    final SemanticsNode row = tester.getSemantics(find.text('Anya'));
+    expect(row.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+
+    tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
+      row.id,
+      SemanticsAction.tap,
+    );
+    await tester.pump();
+    expect(pressed, <int>[2]);
+
+    SemanticsNode? up = row.parent;
+    while (up != null) {
+      expect(up.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      up = up.parent;
+    }
+
+    semantics.dispose();
+  });
+
   testWidgets('says it is empty across its width', (WidgetTester tester) async {
     await pump(tester, const NebaTable<_Record>(headers: _columns, items: <_Record>[]));
     expect(find.text('No data'), findsOneWidget);

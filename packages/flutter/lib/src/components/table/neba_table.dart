@@ -346,28 +346,34 @@ class _NebaTableState<T> extends State<NebaTable<T>> {
                 child: Align(
                   alignment: alignOf(columns[c].align),
                   widthFactor: 1,
+                  // The row's press lives on its focus stop, where a screen
+                  // reader activates it; the pointer's press is read off the
+                  // whole body by position.
                   child: c == 0 && _pressable
-                      ? Focus(
-                          focusNode: _rowFocus[index],
-                          onFocusChange: (bool focused) => setState(
-                            () => _focused = focused
-                                ? index
-                                : _focused == index
-                                ? null
-                                : _focused,
-                          ),
-                          onKeyEvent: (FocusNode node, KeyEvent event) {
-                            if (event is KeyDownEvent &&
-                                (event.logicalKey == LogicalKeyboardKey.enter ||
-                                    event.logicalKey == LogicalKeyboardKey.numpadEnter ||
-                                    event.logicalKey == LogicalKeyboardKey.space)) {
-                              _press(index);
-                              return KeyEventResult.handled;
-                            }
+                      ? Semantics(
+                          onTap: () => _press(index),
+                          child: Focus(
+                            focusNode: _rowFocus[index],
+                            onFocusChange: (bool focused) => setState(
+                              () => _focused = focused
+                                  ? index
+                                  : _focused == index
+                                  ? null
+                                  : _focused,
+                            ),
+                            onKeyEvent: (FocusNode node, KeyEvent event) {
+                              if (event is KeyDownEvent &&
+                                  (event.logicalKey == LogicalKeyboardKey.enter ||
+                                      event.logicalKey == LogicalKeyboardKey.numpadEnter ||
+                                      event.logicalKey == LogicalKeyboardKey.space)) {
+                                _press(index);
+                                return KeyEventResult.handled;
+                              }
 
-                            return KeyEventResult.ignored;
-                          },
-                          child: cellOf(columns[c], row, index),
+                              return KeyEventResult.ignored;
+                            },
+                            child: cellOf(columns[c], row, index),
+                          ),
                         )
                       : cellOf(columns[c], row, index),
                 ),
@@ -397,6 +403,9 @@ class _NebaTableState<T> extends State<NebaTable<T>> {
         onExit: (PointerExitEvent event) => _hover(null),
         child: GestureDetector(
           behavior: HitTestBehavior.translucent,
+          // A press on the body is a press on whichever row is under it, which
+          // a screen reader cannot say; each row offers its own instead.
+          excludeFromSemantics: true,
           onTapUp: _pressable
               ? (TapUpDetails details) {
                   final int? row = _rowAt(details.localPosition);
