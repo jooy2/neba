@@ -150,6 +150,20 @@ const tileClasses: Record<NebaVariant, string> = {
  */
 const offTileClasses = 'data-[off]:bg-(--neba-disabled-bg) data-[off]:[box-shadow:none]';
 
+/**
+ * What a segment's light is mixed from. Only the chosen segment sits on the
+ * fill; on `solid` the rest sit in the frosted trough, where the white light
+ * meant for a fill was a white bloom on glass, and they take the family's wash
+ * as an outline control does.
+ */
+const glowSlotClasses: Record<NebaVariant, string> = {
+  solid:
+    '[--n-glow:var(--n-soft)] [--n-flash:var(--n-soft-press)] ' +
+    'data-[checked]:[--n-glow:var(--neba-glow-on-fill)] data-[checked]:[--n-flash:var(--neba-flash-on-fill)]',
+  outline: '',
+  text: ''
+};
+
 /** What the chosen label is written in, which is the other half of the tile. */
 const checkedTextClasses: Record<NebaVariant, string> = {
   solid: 'data-[checked]:text-(--n-on-solid)',
@@ -214,7 +228,8 @@ export const Segment = React.forwardRef<HTMLElement, SegmentProps>(function Segm
             : cx(
                 'cursor-pointer text-(--neba-muted-fg) hover:text-(--neba-fg)',
                 checkedTextClasses[variant],
-                glowClasses
+                glowClasses,
+                glowSlotClasses[variant]
               ),
         // Inset rather than offset — an offset ring on a segment inside a trough
         // is drawn on top of its neighbours.

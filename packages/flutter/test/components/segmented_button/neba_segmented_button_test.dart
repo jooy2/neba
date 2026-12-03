@@ -784,6 +784,30 @@ void main() {
       expect(tester.widget<NebaSheet>(tile()).fill, success.fill);
     });
 
+    // The white light meant for a fill lit the segments that are not chosen
+    // too, which on `solid` sit in the frosted trough rather than on the fill.
+    testWidgets('lights the chosen tile white and the trough with the family wash', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        const NebaSegmentedButton<String>(
+          value: 'day',
+          variant: NebaVariant.solid,
+          children: three,
+        ),
+      );
+
+      NebaGlowColors colorsOf(String label) => tester
+          .widget<NebaGlow>(find.descendant(of: segment(label), matching: find.byType(NebaGlow)))
+          .colors;
+
+      expect(colorsOf('Day').glow, tokens.glowOnFill);
+      expect(colorsOf('Day').flash, tokens.flashOnFill);
+      expect(colorsOf('Week').glow, primary.soft);
+      expect(colorsOf('Week').flash, primary.softPress);
+    });
+
     testWidgets('changes the segment height with size and the padding with density', (
       WidgetTester tester,
     ) async {

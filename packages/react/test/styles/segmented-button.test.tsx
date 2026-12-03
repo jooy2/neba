@@ -105,3 +105,24 @@ describe('a server-rendered SegmentedButton under the stylesheet', () => {
     }
   });
 });
+
+// The white light meant for a fill lit the segments that are not chosen too,
+// which on `solid` sit in the frosted trough rather than on the fill.
+describe('the pointer light on a solid SegmentedButton', () => {
+  it('is white over the chosen tile and the family wash over the trough', () => {
+    const { host, group, chosen } = serve();
+
+    try {
+      const other = group.querySelector('[role="radio"]:not([data-checked])')!;
+      const slot = (target: Element, name: string) =>
+        getComputedStyle(target).getPropertyValue(name).trim();
+
+      expect(slot(other, '--n-glow')).toBe(slot(group, '--n-soft'));
+      expect(slot(other, '--n-flash')).toBe(slot(group, '--n-soft-press'));
+      expect(slot(chosen, '--n-glow')).toBe(slot(group, '--neba-glow-on-fill'));
+      expect(slot(chosen, '--n-flash')).toBe(slot(group, '--neba-flash-on-fill'));
+    } finally {
+      host.remove();
+    }
+  });
+});

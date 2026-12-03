@@ -545,7 +545,14 @@ class NebaSegment<T> extends StatelessWidget {
                         child: NebaGlow(
                           interaction: interaction,
                           pointer: pointer,
-                          colors: NebaGlowColors.of(tokens, set.color, set.variant),
+                          // Only the chosen segment sits on the fill. The rest
+                          // sit in the frosted trough and light with the
+                          // family's wash, as an outline control does.
+                          colors: NebaGlowColors.of(
+                            tokens,
+                            set.color,
+                            chosen ? set.variant : NebaVariant.outline,
+                          ),
                           borderRadius: _round,
                         ),
                       ),
