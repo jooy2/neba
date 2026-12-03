@@ -277,14 +277,18 @@ const indicatorClasses: Record<NebaVariant, Record<NebaOrientation, string>> = {
  * `bottom-0` is the bottom of the *list*, which is the bottom of the active
  * tab only while there is one row. On three rows a tab chosen in the first one
  * underlines the third. So the box is put on the tab's own rectangle and the
- * 2px is drawn as its bottom edge — the same two measurements, read the other
- * way round. `solid` needs none of this: its tile is already the rectangle.
+ * 2px line is drawn inside it, against its bottom edge — the same two
+ * measurements, read the other way round. A line of its own rather than the
+ * box's border, because the box is a pill and a border on a pill curves up at
+ * both ends. `solid` needs none of this: its tile is already the rectangle.
  */
 const wrappedIndicatorClasses: Record<NebaOrientation, string> = {
   horizontal:
-    'absolute left-(--active-tab-left) top-(--active-tab-top) h-(--active-tab-height) w-(--active-tab-width) border-b-2 [border-color:var(--n-accent)] !bg-transparent',
+    'absolute left-(--active-tab-left) top-(--active-tab-top) h-(--active-tab-height) w-(--active-tab-width) !bg-transparent ' +
+    'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-(--n-accent)',
   vertical:
-    'absolute left-(--active-tab-left) top-(--active-tab-top) h-(--active-tab-height) w-(--active-tab-width) border-e-2 [border-color:var(--n-accent)] !bg-transparent'
+    'absolute left-(--active-tab-left) top-(--active-tab-top) h-(--active-tab-height) w-(--active-tab-width) !bg-transparent ' +
+    'after:absolute after:inset-y-0 after:end-0 after:w-0.5 after:rounded-full after:bg-(--n-accent)'
 };
 
 const indicatorSurfaceClasses: Record<NebaVariant, string> = {

@@ -380,8 +380,9 @@ describe('Tabs', () => {
       const screen = await render(<Basic defaultValue="overview" overflow="wrap" />);
       const indicator = screen.getByRole('tablist').element().lastElementChild;
 
-      expect(indicator).toHaveClass('border-b-2');
+      expect(indicator).toHaveClass('top-(--active-tab-top)', 'after:bottom-0', 'after:h-0.5');
       expect(indicator).not.toHaveClass('bottom-0');
+      expect(indicator?.className).not.toContain('border-b-2');
     });
   });
 

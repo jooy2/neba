@@ -94,9 +94,13 @@ describe('a server-rendered Tabs bar under the stylesheet', () => {
 
     try {
       const line = getComputedStyle(chosen, '::after');
+      const box = chosen.getBoundingClientRect();
 
-      expect(line.borderBottomWidth).toBe('2px');
-      expect(line.backgroundColor).toBe(transparent);
+      // A line on the tab's own foot, not a border on a pill that curves up.
+      expect(line.height).toBe('2px');
+      expect(line.width).toBe(`${box.width}px`);
+      expect(line.borderBottomWidth).toBe('0px');
+      expect(line.backgroundColor).not.toBe(transparent);
     } finally {
       host.remove();
     }
@@ -141,6 +145,31 @@ describe('a server-rendered Tabs bar under the stylesheet', () => {
       expect(shifts).toBe(0);
     } finally {
       observer.disconnect();
+      root.unmount();
+      host.remove();
+    }
+  });
+
+  it('hands a wrapping bar a line on the chosen tab rather than a curve', async () => {
+    const element = bar({ variant: 'text', overflow: 'wrap' });
+    const { host, chosen, indicator } = serve(element);
+    const root = hydrateRoot(host, element);
+
+    try {
+      await vi.waitFor(() => expect(indicator).not.toHaveAttribute('hidden'));
+
+      const line = getComputedStyle(indicator, '::after');
+
+      await vi.waitFor(() => {
+        expect(indicator.getBoundingClientRect().width).toBeCloseTo(
+          chosen.getBoundingClientRect().width,
+          0
+        );
+      });
+      expect(getComputedStyle(indicator).borderBottomWidth).toBe('0px');
+      expect(line.height).toBe('2px');
+      expect(line.backgroundColor).not.toBe(transparent);
+    } finally {
       root.unmount();
       host.remove();
     }

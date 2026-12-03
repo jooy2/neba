@@ -2516,21 +2516,24 @@
   height: auto;
 }
 
-/* A bar that wraps: the line is the tab's own bottom edge, or its end edge. */
+/* A bar that wraps: the line along the tab's own bottom edge, or its end
+   edge, which is where the rules above already draw it. */
 .neba-tabs-list[data-indicator='underline']:has(> .neba-tabs-indicator[hidden])
   > [data-active]::after {
-  inset: 0;
+  inset: auto 0 0;
+  height: 2px;
   border-radius: 9999px;
-  border-bottom: 2px solid var(--n-accent);
-  background: transparent;
+  background: var(--n-accent);
 }
 
 .neba-tabs-list[data-indicator='underline'][data-orientation='vertical']:has(
     > .neba-tabs-indicator[hidden]
   )
   > [data-active]::after {
-  border-bottom: 0;
-  border-inline-end: 2px solid var(--n-accent);
+  inset-block: 0;
+  inset-inline: auto 0;
+  width: 2px;
+  height: auto;
 }
 
 /* ---------------------------------------------------------------------------

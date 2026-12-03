@@ -14,6 +14,8 @@
 
 - **A mixed `Checkbox` deepens under the pointer, as a ticked one does.** The parent of a `CheckboxGroup` whose children disagree held its fill while the pointer was on it.
 
+- **The chosen tab of a `Tabs` bar with `overflow="wrap"` is marked by a straight line.** The line was the bottom border of a pill-shaped box, so in `outline` and `text` it curved up at both ends, before hydration as well as after.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes
