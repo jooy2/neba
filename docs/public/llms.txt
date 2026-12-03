@@ -18,6 +18,14 @@ type NebaElevation = 0 | 1 | 2 | 3;
 
 Documentation is available in English (served from `/`) and Korean (served from `/ko/`). The links below are the English pages; prefix any path with `/ko` for the Korean version.
 
+## Flutter
+
+Neba is also a Flutter package, published to pub.dev as `neba` and sharing version numbers with the React package from 1.21.0. Every component listed below is in it under the same name with a `Neba` prefix (`Button` is `NebaButton`, `DataTable` is `NebaDataTable`), with the same props under the same names and the same values; the shared vocabulary is a set of Dart enums (`NebaSize.md`, `NebaColor.primary`, `NebaVariant.outline`, `NebaDensity.compact`). A prop differs only where Flutter's own idiom asks for it, such as `onPressed` for `onClick`, `child` for `children` and `semanticLabel` for `aria-label`, and each difference is written on the component's page, whose props table switches with the site. The package imports `package:flutter/widgets.dart` alone and depends on nothing but the Flutter SDK, so it sits in a Material app, a Cupertino app or a bare `WidgetsApp`. Setup is `flutter pub add neba` and `import 'package:neba/neba.dart';`; a widget needs nothing above it, and `NebaProvider` is where a subtree takes its defaults, a pinned colour scheme or a direction. `neba/hooks` and the A2UI catalog are React only. The documentation site shows every page for either package, switched by a selector at the top of the sidebar.
+
+- [pub.dev package](https://pub.dev/packages/neba): Published Flutter releases, the API reference and version history.
+- [Getting started](https://neba.cdget.com/guide/getting-started): With Flutter chosen in the sidebar, the install line, the Flutter version the package needs and what a widget does with no provider above it.
+- [NebaProvider](https://neba.cdget.com/guide/provider): With Flutter chosen, the six axes of `NebaDefaults`, `colorScheme` with a product's own light and dark tokens, and `textDirection`.
+
 ## Guide
 
 - [Getting started](https://neba.cdget.com/guide/getting-started): Install, the one-line CSS setup, what the bundled reset does, the Tailwind path, first component, Next.js and React Server Components, server rendering (a `locale` for a stable first paint, the time zone a `Date` is written in, `colorSchemeScript()` from a Server Component), dark mode via `data-theme` or a class, browser support.
@@ -215,4 +223,5 @@ Wrappers that make anything move. Every one takes the same settings: `duration` 
 - [Changelog](https://neba.cdget.com/changelog): What changed in each release, including the setup changes a consumer has to act on.
 - [Korean documentation](https://neba.cdget.com/ko/): The same site in Korean. Every path above works with a `/ko` prefix.
 - [GitHub repository](https://github.com/jooy2/neba): Source, issues and contribution guide.
-- [npm package](https://www.npmjs.com/package/neba): Published releases and version history.
+- [npm package](https://www.npmjs.com/package/neba): Published React releases and version history.
+- [pub.dev package](https://pub.dev/packages/neba): Published Flutter releases and version history.

@@ -13,7 +13,7 @@ Neba is a React component library. Behaviour and accessibility come from [Base U
 
 ::: fw flutter
 
-Neba is also a Flutter package, carrying the same design language and the same prop vocabulary. It is built on `package:flutter/widgets.dart` alone, with no dependencies, so it sits in a Material app, a Cupertino app or a bare `WidgetsApp` alike. The components are being ported one at a time; a component page says when one is not in the Flutter package yet.
+Neba is also a Flutter package, carrying the same design language and the same prop vocabulary. It is built on `package:flutter/widgets.dart` alone, with no dependencies, so it sits in a Material app, a Cupertino app or a bare `WidgetsApp` alike. Every component on this site is in both packages, named with a `Neba` prefix in Dart (`Button` is `NebaButton`); where the two spell a prop differently, the component's page says so.
 
 :::
 

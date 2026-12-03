@@ -15,7 +15,7 @@ Live previews and full props for every component. This README is just the quick 
 | React | [`neba` on npm](https://www.npmjs.com/package/neba) | React 18 or 19 | [packages/react](packages/react/README.md) |
 | Flutter | [`neba` on pub.dev](https://pub.dev/packages/neba) | Flutter 3.41 or later | [packages/flutter](packages/flutter/README.md) |
 
-The Flutter package carries the same design language, computed from the same tokens, and is being ported component by component: [TODO.md](TODO.md) is the roadmap. Each package is released on its own and keeps its own changelog; they share version numbers from 1.21.0. The rest of this page is about the React package.
+The Flutter package carries the same design language, computed from the same tokens, and has every component the React package has; [TODO.md](TODO.md) lists what is left before its first release. Each package is released on its own and keeps its own changelog; they share version numbers from 1.21.0. The rest of this page is about the React package.
 
 **Neba UI is a React component library for building application interfaces.** About 140 components, from buttons and form fields through menus, dialogs, tables and charts. They are styled and accessible out of the box, and they agree with each other because they draw from one set of props.
 

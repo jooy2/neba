@@ -13,7 +13,7 @@ Neba는 React 컴포넌트 라이브러리입니다. 동작과 접근성은 [Bas
 
 ::: fw flutter
 
-Neba는 Flutter 패키지로도 제공됩니다. 디자인 언어와 prop 이름은 React 패키지와 같습니다. `package:flutter/widgets.dart`만으로 만들고 의존성이 없어서, Material 앱과 Cupertino 앱, `WidgetsApp`만 쓰는 앱 어디에나 넣을 수 있습니다. 컴포넌트는 하나씩 옮기는 중이며, 아직 Flutter 패키지에 없는 컴포넌트는 그 페이지에 표시됩니다.
+Neba는 Flutter 패키지로도 제공됩니다. 디자인 언어와 prop 이름은 React 패키지와 같습니다. `package:flutter/widgets.dart`만으로 만들고 의존성이 없어서, Material 앱과 Cupertino 앱, `WidgetsApp`만 쓰는 앱 어디에나 넣을 수 있습니다. 이 사이트의 컴포넌트는 모두 두 패키지에 있고, Dart에서는 이름 앞에 `Neba`가 붙습니다(`Button`은 `NebaButton`). 두 패키지의 prop 이름이 다르면 컴포넌트 페이지에 적어 두었습니다.
 
 :::
 
