@@ -625,6 +625,10 @@ interface AnimateOptions {
   omit?: ReadonlyArray<'easing' | 'repeat' | 'alternate'>;
   /** A `repeat` description of its own, where it means something narrower. */
   repeatDescription?: { ko: string; en: string };
+  /** The component's own `alternate`, where it is not `false`. */
+  alternate?: string;
+  /** The component's own `trigger`, where it is not `'mount'`. */
+  trigger?: string;
 }
 
 /**
@@ -743,7 +747,7 @@ function animateProps(options: AnimateOptions): PropRow[] {
     {
       name: 'alternate',
       type: 'boolean',
-      default: 'false',
+      default: options.alternate ?? 'false',
       shared: true,
       description: {
         ko: '한 번 걸러 거꾸로 재생합니다. 반복이 처음으로 튀지 않고 되돌아옵니다',
@@ -753,7 +757,7 @@ function animateProps(options: AnimateOptions): PropRow[] {
     {
       name: 'trigger',
       type: ANIMATE_TRIGGER,
-      default: "'mount'",
+      default: options.trigger ?? "'mount'",
       shared: true,
       description: {
         ko: '무엇이 재생을 시작하는지. visible은 화면에 들어올 때, hover는 포인터가 올라올 때(포커스 포함), manual은 play가 정합니다',
@@ -14785,7 +14789,8 @@ export const propTables: Record<string, PropRow[]> = {
       duration: '3200',
       repeat: "'infinite'",
       mode: false,
-      stagger: '0'
+      stagger: '0',
+      alternate: 'true'
     }),
     {
       name: 'from',
@@ -14811,7 +14816,13 @@ export const propTables: Record<string, PropRow[]> = {
   ],
 
   AnimateShake: [
-    ...animateProps({ easing: "'ease-in-out'", duration: '420', mode: false, stagger: '0' }),
+    ...animateProps({
+      easing: "'ease-in-out'",
+      duration: '420',
+      mode: false,
+      stagger: '0',
+      trigger: "'manual'"
+    }),
     {
       name: 'distance',
       type: 'number | string',

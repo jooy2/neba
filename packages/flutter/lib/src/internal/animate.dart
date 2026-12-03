@@ -1198,8 +1198,15 @@ class _NebaAnimateRunState extends State<NebaAnimateRun> with SingleTickerProvid
     if (_reduced) {
       // A float has no last frame, so it simply does not move; anything held
       // or still waiting is drawn as it is, never on an unseen first frame.
-      if (widget.effect.keyframe == NebaKeyframe.float || !running) {
+      // An exit that has run is the exception: held, it stays on its last
+      // frame with the content gone, as the stylesheet keeps a held exit's
+      // frame, and one still waiting is drawn as it is, its first frame.
+      if (widget.effect.keyframe == NebaKeyframe.float) {
         return null;
+      }
+
+      if (!running) {
+        return timing.reversed && _ran && !_infinite ? timing.settled : null;
       }
 
       return timing.settled;

@@ -677,6 +677,31 @@ void main() {
       expect(_opacity(tester), 0);
     });
 
+    // A held exit was drawn as it is, so stopping one that had already left
+    // put its content back on the screen.
+    testWidgets('keeps an exit gone once it is held after it ran', (WidgetTester tester) async {
+      Widget fade({required bool play}) {
+        return NebaAnimateFade(
+          mode: NebaAnimateMode.exit,
+          trigger: NebaAnimateTrigger.manual,
+          play: play,
+          child: _content,
+        );
+      }
+
+      await _pump(tester, fade(play: false), disableAnimations: true);
+
+      expect(_opacity(tester), 1);
+
+      await _pump(tester, fade(play: true), disableAnimations: true);
+
+      expect(_opacity(tester), 0);
+
+      await _pump(tester, fade(play: false), disableAnimations: true);
+
+      expect(_opacity(tester), 0);
+    });
+
     testWidgets('draws one still waiting for its trigger as it is, never unseen', (
       WidgetTester tester,
     ) async {

@@ -3595,6 +3595,12 @@
    * shows the element as it is. The fill would otherwise keep it on its first
    * frame, which for an entrance waiting on a hover is an invisible element. A
    * float never ends, so it has no last frame and simply stops.
+   *
+   * An exit (`mode="out"`) keeps its animation where it stands instead. Its
+   * first frame is the element as it is, so one waiting shows it, and once it
+   * has run its held frame is the last one, with the content gone. Taking the
+   * animation away from one held after it ran, scrolled away with `once` off or
+   * stopped by `paused` or `play`, put back content that had already left.
    */
   .neba-anim {
     animation-duration: 1ms;
@@ -3614,8 +3620,8 @@
     animation-duration: 1ms;
   }
 
-  .neba-anim[data-state='paused'],
-  [data-state='paused'] .neba-anim,
+  .neba-anim[data-state='paused']:not([data-mode='out']),
+  [data-state='paused']:not([data-mode='out']) .neba-anim,
   .neba-anim-float,
   .neba-marquee-track,
   .neba-headline-item,

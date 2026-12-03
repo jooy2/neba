@@ -9,7 +9,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Button } from 'neba';
+import { AnimateFade, Button } from 'neba';
 import standaloneCss from '../../src/standalone.css?inline';
 
 let sheet: HTMLStyleElement;
@@ -83,6 +83,43 @@ describe('prefers-reduced-motion', () => {
     expect(
       rules.some((rule) => held.matches(rule.selectorText) && rule.style.animationName === 'none')
     ).toBe(true);
+  });
+
+  // An exit held after it ran sits on its last frame, with the content gone,
+  // and `animation: none` put the content back on screen.
+  it('leaves a held exit on the frame it is held at', async () => {
+    const rules = [...(sheet.sheet?.cssRules ?? [])]
+      .filter(
+        (rule): rule is CSSMediaRule =>
+          rule instanceof CSSMediaRule && rule.conditionText.includes('prefers-reduced-motion')
+      )
+      .flatMap((media) => [...media.cssRules])
+      .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule);
+    const screen = await render(
+      <AnimateFade mode="out" trigger="manual" play={false}>
+        <p>Leaving</p>
+        <p>Also leaving</p>
+      </AnimateFade>
+    );
+    const exit = screen.getByText('Leaving').element().parentElement as HTMLElement;
+    const staggered = await render(
+      <AnimateFade mode="out" trigger="manual" play={false} stagger={60}>
+        <p>One</p>
+        <p>Two</p>
+      </AnimateFade>
+    );
+    const child = staggered.getByText('One').element();
+
+    expect(exit).toHaveAttribute('data-state', 'paused');
+    expect(exit).toHaveAttribute('data-mode', 'out');
+
+    for (const element of [exit, child]) {
+      expect(
+        rules.some(
+          (rule) => element.matches(rule.selectorText) && rule.style.animationName === 'none'
+        )
+      ).toBe(false);
+    }
   });
 
   // The working ring in a Button, a TextField and a running agent row turned on

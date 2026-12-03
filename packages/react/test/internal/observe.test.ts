@@ -293,6 +293,26 @@ describe('observeVisibility', () => {
     stop?.();
   });
 
+  // An entry is delivered when the element drops back below the threshold as
+  // well, and the specification calls it intersecting for as long as any of it
+  // shows, so a watcher at 0.5 was never told the element had gone.
+  it('answers false once the element drops back below its threshold', async () => {
+    const element = host(100);
+    const onVisible = vi.fn();
+
+    element.style.cssText = 'position:fixed;left:0;top:0;width:100px;height:100px';
+
+    const stop = observeVisibility(element, 0.5, onVisible);
+
+    await vi.waitFor(() => expect(onVisible).toHaveBeenLastCalledWith(true));
+
+    element.style.top = 'calc(100vh - 30px)';
+
+    await vi.waitFor(() => expect(onVisible).toHaveBeenLastCalledWith(false));
+
+    stop?.();
+  });
+
   // The observer reports changes, and an element already reported has none to
   // report until it moves. A second watcher heard nothing at all.
   it('tells a watcher that arrives after the element was reported', async () => {

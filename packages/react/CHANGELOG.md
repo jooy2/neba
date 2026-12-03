@@ -64,6 +64,10 @@
 
 - **A `clearable` picker stays one width when a value arrives.** The × was outside the width the field is held at, so the field grew by about 23 pixels at `md` when it appeared; its room is now kept while there is nothing to clear.
 
+- **Under reduced motion, an exit held after it ran stays gone.** An `Animate*` in `mode="out"` held by `paused`, by `play`, or by a `visible` trigger without `once` scrolled out of view lost its animation, which drew the content as it is, back on the screen. A held exit now keeps the frame it is held at, so one still waiting shows its content and one that has run shows none.
+
+- **A `visible` trigger waits for its `threshold`.** Firefox and Safari report an element as intersecting from its first pixel on screen, whatever the threshold, so an effect with a `threshold` of `0.5` started there as soon as the element arrived. The share on screen is now read from the observer's ratio in every browser.
+
 - **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.
 
 ## 1.20.0 (2026-11-10)

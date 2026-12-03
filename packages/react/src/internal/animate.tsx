@@ -844,6 +844,9 @@ export function useAnimateElement(params: AnimateElementParams): AnimateElement 
       ...run.handlers,
       'data-neba-animation': name ?? effect ?? undefined,
       'data-state': state,
+      // An exit, which the reduced-motion block leaves on whichever frame it
+      // is held at rather than drawing it as it is.
+      'data-mode': slots.mode === 'out' ? 'out' : undefined,
       // Held where the layout put it, unseen, until it first starts, so the
       // observer measures the box the reader is scrolling towards rather than
       // one a width away. Only the first time: one that has run and been scrolled away again with

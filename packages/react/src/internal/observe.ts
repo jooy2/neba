@@ -121,6 +121,25 @@ interface VisibilityGroup {
 
 const visibilityGroups = new Map<string, VisibilityGroup>();
 
+/**
+ * Whether at least `threshold` of the element is showing.
+ *
+ * `isIntersecting` alone says only that some of it is: the specification
+ * makes it true for any intersection, whatever the thresholds, and an entry is
+ * also delivered when the element drops back below one. Chromium happens to
+ * answer `false` below the first threshold; Firefox and WebKit follow the
+ * specification, where a `visible` effect at `0.5` would start with a sliver
+ * of the element on screen and never stop on its way out. The ratio decides,
+ * with a hair of room for a ratio that comes out a rounding short of `1`.
+ */
+function showing(entry: IntersectionObserverEntry, threshold: number): boolean {
+  if (!entry.isIntersecting) {
+    return false;
+  }
+
+  return threshold === 0 || entry.intersectionRatio >= threshold - 1e-3;
+}
+
 function visibilityShared(threshold: number, rootMargin: string): VisibilityGroup | null {
   if (typeof IntersectionObserver === 'undefined') {
     return null;
@@ -142,13 +161,15 @@ function visibilityShared(threshold: number, rootMargin: string): VisibilityGrou
             const listeners = watchers.get(entry.target);
 
             if (listeners) {
-              last.set(entry.target, entry.isIntersecting);
+              const visible = showing(entry, threshold);
+
+              last.set(entry.target, visible);
 
               // Copied before iterating: a watcher is allowed to stop watching
               // from inside its own callback, and a `Set` mutated mid-loop
               // drops whatever came after it.
               for (const listener of [...listeners]) {
-                listener(entry.isIntersecting);
+                listener(visible);
               }
             }
           }
