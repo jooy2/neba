@@ -98,7 +98,7 @@ NebaChartPoint(x: 22, y: null)       // 결측: 마크를 그리지 않고, 표�
 
 ::: fw flutter
 
-차트는 [LineChart](./line-chart#props)처럼 [Box](../surfaces/box) 위에 놓입니다. `xAxis`·`yAxis`·`legend`·`tooltip`은 그곳과 같은 형태를 받고, [`references`](./line-chart#references)도 그곳과 같이 동작합니다. category 축에 놓인 reference는 x 눈금 위의 숫자입니다. `exportable`은 Flutter 패키지에 아직 없습니다. `brush`는 없습니다. 점 구름을 x가 아니라 index로 자르게 되기 때문입니다. `secondaryAxis`도 없습니다. `shape`는 `NebaScatterShape`입니다. 공용 축은 [prop 규약](../../design/prop-conventions)을 참고하세요.
+차트는 [LineChart](./line-chart#props)처럼 [Box](../surfaces/box) 위에 놓입니다. `xAxis`·`yAxis`·`legend`·`tooltip`은 그곳과 같은 형태를 받고, [`references`](./line-chart#references)도 그곳과 같이 동작합니다. category 축에 놓인 reference는 x 눈금 위의 숫자입니다. `exportable`과 `onExport`는 LineChart와 같이 동작합니다. `brush`는 없습니다. 점 구름을 x가 아니라 index로 자르게 되기 때문입니다. `secondaryAxis`도 없습니다. `shape`는 `NebaScatterShape`입니다. 공용 축은 [prop 규약](../../design/prop-conventions)을 참고하세요.
 
 :::
 

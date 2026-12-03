@@ -65,6 +65,8 @@ class NebaTimelineChart extends StatelessWidget {
     this.elevation = 0,
     this.padded = false,
     this.transition,
+    this.exportable = false,
+    this.onExport,
     super.key,
   }) : assert(min == null || min is DateTime || min is num),
        assert(max == null || max is DateTime || max is num),
@@ -150,6 +152,15 @@ class NebaTimelineChart extends StatelessWidget {
 
   /// How the chart arrives when it is first built.
   final NebaTransition? transition;
+
+  /// Draws a button in the plot's top corner that hands [onExport] the
+  /// chart's numbers as CSV, the same numbers its hidden table holds. The
+  /// package starts no download, so the button is drawn only with an
+  /// [onExport].
+  final bool exportable;
+
+  /// Takes the CSV the export button writes.
+  final ValueChanged<String>? onExport;
 
   @override
   Widget build(BuildContext context) {
@@ -297,6 +308,27 @@ class NebaTimelineChart extends StatelessWidget {
       elevation: elevation,
       padded: padded,
       transition: transition,
+      exportable: exportable,
+      onExport: onExport,
+      // The table's rows, with each end the instant it is rather than as the
+      // calendar writes it.
+      exportRows: () => <List<Object?>>[
+        <Object?>[xAxis?.label ?? '', if (titled) words['title']!, words['start']!, words['end']!],
+        for (int index = 0; index < rows.length; index++)
+          for (int at = 0; at < rows[index].spans.length; at++)
+            <Object?>[
+              rowNames[index],
+              if (titled) series[index].data[at].label ?? '',
+              switch (rows[index].spans[at]) {
+                final _Span one => DateTime.fromMillisecondsSinceEpoch(one.from.round()),
+                null => null,
+              },
+              switch (rows[index].spans[at]) {
+                final _Span one => DateTime.fromMillisecondsSinceEpoch(one.to.round()),
+                null => null,
+              },
+            ],
+      ],
       trace: (NebaChartLayout layout) => _traceSpans(
         layout,
         rows: rows,

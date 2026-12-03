@@ -162,6 +162,18 @@ abstract final class NebaGlyphs {
     ),
   ];
 
+  /// An arrow down into a tray: the numbers handed over, as a chart's export
+  /// draws it. The React package's 24-unit path, scaled into the box.
+  static final List<NebaGlyphPart> download = <NebaGlyphPart>[
+    const NebaGlyphPart.stroke(
+      'M8 2v8m0 0 2.67-2.67M8 10 5.33 7.33M2.67 11.33v1.34a1.33 1.33 0 0 0 1.33 1.33h8a1.33 '
+      '1.33 0 0 0 1.33-1.33v-1.34',
+      width: 4 / 3,
+      cap: StrokeCap.round,
+      join: StrokeJoin.round,
+    ),
+  ];
+
   /// A box with an arrow leaving it: a link that opens somewhere else.
   static final List<NebaGlyphPart> externalLink = <NebaGlyphPart>[
     const NebaGlyphPart.stroke(

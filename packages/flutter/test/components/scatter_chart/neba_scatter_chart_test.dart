@@ -141,6 +141,27 @@ void main() {
         .focusNode!;
   }
 
+  group('export', () {
+    testWidgets('hands over a row per point, with x, y and z as numbers', (
+      WidgetTester tester,
+    ) async {
+      final List<String> sent = <String>[];
+
+      await pump(
+        tester,
+        NebaScatterChart(
+          series: const <NebaChartSeries>[NebaChartSeries(name: 'Runs', data: _bubbles)],
+          xAxis: const NebaChartAxis(label: 'Weight'),
+          exportable: true,
+          onExport: sent.add,
+        ),
+      );
+      await tester.tap(find.byType(NebaChartExport));
+
+      expect(sent.single, '\uFEFF,Weight,y,Size\r\nRuns,10,10,4\r\nRuns,20,40,16\r\nRuns,30,20,64');
+    });
+  });
+
   group('rendering', () {
     testWidgets('exposes the plot as an image with its label', (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();

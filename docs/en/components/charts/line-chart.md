@@ -382,13 +382,7 @@ Each number wears its own series' colour, taken one step toward the page's ink s
 
 ### exportable
 
-::: fw flutter
-
-Not in the Flutter package yet. The hidden table holds the same numbers, for a screen reader.
-
-:::
-
-:::: fw react
+::: fw react
 
 Adds a small button in the corner that writes the chart's data out as a CSV file — the same numbers the hidden table under the plot holds. Every chart with a hidden table takes it.
 
@@ -396,13 +390,29 @@ Adds a small button in the corner that writes the chart's data out as a CSV file
 
 The module that writes the file is **fetched when the button is pressed**, so a page that never turns this on downloads none of it. A `GaugeChart` does not take these three.
 
+:::
+
+::: fw flutter
+
+Adds a small button in the corner that hands the chart's data to `onExport` as CSV — the same numbers the hidden table under the plot holds, byte-order mark first and every line ending in CRLF. The package starts no download, so the button is drawn only with an `onExport`, and saving or sending the text is the app's to do; `exportFileName` is React only. The plot starts below the button. Every chart with a hidden table takes both, and a `NebaGaugeChart` takes neither.
+
+:::
+
 <Demo src="line-chart/export">
+
+::: fw react
 
 <<< @/.vitepress/demos/line-chart/export.tsx
 
-</Demo>
+:::
 
-::::
+::: fw flutter
+
+<<< @/../packages/flutter/example/lib/demos/line_chart/export.dart
+
+:::
+
+</Demo>
 
 ### legend
 

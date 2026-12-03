@@ -88,6 +88,8 @@ class NebaPieChart extends StatefulWidget {
     this.elevation = 0,
     this.padded = false,
     this.transition,
+    this.exportable = false,
+    this.onExport,
     super.key,
   }) : assert(legend == null || legend is bool || legend is NebaChartLegend),
        assert(tooltip == null || tooltip is bool || tooltip is NebaChartTooltip),
@@ -181,6 +183,15 @@ class NebaPieChart extends StatefulWidget {
 
   /// How the chart arrives when it is first built.
   final NebaTransition? transition;
+
+  /// Draws a button in the plot's top corner that hands [onExport] the
+  /// chart's numbers as CSV, the same numbers its hidden table holds. The
+  /// package starts no download, so the button is drawn only with an
+  /// [onExport].
+  final bool exportable;
+
+  /// Takes the CSV the export button writes.
+  final ValueChanged<String>? onExport;
 
   @override
   State<NebaPieChart> createState() => _NebaPieChartState();
@@ -714,8 +725,24 @@ class _NebaPieChartState extends State<NebaPieChart> with SingleTickerProviderSt
       child: plot,
     );
 
+    final ValueChanged<String>? onExport = widget.onExport;
+    // The table read out sideways: a slice to a row, under the chart's name.
+    final Widget drawn = widget.exportable && onExport != null && !nothing
+        ? NebaChartExport.over(
+            readable,
+            rows: () => <List<Object?>>[
+              <Object?>['', widget.label ?? words['label']!],
+              for (int index = 0; index < slices.length; index++)
+                <Object?>[slices[index].name ?? '', chartExported(values[index].value)],
+            ],
+            onExport: onExport,
+            label: words['exportCsv']!,
+            color: widget.color,
+          )
+        : readable;
+
     return NebaChartSurface(
-      plot: readable,
+      plot: drawn,
       plotHeight: plotHeight,
       legend: legendBar,
       legendSide: legendOptions.side,

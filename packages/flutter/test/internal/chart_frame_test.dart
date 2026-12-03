@@ -11,6 +11,7 @@ import 'package:neba/neba.dart';
 import 'package:neba/src/internal/chart.dart';
 import 'package:neba/src/internal/chart_frame.dart';
 import 'package:neba/src/internal/chart_line.dart';
+import 'package:neba/src/internal/glyphs.dart';
 
 import '../support/host.dart';
 
@@ -96,6 +97,86 @@ void main() {
 
     return box.topLeft + Offset(layout.plot.left + layout.categoryPx(index), layout.plot.center.dy);
   }
+
+  group('export', () {
+    Widget chart({bool exportable = false, ValueChanged<String>? onExport}) {
+      return NebaLineChart(
+        series: _two,
+        categories: _months,
+        label: 'Weekly active users',
+        xAxis: const NebaChartAxis(label: 'Month'),
+        exportable: exportable,
+        onExport: onExport,
+      );
+    }
+
+    testWidgets('draws its button only when exportable and handed somewhere to send the CSV', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, chart());
+      expect(find.byType(NebaChartExport), findsNothing);
+
+      await pump(tester, chart(exportable: true));
+      expect(find.byType(NebaChartExport), findsNothing);
+
+      await pump(tester, chart(onExport: (String _) {}));
+      expect(find.byType(NebaChartExport), findsNothing);
+
+      await pump(tester, chart(exportable: true, onExport: (String _) {}));
+      expect(find.byType(NebaChartExport), findsOneWidget);
+    });
+
+    testWidgets('hands over the hidden table read out sideways, on a press or a key', (
+      WidgetTester tester,
+    ) async {
+      final List<String> sent = <String>[];
+
+      await pump(tester, chart(exportable: true, onExport: sent.add));
+      await tester.tap(find.byType(NebaChartExport));
+
+      expect(
+        sent.single,
+        '\uFEFFMonth,Web,Mobile\r\nJan,1820,940\r\nFeb,1960,1120\r\nMar,2140,1310',
+      );
+
+      Focus.of(tester.element(find.byType(NebaGlyph).last)).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+
+      expect(sent, hasLength(2));
+    });
+
+    testWidgets('starts the plot below the button, which sits in the top corner', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, chart());
+      final double top = _layoutOf(tester).plot.top;
+
+      await pump(tester, chart(exportable: true, onExport: (String _) {}));
+
+      expect(_layoutOf(tester).plot.top, top + NebaChartExport.band);
+      expect(
+        tester.getTopRight(find.byType(NebaChartExport)),
+        tester.getTopRight(find.byType(NebaChartBox)),
+      );
+    });
+
+    testWidgets('is a button named in the chart\'s language, apart from the picture', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      await pump(tester, chart(exportable: true, onExport: (String _) {}));
+
+      final SemanticsData data = tester
+          .getSemantics(find.bySemanticsLabel('Export CSV'))
+          .getSemanticsData();
+      expect(data.flagsCollection.isButton, isTrue);
+      expect(data.hasAction(SemanticsAction.tap), isTrue);
+
+      semantics.dispose();
+    });
+  });
 
   group('the plot', () {
     testWidgets('is an image named by its label and described by one sentence', (

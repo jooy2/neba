@@ -382,13 +382,7 @@ plot 너비로는 읽을 수 없을 만큼 긴 series에 씁니다. 1년 치 시
 
 ### exportable
 
-::: fw flutter
-
-Flutter 패키지에는 아직 없습니다. 같은 숫자는 화면 낭독기를 위해 숨은 표에 들어 있습니다.
-
-:::
-
-:::: fw react
+::: fw react
 
 차트의 데이터를 CSV 파일로 쓰는 작은 버튼을 모서리에 답니다. plot 아래 숨은 표가 들고 있는 것과 같은 숫자입니다. 숨은 표가 있는 차트는 모두 받습니다.
 
@@ -396,13 +390,29 @@ Flutter 패키지에는 아직 없습니다. 같은 숫자는 화면 낭독기�
 
 파일을 쓰는 모듈은 **버튼을 누를 때 받아 옵니다.** 이 기능을 켜지 않은 페이지는 그 코드를 하나도 내려받지 않습니다. `GaugeChart`는 이 셋을 받지 않습니다.
 
+:::
+
+::: fw flutter
+
+차트의 데이터를 CSV로 `onExport`에 넘기는 작은 버튼을 모서리에 답니다. plot 아래 숨은 표와 같은 숫자이고, 바이트 순서 표시로 시작해 줄마다 CRLF로 끝납니다. 패키지는 내려받기를 시작하지 않으므로 `onExport`가 있을 때만 버튼이 그려지고, 저장하거나 보내는 일은 앱이 합니다. `exportFileName`은 React에만 있습니다. plot은 버튼 아래에서 시작합니다. 숨은 표가 있는 차트는 모두 둘을 받고, `NebaGaugeChart`는 받지 않습니다.
+
+:::
+
 <Demo src="line-chart/export">
+
+::: fw react
 
 <<< @/.vitepress/demos/line-chart/export.tsx
 
-</Demo>
+:::
 
-::::
+::: fw flutter
+
+<<< @/../packages/flutter/example/lib/demos/line_chart/export.dart
+
+:::
+
+</Demo>
 
 ### legend
 

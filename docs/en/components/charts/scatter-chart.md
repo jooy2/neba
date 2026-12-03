@@ -98,7 +98,7 @@ Every native `<div>` attribute passes through, along with every [Box](../surface
 
 ::: fw flutter
 
-The chart sits on a [Box](../surfaces/box), as a [LineChart](./line-chart#props) does. `xAxis`, `yAxis`, `legend` and `tooltip` take the same shapes they take there, and [`references`](./line-chart#references) work as they do there, a reference on the category axis being a number on the x scale. `exportable` is not in the Flutter package yet. There is no `brush`, which would cut the cloud by index rather than by x, and no `secondaryAxis`. `shape` is a `NebaScatterShape`. See [prop conventions](../../design/prop-conventions) for the shared axes.
+The chart sits on a [Box](../surfaces/box), as a [LineChart](./line-chart#props) does. `xAxis`, `yAxis`, `legend` and `tooltip` take the same shapes they take there, and [`references`](./line-chart#references) work as they do there, a reference on the category axis being a number on the x scale. `exportable` and `onExport` work as they do on a LineChart. There is no `brush`, which would cut the cloud by index rather than by x, and no `secondaryAxis`. `shape` is a `NebaScatterShape`. See [prop conventions](../../design/prop-conventions) for the shared axes.
 
 :::
 

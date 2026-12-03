@@ -95,6 +95,8 @@ class NebaHeatmapChart extends StatefulWidget {
     this.elevation = 0,
     this.padded = false,
     this.transition,
+    this.exportable = false,
+    this.onExport,
     super.key,
   }) : assert(legend == null || legend is bool || legend is NebaChartLegend),
        assert(tooltip == null || tooltip is bool || tooltip is NebaChartTooltip),
@@ -189,6 +191,15 @@ class NebaHeatmapChart extends StatefulWidget {
 
   /// How the chart arrives when it is first built.
   final NebaTransition? transition;
+
+  /// Draws a button in the plot's top corner that hands [onExport] the
+  /// chart's numbers as CSV, the same numbers its hidden table holds. The
+  /// package starts no download, so the button is drawn only with an
+  /// [onExport].
+  final bool exportable;
+
+  /// Takes the CSV the export button writes.
+  final ValueChanged<String>? onExport;
 
   @override
   State<NebaHeatmapChart> createState() => _NebaHeatmapChartState();
@@ -385,26 +396,14 @@ class _NebaHeatmapChartState extends State<NebaHeatmapChart> with SingleTickerPr
   /// The hidden table: a row per series and a column per name. A grid's
   /// columns are its categories in place; a treemap's are every name any
   /// group uses, in the order they first appear, each value under its own.
-  Widget _tableFor({
-    required List<List<NebaChartValue>> values,
-    required List<Object> labels,
-    required List<String> names,
-    required String Function(double value) format,
-  }) {
-    final NebaHeatmapChart widget = this.widget;
-    final Object key = (
-      widget.series,
-      widget.categories,
-      widget.shape,
-      widget.label,
-      widget.format,
-    );
-    final Widget? cached = _table;
-
-    if (cached != null && key == _tableKey) {
-      return cached;
-    }
-
+  /// The table's columns and its rows read across them: a treemap's columns
+  /// are every name any group uses, a grid's its categories in place. A
+  /// treemap's group is only as long as the last name it uses, so a row is
+  /// read across the heads rather than to its own end.
+  (List<String>, List<List<NebaChartValue?>>) _grid(
+    List<List<NebaChartValue>> values,
+    List<Object> labels,
+  ) {
     final List<String> heads = <String>[];
     final List<List<NebaChartValue?>> rows = <List<NebaChartValue?>>[];
 
@@ -441,6 +440,31 @@ class _NebaHeatmapChartState extends State<NebaHeatmapChart> with SingleTickerPr
         rows.add(out);
       }
     }
+
+    return (heads, rows);
+  }
+
+  Widget _tableFor({
+    required List<List<NebaChartValue>> values,
+    required List<Object> labels,
+    required List<String> names,
+    required String Function(double value) format,
+  }) {
+    final NebaHeatmapChart widget = this.widget;
+    final Object key = (
+      widget.series,
+      widget.categories,
+      widget.shape,
+      widget.label,
+      widget.format,
+    );
+    final Widget? cached = _table;
+
+    if (cached != null && key == _tableKey) {
+      return cached;
+    }
+
+    final (List<String> heads, List<List<NebaChartValue?>> rows) = _grid(values, labels);
 
     final Widget table = NebaChartDataTable(
       caption: widget.label,
@@ -512,6 +536,7 @@ class _NebaHeatmapChartState extends State<NebaHeatmapChart> with SingleTickerPr
       tokens,
       base,
       direction,
+      widget.exportable && widget.onExport != null,
     );
     final _Layout? cached = _layout;
 
@@ -583,7 +608,10 @@ class _NebaHeatmapChartState extends State<NebaHeatmapChart> with SingleTickerPr
         : 0;
     // A row axis' name goes along the top rather than turned on its side.
     final bool namesRows = yAxis?.label != null && rowsShown;
-    final double top = namesRows ? nameBand + 2 : 0;
+    final double top =
+        (namesRows ? nameBand + 2 : 0) +
+        // The export button's corner, which the grid starts below.
+        (widget.exportable && widget.onExport != null ? NebaChartExport.band : 0);
     final double left = yAxis?.thickness ?? rowBand;
     final Rect plot = Rect.fromLTWH(
       left,
@@ -968,8 +996,31 @@ class _NebaHeatmapChartState extends State<NebaHeatmapChart> with SingleTickerPr
       child: plot,
     );
 
+    final ValueChanged<String>? onExport = widget.onExport;
+    final Widget drawn = widget.exportable && onExport != null && !nothing
+        ? NebaChartExport.over(
+            readable,
+            rows: () {
+              final (List<String> heads, List<List<NebaChartValue?>> rows) = _grid(values, labels);
+
+              return <List<Object?>>[
+                <Object?>['', ...heads],
+                for (int at = 0; at < rows.length; at++)
+                  <Object?>[
+                    names[at],
+                    for (int index = 0; index < heads.length; index++)
+                      index < rows[at].length ? chartExported(rows[at][index]?.value) : null,
+                  ],
+              ];
+            },
+            onExport: onExport,
+            label: words['exportCsv']!,
+            color: widget.color,
+          )
+        : readable;
+
     return NebaChartSurface(
-      plot: readable,
+      plot: drawn,
       plotHeight: plotHeight,
       legend: scaleBar,
       legendSide: legendOptions.side,

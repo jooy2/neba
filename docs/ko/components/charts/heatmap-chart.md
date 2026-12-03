@@ -64,7 +64,7 @@ const NebaHeatmapChart(
 
 ::: fw flutter
 
-차트는 [LineChart](./line-chart#props)처럼 [Box](../surfaces/box) 위에 놓입니다. `shape`는 `NebaHeatmapShape`, `scale`은 `NebaHeatmapScale`입니다. `valueLabels`는 `NebaChartValueLabels`이며 그중 `none`과 `all`만 읽고, `legend`는 `true`, `false` 또는 `NebaChartLegend`이며 그중 `side`와 `align`만 읽습니다. `exportable`은 Flutter 패키지에 아직 없습니다. 공용 축은 [prop 규약](../../design/prop-conventions)을 참고하세요.
+차트는 [LineChart](./line-chart#props)처럼 [Box](../surfaces/box) 위에 놓입니다. `shape`는 `NebaHeatmapShape`, `scale`은 `NebaHeatmapScale`입니다. `valueLabels`는 `NebaChartValueLabels`이며 그중 `none`과 `all`만 읽고, `legend`는 `true`, `false` 또는 `NebaChartLegend`이며 그중 `side`와 `align`만 읽습니다. `exportable`과 `onExport`는 LineChart와 같이 동작합니다. 공용 축은 [prop 규약](../../design/prop-conventions)을 참고하세요.
 
 :::
 

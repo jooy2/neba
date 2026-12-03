@@ -64,7 +64,7 @@ Every native `<div>` attribute passes through, along with every [Box](../surface
 
 ::: fw flutter
 
-The chart sits on a [Box](../surfaces/box), as a [LineChart](./line-chart#props) does. `shape` is a `NebaHeatmapShape` and `scale` a `NebaHeatmapScale`; `valueLabels` is a `NebaChartValueLabels`, of which `none` and `all` are read; `legend` is `true`, `false` or a `NebaChartLegend`, of which `side` and `align` are read. `exportable` is not in the Flutter package yet. See [prop conventions](../../design/prop-conventions) for the shared axes.
+The chart sits on a [Box](../surfaces/box), as a [LineChart](./line-chart#props) does. `shape` is a `NebaHeatmapShape` and `scale` a `NebaHeatmapScale`; `valueLabels` is a `NebaChartValueLabels`, of which `none` and `all` are read; `legend` is `true`, `false` or a `NebaChartLegend`, of which `side` and `align` are read. `exportable` and `onExport` work as they do on a LineChart. See [prop conventions](../../design/prop-conventions) for the shared axes.
 
 :::
 

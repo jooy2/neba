@@ -28,8 +28,11 @@ import 'package:neba/src/components/box/neba_box.dart';
 import 'package:neba/src/components/visually_hidden/neba_visually_hidden.dart';
 import 'package:neba/src/internal/chart.dart';
 import 'package:neba/src/internal/color.dart';
+import 'package:neba/src/internal/csv.dart';
 import 'package:neba/src/internal/focus_ring.dart';
 import 'package:neba/src/internal/format.dart';
+import 'package:neba/src/internal/glyphs.dart';
+import 'package:neba/src/internal/ink.dart';
 import 'package:neba/src/internal/interaction.dart';
 import 'package:neba/src/internal/live_region.dart';
 import 'package:neba/src/internal/messages.dart';
@@ -1852,6 +1855,9 @@ class NebaCartesianChart<T> extends StatefulWidget {
     this.scale,
     this.summary,
     this.markTooltip,
+    this.exportable = false,
+    this.onExport,
+    this.exportRows,
     super.key,
   });
 
@@ -1904,6 +1910,20 @@ class NebaCartesianChart<T> extends StatefulWidget {
   /// rows, or `null` for nothing.
   final ({String heading, List<NebaChartTooltipItem> items})? Function(NebaChartMark mark)?
   markTooltip;
+
+  /// Draws a button in the plot's top corner that hands [onExport] the
+  /// chart's numbers as CSV, the same numbers its hidden table holds. The
+  /// package starts no download, so the button is drawn only with an
+  /// [onExport].
+  final bool exportable;
+
+  /// Takes the CSV the export button writes.
+  final ValueChanged<String>? onExport;
+
+  /// The rows the export writes, for a chart whose [table] is its own. Left
+  /// out, the file is the grid of categories against series that the frame's
+  /// own table reads out.
+  final List<List<Object?>> Function()? exportRows;
 
   /// The category axis.
   final NebaChartAxis? xAxis;
@@ -2652,6 +2672,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
       widget.headroom,
       widget.bandRatio,
       widget.markInset,
+      _exports,
     );
     final _ChartModel? cached = _model;
 
@@ -2753,6 +2774,10 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
         widget.headroom +
         markInset +
         (namesLeftAxis || namesSecondAxis ? axisLabelBand + 2 : 0) +
+        // The export button sits in the top corner, so the plot starts below
+        // it: a button over the one series that peaked at the end would be a
+        // button over the answer.
+        (_exports ? NebaChartExport.band : 0) +
         (horizontal ? secondBand : 0);
     final Rect plot = Rect.fromLTWH(
       left + markInset,
@@ -3110,6 +3135,23 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
     return traced;
   }
 
+  bool get _exports => widget.exportable && widget.onExport != null;
+
+  /// The sheet the export writes: one header row and a row per category,
+  /// which is the hidden table read out sideways, so a reader who exports and
+  /// a reader who is read the table cannot end up with two different files.
+  List<List<Object?>> _exportRows(_ChartData data) {
+    return <List<Object?>>[
+      <Object?>[widget.xAxis?.label ?? '', ...data.names],
+      for (int index = 0; index < data.labels.length; index++)
+        <Object?>[
+          data.labels[index],
+          for (final List<NebaChartValue> row in data.given)
+            index < row.length ? chartExported(row[index].value) : null,
+        ],
+    ];
+  }
+
   Widget _tableFor(_ChartData data, String? caption) {
     final List<NebaChartReference> named = <NebaChartReference>[
       for (final NebaChartReference one in widget.references ?? const <NebaChartReference>[])
@@ -3452,8 +3494,19 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
       child: plot,
     );
 
+    final ValueChanged<String>? onExport = widget.onExport;
+    final Widget drawn = _exports && !nothing && onExport != null
+        ? NebaChartExport.over(
+            readable,
+            rows: widget.exportRows ?? () => _exportRows(data),
+            onExport: onExport,
+            label: words['exportCsv']!,
+            color: widget.color,
+          )
+        : readable;
+
     return NebaChartSurface(
-      plot: readable,
+      plot: drawn,
       plotHeight: plotHeight,
       legend: legendBar,
       legendSide: legendOptions.side,
@@ -3469,6 +3522,110 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
         if (!nothing) _tableFor(data, widget.label),
         if (mode != NebaChartTooltipMode.none) NebaChartStatus(heading: heading, items: items),
       ],
+    );
+  }
+}
+
+/// [value] as an export writes it: a whole number without its `.0`, as the
+/// React package writes the same number, and anything else as it is.
+Object? chartExported(Object? value) {
+  return value is double && value.isFinite ? chartNumber(value) : value;
+}
+
+/// The button in a chart's top corner that hands its numbers over as CSV,
+/// the React package's `ChartExport`.
+///
+/// Twenty-four pixels square, muted until the pointer is on it and washed in
+/// the chart's family then, and ringed after a key. The package starts no
+/// download, so the text goes to [onExport]; [rows] is only built on the
+/// press.
+class NebaChartExport extends StatelessWidget {
+  /// A button that writes [rows] as CSV and hands it to [onExport].
+  const NebaChartExport({
+    required this.rows,
+    required this.onExport,
+    required this.label,
+    required this.color,
+    super.key,
+  });
+
+  /// How far a plot starts below the top of its box to keep clear of the
+  /// button.
+  static const double band = 20;
+
+  /// [plot] with the button in its top corner, at the end of the line. A
+  /// sibling of the plot rather than a child, since the plot is one image to
+  /// a screen reader and the button is a control of its own.
+  static Widget over(
+    Widget plot, {
+    required List<List<Object?>> Function() rows,
+    required ValueChanged<String> onExport,
+    required String label,
+    required NebaColor color,
+  }) {
+    return Stack(
+      fit: StackFit.passthrough,
+      children: <Widget>[
+        plot,
+        PositionedDirectional(
+          top: 0,
+          end: 0,
+          child: NebaChartExport(rows: rows, onExport: onExport, label: label, color: color),
+        ),
+      ],
+    );
+  }
+
+  /// The sheet: a header row, then a row per category or point.
+  final List<List<Object?>> Function() rows;
+
+  /// Takes the CSV.
+  final ValueChanged<String> onExport;
+
+  /// What a screen reader hears.
+  final String label;
+
+  /// The family of the wash and the ring.
+  final NebaColor color;
+
+  @override
+  Widget build(BuildContext context) {
+    final NebaTokens tokens = NebaTheme.of(context);
+    final NebaColorRoles roles = tokens.roles(color);
+    final BorderRadius radius = BorderRadius.circular(tokens.radius[NebaSize.xs]!);
+
+    return Semantics(
+      container: true,
+      button: true,
+      label: label,
+      child: NebaInteractive(
+        onTap: () => onExport(nebaToCsv(rows())),
+        builder: (BuildContext context, NebaInteraction interaction, ValueListenable<Offset?> _) {
+          final bool lit = interaction.hovered;
+
+          return NebaFocusRing(
+            visible: interaction.focusVisible,
+            color: roles.ring,
+            borderRadius: radius,
+            offset: 1,
+            child: AnimatedContainer(
+              duration: nebaDuration(context, NebaScale.duration),
+              curve: NebaScale.ease,
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: lit ? roles.soft : roles.soft.withValues(alpha: 0),
+                borderRadius: radius,
+              ),
+              alignment: Alignment.center,
+              child: NebaInk(
+                color: lit ? tokens.fg : tokens.mutedFg,
+                child: NebaGlyph(NebaGlyphs.download, size: 14),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

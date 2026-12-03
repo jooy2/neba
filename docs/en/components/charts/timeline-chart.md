@@ -92,7 +92,7 @@ Every native `<div>` attribute passes through, along with every [Box](../surface
 
 ::: fw flutter
 
-The chart sits on a [Box](../surfaces/box), as a [LineChart](./line-chart#props) does. There is no `legend`: a Gantt's rows are its axis, already named down the side. [`references`](./line-chart#references) work as they do on LineChart, and a reference past the spans widens the time axis to hold it; its `value` is a timestamp in milliseconds. `exportable` is not in the Flutter package yet. There is no `brush`, which would cut by row while the spans on it run past the plot, and no `secondaryAxis`. `min` and `max` are an `Object?` holding a `DateTime` or a `num`, since Dart has no union type.
+The chart sits on a [Box](../surfaces/box), as a [LineChart](./line-chart#props) does. There is no `legend`: a Gantt's rows are its axis, already named down the side. [`references`](./line-chart#references) work as they do on LineChart, and a reference past the spans widens the time axis to hold it; its `value` is a timestamp in milliseconds. `exportable` and `onExport` work as they do on a LineChart. There is no `brush`, which would cut by row while the spans on it run past the plot, and no `secondaryAxis`. `min` and `max` are an `Object?` holding a `DateTime` or a `num`, since Dart has no union type.
 
 The axis, the tooltip and the table write a date with the month names `NebaDateNames` holds for the chart's `locale`: English unless the app gave `registerNebaDateNames` another language's, since the widgets layer has no `Intl`. A full date and a month of a year take that language's own order; `yAxis.tickFormat` writes the ticks any other way. See [prop conventions](../../design/prop-conventions) for the shared axes.
 

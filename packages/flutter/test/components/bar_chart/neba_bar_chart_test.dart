@@ -128,6 +128,27 @@ void main() {
     return gesture;
   }
 
+  group('export', () {
+    testWidgets('hands over the categories against the series', (WidgetTester tester) async {
+      final List<String> sent = <String>[];
+
+      await pump(
+        tester,
+        NebaBarChart(
+          categories: _teams,
+          series: const <NebaChartSeries>[
+            NebaChartSeries(name: 'Open', data: <num>[12, 7, 3]),
+          ],
+          exportable: true,
+          onExport: sent.add,
+        ),
+      );
+      await tester.tap(find.byType(NebaChartExport));
+
+      expect(sent.single, '\uFEFF,Open\r\nPlatform,12\r\nPayments,7\r\nGrowth,3');
+    });
+  });
+
   group('rendering', () {
     testWidgets('draws one filled path per value', (WidgetTester tester) async {
       await pump(

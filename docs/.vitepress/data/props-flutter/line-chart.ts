@@ -78,6 +78,20 @@ export function chartBaseRows(component: string, options: { legend?: boolean } =
         en: 'true, false or a NebaChartTooltip. It never carries a value that is not also in the hidden table'
       }
     }),
+    from(component, 'exportable', {
+      type: 'bool',
+      description: {
+        ko: '차트의 데이터를 CSV로 onExport에 넘기는 작은 버튼을 모서리에 답니다. 숨은 표와 같은 숫자입니다. 패키지는 내려받기를 시작하지 않으므로 onExport가 있을 때만 그려지고, 그때 plot은 버튼 아래에서 시작합니다',
+        en: "Adds a small button in the corner that hands the chart's data to onExport as CSV — the same numbers the hidden table holds. The package starts no download, so the button is drawn only with an onExport, and the plot then starts below it"
+      }
+    }),
+    from(component, 'onExport', {
+      type: 'ValueChanged<String>?',
+      description: {
+        ko: '버튼이 쓴 CSV를 받습니다. 바이트 순서 표시로 시작하고 줄은 CRLF로 끝납니다. 저장하거나 보내는 일은 앱이 합니다',
+        en: 'Takes the CSV the button writes, byte-order mark first and every line ending in CRLF. Saving or sending it is the app’s to do'
+      }
+    }),
     from(component, 'empty', { type: `${WIDGET}?` }),
     {
       name: 'transition',

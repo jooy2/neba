@@ -115,6 +115,33 @@ void main() {
     return tester.getTopLeft(find.byType(NebaChartBox)) + local;
   }
 
+  group('export', () {
+    testWidgets('hands over the grid as CSV, its rows named down the side, below the button', (
+      WidgetTester tester,
+    ) async {
+      final List<String> sent = <String>[];
+
+      await pump(tester, const NebaHeatmapChart(categories: _hours, series: _traffic));
+      final double top = (_layout(tester).plot as Rect).top;
+
+      await pump(
+        tester,
+        NebaHeatmapChart(
+          categories: _hours,
+          series: _traffic,
+          exportable: true,
+          onExport: sent.add,
+        ),
+      );
+      await tester.tap(find.byType(NebaChartExport));
+
+      final List<String> lines = sent.single.substring(1).split('\r\n');
+      expect(lines.first, ',00,06,12,18');
+      expect(lines[2], 'Tue,2,24,48,9');
+      expect((_layout(tester).plot as Rect).top, top + NebaChartExport.band);
+    });
+  });
+
   group('rendering', () {
     testWidgets('exposes the plot as an image with its label, described by its range', (
       WidgetTester tester,

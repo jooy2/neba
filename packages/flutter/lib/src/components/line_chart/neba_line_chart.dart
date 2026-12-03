@@ -58,6 +58,8 @@ class NebaLineChart extends StatelessWidget {
     this.elevation = 0,
     this.padded = false,
     this.transition,
+    this.exportable = false,
+    this.onExport,
     super.key,
   }) : assert(legend == null || legend is bool || legend is NebaChartLegend),
        assert(tooltip == null || tooltip is bool || tooltip is NebaChartTooltip);
@@ -154,6 +156,15 @@ class NebaLineChart extends StatelessWidget {
   /// How the chart arrives when it is first built.
   final NebaTransition? transition;
 
+  /// Draws a button in the plot's top corner that hands [onExport] the
+  /// chart's numbers as CSV, the same numbers its hidden table holds. The
+  /// package starts no download, so the button is drawn only with an
+  /// [onExport].
+  final bool exportable;
+
+  /// Takes the CSV the export button writes.
+  final ValueChanged<String>? onExport;
+
   @override
   Widget build(BuildContext context) {
     return NebaCartesianChart<NebaLineTrace>(
@@ -185,6 +196,8 @@ class NebaLineChart extends StatelessWidget {
       elevation: elevation,
       padded: padded,
       transition: transition,
+      exportable: exportable,
+      onExport: onExport,
       trace: (NebaChartLayout layout) => chartTraceLines(
         layout,
         curve: curve,

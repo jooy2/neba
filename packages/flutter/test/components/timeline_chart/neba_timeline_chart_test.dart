@@ -119,6 +119,26 @@ void main() {
     return tester.getTopLeft(find.byType(NebaChartBox)) + local;
   }
 
+  group('export', () {
+    testWidgets('hands over a row per span, its ends as the instants they are', (
+      WidgetTester tester,
+    ) async {
+      final List<String> sent = <String>[];
+
+      await pump(tester, NebaTimelineChart(series: _plan, exportable: true, onExport: sent.add));
+      await tester.tap(find.byType(NebaChartExport));
+
+      String instant(DateTime date) => date.toUtc().toIso8601String();
+
+      expect(sent.single.substring(1).split('\r\n'), <String>[
+        ',Label,Start,End',
+        'Design,Wireframes,${instant(DateTime(2026, 3, 2))},${instant(DateTime(2026, 3, 16))}',
+        'Design,Visual,${instant(DateTime(2026, 3, 16))},${instant(DateTime(2026, 4, 6))}',
+        'Build,API,${instant(DateTime(2026, 4, 6))},${instant(DateTime(2026, 5, 18))}',
+      ]);
+    });
+  });
+
   group('rendering', () {
     testWidgets('exposes the plot as an image described by its spans and when they run', (
       WidgetTester tester,

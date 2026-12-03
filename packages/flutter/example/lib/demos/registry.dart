@@ -360,6 +360,7 @@ import 'package:neba_example/demos/inline_citation/preview.dart';
 import 'package:neba_example/demos/line_chart/axes.dart';
 import 'package:neba_example/demos/line_chart/curve.dart';
 import 'package:neba_example/demos/line_chart/data.dart';
+import 'package:neba_example/demos/line_chart/export.dart';
 import 'package:neba_example/demos/line_chart/gaps.dart';
 import 'package:neba_example/demos/line_chart/hero.dart';
 import 'package:neba_example/demos/line_chart/labels.dart';
@@ -987,6 +988,7 @@ const Map<String, Widget Function()> demos = <String, Widget Function()>{
   'line-chart/axes': LineChartAxes.new,
   'line-chart/curve': LineChartCurve.new,
   'line-chart/data': LineChartData.new,
+  'line-chart/export': LineChartExport.new,
   'line-chart/gaps': LineChartGaps.new,
   'line-chart/hero': LineChartHero.new,
   'line-chart/labels': LineChartLabels.new,

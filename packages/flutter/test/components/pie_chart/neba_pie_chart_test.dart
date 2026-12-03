@@ -72,6 +72,35 @@ void main() {
     return tester.pumpWidget(host(Center(child: SizedBox(width: 320, child: chart))));
   }
 
+  group('export', () {
+    testWidgets('hands over a row per slice under the chart\'s name', (WidgetTester tester) async {
+      final List<String> sent = <String>[];
+
+      await pump(
+        tester,
+        NebaPieChart(
+          label: 'Seats by plan',
+          categories: _plans,
+          data: const <num>[48, 120, 32.5],
+          exportable: true,
+          onExport: sent.add,
+        ),
+      );
+      await tester.tap(find.byType(NebaChartExport));
+
+      expect(sent.single, '\uFEFF,Seats by plan\r\nFree,48\r\nPro,120\r\nTeam,32.5');
+    });
+
+    testWidgets('draws no button without somewhere to send the CSV', (WidgetTester tester) async {
+      await pump(
+        tester,
+        const NebaPieChart(categories: _plans, data: <num>[1, 2, 3], exportable: true),
+      );
+
+      expect(find.byType(NebaChartExport), findsNothing);
+    });
+  });
+
   group('rendering', () {
     testWidgets('draws one slice per value', (WidgetTester tester) async {
       await pump(

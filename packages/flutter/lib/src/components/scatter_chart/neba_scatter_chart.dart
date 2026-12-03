@@ -103,6 +103,8 @@ class NebaScatterChart extends StatelessWidget {
     this.elevation = 0,
     this.padded = false,
     this.transition,
+    this.exportable = false,
+    this.onExport,
     super.key,
   }) : assert(legend == null || legend is bool || legend is NebaChartLegend),
        assert(tooltip == null || tooltip is bool || tooltip is NebaChartTooltip);
@@ -191,6 +193,15 @@ class NebaScatterChart extends StatelessWidget {
   /// How the chart arrives when it is first built.
   final NebaTransition? transition;
 
+  /// Draws a button in the plot's top corner that hands [onExport] the
+  /// chart's numbers as CSV, the same numbers its hidden table holds. The
+  /// package starts no download, so the button is drawn only with an
+  /// [onExport].
+  final bool exportable;
+
+  /// Takes the CSV the export button writes.
+  final ValueChanged<String>? onExport;
+
   @override
   Widget build(BuildContext context) {
     final NebaSize size = this.size ?? NebaTheme.defaultsOf(context).size ?? NebaSize.md;
@@ -248,6 +259,15 @@ class NebaScatterChart extends StatelessWidget {
       elevation: elevation,
       padded: padded,
       transition: transition,
+      exportable: exportable,
+      onExport: onExport,
+      exportRows: () => _scatterRows(
+        series,
+        categories,
+        xAxis?.label,
+        yAxis?.label,
+        nebaMessages(context, 'chart', locale: locale)['size']!,
+      ),
       trace: (NebaChartLayout layout) =>
           _traceMarks(layout, categories: categories, dot: dot, reserve: reserve, shapeOf: shapeOf),
       traceKey: (categories, dot, reserve, varied, plain),
@@ -505,6 +525,36 @@ class _SwatchPainter extends CustomPainter {
   bool shouldRepaint(_SwatchPainter oldDelegate) {
     return oldDelegate.shape != shape || oldDelegate.color != color;
   }
+}
+
+/// The scatter as the rows its export writes: the table's, with `x`, `y`
+/// and `z` as the numbers they are rather than as they are written.
+List<List<Object?>> _scatterRows(
+  List<NebaChartSeries> series,
+  List<Object>? categories,
+  String? xLabel,
+  String? yLabel,
+  String sizeWord,
+) {
+  final List<List<NebaChartValue>> values = chartValuesOf(series);
+  final bool sized = values.any(
+    (List<NebaChartValue> one) => one.any((NebaChartValue value) => value.z != null),
+  );
+
+  return <List<Object?>>[
+    <Object?>['', xLabel ?? 'x', yLabel ?? 'y', if (sized) sizeWord],
+    for (int index = 0; index < values.length; index++)
+      for (int at = 0; at < values[index].length; at++)
+        <Object?>[
+          series[index].name ?? '${index + 1}',
+          chartExported(
+            values[index][at].x ??
+                (categories != null && at < categories.length ? categories[at] : at),
+          ),
+          chartExported(values[index][at].value),
+          if (sized) chartExported(values[index][at].z),
+        ],
+  ];
 }
 
 /// The scatter as a table: a row per point, with its series, its `x`, its `y`
