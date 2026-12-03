@@ -793,9 +793,9 @@ void main() {
 
       await reopen(tester);
 
-      expect(tester.getSemantics(find.text('Sidebar')), containsSemantics(isChecked: false));
-      expect(tester.getSemantics(find.text('Terminal')), containsSemantics(isChecked: true));
-      expect(tester.getSemantics(find.text('Compact')), containsSemantics(isChecked: true));
+      expect(tester.getSemantics(find.text('Sidebar')), isSemantics(isChecked: false));
+      expect(tester.getSemantics(find.text('Terminal')), isSemantics(isChecked: true));
+      expect(tester.getSemantics(find.text('Compact')), isSemantics(isChecked: true));
       semantics.dispose();
     });
 
@@ -812,7 +812,7 @@ void main() {
       await settle(tester);
       await tester.tap(find.text('Outline'));
       await settle(tester);
-      expect(tester.getSemantics(find.text('Outline')), containsSemantics(isChecked: true));
+      expect(tester.getSemantics(find.text('Outline')), isSemantics(isChecked: true));
 
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await settle(tester);
@@ -822,7 +822,7 @@ void main() {
       await tester.pump(nebaSubmenuDelay);
       await settle(tester);
 
-      expect(tester.getSemantics(find.text('Outline')), containsSemantics(isChecked: true));
+      expect(tester.getSemantics(find.text('Outline')), isSemantics(isChecked: true));
       semantics.dispose();
     });
   });
