@@ -160,17 +160,13 @@ void main() {
     testWidgets('pins itself in the overlay, centred, when fixed', (WidgetTester tester) async {
       await tester.pumpWidget(
         host(
-          Overlay(
-            initialEntries: <OverlayEntry>[
-              OverlayEntry(
-                builder: (BuildContext context) => const Column(
-                  children: <Widget>[
-                    NebaPill(position: NebaPosition.fixed, title: Text('Building')),
-                    Text('Below'),
-                  ],
-                ),
-              ),
-            ],
+          Overlay.wrap(
+            child: const Column(
+              children: <Widget>[
+                NebaPill(position: NebaPosition.fixed, title: Text('Building')),
+                Text('Below'),
+              ],
+            ),
           ),
         ),
       );

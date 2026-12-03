@@ -83,7 +83,9 @@ void main() {
   }
 
   Future<ui.Image> decoded(WidgetTester tester, {int width = 40, int height = 20}) async {
-    return (await tester.runAsync(() => createTestImage(width: width, height: height)))!;
+    return (await tester.runAsync(
+      () => createTestImage(width: width, height: height, cache: false),
+    ))!;
   }
 
   Future<void> arrive(

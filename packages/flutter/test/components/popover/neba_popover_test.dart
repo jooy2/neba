@@ -814,19 +814,11 @@ void main() {
     testWidgets('flips to the other side when there is no room', (WidgetTester tester) async {
       await tester.pumpWidget(
         host(
-          Overlay(
-            initialEntries: <OverlayEntry>[
-              OverlayEntry(
-                builder: (BuildContext context) => Align(
-                  alignment: Alignment.bottomCenter,
-                  child: NebaPopover(
-                    defaultOpen: true,
-                    trigger: share(),
-                    title: const Text('Share'),
-                  ),
-                ),
-              ),
-            ],
+          Overlay.wrap(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: NebaPopover(defaultOpen: true, trigger: share(), title: const Text('Share')),
+            ),
           ),
         ),
       );
@@ -840,25 +832,21 @@ void main() {
 
       await tester.pumpWidget(
         host(
-          Overlay(
-            initialEntries: <OverlayEntry>[
-              OverlayEntry(
-                builder: (BuildContext context) => ListView(
-                  controller: scroll,
-                  children: <Widget>[
-                    const SizedBox(height: 100),
-                    Center(
-                      child: NebaPopover(
-                        defaultOpen: true,
-                        trigger: share(),
-                        title: const Text('Share'),
-                      ),
-                    ),
-                    const SizedBox(height: 1000),
-                  ],
+          Overlay.wrap(
+            child: ListView(
+              controller: scroll,
+              children: <Widget>[
+                const SizedBox(height: 100),
+                Center(
+                  child: NebaPopover(
+                    defaultOpen: true,
+                    trigger: share(),
+                    title: const Text('Share'),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 1000),
+              ],
+            ),
           ),
         ),
       );

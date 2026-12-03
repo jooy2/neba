@@ -389,6 +389,7 @@ void main() {
         final int y = (40 + height + 6).round();
 
         alpha = bytes.getUint8((y * image.width + x) * 4 + 3) / 255;
+        image.dispose();
       });
 
       return alpha;

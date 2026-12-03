@@ -16,16 +16,12 @@ void main() {
   /// 800 × 600 overlay.
   Widget scene(Widget portal) {
     return host(
-      Overlay(
-        initialEntries: <OverlayEntry>[
-          OverlayEntry(
-            builder: (BuildContext context) => Center(
-              child: ClipRect(
-                child: SizedBox(key: box, width: 100, height: 100, child: portal),
-              ),
-            ),
+      Overlay.wrap(
+        child: Center(
+          child: ClipRect(
+            child: SizedBox(key: box, width: 100, height: 100, child: portal),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -51,21 +47,17 @@ void main() {
     testWidgets('takes no room where it was written', (WidgetTester tester) async {
       await tester.pumpWidget(
         host(
-          Overlay(
-            initialEntries: <OverlayEntry>[
-              OverlayEntry(
-                builder: (BuildContext context) => const Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      SizedBox(key: Key('a'), width: 10, height: 10),
-                      NebaPortal(child: pinned),
-                      SizedBox(key: Key('b'), width: 10, height: 10),
-                    ],
-                  ),
-                ),
+          Overlay.wrap(
+            child: const Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  SizedBox(key: Key('a'), width: 10, height: 10),
+                  NebaPortal(child: pinned),
+                  SizedBox(key: Key('b'), width: 10, height: 10),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       );
@@ -87,26 +79,15 @@ void main() {
     ) async {
       await tester.pumpWidget(
         host(
-          Overlay(
-            initialEntries: <OverlayEntry>[
-              OverlayEntry(
-                builder: (BuildContext context) => Center(
-                  child: SizedBox(
-                    key: box,
-                    width: 200,
-                    height: 200,
-                    child: Overlay(
-                      initialEntries: <OverlayEntry>[
-                        OverlayEntry(
-                          builder: (BuildContext context) =>
-                              const NebaPortal(rootOverlay: false, child: pinned),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+          Overlay.wrap(
+            child: Center(
+              child: SizedBox(
+                key: box,
+                width: 200,
+                height: 200,
+                child: Overlay.wrap(child: const NebaPortal(rootOverlay: false, child: pinned)),
               ),
-            ],
+            ),
           ),
         ),
       );
@@ -119,24 +100,14 @@ void main() {
     ) async {
       await tester.pumpWidget(
         host(
-          Overlay(
-            initialEntries: <OverlayEntry>[
-              OverlayEntry(
-                builder: (BuildContext context) => Center(
-                  child: SizedBox(
-                    width: 200,
-                    height: 200,
-                    child: Overlay(
-                      initialEntries: <OverlayEntry>[
-                        OverlayEntry(
-                          builder: (BuildContext context) => const NebaPortal(child: pinned),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+          Overlay.wrap(
+            child: Center(
+              child: SizedBox(
+                width: 200,
+                height: 200,
+                child: Overlay.wrap(child: const NebaPortal(child: pinned)),
               ),
-            ],
+            ),
           ),
         ),
       );

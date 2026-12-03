@@ -44,7 +44,9 @@ void main() {
   Size sizeOf(WidgetTester tester) => tester.getSize(find.byType(NebaSheet));
 
   Future<void> arrive(WidgetTester tester, _Picture picture) async {
-    final ui.Image image = (await tester.runAsync(() => createTestImage(width: 4, height: 4)))!;
+    final ui.Image image = (await tester.runAsync(
+      () => createTestImage(width: 4, height: 4, cache: false),
+    ))!;
     picture.arrival.complete(ImageInfo(image: image));
     await tester.pump();
     await tester.pump();

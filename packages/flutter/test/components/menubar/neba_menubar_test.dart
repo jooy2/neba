@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:neba/neba.dart';
 import 'package:neba/src/internal/menu.dart';
 
@@ -495,11 +496,15 @@ void main() {
     });
   });
 
-  testWidgets('fails with a message when a menu is used outside a bar', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(host(const NebaMenubarMenu(label: Text('Lost'))));
+  // A build that throws leaves the elements it was mounting behind, undisposed,
+  // which is the framework's doing rather than the menu's.
+  testWidgets(
+    'fails with a message when a menu is used outside a bar',
+    experimentalLeakTesting: LeakTesting.settings.withIgnoredAll(),
+    (WidgetTester tester) async {
+      await tester.pumpWidget(host(const NebaMenubarMenu(label: Text('Lost'))));
 
-    expect(tester.takeException(), isA<FlutterError>());
-  });
+      expect(tester.takeException(), isA<FlutterError>());
+    },
+  );
 }

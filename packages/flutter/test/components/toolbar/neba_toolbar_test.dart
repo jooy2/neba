@@ -194,24 +194,19 @@ void main() {
       Future<void> place(NebaSide side) {
         return tester.pumpWidget(
           host(
-            Overlay(
-              // A new overlay for each side: an entry keeps the builder it
-              // was first given.
+            Overlay.wrap(
+              // A new overlay for each side, so each placement starts fresh.
               key: ValueKey<NebaSide>(side),
-              initialEntries: <OverlayEntry>[
-                OverlayEntry(
-                  builder: (BuildContext context) => Column(
-                    children: <Widget>[
-                      NebaToolbar(
-                        position: NebaPosition.fixed,
-                        side: side,
-                        start: const <Widget>[Text('Start')],
-                      ),
-                      const Text('Below'),
-                    ],
+              child: Column(
+                children: <Widget>[
+                  NebaToolbar(
+                    position: NebaPosition.fixed,
+                    side: side,
+                    start: const <Widget>[Text('Start')],
                   ),
-                ),
-              ],
+                  const Text('Below'),
+                ],
+              ),
             ),
           ),
         );

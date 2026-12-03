@@ -26,7 +26,7 @@ The package is a port of the React package in `../react`, not a second design. W
 - **The `Neba` prefix on every public name**: `NebaButton`, `NebaSize`, `NebaTokens`. React's components are unprefixed, but `Button`, `Card`, `Checkbox` and half the rest are already Material's names, and a consumer's app imports both.
 - **The Dart conventions of the house**: explicit types rather than `var`, `final` and `const` wherever they apply, braces around every control body, named parameters from three arguments up, no `print`. `analysis_options.yaml` enforces most of it, including `public_member_api_docs`: every exported symbol is documentation for somebody.
 - **`dart format` at a page width of 100**, and `flutter analyze` with no issue at all, info included.
-- **Dev dependencies are pinned to an exact version** (`flutter_lints: 6.0.0`), as the house rules ask. The package's own constraint on the SDK stays a range, because a library's constraints are its consumers' constraints.
+- **Dev dependencies are pinned to an exact version** (`flutter_lints: 6.0.0`, `leak_tracker_flutter_testing: 3.0.10`, the version Flutter 3.41's `flutter_test` pins and every later release accepts), as the house rules ask. The package's own constraint on the SDK stays a range, because a library's constraints are its consumers' constraints.
 - **Nothing that holds a ticker is made in `dispose`.** A `late final` controller, ticker or emphasis first read in `dispose` is made there, and its ticker asks a tree that is going away for its ticker mode, which Flutter 3.41 asserts on. Make it in `initState`, or keep it nullable and dispose it with `?.`.
 
 ## One design language, in widget terms
@@ -128,6 +128,7 @@ One component is one commit, `[dart] feat: port NebaX to Flutter, with its tests
 
 `flutter test` runs everything, headless, with no device. Besides the component tests:
 
+- **Leak tracking is on for the whole suite.** `test/flutter_test_config.dart` turns on `LeakTesting`, so a test file fails when anything it built leaves a controller, a notifier, a painter, an element or a picture undisposed. A test that throws on purpose opts out with `experimentalLeakTesting: LeakTesting.settings.withIgnoredAll()` and says why; a test image is made with `createTestImage(..., cache: false)`, since the cached original is never disposed; the image cache is cleared after every test; and `ImageStreamCompleterHandle` is ignored, because the cache gives a handle back a frame after it lets a picture go and no frame follows a test's last one.
 - `test/package/framework_surface_test.dart` — no Material, no Cupertino, no mirrors, no dependency.
 - `test/package/generated_test.dart` — the barrel and the demo registry are up to date.
 - `test/package/pub_limits_test.dart` — `CHANGELOG.md`, `README.md` and `LICENSE` stay under the 256 KiB pub.dev accepts. The React changelog is already past it, so when this one approaches it, older sections move to a `CHANGELOG.archive.md` that `.pubignore` leaves out.
