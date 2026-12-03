@@ -6,9 +6,9 @@ import 'package:neba_example/demos/registry.dart';
 /// The sample app: Neba UI for Flutter the way a consumer uses it, on a phone
 /// or a tablet.
 ///
-/// For now it lists the gallery's demos under a theme switch. The screens of a
-/// real app join them as the widgets they need are ported; `TODO.md` at the
-/// repository root keeps the order.
+/// It lists the gallery's demos under a theme switch, the screens of a real
+/// app among them: `concepts/landing`, `concepts/dashboard` and
+/// `concepts/signup`, which the integration flows walk through.
 void main() {
   runApp(const ShowcaseApp());
 }
