@@ -9,7 +9,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { DatePicker, DateRangePicker, TreeSelect } from 'neba';
+import { page } from 'vitest/browser';
+import { DatePicker, DateRangePicker, DateTimePicker, TreeSelect } from 'neba';
 import standaloneCss from '../../src/standalone.css?inline';
 
 let sheet: HTMLStyleElement;
@@ -30,6 +31,10 @@ function shellOf(trigger: Element) {
 }
 
 describe('picker shell', () => {
+  afterAll(async () => {
+    await page.viewport(414, 896);
+  });
+
   it('opens its popup at the edge of the field', async () => {
     const screen = await render(
       <div style={{ padding: 40 }}>
@@ -95,19 +100,82 @@ describe('picker shell', () => {
       label: `Preset ${index + 1}`,
       value: { start: new Date(2026, 6, 1), end: new Date(2026, 6, 1 + index) }
     }));
-    const heights: number[] = [];
+    // Beside the calendar, which it is only on a window wider than a phone.
+    await page.viewport(1024, 800);
 
-    for (const size of ['xs', 'xl'] as const) {
+    const screen = await render(
+      <DateRangePicker label="Stay" size="xs" presets={presets} defaultOpen />
+    );
+    const first = screen.getByRole('button', { name: 'Preset 1' });
+    const height = () => first.element().parentElement!.getBoundingClientRect().height;
+
+    await expect.element(first).toBeInTheDocument();
+
+    const xs = height();
+
+    await screen.rerender(<DateRangePicker label="Stay" size="xl" presets={presets} defaultOpen />);
+    await expect.poll(height).toBeGreaterThan(xs);
+  });
+
+  describe('on a phone', () => {
+    const PHONE = 390;
+
+    // Side by side, a calendar and a clock were about 490 pixels at md, two
+    // months 530 and two months with presets 630, against a 390-pixel phone.
+    it('puts the clock under the calendar, inside the window', async () => {
+      await page.viewport(PHONE, 800);
       const screen = await render(
-        <DateRangePicker label="Stay" size={size} presets={presets} defaultOpen />
+        <DateTimePicker locale="en-US" label="Runs at" defaultMonth={new Date(2026, 6, 1)} />
       );
-      const column = (await screen.getByRole('button', { name: 'Preset 1' }).element())
-        .parentElement as HTMLElement;
 
-      heights.push(column.getBoundingClientRect().height);
-      screen.unmount();
-    }
+      await screen.getByRole('button', { name: 'Runs at', exact: false }).click();
 
-    expect(heights[0]).toBeLessThan(heights[1]);
+      const grid = screen.getByRole('grid');
+      const hours = screen.getByRole('listbox', { name: 'Hour' });
+
+      await expect.element(hours).toBeInTheDocument();
+
+      const popup = grid.element().closest<HTMLElement>('[role="dialog"]')!.getBoundingClientRect();
+
+      expect(hours.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        grid.element().getBoundingClientRect().bottom
+      );
+      expect(popup.left).toBeGreaterThanOrEqual(0);
+      expect(popup.right).toBeLessThanOrEqual(PHONE);
+    });
+
+    it('shows one month with the presets above it, inside the window', async () => {
+      await page.viewport(PHONE, 800);
+      const screen = await render(
+        <DateRangePicker
+          locale="en-US"
+          label="Stay"
+          defaultMonth={new Date(2026, 6, 1)}
+          presets={['Last 7 days', 'Last 30 days', 'This month', 'This quarter'].map((label) => ({
+            label,
+            value: { start: new Date(2026, 6, 1), end: new Date(2026, 6, 7) }
+          }))}
+        />
+      );
+
+      await screen.getByRole('button', { name: 'Stay', exact: false }).click();
+
+      const grid = screen.getByRole('grid');
+
+      await expect.element(grid).toBeInTheDocument();
+
+      const popup = grid.element().closest<HTMLElement>('[role="dialog"]')!.getBoundingClientRect();
+      const presets = screen
+        .getByRole('button', { name: /^(Last|This) / })
+        .elements()
+        .map((one) => one.getBoundingClientRect());
+
+      expect(screen.getByRole('grid').elements()).toHaveLength(1);
+      expect(Math.max(...presets.map((one) => one.bottom))).toBeLessThanOrEqual(
+        grid.element().getBoundingClientRect().top
+      );
+      expect(popup.left).toBeGreaterThanOrEqual(0);
+      expect(popup.right).toBeLessThanOrEqual(PHONE);
+    });
   });
 });

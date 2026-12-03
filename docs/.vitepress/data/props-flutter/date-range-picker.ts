@@ -55,8 +55,8 @@ export default {
     from('DateRangePicker', 'presets', {
       type: 'List<NebaDateRangePreset>?',
       description: {
-        ko: '달력 옆에 놓이는 단축 범위들. NebaDateRangePreset(label:, value:)는 고정된 범위이고, NebaDateRangePreset.computed(label:, value: () => …)는 눌린 시점에 범위를 계산합니다',
-        en: 'Shortcuts listed beside the calendars. NebaDateRangePreset(label:, value:) is a fixed range, and NebaDateRangePreset.computed(label:, value: () => …) works its range out when it is pressed'
+        ko: '달력 옆에 놓이는 단축 범위들. sm breakpoint보다 좁은 창에서는 달력 위에 한 줄로 놓입니다. NebaDateRangePreset(label:, value:)는 고정된 범위이고, NebaDateRangePreset.computed(label:, value: () => …)는 눌린 시점에 범위를 계산합니다',
+        en: 'Shortcuts listed beside the calendars, or a row above the calendar on a window narrower than the sm breakpoint. NebaDateRangePreset(label:, value:) is a fixed range, and NebaDateRangePreset.computed(label:, value: () => …) works its range out when it is pressed'
       }
     }),
     from('DateRangePicker', 'open', { type: 'bool?' }),

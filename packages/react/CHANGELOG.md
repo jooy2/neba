@@ -139,6 +139,7 @@
 - **A `TimelineChart`'s `tooltip.render` is handed the row the span is on.** Its `index` and `category` were the span's place on its row read as a row, so the first span of every row was handed the first row's name.
 
 - **A value wider than a chart's tooltip wraps inside it.** The value could not shrink, so a long label or a span's two dates in large text ran past the panel's edge and out over the plot.
+- **A DateTimePicker's and a DateRangePicker's popup fits a phone.** Below the `sm` breakpoint a DateTimePicker puts its clock under the calendar, ruled off by a horizontal hairline, and a DateRangePicker shows one month whatever `monthCount` says, with its presets wrapping in a row above it. Side by side they were 493 and 469 pixels wide at `md`, and with presets 633, so on a 390-pixel phone the popup ran off the window.
 
 ## 1.20.0 (2026-11-10)
 

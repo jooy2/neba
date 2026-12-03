@@ -51,7 +51,7 @@ NebaDateTimePicker(
 
 :::
 
-달력 관련 prop은 [DatePicker](./date-picker), 시계 관련 prop은 [TimePicker](./time-picker)와 동일하게 동작합니다. 달력과 시계는 같은 높이로 나란히 놓입니다.
+달력 관련 prop은 [DatePicker](./date-picker), 시계 관련 prop은 [TimePicker](./time-picker)와 동일하게 동작합니다. 달력과 시계는 같은 높이로 나란히 놓입니다. 나란히 놓으면 휴대폰 화면보다 넓어지므로, `sm` breakpoint보다 좁은 창에서는 시계가 달력 아래로 내려갑니다.
 
 `closeOnSelect`의 기본값은 `false`이고 푸터에 완료 버튼이 있습니다. 날짜와 시각 두 가지를 물어야 하므로 첫 선택에서 닫히지 않습니다.
 

@@ -80,6 +80,8 @@ Defaults to `2`. The two panels are one calendar in halves: the left has no forw
 
 With two panels, the leading and trailing days of neighbouring months are not drawn, so the same date never appears in both panels at once.
 
+On a window narrower than the `sm` breakpoint the popup shows one month whatever `monthCount` says, since two side by side are wider than a phone.
+
 <Demo src="date-range-picker/one-month" minHeight="440">
 
 ::: fw react
@@ -98,7 +100,7 @@ With two panels, the leading and trailing days of neighbouring months are not dr
 
 ### presets
 
-Puts common spans beside the popup as buttons.
+Puts common spans beside the calendars as buttons. On a window narrower than the `sm` breakpoint they wrap in a row above the calendar instead.
 
 ::: fw react
 

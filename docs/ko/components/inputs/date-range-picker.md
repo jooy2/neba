@@ -80,6 +80,8 @@ const NebaDateRange({DateTime? start, DateTime? end});
 
 패널이 둘일 때는 인접한 달의 앞뒤 날짜를 그리지 않습니다. 같은 날짜가 두 패널에 중복으로 나타나지 않게 하기 위한 것입니다.
 
+두 달을 나란히 놓으면 휴대폰 화면보다 넓어지므로, `sm` breakpoint보다 좁은 창에서는 `monthCount`와 상관없이 한 달만 보입니다.
+
 <Demo src="date-range-picker/one-month" minHeight="440">
 
 ::: fw react
@@ -98,7 +100,7 @@ const NebaDateRange({DateTime? start, DateTime? end});
 
 ### presets
 
-자주 쓰는 기간을 팝업 옆에 버튼으로 놓습니다.
+자주 쓰는 기간을 달력 옆에 버튼으로 놓습니다. `sm` breakpoint보다 좁은 창에서는 달력 위에 한 줄로 놓이고, 넘치면 다음 줄로 넘어갑니다.
 
 ::: fw react
 

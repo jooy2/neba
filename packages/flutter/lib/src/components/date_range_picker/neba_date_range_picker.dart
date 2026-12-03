@@ -176,7 +176,8 @@ class NebaDateRangePicker extends StatefulWidget {
 
   /// How many months are on screen at once, `1` or `2`. With two, the days
   /// of the months next door are left out, so one date is never in both
-  /// panels.
+  /// panels. A window narrower than [NebaBreakpoint.sm] shows one whatever
+  /// this says, since two side by side are wider than a phone.
   final int monthCount;
 
   /// Shown, muted, in the first half of the trigger while the start is not
@@ -186,7 +187,8 @@ class NebaDateRangePicker extends StatefulWidget {
   /// The same, for the end.
   final Widget? endPlaceholder;
 
-  /// Shortcuts listed beside the calendars.
+  /// Shortcuts listed beside the calendars, or above the one calendar on a
+  /// window narrower than [NebaBreakpoint.sm].
   final List<NebaDateRangePreset>? presets;
 
   /// Shows a × in the trigger and a Clear button in the footer that empty
@@ -408,7 +410,11 @@ class _NebaDateRangePickerState extends State<NebaDateRangePicker> {
     final DateTime? start = value.start;
     final DateTime? end = value.end;
     final DateTime? anchor = _anchor;
-    final bool twoUp = widget.monthCount == 2;
+    // Two months side by side are wider than a phone, and so is one with the
+    // presets beside it, so on a narrow window there is one month and the
+    // presets are a row above it.
+    final bool stacked = nebaPopupStacked(context);
+    final bool twoUp = widget.monthCount == 2 && !stacked;
     final List<NebaDateRangePreset> presets = widget.presets ?? const <NebaDateRangePreset>[];
     final double text = NebaScale.controlText[size]!;
     final List<String> samples = nebaDisplaySamples(format);
@@ -470,37 +476,47 @@ class _NebaDateRangePickerState extends State<NebaDateRangePicker> {
       );
     }
 
+    Widget presetList({required bool stacked}) {
+      return _Presets(
+        size: size,
+        color: family,
+        roles: roles,
+        presets: presets,
+        onPressed: _applyPreset,
+        stacked: stacked,
+      );
+    }
+
+    final Widget calendars = _RangeCalendars(
+      anchor: anchor,
+      start: start,
+      end: end,
+      month: _month,
+      onMonthChange: (DateTime next) => setState(() => _month = next),
+      twoUp: twoUp,
+      gap: NebaScale.gap[size]!,
+      panel: panel,
+    );
+
     final Widget popup = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
       children: <Widget>[
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        if (stacked)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             spacing: NebaScale.gap[size]!,
-            children: <Widget>[
-              if (presets.isNotEmpty)
-                _Presets(
-                  size: size,
-                  color: family,
-                  roles: roles,
-                  presets: presets,
-                  onPressed: _applyPreset,
-                ),
-              _RangeCalendars(
-                anchor: anchor,
-                start: start,
-                end: end,
-                month: _month,
-                onMonthChange: (DateTime next) => setState(() => _month = next),
-                twoUp: twoUp,
-                gap: NebaScale.gap[size]!,
-                panel: panel,
-              ),
-            ],
+            children: <Widget>[if (presets.isNotEmpty) presetList(stacked: true), calendars],
+          )
+        else
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: NebaScale.gap[size]!,
+              children: <Widget>[if (presets.isNotEmpty) presetList(stacked: false), calendars],
+            ),
           ),
-        ),
         if (widget.clearable || hint != null)
           NebaPickerFooter(
             size: size,
@@ -741,6 +757,7 @@ class _Presets extends StatelessWidget {
     required this.roles,
     required this.presets,
     required this.onPressed,
+    required this.stacked,
   });
 
   final NebaSize size;
@@ -749,8 +766,37 @@ class _Presets extends StatelessWidget {
   final List<NebaDateRangePreset> presets;
   final ValueChanged<NebaDateRangePreset> onPressed;
 
+  /// A row above the month that wraps at its width, rather than a column
+  /// beside it.
+  final bool stacked;
+
   @override
   Widget build(BuildContext context) {
+    final List<Widget> buttons = <Widget>[
+      for (final NebaDateRangePreset preset in presets)
+        NebaButton(
+          onPressed: () => onPressed(preset),
+          variant: NebaVariant.text,
+          size: size,
+          color: color,
+          density: NebaDensity.compact,
+          child: preset.label,
+        ),
+    ];
+
+    if (stacked) {
+      return Container(
+        // As wide as the month, so the presets wrap at its width rather than
+        // widening the popup to lay themselves out on one line.
+        width: nebaCalendarCell(size) * 7,
+        padding: const EdgeInsets.only(bottom: 6),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: roles.line)),
+        ),
+        child: Wrap(children: buttons),
+      );
+    }
+
     return Align(
       alignment: AlignmentDirectional.topStart,
       child: ConstrainedBox(
@@ -764,20 +810,7 @@ class _Presets extends StatelessWidget {
               border: BorderDirectional(end: BorderSide(color: roles.line)),
             ),
             child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  for (final NebaDateRangePreset preset in presets)
-                    NebaButton(
-                      onPressed: () => onPressed(preset),
-                      variant: NebaVariant.text,
-                      size: size,
-                      color: color,
-                      density: NebaDensity.compact,
-                      child: preset.label,
-                    ),
-                ],
-              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: buttons),
             ),
           ),
         ),

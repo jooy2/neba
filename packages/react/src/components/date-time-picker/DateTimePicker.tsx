@@ -15,6 +15,7 @@ import {
   PickerDivider,
   PickerFooter,
   PickerShell,
+  stackedPopupBelow,
   type PickerShellProps
 } from '../../internal/picker.js';
 import {
@@ -38,7 +39,7 @@ import {
 import { cx, gapClasses } from '../../internal/styles.js';
 import type { NebaWeekday } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
-import { useIntlLocale } from '../../internal/media.js';
+import { useIntlLocale, useMediaQuery, widthBelow } from '../../internal/media.js';
 
 export interface DateTimePickerProps extends PickerShellProps {
   /** The chosen moment. Use with `onValueChange` for a controlled picker. */
@@ -142,6 +143,9 @@ export const DateTimePicker = React.forwardRef<HTMLButtonElement, DateTimePicker
 
     const labels = usePickerLabels(labelOverrides, locale);
     const intlLocale = useIntlLocale(locale);
+    // Side by side the calendar and the clock are wider than a phone, so on a
+    // narrow window the clock goes under the calendar.
+    const stacked = useMediaQuery(widthBelow(stackedPopupBelow));
     const firstDay = weekStartsOn ?? localeWeekStart(intlLocale);
     const hour12 = hour12Prop ?? isHour12(intlLocale);
     // On the dial the columns are drawn on, so `hour12={false}` does not leave
@@ -278,7 +282,13 @@ export const DateTimePicker = React.forwardRef<HTMLButtonElement, DateTimePicker
         }
       >
         <div className="flex flex-col gap-1.5">
-          <div className={cx('flex items-stretch', gapClasses[size])}>
+          <div
+            className={cx(
+              'flex',
+              stacked ? 'flex-col items-center' : 'items-stretch',
+              gapClasses[size]
+            )}
+          >
             <Calendar
               size={size}
               color={color}
@@ -295,7 +305,7 @@ export const DateTimePicker = React.forwardRef<HTMLButtonElement, DateTimePicker
               autoFocus
             />
 
-            <PickerDivider />
+            <PickerDivider horizontal={stacked} />
 
             <TimeGrid
               size={size}

@@ -21,8 +21,8 @@ void main() {
   final DateTime july = DateTime(2026, 7);
   final NebaDateRange stay = NebaDateRange(start: DateTime(2026, 7, 3), end: DateTime(2026, 7, 9));
 
-  Future<void> pump(WidgetTester tester, Widget picker) {
-    tester.view.physicalSize = const Size(1000, 900);
+  Future<void> pump(WidgetTester tester, Widget picker, {double width = 1000}) {
+    tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -34,7 +34,7 @@ void main() {
             child: Padding(padding: const EdgeInsets.all(40), child: picker),
           ),
         ),
-        width: 1000,
+        width: width,
         height: 900,
       ),
     );
@@ -178,6 +178,18 @@ void main() {
 
       expect(find.byType(NebaCalendarGrid), findsOneWidget);
       expect(find.bySemanticsLabel('Next month'), findsOneWidget);
+    });
+
+    // Two months side by side are 469 pixels at md, past a phone's window.
+    testWidgets('opens one month on a window narrower than sm, inside the window', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, NebaDateRangePicker(defaultMonth: july), width: 390);
+      await open(tester);
+
+      expect(find.byType(NebaCalendarGrid), findsOneWidget);
+      expect(find.bySemanticsLabel('Next month'), findsOneWidget);
+      expect(tester.getRect(find.byType(NebaCalendarSheet)).right, lessThanOrEqualTo(390));
     });
 
     testWidgets('holds each end at one width whatever it holds', (WidgetTester tester) async {
@@ -485,6 +497,35 @@ void main() {
       expect(presets.top, calendar.top);
       expect(presets.height, 256);
       expect(presets.right, lessThanOrEqualTo(calendar.left));
+    });
+
+    testWidgets('puts the presets above the calendar on a window narrower than sm', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        NebaDateRangePicker(
+          defaultMonth: july,
+          presets: <NebaDateRangePreset>[
+            for (final String label in <String>['Today', 'Last 7 days', 'This month', 'Stay'])
+              NebaDateRangePreset(label: Text(label), value: stay),
+          ],
+        ),
+        width: 390,
+      );
+      await open(tester);
+
+      final Rect calendar = tester.getRect(find.byType(NebaCalendarGrid));
+      final Rect presets = tester.getRect(find.byType(Wrap));
+
+      expect(presets.bottom, lessThanOrEqualTo(calendar.top));
+      expect(presets.width, lessThanOrEqualTo(calendar.width));
+      // They wrap onto more than one line rather than widening the popup.
+      expect(
+        tester.getTopLeft(find.text('Stay')).dy,
+        greaterThan(tester.getTopLeft(find.text('Today')).dy),
+      );
+      expect(tester.getRect(find.byType(NebaCalendarSheet)).right, lessThanOrEqualTo(390));
     });
 
     // It was 256 pixels at every size, the React column's fallback.

@@ -17,8 +17,8 @@ void main() {
   final NebaTokens tokens = NebaTokens.light();
   final DateTime julyHalfTwo = DateTime(2026, 7, 27, 14, 30);
 
-  Future<void> pump(WidgetTester tester, Widget picker) {
-    tester.view.physicalSize = const Size(900, 900);
+  Future<void> pump(WidgetTester tester, Widget picker, {double width = 900}) {
+    tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -30,7 +30,7 @@ void main() {
             child: Padding(padding: const EdgeInsets.all(40), child: picker),
           ),
         ),
-        width: 900,
+        width: width,
         height: 900,
       ),
     );
@@ -173,6 +173,29 @@ void main() {
 
       expect(line.width, 1);
       expect(line.height, calendar.height);
+    });
+
+    // Side by side they are 493 pixels at md, past a phone's window.
+    testWidgets('puts the clock under the calendar on a window narrower than sm', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, NebaDateTimePicker(defaultValue: julyHalfTwo), width: 390);
+      await open(tester);
+
+      final Rect calendar = tester.getRect(find.byType(NebaCalendarGrid));
+      final Rect clock = tester.getRect(find.byType(NebaTimeGrid));
+      final Rect line = tester.getRect(
+        find.byWidgetPredicate(
+          (Widget widget) =>
+              widget is ColoredBox && widget.color == tokens.roles(NebaColor.primary).line,
+        ),
+      );
+
+      expect(clock.top, greaterThan(calendar.bottom));
+      expect(line.height, 1);
+      expect(line.top, greaterThanOrEqualTo(calendar.bottom));
+      expect(line.bottom, lessThanOrEqualTo(clock.top));
+      expect(tester.getRect(find.byType(NebaCalendarSheet)).right, lessThanOrEqualTo(390));
     });
   });
 

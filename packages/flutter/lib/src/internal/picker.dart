@@ -488,6 +488,18 @@ class _NebaPickerFieldState extends State<NebaPickerField> {
   }
 }
 
+/// The window width below which a popup that sets two things side by side
+/// sets them one above the other instead: a date-time picker's clock goes
+/// under its calendar, and a range picker shows one month with its presets
+/// above it. Side by side, both are wider than a phone at every size but
+/// `xs`. The React package's `stackedPopupBelow`.
+const NebaBreakpoint nebaStackedPopupBelow = NebaBreakpoint.sm;
+
+/// Whether a picker's popup is stacked in the window [context] is in.
+bool nebaPopupStacked(BuildContext context) {
+  return MediaQuery.sizeOf(context).width < nebaStackedPopupBelow.width;
+}
+
 /// The row of shortcuts under a picker's panel, after a hairline rather than
 /// a gap, since the buttons act on the panel and a gap would read as a second
 /// popup under the first.

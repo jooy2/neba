@@ -30,6 +30,7 @@ import {
   transitionClasses
 } from './styles.js';
 import type {
+  NebaBreakpoint,
   NebaColor,
   NebaElevation,
   NebaLabelPlacement,
@@ -538,7 +539,20 @@ export function PickerFooter({ size, children }: { size: NebaSize; children: Rea
   );
 }
 
-/** The vertical hairline between a calendar and the clock beside it. */
-export function PickerDivider() {
-  return <div aria-hidden="true" className="w-px self-stretch bg-(--n-line)" />;
+/**
+ * The window width below which a popup that sets two things side by side sets
+ * them one above the other instead: a DateTimePicker's clock goes under its
+ * calendar, and a DateRangePicker shows one month with its presets above it.
+ * Side by side, both are wider than a phone at every size but `xs`.
+ */
+export const stackedPopupBelow: NebaBreakpoint = 'sm';
+
+/** The hairline between a calendar and the clock beside it, or under it. */
+export function PickerDivider({ horizontal = false }: { horizontal?: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cx(horizontal ? 'h-px' : 'w-px', 'self-stretch bg-(--n-line)')}
+    />
+  );
 }

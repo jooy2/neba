@@ -12,7 +12,12 @@ import {
   type PickerLabels
 } from '../../internal/calendar.js';
 import { ArrowRightIcon, CalendarIcon } from '../../internal/icons.js';
-import { PickerFooter, PickerShell, type PickerShellProps } from '../../internal/picker.js';
+import {
+  PickerFooter,
+  PickerShell,
+  stackedPopupBelow,
+  type PickerShellProps
+} from '../../internal/picker.js';
 import { WidthSizer } from '../../internal/sizer.js';
 import {
   addMonths,
@@ -30,7 +35,7 @@ import {
 import { cx, gapClasses, metaTextClasses } from '../../internal/styles.js';
 import type { NebaWeekday } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
-import { useIntlLocale } from '../../internal/media.js';
+import { useIntlLocale, useMediaQuery, widthBelow } from '../../internal/media.js';
 
 /**
  * Two ends, either of which may be missing.
@@ -79,14 +84,19 @@ export interface DateRangePickerProps extends PickerShellProps {
   format?: Intl.DateTimeFormatOptions;
   /**
    * How many months are on screen at once. Two is the default because a range
-   * that crosses a month boundary is the ordinary case, not the exception.
+   * that crosses a month boundary is the ordinary case, not the exception. A
+   * window narrower than the `sm` breakpoint shows one whatever this says,
+   * since two side by side are wider than a phone.
    * @default 2
    */
   monthCount?: 1 | 2;
   /** Shown in each half of the trigger while that end is unchosen. */
   startPlaceholder?: React.ReactNode;
   endPlaceholder?: React.ReactNode;
-  /** Shortcuts listed beside the calendars — "Last 7 days", "This month". */
+  /**
+   * Shortcuts listed beside the calendars — "Last 7 days", "This month" — or
+   * above the one calendar on a window narrower than the `sm` breakpoint.
+   */
   presets?: readonly DateRangePreset[];
   clearable?: boolean;
   /** Closes the popup once both ends are chosen. @default true */
@@ -229,6 +239,10 @@ export const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePick
 
     const labels = usePickerLabels(labelOverrides, locale);
     const intlLocale = useIntlLocale(locale);
+    // Two months side by side are wider than a phone, and so is one with the
+    // presets beside it, so on a narrow window there is one month and the
+    // presets are a row above it.
+    const stacked = useMediaQuery(widthBelow(stackedPopupBelow));
     const firstDay = weekStartsOn ?? localeWeekStart(intlLocale);
 
     const [uncontrolledValue, setUncontrolledValue] = React.useState<DateRange>(
@@ -330,7 +344,7 @@ export const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePick
         <span className="text-(--neba-muted-fg)">{fallback ?? ''}</span>
       );
 
-    const twoUp = monthCount === 2;
+    const twoUp = monthCount === 2 && !stacked;
 
     // Every date either half could show, so neither end of the trigger changes
     // width as the range is filled in.
@@ -413,11 +427,21 @@ export const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePick
         repeats
       >
         <div className="flex flex-col gap-1.5">
-          <div className={cx('flex items-stretch', gapClasses[size])}>
+          <div
+            className={cx(
+              'flex',
+              // As wide as the month, so the presets wrap at its width rather
+              // than widening the popup to lay themselves out on one line.
+              stacked ? 'w-min flex-col' : 'items-stretch',
+              gapClasses[size]
+            )}
+          >
             {presets && presets.length > 0 ? (
               <div
                 className={cx(
-                  'flex max-h-[calc(var(--n-cell)*8)] flex-col overflow-y-auto border-e pe-1.5',
+                  stacked
+                    ? 'flex flex-wrap border-b pb-1.5'
+                    : 'flex max-h-[calc(var(--n-cell)*8)] flex-col overflow-y-auto border-e pe-1.5',
                   '[border-color:var(--n-line)]'
                 )}
                 // The cell is the calendar's, and this column is beside the

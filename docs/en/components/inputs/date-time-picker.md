@@ -51,7 +51,7 @@ Native `<div>` attributes pass through to the root. Only `color`, `defaultValue`
 
 :::
 
-The calendar props behave as they do on [DatePicker](./date-picker) and the clock props as they do on [TimePicker](./time-picker). The calendar and the clock sit side by side at the same height.
+The calendar props behave as they do on [DatePicker](./date-picker) and the clock props as they do on [TimePicker](./time-picker). The calendar and the clock sit side by side at the same height. On a window narrower than the `sm` breakpoint the clock goes under the calendar, since the two side by side are wider than a phone.
 
 `closeOnSelect` defaults to `false` and the footer carries a Done button, since two answers have to be given before the popup can close.
 

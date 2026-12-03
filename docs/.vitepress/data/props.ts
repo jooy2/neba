@@ -6180,8 +6180,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: '1 | 2',
       default: '2',
       description: {
-        ko: '한 번에 보이는 달의 수. 달을 넘는 범위가 예외가 아니라 보통이라 2가 기본값입니다',
-        en: 'How many months are on screen at once. Two by default, because a range that crosses a month boundary is the ordinary case'
+        ko: '한 번에 보이는 달의 수. 달을 넘는 범위가 예외가 아니라 보통이라 2가 기본값입니다. sm breakpoint보다 좁은 창에서는 이 값과 상관없이 한 달만 보입니다',
+        en: 'How many months are on screen at once. Two by default, because a range that crosses a month boundary is the ordinary case. A window narrower than the sm breakpoint shows one whatever this says'
       }
     },
     {
@@ -6201,8 +6201,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'presets',
       type: 'readonly DateRangePreset[]',
       description: {
-        ko: '달력 옆에 놓이는 단축 범위들, "최근 7일", "이번 달". value가 함수면 눌린 시점에 계산됩니다',
-        en: 'Shortcuts listed beside the calendars: "Last 7 days", "This month". A function value is computed when it is pressed'
+        ko: '달력 옆에 놓이는 단축 범위들, "최근 7일", "이번 달". sm breakpoint보다 좁은 창에서는 달력 위에 한 줄로 놓입니다. value가 함수면 눌린 시점에 계산됩니다',
+        en: 'Shortcuts listed beside the calendars: "Last 7 days", "This month". On a window narrower than the sm breakpoint they are a row above the calendar. A function value is computed when it is pressed'
       }
     },
     ...pickerProps({

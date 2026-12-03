@@ -392,62 +392,75 @@ class _NebaDateTimePickerState extends State<NebaDateTimePicker> {
         // rest of that minute.
         _isTimeBlocked(nowValue, widget.showSeconds ? NebaTimeUnit.second : NebaTimeUnit.minute);
 
+    // Side by side the calendar and the clock are wider than a phone, so on a
+    // narrow window the clock goes under the calendar.
+    final bool stacked = nebaPopupStacked(context);
+    final Widget calendar = NebaCalendarGrid(
+      size: size,
+      color: family,
+      roles: roles,
+      names: names,
+      words: words,
+      weekStartsOn: widget.weekStartsOn ?? nebaWeekStart(locale),
+      month: _month,
+      onMonthChange: (DateTime next) => setState(() => _month = next),
+      selected: <DateTime>[?value],
+      onSelect: _selectDay,
+      minDate: widget.minDate,
+      maxDate: widget.maxDate,
+      shouldDisableDate: widget.shouldDisableDate,
+      autofocus: true,
+    );
+    final Widget clock = NebaTimeGrid(
+      size: size,
+      density: density,
+      roles: roles,
+      names: names,
+      words: words,
+      value: value,
+      // With no moment yet the clock writes onto today, and a day
+      // chosen afterwards keeps whatever time was set.
+      referenceDate: value ?? NebaDate.today(),
+      onChange: _commit,
+      hour12: widget.hour12 ?? names.hour12,
+      showSeconds: widget.showSeconds,
+      hourStep: widget.hourStep,
+      minuteStep: widget.minuteStep,
+      secondStep: widget.secondStep,
+      shouldDisableTime: _isTimeBlocked,
+    );
     final Widget popup = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
       children: <Widget>[
-        // The calendar, a hairline and the clock, the line as tall as the
-        // taller of the two.
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: NebaScale.gap[size]!,
-            children: <Widget>[
-              Align(
-                alignment: AlignmentDirectional.topStart,
-                child: NebaCalendarGrid(
-                  size: size,
-                  color: family,
-                  roles: roles,
-                  names: names,
-                  words: words,
-                  weekStartsOn: widget.weekStartsOn ?? nebaWeekStart(locale),
-                  month: _month,
-                  onMonthChange: (DateTime next) => setState(() => _month = next),
-                  selected: <DateTime>[?value],
-                  onSelect: _selectDay,
-                  minDate: widget.minDate,
-                  maxDate: widget.maxDate,
-                  shouldDisableDate: widget.shouldDisableDate,
-                  autofocus: true,
-                ),
-              ),
-              SizedBox(width: 1, child: ColoredBox(color: roles.line)),
-              Align(
-                alignment: AlignmentDirectional.topStart,
-                child: NebaTimeGrid(
-                  size: size,
-                  density: density,
-                  roles: roles,
-                  names: names,
-                  words: words,
-                  value: value,
-                  // With no moment yet the clock writes onto today, and a day
-                  // chosen afterwards keeps whatever time was set.
-                  referenceDate: value ?? NebaDate.today(),
-                  onChange: _commit,
-                  hour12: widget.hour12 ?? names.hour12,
-                  showSeconds: widget.showSeconds,
-                  hourStep: widget.hourStep,
-                  minuteStep: widget.minuteStep,
-                  secondStep: widget.secondStep,
-                  shouldDisableTime: _isTimeBlocked,
-                ),
-              ),
-            ],
+        // The calendar, a hairline and the clock: side by side with the line
+        // as tall as the taller of the two, or on a narrow window one above
+        // the other with the line as wide as the wider.
+        if (stacked)
+          IntrinsicWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: NebaScale.gap[size]!,
+              children: <Widget>[
+                Align(alignment: Alignment.topCenter, child: calendar),
+                SizedBox(height: 1, child: ColoredBox(color: roles.line)),
+                Align(alignment: Alignment.topCenter, child: clock),
+              ],
+            ),
+          )
+        else
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: NebaScale.gap[size]!,
+              children: <Widget>[
+                Align(alignment: AlignmentDirectional.topStart, child: calendar),
+                SizedBox(width: 1, child: ColoredBox(color: roles.line)),
+                Align(alignment: AlignmentDirectional.topStart, child: clock),
+              ],
+            ),
           ),
-        ),
         NebaPickerFooter(
           size: size,
           roles: roles,

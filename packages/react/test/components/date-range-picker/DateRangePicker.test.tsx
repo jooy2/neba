@@ -1,7 +1,7 @@
 import * as React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { DateRangePicker } from 'neba';
 
 /*
@@ -28,6 +28,21 @@ vi.mock('@base-ui/react/button', async (importOriginal) => {
 const LOCALE = 'en-US';
 
 const JULY = new Date(2026, 6, 1);
+
+/**
+ * Wide enough for two months side by side. The runner's own window is a
+ * phone's, where the popup shows one month whatever `monthCount` says.
+ */
+const WIDE = 1024;
+const NARROW = 390;
+
+beforeEach(async () => {
+  await page.viewport(WIDE, 800);
+});
+
+afterAll(async () => {
+  await page.viewport(414, 896);
+});
 
 describe('DateRangePicker', () => {
   describe('rendering', () => {
@@ -87,6 +102,21 @@ describe('DateRangePicker', () => {
       await screen.getByRole('button', { name: 'Stay', exact: false }).click();
 
       expect(screen.getByRole('grid').elements()).toHaveLength(1);
+    });
+
+    // Two months side by side are wider than a phone at every size but xs.
+    it('opens one month on a window narrower than sm', async () => {
+      await page.viewport(NARROW, 800);
+      const screen = await render(
+        <DateRangePicker locale={LOCALE} label="Stay" defaultMonth={JULY} />
+      );
+
+      await screen.getByRole('button', { name: 'Stay', exact: false }).click();
+
+      await expect.element(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByRole('grid').elements()).toHaveLength(1);
+      // The month has the forward stepper the second panel would otherwise hold.
+      await expect.element(screen.getByRole('button', { name: 'Next month' })).toBeInTheDocument();
     });
   });
 
