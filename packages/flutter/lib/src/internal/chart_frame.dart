@@ -1970,7 +1970,9 @@ class NebaCartesianChart<T> extends StatefulWidget {
   /// the categories become up and down.
   final bool horizontal;
 
-  /// Extra room above the plot, for labels riding the marks.
+  /// Extra room above the plot, for labels riding the marks. On a chart
+  /// turned on its side they ride to the right of the marks, and any value
+  /// other than 0 keeps the widest of them there instead.
   final double headroom;
 
   /// How much of a band the marks take.
@@ -2806,6 +2808,40 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
     // The strip lies over the band the drawing keeps at its foot, so a brush
     // costs the box no height of its own.
     final double bottom = (bottomAxis?.thickness ?? bottomBand) + _brushBand;
+    // A turned chart's value labels ride past the end of a bar, to its right,
+    // where an upright one's ride above it. The headroom is a height and says
+    // nothing about how wide a number is, so the widest label any shown value
+    // can write is kept on the right instead, 5 pixels past its bar and a few
+    // more for the estimate.
+    double endLabelRoom = 0;
+
+    if (horizontal && widget.headroom > 0) {
+      double widestLabel = 0;
+
+      for (int index = 0; index < data.values.length; index++) {
+        if (!data.visible[index]) {
+          continue;
+        }
+
+        final String Function(double value) write = data.formatFor(index);
+
+        for (final NebaChartValue value in data.values[index]) {
+          final double? number = value.value;
+
+          if (number == null || number < 0) {
+            continue;
+          }
+
+          widestLabel = math.max(
+            widestLabel,
+            chartTextWidth(value.label ?? write(number), fontSize),
+          );
+        }
+      }
+
+      endLabelRoom = widestLabel == 0 ? 0 : widestLabel + 9;
+    }
+
     // The last label is centred on the last tick, so half of it hangs past
     // the plot; a turned one hangs off one side only. A value axis along the
     // bottom anchors its two end labels inward and needs none of that.
@@ -2814,7 +2850,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
     // `markInset` is kept clear on every side.
     final double rightPad =
         (horizontal || categoryScale != null
-            ? 12
+            ? math.max(12, endLabelRoom)
             : tilted
             ? (turn.angle > 0 ? turn.overhang(widestCategory) + 8 : 8)
             : math.max(8, categoryTexts.isNotEmpty ? turn.overhang(widestCategory) : 8)) +
@@ -2823,7 +2859,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
     final double topPad =
         chartMarkerRadii[size]! +
         4 +
-        widget.headroom +
+        (horizontal ? 0 : widget.headroom) +
         markInset +
         (namesLeftAxis || namesSecondAxis ? axisLabelBand + 2 : 0) +
         // The export button sits in the top corner, so the plot starts below

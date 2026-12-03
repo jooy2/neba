@@ -450,9 +450,11 @@ export function GaugeChart(rawProps: GaugeChartProps) {
               {tickCount > 0
                 ? Array.from({ length: tickCount }, (_, index) => {
                     const at = from + (span * index) / (tickCount - 1);
-                    const [x1, y1] = pointAt(centreX, centreY, outer + fontSize * 0.25, at);
-                    const [x2, y2] = pointAt(centreX, centreY, outer + fontSize * 0.6, at);
+                    const [x1, y1] = pointAt(centreX, centreY, outer + fontSize * 0.2, at);
+                    const [x2, y2] = pointAt(centreX, centreY, outer + fontSize * 0.65, at);
 
+                    // In the range labels' ink: a scale is read with its
+                    // numbers, and the grid's hairline barely showed.
                     return (
                       <line
                         key={index}
@@ -460,7 +462,7 @@ export function GaugeChart(rawProps: GaugeChartProps) {
                         y1={y1}
                         x2={x2}
                         y2={y2}
-                        stroke="var(--neba-chart-grid)"
+                        stroke="var(--neba-muted-fg)"
                         strokeWidth={1}
                         strokeLinecap="round"
                       />

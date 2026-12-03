@@ -233,6 +233,16 @@ describe('GaugeChart', () => {
       expect(screen.getByRole('meter').element().querySelectorAll('line')).toHaveLength(5);
     });
 
+    // They were the grid's hairline, which barely showed against the page.
+    it('draws its marks in the ink of its range labels', async () => {
+      const screen = await render(<Tile value={40} ticks={5} label="CPU" />);
+      const marks = [...screen.getByRole('meter').element().querySelectorAll('line')];
+
+      expect(marks.map((mark) => mark.getAttribute('stroke'))).toEqual(
+        Array(5).fill('var(--neba-muted-fg)')
+      );
+    });
+
     it('draws only the track when the reading is empty', async () => {
       const screen = await render(<Tile value={null} label="CPU" />);
 

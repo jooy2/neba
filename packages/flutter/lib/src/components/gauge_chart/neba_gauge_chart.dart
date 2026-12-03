@@ -230,7 +230,7 @@ class NebaGaugeChart extends StatelessWidget {
                       track: tokens.roles(color).soft,
                       fill: fill ?? tokens.roles(family).fill,
                       fraction: fraction == null ? null : drawn,
-                      grid: tokens.chartGrid,
+                      tick: tokens.mutedFg,
                       ends: ends,
                     ),
                   );
@@ -520,7 +520,7 @@ class _GaugePainter extends CustomPainter {
     required this.track,
     required this.fill,
     required this.fraction,
-    required this.grid,
+    required this.tick,
     required this.ends,
   });
 
@@ -530,7 +530,10 @@ class _GaugePainter extends CustomPainter {
 
   /// How much of the arc the reading has drawn, `null` for no reading.
   final double? fraction;
-  final Color grid;
+
+  /// The ticks' ink: the range labels' own, since a scale is read with its
+  /// numbers.
+  final Color tick;
   final List<NebaChartLabel> ends;
 
   @override
@@ -566,14 +569,14 @@ class _GaugePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..strokeCap = StrokeCap.round
-      ..color = grid;
+      ..color = tick;
 
     for (int index = 0; index < dial.tickCount; index++) {
       final double at = dial.from + (dial.to - dial.from) * index / (dial.tickCount - 1);
 
       canvas.drawLine(
-        chartPolar(centre, dial.outer + dial.fontSize * 0.25, at),
-        chartPolar(centre, dial.outer + dial.fontSize * 0.6, at),
+        chartPolar(centre, dial.outer + dial.fontSize * 0.2, at),
+        chartPolar(centre, dial.outer + dial.fontSize * 0.65, at),
         mark,
       );
     }
@@ -589,7 +592,7 @@ class _GaugePainter extends CustomPainter {
         oldDelegate.track != track ||
         oldDelegate.fill != fill ||
         oldDelegate.fraction != fraction ||
-        oldDelegate.grid != grid ||
+        oldDelegate.tick != tick ||
         !identical(oldDelegate.ends, ends);
   }
 }

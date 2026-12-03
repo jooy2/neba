@@ -388,8 +388,11 @@ class _NebaPieChartState extends State<NebaPieChart> with SingleTickerProviderSt
     } else if (key == LogicalKeyboardKey.end) {
       _setActive(order.last);
     } else if (key == LogicalKeyboardKey.arrowRight || key == LogicalKeyboardKey.arrowLeft) {
+      final bool forward = key == LogicalKeyboardKey.arrowRight;
       final int at = active == null ? -1 : order.indexOf(active);
-      final int next = key == LogicalKeyboardKey.arrowRight ? at + 1 : at - 1;
+      // With nothing chosen, the left arrow starts at the last slice, as the
+      // right one starts at the first.
+      final int next = at == -1 ? (forward ? 0 : order.length - 1) : (forward ? at + 1 : at - 1);
 
       _setActive(order[(next + order.length) % order.length]);
     } else {

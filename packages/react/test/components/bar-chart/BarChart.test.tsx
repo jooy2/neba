@@ -169,6 +169,33 @@ describe('BarChart', () => {
       expect(texts).toContain('33');
     });
 
+    // The room for labels was kept above the plot alone, so a turned bar at
+    // the end of its scale wrote its number past the right edge.
+    it("keeps a turned bar's label inside the chart at the end of the scale", async () => {
+      const screen = await render(
+        <div style={{ width: 320 }}>
+          <BarChart
+            label="Deploys"
+            orientation="horizontal"
+            valueLabels="all"
+            categories={TEAMS}
+            series={[{ name: 'Deploys', data: [100, 40, 60] }]}
+          />
+        </div>
+      );
+
+      const plot = screen.getByRole('img', { name: 'Deploys' });
+
+      await expect.poll(() => plot.element().querySelector('svg')).not.toBeNull();
+
+      const svg = plot.element().querySelector('svg')!.getBoundingClientRect();
+      const ends = [...plot.element().querySelectorAll('text')].map(
+        (text) => text.getBoundingClientRect().right
+      );
+
+      expect(Math.max(...ends)).toBeLessThanOrEqual(svg.right);
+    });
+
     it('writes only the high and the low with extremes', async () => {
       const screen = await render(
         <BarChart

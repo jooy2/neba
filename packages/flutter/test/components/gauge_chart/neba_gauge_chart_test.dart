@@ -411,6 +411,13 @@ void main() {
       expect(_count(tester, #drawLine), 5);
     });
 
+    // They were the grid's hairline, which barely showed against the page.
+    testWidgets('draws its marks in the ink of its range labels', (WidgetTester tester) async {
+      await pump(tester, const NebaGaugeChart(value: 40, ticks: 5, label: 'CPU'));
+
+      expect(_painter(tester).tick as Color, NebaTokens.light().mutedFg);
+    });
+
     testWidgets('fills a half dial to the width of a wide box', (WidgetTester tester) async {
       await pump(tester, const NebaGaugeChart(value: 40), width: 600);
 

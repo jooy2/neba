@@ -68,6 +68,12 @@
 
 - **A `visible` trigger waits for its `threshold`.** Firefox and Safari report an element as intersecting from its first pixel on screen, whatever the threshold, so an effect with a `threshold` of `0.5` started there as soon as the element arrived. The share on screen is now read from the observer's ratio in every browser.
 
+- **A `PieChart`'s left arrow starts at the last slice** when no slice is chosen, as the right arrow starts at the first. It went to the second-to-last.
+
+- **A `GaugeChart`'s `ticks` show.** They were drawn in the grid's hairline, 1 pixel at a third of the type size, and could hardly be seen against the page; they take the ink of the range labels beside them now, and are a little longer.
+
+- **A horizontal `BarChart` keeps its value labels inside the chart.** The room for them was kept above the plot, where an upright chart writes them, so a bar that reached the end of the scale wrote its number past the right edge. A turned chart keeps the widest label's room on the right instead, and no longer keeps the unused room on top.
+
 - **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.
 
 ## 1.20.0 (2026-11-10)

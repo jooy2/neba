@@ -286,6 +286,21 @@ void main() {
       expect(find.byType(NebaChartTooltipPanel), findsNothing);
     });
 
+    // `-1 - 1` wrapped to the second-to-last slice.
+    testWidgets('starts the left arrow at the last slice', (WidgetTester tester) async {
+      await pump(
+        tester,
+        const NebaPieChart(label: 'Accounts', categories: _plans, data: <num>[50, 30, 20]),
+      );
+
+      _focusOf(tester).requestFocus();
+      await tester.pump();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+      expect(_readout(tester), startsWith('Team'));
+    });
+
     testWidgets('leaves the slices alone under the arrow keys when the tooltip is off', (
       WidgetTester tester,
     ) async {

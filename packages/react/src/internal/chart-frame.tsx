@@ -1700,7 +1700,11 @@ interface CartesianProps extends CartesianChartProps {
    * chart's first point float a centimetre off the axis.
    */
   inset?: boolean;
-  /** Extra room at the top of the plot, for value labels that ride the marks. */
+  /**
+   * Extra room at the top of the plot, for value labels that ride the marks.
+   * On a chart turned on its side they ride to the right of the marks, and any
+   * value other than `0` keeps the widest of them there instead.
+   */
   headroom?: number;
   /**
    * Room on **every** side of the plot, for marks drawn from their centre.
@@ -2246,13 +2250,60 @@ export function CartesianChart(rawProps: CartesianProps) {
   const left = (horizontal ? categoryAxis : valueAxis)?.thickness ?? leftBand;
   const bottom = ((horizontal ? valueAxis : categoryAxis)?.thickness ?? bottomBand) + brushBand;
 
+  /* A turned chart's value labels ride past the end of a bar, to its right,
+     where an upright one's ride above it. `headroom` is a height and says
+     nothing about how wide a number is, so a bar that reached the end of the
+     scale wrote its label past the plot: the widest label any shown value can
+     write is kept on the right instead, as the height is kept on top. */
+  const secondaryLabelFormat = secondaryAxis?.tickFormat;
+  const endLabelRoom = React.useMemo(() => {
+    if (!horizontal || headroom === 0) {
+      return 0;
+    }
+
+    let widest = 0;
+
+    values.forEach((one, index) => {
+      if (!visible[index]) {
+        return;
+      }
+
+      const format =
+        onSecond(index) && secondaryLabelFormat
+          ? (value: number) => String(secondaryLabelFormat(value, 0))
+          : formatValue;
+
+      one.forEach((value) => {
+        if (value.value === null || value.value < 0) {
+          return;
+        }
+
+        const text = typeof value.label === 'string' ? value.label : format(value.value);
+
+        widest = Math.max(widest, textWidth(text, fontSize));
+      });
+    });
+
+    // The 5 pixels a label sits past its bar, and a few more for the estimate.
+    return widest === 0 ? 0 : widest + 9;
+  }, [
+    horizontal,
+    headroom,
+    values,
+    visible,
+    onSecond,
+    secondaryLabelFormat,
+    formatValue,
+    fontSize
+  ]);
+
   // The last category's label is centred on the last tick, so half of it hangs
   // past the plot. Reserving that half is what stops a chart clipping the one
   // label a reader looks for first — and a value axis needs none of it, because
   // it anchors its two end labels inward instead.
   const rightPad =
     (horizontal || categoryScale
-      ? 12
+      ? Math.max(12, endLabelRoom)
       : tilted
         ? // A turned label hangs off one side of its tick rather than both. Up
           // to the right it runs back over the plot, where there is already a
@@ -2275,7 +2326,7 @@ export function CartesianChart(rawProps: CartesianProps) {
   const topPad =
     markerRadii[size] +
     4 +
-    headroom +
+    (horizontal ? 0 : headroom) +
     markInset +
     (namesLeftAxis || namesSecondAxis ? axisLabelBand + 2 : 0) +
     (exportable ? 20 : 0) +

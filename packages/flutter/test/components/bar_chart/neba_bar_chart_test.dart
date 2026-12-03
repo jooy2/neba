@@ -426,6 +426,38 @@ void main() {
       expect(bar.label!.at.dx, closeTo(bar.rect.center.dx, 0.01));
     });
 
+    // The room for labels was kept above the plot alone, so a turned bar at
+    // the end of its scale wrote its number past the right edge.
+    testWidgets("keeps a turned bar's label inside the chart at the end of the scale", (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        const NebaBarChart(
+          orientation: NebaOrientation.horizontal,
+          valueLabels: NebaChartValueLabels.all,
+          categories: _teams,
+          series: <NebaChartSeries>[
+            NebaChartSeries(data: <num>[100, 40, 60]),
+          ],
+        ),
+      );
+
+      final double width = tester.getSize(find.byType(NebaChartBox)).width;
+      final NebaChartLayout layout = _layout(tester);
+
+      // What the frame keeps is the estimate a real face is measured by; the
+      // test font draws every glyph a whole em wide, so its painter is wider.
+      for (final _Drawn bar in _bars(tester)) {
+        final String text = bar.label!.painter.plainText;
+
+        expect(
+          bar.rect.right + 5 + chartTextWidth(text, layout.fontSize),
+          lessThanOrEqualTo(width),
+        );
+      }
+    });
+
     testWidgets('writes only the high and the low with extremes', (WidgetTester tester) async {
       await pump(
         tester,

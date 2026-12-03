@@ -203,6 +203,21 @@ describe('PieChart', () => {
       await expect.element(status).toBeEmptyDOMElement();
     });
 
+    // `-1 - 1` wrapped to the second-to-last slice.
+    it('starts the left arrow at the last slice', async () => {
+      const screen = await render(
+        <PieChart label="Accounts" categories={PLANS} data={[50, 30, 20]} />
+      );
+      const plot = screen.getByRole('img', { name: 'Accounts' });
+      const status = screen.getByRole('status');
+
+      await userEvent.unhover(plot);
+      plot.element().focus();
+
+      await userEvent.keyboard('{ArrowLeft}');
+      await expect.element(status).toMatchTextContent(PLANS[2]);
+    });
+
     it('leaves the slices alone under the arrow keys when the tooltip is off', async () => {
       const screen = await render(
         <PieChart label="Accounts" categories={PLANS} data={[50, 30, 20]} tooltip={false} />

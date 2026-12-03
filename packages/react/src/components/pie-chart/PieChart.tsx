@@ -415,8 +415,11 @@ export function PieChart(rawProps: PieChartProps) {
           } else if (event.key === 'End') {
             setActive(order[order.length - 1]);
           } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+            const forward = event.key === 'ArrowRight';
             const at = active === null ? -1 : order.indexOf(active);
-            const next = event.key === 'ArrowRight' ? at + 1 : at - 1;
+            // With nothing chosen, the left arrow starts at the last slice,
+            // as the right one starts at the first.
+            const next = at === -1 ? (forward ? 0 : order.length - 1) : forward ? at + 1 : at - 1;
 
             setActive(order[(next + order.length) % order.length]);
           } else {
