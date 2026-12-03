@@ -11,6 +11,10 @@
 /// move together, a submenu opened by the arrow that points at it — is here
 /// too, once, in [NebaMenuSheet].
 ///
+/// A row here is highlighted by holding the focus, where a row in
+/// `listbox.dart` is highlighted by an index while the focus stays elsewhere;
+/// that module's comment says why the two are kept apart.
+///
 /// The library talking to itself: nothing here is exported.
 library;
 

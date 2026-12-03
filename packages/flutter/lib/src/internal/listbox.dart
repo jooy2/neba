@@ -13,6 +13,18 @@
 ///   highlighted or chosen.
 /// - [NebaTypeahead], the first letters of an option typed to reach it.
 ///
+/// A menu draws the same panel and the same wash, and still keeps rows of its
+/// own in `menu.dart`, because the two answer "which row is in hand" in two
+/// ways that do not fold into one. Here one node holds the focus, the list's
+/// or a field's, and the highlight is an index the keys move: a Combobox's
+/// and a CommandPalette's field has to keep the focus while the reader types,
+/// so their highlight cannot be the focus. A menu's highlight is the focus:
+/// every row is a control of its own, an action, a link, a checkbox or a
+/// submenu's trigger, the focus comes back to a submenu's row when the
+/// submenu closes and travels across a menubar, and a screen reader reads
+/// the focused row as the control it is. One model would cost the other
+/// those, so the two share the typeahead and nothing past the look.
+///
 /// The library talking to itself: nothing here is exported.
 library;
 
