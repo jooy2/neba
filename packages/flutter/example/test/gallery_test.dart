@@ -1,10 +1,13 @@
 // That every demo builds, in both themes and on the narrowest phone, 320
 // pixels wide, without an exception or an overflow, and with semantics on at
 // that width, where a role the semantics tree refuses (two unnamed landmarks
-// of one kind, say) throws.
+// of one kind, say) throws; and that the keyboard alone reaches everything in
+// it a pointer can press.
 
 import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -137,10 +140,170 @@ void main() {
     });
   }
 
+  // And once by the keyboard alone, the way a reader tabs into a preview on
+  // the site: everything a pointer can press is reached by Tab, or is one
+  // member of a set the arrow keys move through, such as a radio group, a tab
+  // bar or a grid of days, whose other members leave the Tab order on purpose.
+  for (final MapEntry<String, Widget Function()> demo in demos.entries) {
+    testWidgets('${demo.key} reaches everything pressable from the keyboard', (
+      WidgetTester tester,
+    ) async {
+      // Tall enough for the longest demo: what is past the window's edge is
+      // off the semantics tree.
+      tester.view.physicalSize = const Size(1280, 8000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      await tester.pumpWidget(GalleryApp(query: <String, String>{'demo': demo.key}));
+      await tester.pump(const Duration(seconds: 1));
+
+      final _Reach reach = _Reach(tester);
+
+      // A focus change lands in a microtask, and the semantics follow a frame
+      // after it.
+      Future<void> settle() async {
+        await tester.pump();
+        await tester.pump();
+      }
+
+      // The browser hands the focus to the page's first stop as Tab enters
+      // the frame.
+      tester.binding.platformDispatcher.onViewFocusChange?.call(
+        ui.ViewFocusEvent(
+          viewId: tester.view.viewId,
+          state: ui.ViewFocusState.focused,
+          direction: ui.ViewFocusDirection.forward,
+        ),
+      );
+      await settle();
+
+      final FocusNode? first = FocusManager.instance.primaryFocus;
+      reach.markFocused();
+
+      for (int stop = 0; first != null && stop < 400; stop++) {
+        final FocusNode? before = FocusManager.instance.primaryFocus;
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await settle();
+
+        final FocusNode? after = FocusManager.instance.primaryFocus;
+
+        // Back at the first stop, which is where a demo with one stop, or
+        // none, is after every Tab.
+        if (after == null || identical(after, first)) {
+          break;
+        }
+
+        expect(identical(after, before), isFalse, reason: 'Tab left the focus on $before: a trap');
+        reach.markFocused();
+      }
+
+      // The members of a set the arrow keys move through.
+      for (final FocusNode node in FocusManager.instance.rootScope.descendants.toList()) {
+        if (node.skipTraversal && node.canRequestFocus && node.context?.mounted == true) {
+          node.requestFocus();
+          await settle();
+          reach.markFocused();
+        }
+      }
+
+      expect(reach.missed(), isEmpty);
+
+      await tester.pumpWidget(const SizedBox());
+      semantics.dispose();
+    });
+  }
+
   testWidgets('lists every demo without a query', (WidgetTester tester) async {
     await tester.pumpWidget(const GalleryApp());
     await tester.pumpAndSettle();
 
     expect(find.text(demos.keys.first), findsOneWidget);
   });
+}
+
+/// What the keyboard reached in a demo, read off the semantics tree, against
+/// everything in it a pointer can press.
+class _Reach {
+  _Reach(this.tester) {
+    _visit(_root, (SemanticsNode node) {
+      final SemanticsData data = node.getSemanticsData();
+
+      if (data.hasAction(SemanticsAction.tap) &&
+          !data.flagsCollection.isHidden &&
+          !node.isInvisible &&
+          data.flagsCollection.isEnabled != ui.Tristate.isFalse) {
+        _pressable[node.id] = data;
+
+        // A radio's group, which the keys reach through any one of its
+        // members, as a radio group and a rating hold one stop between them.
+        if (data.flagsCollection.isInMutuallyExclusiveGroup) {
+          SemanticsNode? group = node.parent;
+
+          while (group != null && group.getSemanticsData().role != SemanticsRole.radioGroup) {
+            group = group.parent;
+          }
+
+          final Set<int> members = <int>{};
+          _visit(group ?? node.parent ?? node, (SemanticsNode member) => members.add(member.id));
+          _groups[node.id] = members;
+        }
+      }
+    });
+  }
+
+  final WidgetTester tester;
+  final Map<int, SemanticsData> _pressable = <int, SemanticsData>{};
+  final Map<int, Set<int>> _groups = <int, Set<int>>{};
+  final Set<int> _reached = <int>{};
+  final Set<String> _reachedLabels = <String>{};
+
+  SemanticsNode get _root =>
+      RendererBinding.instance.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!;
+
+  static void _visit(SemanticsNode node, void Function(SemanticsNode node) visit) {
+    visit(node);
+    node.visitChildren((SemanticsNode child) {
+      _visit(child, visit);
+
+      return true;
+    });
+  }
+
+  /// Marks the node that holds the focus now and everything inside it.
+  void markFocused() {
+    _visit(_root, (SemanticsNode node) {
+      if (node.getSemanticsData().flagsCollection.isFocused == ui.Tristate.isTrue) {
+        _visit(node, (SemanticsNode inside) {
+          _reached.add(inside.id);
+          _reachedLabels.add(inside.getSemanticsData().label);
+        });
+      }
+    });
+  }
+
+  /// What a pointer can press and the keyboard never reached, by name.
+  ///
+  /// A radio counts when any member of its group was reached. A press with no
+  /// focus of its own is a field's label, which focuses its field, and counts
+  /// when a reached control carries its words. A node that was built again
+  /// while the keys moved is matched by its name.
+  List<String> missed() {
+    final Set<int> current = <int>{};
+    _visit(_root, (SemanticsNode node) => current.add(node.id));
+
+    bool reached(int id, SemanticsData data) {
+      return _reached.contains(id) ||
+          (_groups[id]?.any(_reached.contains) ?? false) ||
+          (data.flagsCollection.isFocused == ui.Tristate.none &&
+              _reachedLabels.any((String label) => label.contains(data.label))) ||
+          (!current.contains(id) && _reachedLabels.contains(data.label));
+    }
+
+    return <String>[
+      for (final MapEntry<int, SemanticsData> entry in _pressable.entries)
+        if (!reached(entry.key, entry.value)) '"${entry.value.label}"',
+    ];
+  }
 }
