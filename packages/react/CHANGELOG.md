@@ -30,6 +30,8 @@
 
 - **A `TimelineItem` with no `Timeline` around it draws no line to a next step**, since it has none, and a step's `meta` takes its title's line height, where it took the page's.
 
+- **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes

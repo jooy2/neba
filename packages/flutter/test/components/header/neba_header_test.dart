@@ -240,6 +240,36 @@ void main() {
 
       expect(rectOf(tester, 'Sign in').left - rectOf(tester, 'Docs').right, 24);
     });
+
+    // Nothing in the middle pushed the actions along, so they came straight
+    // after the brand.
+    for (final NebaAlign align in NebaAlign.values) {
+      for (final TextDirection direction in TextDirection.values) {
+        testWidgets('holds the actions at the far end with no middle ($align, $direction)', (
+          WidgetTester tester,
+        ) async {
+          await pump(
+            tester,
+            Directionality(
+              textDirection: direction,
+              child: NebaHeader(
+                align: align,
+                brand: const <Widget>[Text('Neba')],
+                actions: const <Widget>[Text('Sign in')],
+              ),
+            ),
+          );
+
+          final Rect bar = barOf(tester);
+          final Rect actions = rectOf(tester, 'Sign in');
+
+          expect(
+            direction == TextDirection.ltr ? bar.right - actions.right : actions.left - bar.left,
+            16,
+          );
+        });
+      }
+    }
   });
 
   group('appearance', () {

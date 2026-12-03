@@ -309,7 +309,10 @@ export const Header = React.forwardRef<HTMLElement, HeaderProps>(function Header
           {hasContent(actions) ? (
             <div
               className={cx(
-                'flex min-w-0 items-center justify-end',
+                // `ms-auto` holds the actions at the far end when there is no
+                // middle to push them there; beside a middle that grows, or
+                // with the ends sharing the bar, it comes to nothing.
+                'ms-auto flex min-w-0 items-center justify-end',
                 endClasses[align],
                 slotGapClasses[size]
               )}

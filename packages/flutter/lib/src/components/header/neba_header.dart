@@ -197,6 +197,9 @@ class NebaHeader extends StatelessWidget {
                   children: nebaPresentChildren(context, children),
                 ),
               ),
+      // With no middle to push them there, the actions still sit at the far
+      // end.
+      if (!centred && children.isEmpty && actions.isNotEmpty) const Spacer(),
       if (actions.isNotEmpty)
         centred
             ? Expanded(
