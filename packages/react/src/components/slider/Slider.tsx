@@ -48,8 +48,8 @@ export interface SliderProps extends BaseSliderProps {
   /** @default 'primary' */
   color?: NebaColor;
   /**
-   * Which way the slider runs. A vertical slider has no length of its own, so
-   * give it a height — the default `h-40` is a starting point, not a rule.
+   * Which way the slider runs. A vertical slider takes the height it is given,
+   * through `className` or `style`, and is 10rem tall where it is given none.
    * @default 'horizontal'
    */
   orientation?: NebaOrientation;
@@ -171,12 +171,27 @@ const thumbClasses =
   'neba-slider-thumb rounded-full border bg-(--neba-surface) ' +
   surfaceClasses +
   ' [border-color:var(--n-line-hover)] ' +
-  '[box-shadow:var(--neba-shadow-1),var(--neba-plate-glass)] ' +
   'cursor-grab select-none active:cursor-grabbing ' +
   transitionClasses +
-  ' hover:[box-shadow:var(--neba-shadow-2),0_0_0_4px_var(--n-soft)] ' +
-  'focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-2 ' +
-  'data-[dragging]:[box-shadow:var(--neba-shadow-1),0_0_0_6px_var(--n-soft-hover)]';
+  ' focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-2';
+
+/**
+ * The thumb's shadow, at rest and under the pointer, and while a drag holds it.
+ *
+ * The ring is the last shadow in the list and the top light stays before it:
+ * a list that swapped the plate for the ring took the light off the disc the
+ * moment the pointer reached it. Which thumb a drag holds is the root's
+ * `activeThumbIndex`, read in JS, because the `data-dragging` Base UI writes is
+ * the root's and is on every thumb of a range at once. A drag is a press, so
+ * its ring lands at once and drains back when it is let go; the doubled class
+ * is what beats the house transition's duration.
+ */
+const thumbShadowClasses =
+  '[box-shadow:var(--neba-shadow-1),var(--neba-plate-glass)] ' +
+  'hover:[box-shadow:var(--neba-shadow-2),var(--neba-plate-glass),0_0_0_4px_var(--n-soft)]';
+const heldThumbShadowClasses =
+  '[box-shadow:var(--neba-shadow-1),var(--neba-plate-glass),0_0_0_6px_var(--n-soft-hover)] ' +
+  '[&.neba-slider-thumb]:[transition-duration:0ms]';
 
 /**
  * Disabled is the three parts in the disabled tokens a Button uses, not the
@@ -361,11 +376,19 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(function Sli
             aria-describedby={describedBy}
             getAriaLabel={getAriaLabel}
             getAriaValueText={getAriaValueText}
-            className={cx(
-              disabled ? disabledThumbClasses : thumbClasses,
-              thumbSizeClasses[size],
-              classNames?.thumb
-            )}
+            className={(state) =>
+              cx(
+                disabled
+                  ? disabledThumbClasses
+                  : thumbClasses +
+                      ' ' +
+                      (state.dragging && state.activeThumbIndex === index
+                        ? heldThumbShadowClasses
+                        : thumbShadowClasses),
+                thumbSizeClasses[size],
+                classNames?.thumb
+              )
+            }
           />
         ))}
       </BaseUISlider.Track>
@@ -462,7 +485,9 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(function Sli
       ) : null}
 
       {vertical ? (
-        <div className="flex h-40 items-stretch">
+        // Grows into a height the root was given and is 10rem without one. It
+        // was fixed at 10rem, so a height on the root left the track as it was.
+        <div className="flex min-h-0 flex-[1_1_10rem] items-stretch">
           {control}
           {markRow}
         </div>

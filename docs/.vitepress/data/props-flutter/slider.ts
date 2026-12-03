@@ -60,15 +60,7 @@ export default {
         en: 'The interval a thumb settles on, counted from min, and what an arrow key moves it by'
       }
     }),
-    {
-      name: 'largeStep',
-      type: 'double',
-      default: '10',
-      description: {
-        ko: 'Shift를 누른 방향키와 Page Up, Page Down이 thumb을 움직이는 양',
-        en: 'What Shift with an arrow key, Page Up and Page Down move a thumb by'
-      }
-    },
+    from('Slider', 'largeStep', { type: 'double' }),
     from('Slider', 'label', {
       type: `${WIDGET}?`,
       description: {

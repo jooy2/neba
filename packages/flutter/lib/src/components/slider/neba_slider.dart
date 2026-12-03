@@ -754,7 +754,6 @@ class _NebaSliderState extends State<NebaSlider> {
             diameter: diameter,
             roles: roles,
             disabled: disabled,
-            dragging: dragging,
             held: dragging && _held == index,
             focusNode: _node(index),
             autofocus: index == 0 && widget.autofocus,
@@ -913,7 +912,6 @@ class _SliderThumb extends StatefulWidget {
     required this.diameter,
     required this.roles,
     required this.disabled,
-    required this.dragging,
     required this.held,
     required this.focusNode,
     required this.autofocus,
@@ -933,10 +931,8 @@ class _SliderThumb extends StatefulWidget {
   final NebaColorRoles roles;
   final bool disabled;
 
-  /// Whether the slider is being dragged, which rings every thumb on it.
-  final bool dragging;
-
-  /// Whether this is the thumb the drag holds.
+  /// Whether this is the thumb the drag holds, the one that rings. The other
+  /// thumb of a range stays as it was.
   final bool held;
   final FocusNode focusNode;
   final bool autofocus;
@@ -972,7 +968,7 @@ class _SliderThumbState extends State<_SliderThumb> {
     final NebaTokens tokens = NebaTheme.of(context);
     final NebaColorRoles roles = widget.roles;
     final bool disabled = widget.disabled;
-    final bool dragging = widget.dragging && !disabled;
+    final bool dragging = widget.held && !disabled;
     final bool hovered = _hovered && !disabled;
     final double diameter = widget.diameter;
     final BorderRadius round = BorderRadius.circular(diameter / 2);
@@ -984,9 +980,9 @@ class _SliderThumbState extends State<_SliderThumb> {
         : hovered
         ? roles.soft
         : roles.soft.withValues(alpha: 0);
-    // The stylesheet swaps the whole shadow list on hover and on a drag, and
-    // the top light is in the list at rest only.
-    final NebaPlate plate = disabled || dragging || hovered ? NebaPlate.none : NebaPlate.glass;
+    // The top light stays under the halo: the ring is drawn outside the disc,
+    // and the disc is the same acrylic whatever is around it.
+    final NebaPlate plate = disabled ? NebaPlate.none : NebaPlate.glass;
     final int elevation = disabled
         ? 0
         : hovered && !dragging

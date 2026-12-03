@@ -150,7 +150,7 @@ thumb은 트랙보다 크게 그려집니다. 실제로 손이 닿는 부분이�
 
 ::: fw react
 
-`vertical`은 자기 길이를 갖지 않으므로 높이를 직접 지정하세요.
+`vertical` slider는 아래쪽의 `min`에서 위로 올라갑니다. 받은 높이를 그대로 쓰고, 높이를 받지 못하면 10rem이 됩니다. 길이를 따로 정하려면 `className`이나 `style`로 높이를 주세요.
 
 :::
 
@@ -197,7 +197,7 @@ thumb은 트랙보다 크게 그려집니다. 실제로 손이 닿는 부분이�
 - 각 thumb이 실제 `<input type="range">`이므로 방향키, Home/End, PageUp/PageDown이 그대로 동작합니다.
 - `label`이 각 thumb의 accessible name이 되고 `description`이 설명으로 붙습니다. label이 없으면 `aria-label`을 주세요. 이것도 thumb에 붙습니다.
 - 범위 slider의 두 thumb은 label을 함께 씁니다. `getAriaLabel`로 이름을 나누고, `getAriaValueText`로 값을 읽는 문장을 정하세요.
-- `showValue`는 `<output>`으로 렌더링되어 값이 바뀔 때 읽힙니다.
+- `showValue`가 그리는 값은 `<output>`이지만 바뀔 때 읽히지 않습니다. 값은 thumb마다 이미 읽어 줍니다.
 - hover와 drag에서 thumb 크기는 변하지 않고 둘레에 ring이 그려집니다.
 
 :::

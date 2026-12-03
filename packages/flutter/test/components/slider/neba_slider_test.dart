@@ -903,6 +903,35 @@ void main() {
       expect(halo().spreadRadius, 4);
     });
 
+    // Every thumb of a range rang while one was dragged, and the top light
+    // went out under the halo.
+    testWidgets('rings only the thumb a drag holds, with its top light kept', (
+      WidgetTester tester,
+    ) async {
+      final NebaColorRoles roles = tokens.roles(NebaColor.primary);
+
+      BoxShadow haloOf(int index) {
+        final AnimatedContainer box = tester.widget<AnimatedContainer>(
+          find.ancestor(of: thumb(index), matching: find.byType(AnimatedContainer)).first,
+        );
+
+        return (box.decoration! as BoxDecoration).boxShadow!.single;
+      }
+
+      await pump(tester, const NebaSlider.range(defaultValues: <double>[20, 80]));
+
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(thumb(0)));
+      await tester.pump();
+
+      expect(haloOf(0).color, roles.softHover);
+      expect(haloOf(1).color.a, 0);
+      expect(tester.widget<NebaSheet>(thumb(0)).plate, NebaPlate.glass);
+      expect(tester.widget<NebaSheet>(thumb(1)).elevation, 1);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('never changes the size of the thumb', (WidgetTester tester) async {
       await pump(tester, const NebaSlider(defaultValue: 50));
 

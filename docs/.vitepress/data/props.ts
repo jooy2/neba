@@ -6200,8 +6200,8 @@ export const propTables: Record<string, PropRow[]> = {
       default: "'horizontal'",
       shared: true,
       description: {
-        ko: '트랙이 놓이는 방향. 세로는 길이를 직접 정해 주세요',
-        en: 'Which way the track runs. A vertical slider needs a height of its own'
+        ko: '트랙이 놓이는 방향. 세로 slider는 받은 높이를 쓰고, 높이를 받지 못하면 160픽셀입니다',
+        en: 'Which way the track runs. A vertical slider takes the height it is given, and 160 pixels where it is given none'
       }
     },
     {
@@ -6247,6 +6247,15 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'number',
       default: '1',
       description: { ko: '값이 움직이는 단위', en: 'The granularity the value moves in' }
+    },
+    {
+      name: 'largeStep',
+      type: 'number',
+      default: '10',
+      description: {
+        ko: 'Shift를 누른 방향키와 Page Up, Page Down이 thumb을 움직이는 양',
+        en: 'What Shift with an arrow key, Page Up and Page Down move a thumb by'
+      }
     },
     {
       name: 'label',

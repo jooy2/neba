@@ -38,6 +38,10 @@
 
 - **A `solid` `SegmentedButton` lights the segments that are not chosen with its colour's wash.** They took the white light meant for a fill, but only the chosen segment sits on one; the rest sit in the frosted trough.
 
+- **Only the `Slider` thumb a drag holds is ringed, and a thumb keeps its top light under a ring.** Base UI marks every thumb of a range as dragged at once, so both rang while one moved, and the ring took the place of the light in the thumb's shadow, so the light went out under the pointer and in a drag. The ring of a drag also lands on the press now and drains back on the release.
+
+- **A vertical `Slider` fills a height it is given**, and is 10rem tall where it is given none. The box holding its track was fixed at 10rem, so a height on the slider left the track as it was.
+
 - **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.
 
 ## 1.20.0 (2026-11-10)

@@ -150,7 +150,7 @@ The thumb is drawn larger than the track: it is the part you actually hit, so it
 
 ::: fw react
 
-A `vertical` slider has no length of its own; give it a height.
+A `vertical` slider runs up from `min` at the bottom. It takes the height it is given, and 10rem where it is given none; set one with `className` or `style` for a length of its own.
 
 :::
 
@@ -197,7 +197,7 @@ The slots are `label`, `control`, `track`, `indicator`, `thumb`, `description` a
 - Each thumb is a real `<input type="range">`, so the arrow keys, Home/End and Page Up/Down all work as they should.
 - `label` becomes each thumb's accessible name, and `description` describes it. Without a label, give the slider an `aria-label`, which also lands on the thumbs.
 - A range slider's thumbs share the label. Name them apart with `getAriaLabel`, and word their values with `getAriaValueText`.
-- `showValue` renders an `<output>`, which is announced as the value changes.
+- The value `showValue` draws is an `<output>` that is not read out as it changes, since every thumb says its value.
 - Hovering and dragging draw a ring around the thumb rather than changing its size.
 
 :::
