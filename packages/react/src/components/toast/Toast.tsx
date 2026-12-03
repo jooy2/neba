@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useLayoutEffectOnClient } from '../../internal/layout-effect.js';
 import { Toast as BaseUIToast } from '@base-ui/react/toast';
 import { boxPaddingClasses } from '../box/Box.js';
+import { rolesFor } from '../alert/Alert.js';
 import { actionMessages, toastMessages, useMessages } from '../../internal/i18n.js';
 import { CloseIcon, severityIcon } from '../../internal/icons.js';
 import {
@@ -75,7 +76,9 @@ export interface ToastOptions extends ToastData {
   /**
    * `high` interrupts a screen reader; `low` waits for a pause. An error is
    * worth interrupting for and a save confirmation is not.
-   * @default 'low'
+   *
+   * Left out, it follows the colour, as an Alert's role does: `warning` and
+   * `danger` interrupt, and every other family waits.
    */
   priority?: 'low' | 'high';
   /** The label of the action button. Passing it is what makes the button appear. */
@@ -184,6 +187,17 @@ const accentClasses: Record<NebaVariant, string> = {
   text: 'text-(--n-on-tint)'
 };
 
+/** How urgently a toast of this colour is read out when it does not say. */
+function priorityFor(color: NebaColor): 'low' | 'high' {
+  return rolesFor[color] === 'alert' ? 'high' : 'low';
+}
+
+/**
+ * The colour family of a `ToastProvider`, which a toast that names none is
+ * drawn in, and whose `priority` it therefore takes.
+ */
+const ToastColorContext = React.createContext<NebaColor>('primary');
+
 /**
  * Turns a Neba toast into the object Base UI's manager stores.
  *
@@ -192,11 +206,12 @@ const accentClasses: Record<NebaVariant, string> = {
  * shadowing the manager's own option names — is how a library ends up with two
  * `type` props that mean different things.
  */
-function toManagerOptions(options: ToastOptions) {
+function toManagerOptions(options: ToastOptions, fallback: NebaColor) {
   const { color, variant, icon, actionLabel, onAction, ...rest } = options;
 
   return {
     ...rest,
+    priority: rest.priority ?? priorityFor(color ?? fallback),
     data: { color, variant, icon } satisfies ToastData,
     actionProps:
       actionLabel === undefined
@@ -211,12 +226,16 @@ function toManagerOptions(options: ToastOptions) {
  * `update(id, { description })` went through the function above, which writes
  * `data` and `actionProps` whether or not they were given — so the colour, the
  * variant, the icon and the action button were replaced with nothing. A style
- * prop that is given is merged over the toast's own.
+ * prop that is given is merged over the toast's own. A new colour with no
+ * `priority` beside it brings its own priority, as a toast raised in it would.
  */
 function toUpdateOptions(options: ToastOptions, previous: { data?: ToastData }) {
   const { color, variant, icon, actionLabel, onAction, ...rest } = options;
   const written = Object.fromEntries(
-    Object.entries(rest).filter(([, value]) => value !== undefined)
+    Object.entries({
+      ...rest,
+      priority: rest.priority ?? (color === undefined ? undefined : priorityFor(color))
+    }).filter(([, value]) => value !== undefined)
   );
   const style = Object.fromEntries(
     Object.entries({ color, variant, icon }).filter(([, value]) => value !== undefined)
@@ -250,15 +269,19 @@ interface ToastPromiseMessages<Value> {
 }
 
 /** The same, in the shape Base UI's manager takes. */
-function toPromiseOptions<Value>(options: ToastPromiseMessages<Value>) {
+function toPromiseOptions<Value>(options: ToastPromiseMessages<Value>, fallback: NebaColor) {
   return {
-    loading: toManagerOptions(options.loading),
+    loading: toManagerOptions(options.loading, fallback),
     success: (value: Value) =>
       toManagerOptions(
-        typeof options.success === 'function' ? options.success(value) : options.success
+        typeof options.success === 'function' ? options.success(value) : options.success,
+        fallback
       ),
     error: (error: unknown) =>
-      toManagerOptions(typeof options.error === 'function' ? options.error(error) : options.error)
+      toManagerOptions(
+        typeof options.error === 'function' ? options.error(error) : options.error,
+        fallback
+      )
   };
 }
 
@@ -304,13 +327,14 @@ const ToastManagerContext = React.createContext<React.RefObject<ToastManager | n
 export function useToast() {
   const manager = BaseUIToast.useToastManager<ToastData>();
   /*
-   * The four methods keep one identity for the life of the component and read
-   * the manager through this. Base UI hands back a new manager every time the
+   * The four methods keep one identity while the provider's colour stays put,
+   * and read the manager through this. Base UI hands back a new manager every time the
    * list of toasts changes, and methods rebuilt with it made the natural
    * `useEffect(() => { if (error) add(…) }, [error, add])` add a toast, get a
    * new `add`, and run again, for ever.
    */
   const managerRef = React.useRef(manager);
+  const color = React.useContext(ToastColorContext);
 
   useLayoutEffectOnClient(() => {
     managerRef.current = manager;
@@ -318,13 +342,14 @@ export function useToast() {
 
   const methods = React.useMemo<ToastActions>(
     () => ({
-      add: (options) => managerRef.current.add(toManagerOptions(options)),
+      add: (options) => managerRef.current.add(toManagerOptions(options, color)),
       close: (id) => managerRef.current.close(id),
       update: (id, options) =>
         managerRef.current.update(id, (previous) => toUpdateOptions(options, previous)),
-      promise: (promise, options) => managerRef.current.promise(promise, toPromiseOptions(options))
+      promise: (promise, options) =>
+        managerRef.current.promise(promise, toPromiseOptions(options, color))
     }),
-    []
+    [color]
   );
 
   return React.useMemo(
@@ -345,10 +370,11 @@ export function useToast() {
  * through `useToast` drew that component again for every toast anywhere on
  * the page. This reads a ref the `ToastProvider` never replaces, so a
  * component that calls it renders only for reasons of its own, and the four
- * methods keep one identity for the life of the component.
+ * methods keep one identity while the provider's colour stays put.
  */
 export function useToastActions(): ToastActions {
   const managerRef = React.useContext(ToastManagerContext);
+  const color = React.useContext(ToastColorContext);
 
   if (!managerRef) {
     throw new Error('neba: useToastActions() needs a <ToastProvider> above it.');
@@ -364,13 +390,13 @@ export function useToastActions(): ToastActions {
     };
 
     return {
-      add: (options) => manager().add(toManagerOptions(options)),
+      add: (options) => manager().add(toManagerOptions(options, color)),
       close: (id) => manager().close(id),
       update: (id, options) =>
         manager().update(id, (previous) => toUpdateOptions(options, previous)),
-      promise: (promise, options) => manager().promise(promise, toPromiseOptions(options))
+      promise: (promise, options) => manager().promise(promise, toPromiseOptions(options, color))
     };
-  }, [managerRef]);
+  }, [managerRef, color]);
 }
 
 /**
@@ -440,6 +466,10 @@ function ToastItem({
         // reader's hand rather than a state change, and it stops the moment the
         // finger lifts.
         popupFadeClasses,
+        // A toast flicked away fades where the finger let go of it. Base UI
+        // moves it with an inline `transform` only while the finger is down,
+        // so without this it was back in its place for the length of the fade.
+        'data-[swipe-direction]:data-[ending-style]:[translate:var(--toast-swipe-movement-x)_var(--toast-swipe-movement-y)]',
         // A toast pushed out by the limit is kept in the DOM so it can come
         // back; it just has nothing to say while it waits.
         'data-[limited]:hidden',
@@ -602,7 +632,9 @@ export function ToastProvider(rawProps: ToastProviderProps) {
   return (
     <BaseUIToast.Provider timeout={timeout} limit={limit}>
       <ToastManagerBridge managerRef={managerRef} />
-      <ToastManagerContext.Provider value={managerRef}>{children}</ToastManagerContext.Provider>
+      <ToastManagerContext.Provider value={managerRef}>
+        <ToastColorContext.Provider value={color}>{children}</ToastColorContext.Provider>
+      </ToastManagerContext.Provider>
       <ToastViewport
         position={position}
         variant={variant}

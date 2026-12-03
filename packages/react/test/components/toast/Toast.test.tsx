@@ -38,6 +38,26 @@ function Harness({
   );
 }
 
+/**
+ * The toast that says `text`. A high-priority toast's words are also copied
+ * into a hidden live region, which a text query would find as well.
+ */
+async function toastSaying(text: string) {
+  let found: HTMLElement | undefined;
+
+  await expect
+    .poll(() => {
+      found = Array.from(
+        document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"]')
+      ).find((toast) => toast.textContent?.includes(text));
+
+      return found;
+    })
+    .toBeDefined();
+
+  return found!;
+}
+
 describe('Toast', () => {
   describe('raising one', () => {
     it('renders nothing until something raises a toast', async () => {
@@ -601,14 +621,17 @@ describe('Toast', () => {
       );
 
       await screen.getByRole('button', { name: 'Raise' }).click();
-      await expect.element(screen.getByText('Upload')).toBeInTheDocument();
+      await toastSaying('Upload');
       await screen.getByRole('button', { name: 'Update' }).click();
-      await expect.element(screen.getByText('Halfway')).toBeInTheDocument();
 
-      const toast = screen.getByText('Upload').element().closest('[style]') as HTMLElement;
+      const toast = await toastSaying('Halfway');
 
       expect(toast.style.getPropertyValue('--n-fill')).toBe('var(--neba-danger-fill)');
-      await expect.element(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+      // A failure interrupts, so the toast is read out from a copy and stays
+      // out of the accessibility tree itself until the stack is focused.
+      expect(
+        Array.from(toast.querySelectorAll('button'), (button) => button.textContent)
+      ).toContain('Retry');
     });
 
     it('takes its colour from the provider', async () => {
@@ -628,9 +651,83 @@ describe('Toast', () => {
       );
 
       await screen.getByRole('button', { name: 'Raise' }).click();
-      const toast = screen.getByText('Failed').element().closest('[style]') as HTMLElement;
+      const toast = await toastSaying('Failed');
 
       expect(toast.style.getPropertyValue('--n-fill')).toBe('var(--neba-danger-fill)');
+    });
+
+    // A toast waited for a pause whatever it said, where an Alert in the same
+    // colour interrupts.
+    it('interrupts for a warning or a failure and waits for anything else', async () => {
+      const screen = await render(
+        <ToastProvider>
+          <Raise options={{ title: 'Failed', color: 'danger', timeout: 0 }}>Danger</Raise>
+          <Raise options={{ title: 'Low on space', color: 'warning', timeout: 0 }}>Warning</Raise>
+          <Raise options={{ title: 'Saved', color: 'success', timeout: 0 }}>Success</Raise>
+          <Raise options={{ title: 'Heads up', timeout: 0 }}>Default</Raise>
+        </ToastProvider>
+      );
+
+      for (const name of ['Danger', 'Warning', 'Success', 'Default']) {
+        await screen.getByRole('button', { name }).click();
+      }
+
+      expect((await toastSaying('Failed')).role).toBe('alertdialog');
+      expect((await toastSaying('Low on space')).role).toBe('alertdialog');
+      expect((await toastSaying('Saved')).role).toBe('dialog');
+      expect((await toastSaying('Heads up')).role).toBe('dialog');
+    });
+
+    it("takes its priority from the provider's colour", async () => {
+      const screen = await render(
+        <Harness color="danger" options={{ title: 'Failed', timeout: 0 }} />
+      );
+
+      await screen.getByRole('button', { name: 'Raise' }).click();
+
+      expect((await toastSaying('Failed')).role).toBe('alertdialog');
+    });
+
+    it('keeps a priority it was given over its colour', async () => {
+      const screen = await render(
+        <Harness options={{ title: 'Failed', color: 'danger', priority: 'low', timeout: 0 }} />
+      );
+
+      await screen.getByRole('button', { name: 'Raise' }).click();
+
+      expect((await toastSaying('Failed')).role).toBe('dialog');
+    });
+
+    it('takes the priority of a colour an update brings', async () => {
+      function Updater() {
+        const toast = useToast();
+        const [id, setId] = useState<string | null>(null);
+
+        return (
+          <>
+            <Button onClick={() => setId(toast.add({ title: 'Uploading', timeout: 0 }))}>
+              Raise
+            </Button>
+            <Button
+              onClick={() => id && toast.update(id, { title: 'Upload failed', color: 'danger' })}
+            >
+              Fail
+            </Button>
+          </>
+        );
+      }
+
+      const screen = await render(
+        <ToastProvider>
+          <Updater />
+        </ToastProvider>
+      );
+
+      await screen.getByRole('button', { name: 'Raise' }).click();
+      expect((await toastSaying('Uploading')).role).toBe('dialog');
+
+      await screen.getByRole('button', { name: 'Fail' }).click();
+      await expect.poll(async () => (await toastSaying('Upload failed')).role).toBe('alertdialog');
     });
 
     it('draws the severity glyph', async () => {

@@ -1177,6 +1177,70 @@ void main() {
       expect(roleOf('Failed'), SemanticsRole.alert);
     });
 
+    // A toast waited for a pause whatever it said, where a NebaAlert in the
+    // same colour interrupts.
+    testWidgets('interrupts for a warning or a failure unless its priority says otherwise', (
+      WidgetTester tester,
+    ) async {
+      final NebaToastActions actions = await pump(tester, color: NebaColor.danger, limit: 4);
+
+      SemanticsRole roleOf(String text) => tester
+          .widget<NebaLiveRegion>(
+            find.ancestor(of: find.text(text), matching: find.byType(NebaLiveRegion)),
+          )
+          .role;
+
+      for (final (String title, NebaColor? color, NebaToastPriority? priority)
+          in <(String, NebaColor?, NebaToastPriority?)>[
+            ('Provider', null, null),
+            ('Warning', NebaColor.warning, null),
+            ('Success', NebaColor.success, null),
+            ('Quiet', NebaColor.danger, NebaToastPriority.low),
+          ]) {
+        await raise(
+          tester,
+          actions,
+          NebaToastOptions(
+            title: Text(title),
+            color: color,
+            priority: priority,
+            timeout: Duration.zero,
+          ),
+        );
+      }
+
+      expect(roleOf('Provider'), SemanticsRole.alert);
+      expect(roleOf('Warning'), SemanticsRole.alert);
+      expect(roleOf('Success'), SemanticsRole.status);
+      expect(roleOf('Quiet'), SemanticsRole.status);
+    });
+
+    testWidgets('takes the priority of a colour an update brings', (WidgetTester tester) async {
+      final NebaToastActions actions = await pump(tester);
+
+      final String id = await raise(
+        tester,
+        actions,
+        const NebaToastOptions(
+          title: Text('Uploading'),
+          priority: NebaToastPriority.low,
+          timeout: Duration.zero,
+        ),
+      );
+
+      actions.update(id, const NebaToastOptions(color: NebaColor.danger));
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<NebaLiveRegion>(
+              find.ancestor(of: find.text('Uploading'), matching: find.byType(NebaLiveRegion)),
+            )
+            .role,
+        SemanticsRole.alert,
+      );
+    });
+
     testWidgets('reads the title and the description without the action or the ×', (
       WidgetTester tester,
     ) async {

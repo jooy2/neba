@@ -8,6 +8,8 @@
 
 ### Changed
 
+- **A `warning` or `danger` toast interrupts a screen reader**, as an `Alert` in that colour does. Every toast waited for a pause unless its `priority` was `high`; a toast that names no `priority` now takes it from its colour, or the provider's, and an `update` that brings a new colour brings its priority with it. Pass `priority: 'low'` to keep a failure from interrupting.
+
 - **A `Tooltip` opens the moment the pointer reaches its trigger.** It waited 600 milliseconds, Base UI's default, against the rule that a tooltip is shown at once. A `delay` of its own, or of a `TooltipProvider` around it, still makes it wait.
 
 ### Fixed
@@ -29,6 +31,8 @@
 - **A `DataList`'s hairline runs across the whole row, in one piece.** It was a border on the label and another on the value, which broke at the column gap and, since the two are lined up on their baselines, sat at two heights. Each pair is now a `<div>` around its `<dt>` and `<dd>`, the one wrapper a `<dl>` allows, laid on the list's columns with `subgrid` and drawing the rule itself. Chrome and Edge 111 to 116, which have no `subgrid`, lay the rows out as before with no hairline between them. A label also takes its value's line height, where it took the page's.
 
 - **A `TimelineItem` with no `Timeline` around it draws no line to a next step**, since it has none, and a step's `meta` takes its title's line height, where it took the page's.
+
+- **A `Toast` flicked away fades where the finger let it go.** It jumped back to its place in the stack for the length of the fade.
 
 - **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.
 

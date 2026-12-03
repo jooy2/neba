@@ -7588,10 +7588,9 @@ export const propTables: Record<string, PropRow[]> = {
     {
       name: 'priority',
       type: "'low' | 'high'",
-      default: "'low'",
       description: {
-        ko: 'high는 스크린 리더의 말을 끊습니다. 오류는 그럴 만하고 저장 완료는 아닙니다',
-        en: 'high interrupts a screen reader. An error is worth interrupting for and a save is not'
+        ko: 'high는 스크린 리더의 말을 끊고 low는 기다립니다. 생략하면 색을 따릅니다. warning과 danger는 끊고 나머지는 기다립니다',
+        en: 'high interrupts a screen reader and low waits. Left out, it follows the colour: warning and danger interrupt, and the rest wait'
       }
     },
     {

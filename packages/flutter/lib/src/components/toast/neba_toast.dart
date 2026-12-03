@@ -12,6 +12,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:neba/src/components/alert/neba_alert.dart';
 import 'package:neba/src/internal/drag.dart';
 import 'package:neba/src/internal/floating.dart';
 import 'package:neba/src/internal/focus_ring.dart';
@@ -132,7 +133,9 @@ class NebaToastOptions {
   final Duration? timeout;
 
   /// [NebaToastPriority.high] interrupts a screen reader, and
-  /// [NebaToastPriority.low], the default, waits for a pause.
+  /// [NebaToastPriority.low] waits for a pause. Left out, it follows the
+  /// colour, as a [NebaAlert]'s role does: `warning` and `danger` interrupt,
+  /// and every other family waits.
   final NebaToastPriority? priority;
 
   /// The label of the action button, usually a [Text]. Passing it is what
@@ -182,7 +185,9 @@ NebaToastOptions _merged(NebaToastOptions previous, NebaToastOptions next) {
     icon: next.icon ?? previous.icon,
     showIcon: next.showIcon ?? previous.showIcon,
     timeout: next.timeout ?? previous.timeout,
-    priority: next.priority ?? previous.priority,
+    // A new colour with no priority beside it brings its own, as a toast
+    // raised in it would.
+    priority: next.priority ?? (next.color == null ? previous.priority : null),
     actionLabel: action ? next.actionLabel : previous.actionLabel,
     onAction: action ? next.onAction : previous.onAction,
     onClose: next.onClose ?? previous.onClose,
@@ -210,7 +215,7 @@ NebaToastOptions _replaced(
     icon: next.icon,
     showIcon: next.showIcon,
     timeout: settled ? next.timeout : next.timeout ?? previous.timeout,
-    priority: next.priority ?? previous.priority,
+    priority: next.priority,
     actionLabel: next.actionLabel,
     onAction: next.onAction,
     onClose: next.onClose ?? previous.onClose,
@@ -1417,7 +1422,11 @@ class _ToastItemState extends State<_ToastItem> with SingleTickerProviderStateMi
       ink: solid ? roles.onSolid : tokens.fg,
       accent: accent,
       detail: solid ? roles.onSolid : tokens.mutedFg,
-      role: options.priority == NebaToastPriority.high ? SemanticsRole.alert : SemanticsRole.status,
+      role: switch (options.priority) {
+        NebaToastPriority.high => SemanticsRole.alert,
+        NebaToastPriority.low => SemanticsRole.status,
+        null => NebaAlert.rolesFor[color]!,
+      },
       glyph: options.showIcon ?? true
           ? options.icon ?? NebaGlyph(NebaGlyphs.severity(color))
           : null,

@@ -227,7 +227,7 @@ class 이름은 없습니다. 제목, 설명, 액션 라벨은 위젯이라 각�
 
 - live region으로 전달되므로 갑자기 나타난 메시지도 screen reader에 읽힙니다.
 - Toast는 스스로 사라지므로 독자가 놓칠 수 있습니다. 1분 뒤에도 여전히 유효한 메시지는 페이지에 남는 [Alert](./alert)로 쓰세요.
-- `priority: 'high'`는 screen reader가 읽던 내용을 끊고, 기본값은 끊기지 않고 기다립니다.
+- `warning`과 `danger` Toast는 screen reader가 읽던 내용을 끊고, 나머지 색은 쉬는 틈을 기다립니다. Alert의 role과 같습니다. `priority`로 바꿀 수 있습니다. `'high'`는 끊고 `'low'`는 기다립니다.
 - 타이머는 hover 중이거나 창이 비활성일 때 멈춥니다. F6으로 스택에 focus를 옮길 수 있습니다.
 - 닫기 버튼은 스택이 hover되거나 focus를 받기 전까지 접근성 트리에서 빠져 있어, Toast가 "메시지 + 버튼"이 아니라 하나의 메시지로 읽힙니다.
 
@@ -235,7 +235,7 @@ class 이름은 없습니다. 제목, 설명, 액션 라벨은 위젯이라 각�
 
 ::: fw flutter
 
-- Toast마다 제목과 설명이 live region이고 액션과 ×는 그 바깥에 있어서, Toast는 하나의 메시지로 읽히고 버튼은 그대로 닿을 수 있습니다. 웹에서 Toast는 쉬는 틈을 기다리는 `SemanticsRole.status`이고, `priority: NebaToastPriority.high`를 주면 읽던 내용을 끊는 `SemanticsRole.alert`가 됩니다. Android와 iOS에는 두 role이 없습니다. 그곳에서 Toast는 나타날 때 읽히는 live region이며, 두 priority가 같은 방식으로 읽힙니다.
+- Toast마다 제목과 설명이 live region이고 액션과 ×는 그 바깥에 있어서, Toast는 하나의 메시지로 읽히고 버튼은 그대로 닿을 수 있습니다. 웹에서 `warning`과 `danger` Toast는 읽던 내용을 끊는 `SemanticsRole.alert`이고, 나머지 색은 쉬는 틈을 기다리는 `SemanticsRole.status`입니다. NebaAlert의 role과 같고, `priority`로 바꿀 수 있습니다. Android와 iOS에는 두 role이 없습니다. 그곳에서 Toast는 나타날 때 읽히는 live region이며, 두 priority가 같은 방식으로 읽힙니다.
 - Toast는 스스로 사라지므로 독자가 놓칠 수 있습니다. 1분 뒤에도 여전히 유효한 메시지는 페이지에 남는 [Alert](./alert)로 쓰세요.
 - 타이머는 마우스가 스택 위에 있는 동안, 키보드 focus가 스택 안에 있는 동안, 손가락이 Toast에 닿은 뒤 다른 곳에 닿기 전까지, 앱이 활성 창이 아닌 동안 멈춥니다.
 - 스택은 `label`로 이름 붙은 region입니다. F6을 누르면 가장 새 Toast로 focus가 옮겨지고, 각 Toast는 자기 ring을 가진 focus 지점입니다. Esc는 focus를 가진 Toast를 닫으며, focus는 다음 Toast로, 없으면 F6을 누르기 전 자리로 돌아갑니다.

@@ -227,7 +227,7 @@ There are no class names. The title, the description and the action's label are 
 
 - Toasts are announced through a live region, so a message that appeared out of nowhere still reaches a screen reader.
 - A toast leaves on its own, so a reader can miss it. A message that is still true a minute from now belongs in an [Alert](./alert), which stays on the page.
-- `priority: 'high'` interrupts what a screen reader is saying; the default waits for a pause.
+- A `warning` or `danger` toast interrupts what a screen reader is saying, and every other colour waits for a pause, as an Alert's role does. `priority` says otherwise: `'high'` interrupts and `'low'` waits.
 - Timers pause on hover and while the window is blurred. F6 moves focus into the stack.
 - The close button stays out of the accessibility tree until the stack is hovered or focused, so a toast is announced as one message rather than as a message and a button.
 
@@ -235,7 +235,7 @@ There are no class names. The title, the description and the action's label are 
 
 ::: fw flutter
 
-- The title and the description of each toast are a live region, and the action and the × sit outside it, so a toast is read out as one message and its buttons stay within reach. On the web a toast is `SemanticsRole.status`, which waits for a pause, and `priority: NebaToastPriority.high` makes it `SemanticsRole.alert`, which interrupts. Android and iOS have neither role: there a toast is a live region, read out when it appears, and both priorities are read the same way.
+- The title and the description of each toast are a live region, and the action and the × sit outside it, so a toast is read out as one message and its buttons stay within reach. On the web a `warning` or `danger` toast is `SemanticsRole.alert`, which interrupts, and every other colour is `SemanticsRole.status`, which waits for a pause, as a NebaAlert's role is. `priority` says otherwise. Android and iOS have neither role: there a toast is a live region, read out when it appears, and both priorities are read the same way.
 - A toast leaves on its own, so a reader can miss it. A message that is still true a minute from now belongs in an [Alert](./alert), which stays on the page.
 - Timers hold while a mouse is over the stack, while the keyboard focus is in it, from a finger on it until a finger goes down elsewhere, and while the app is not the focused window.
 - The stack is a region named by `label`. F6 moves the focus to the newest toast, which is a focus stop with a ring of its own, and Escape closes the toast holding the focus. The focus then goes to the next toast, or back to where F6 found it.

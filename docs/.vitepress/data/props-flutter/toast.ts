@@ -84,10 +84,7 @@ export default {
         en: 'How long this one lasts. Duration.zero is the right answer for anything the reader has to act on'
       }
     }),
-    from('useToast().add', 'priority', {
-      type: 'NebaToastPriority?',
-      default: 'NebaToastPriority.low'
-    }),
+    from('useToast().add', 'priority', { type: 'NebaToastPriority?' }),
     from('useToast().add', 'actionLabel', { type: `${WIDGET}?` }),
     from('useToast().add', 'onAction', { type: 'VoidCallback?' }),
     from('useToast().add', 'id', { type: 'String?' }),

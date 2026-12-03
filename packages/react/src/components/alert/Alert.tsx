@@ -127,8 +127,11 @@ const detailClasses: Record<NonNullable<NebaStyleProps['variant']>, string> = {
  * It goes on the message column rather than on the whole alert. A live region
  * is read out whole, so on the root every announcement ended with the names of
  * the action and the dismiss button: "It broke. Retry, Dismiss".
+ *
+ * A toast reads the same table for its `priority`, so a failure interrupts in
+ * the corner of the page as it does inside it.
  */
-const rolesFor: Record<NebaColor, 'alert' | 'status'> = {
+export const rolesFor: Record<NebaColor, 'alert' | 'status'> = {
   primary: 'status',
   secondary: 'status',
   info: 'status',
