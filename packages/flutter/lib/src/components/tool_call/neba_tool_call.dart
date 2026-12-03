@@ -7,6 +7,7 @@ import 'package:neba/src/components/box/neba_box.dart';
 import 'package:neba/src/internal/agent.dart';
 import 'package:neba/src/internal/disclosure.dart';
 import 'package:neba/src/internal/messages.dart';
+import 'package:neba/src/internal/mono.dart';
 import 'package:neba/src/theme/scale.dart';
 import 'package:neba/src/theme/theme.dart';
 import 'package:neba/src/theme/tokens.dart';
@@ -244,7 +245,7 @@ class _NebaToolCallState extends State<NebaToolCall> with NebaFoldState<NebaTool
                 child: DefaultTextStyle.merge(
                   style: TextStyle(
                     fontFamily: NebaScale.monoFonts.first,
-                    fontFamilyFallback: NebaScale.monoFonts.sublist(1),
+                    fontFamilyFallback: nebaMonoFallback(context),
                     fontSize: titleSize,
                     height: NebaScale.sheetTitleLeading[size]! / titleSize,
                     fontWeight: FontWeight.w600,

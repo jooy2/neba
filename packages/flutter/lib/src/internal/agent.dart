@@ -22,6 +22,7 @@ import 'package:neba/src/internal/format.dart';
 import 'package:neba/src/internal/glyphs.dart';
 import 'package:neba/src/internal/ink.dart';
 import 'package:neba/src/internal/interaction.dart';
+import 'package:neba/src/internal/mono.dart';
 import 'package:neba/src/internal/motion.dart';
 import 'package:neba/src/internal/surface.dart';
 import 'package:neba/src/theme/scale.dart';
@@ -514,7 +515,7 @@ class NebaPreformatted extends StatelessWidget {
               softWrap: false,
               style: TextStyle(
                 fontFamily: NebaScale.monoFonts.first,
-                fontFamilyFallback: NebaScale.monoFonts.sublist(1),
+                fontFamilyFallback: nebaMonoFallback(context),
                 fontSize: size,
                 height: 1.5,
                 color: color,

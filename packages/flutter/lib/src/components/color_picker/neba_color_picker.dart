@@ -16,6 +16,7 @@ import 'package:neba/src/internal/format.dart';
 import 'package:neba/src/internal/glyphs.dart';
 import 'package:neba/src/internal/interaction.dart';
 import 'package:neba/src/internal/messages.dart';
+import 'package:neba/src/internal/mono.dart';
 import 'package:neba/src/internal/motion.dart';
 import 'package:neba/src/internal/picker.dart';
 import 'package:neba/src/internal/surface.dart';
@@ -1478,7 +1479,7 @@ class _ValueFieldState extends State<_ValueField>
     final TextStyle style = DefaultTextStyle.of(context).style.merge(
       TextStyle(
         fontFamily: NebaScale.monoFonts.first,
-        fontFamilyFallback: NebaScale.monoFonts.sublist(1),
+        fontFamilyFallback: nebaMonoFallback(context),
         fontSize: meta,
         height: 1.5,
         leadingDistribution: TextLeadingDistribution.even,

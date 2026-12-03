@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:neba/src/internal/keys.dart';
+import 'package:neba/src/internal/mono.dart';
 import 'package:neba/src/internal/surface.dart';
 import 'package:neba/src/theme/scale.dart';
 import 'package:neba/src/theme/theme.dart';
@@ -158,7 +159,7 @@ class NebaShortcut extends StatelessWidget {
 
     final TextStyle capText = TextStyle(
       fontFamily: NebaScale.monoFonts.first,
-      fontFamilyFallback: NebaScale.monoFonts.sublist(1),
+      fontFamilyFallback: nebaMonoFallback(context),
       fontSize: NebaScale.controlText[step],
       fontWeight: FontWeight.w500,
       height: 1,

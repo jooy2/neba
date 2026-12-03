@@ -17,6 +17,7 @@ import 'package:neba/src/internal/highlight.dart';
 import 'package:neba/src/internal/interaction.dart';
 import 'package:neba/src/internal/live_region.dart';
 import 'package:neba/src/internal/messages.dart';
+import 'package:neba/src/internal/mono.dart';
 import 'package:neba/src/internal/motion.dart';
 import 'package:neba/src/internal/scroll_keys.dart';
 import 'package:neba/src/theme/scale.dart';
@@ -758,7 +759,7 @@ class _NebaCodeBlockState extends State<NebaCodeBlock> {
     final double fontSize = widget.fontSize ?? type.size;
     final TextStyle codeStyle = TextStyle(
       fontFamily: widget.fontFamily ?? NebaScale.monoFonts.first,
-      fontFamilyFallback: NebaScale.monoFonts.sublist(widget.fontFamily == null ? 1 : 0),
+      fontFamilyFallback: nebaMonoFallback(context, family: widget.fontFamily),
       fontSize: fontSize,
       height: widget.lineHeight ?? type.height,
       letterSpacing: widget.letterSpacing,
@@ -768,7 +769,7 @@ class _NebaCodeBlockState extends State<NebaCodeBlock> {
     );
     final TextStyle monoMeta = TextStyle(
       fontFamily: widget.fontFamily ?? NebaScale.monoFonts.first,
-      fontFamilyFallback: NebaScale.monoFonts.sublist(widget.fontFamily == null ? 1 : 0),
+      fontFamilyFallback: nebaMonoFallback(context, family: widget.fontFamily),
       fontSize: NebaScale.metaText[size],
       height: 1.5,
     );
