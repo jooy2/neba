@@ -137,6 +137,20 @@ describe('RadioGroup', () => {
       );
     });
 
+    // The dot is `currentColor`, and the disabled ring set none, so a chosen
+    // radio's dot took the page's text colour where a Checkbox's tick greys.
+    it('draws a disabled chosen dot in the disabled ink', async () => {
+      const screen = await render(
+        <RadioGroup label="Plan" value="free" disabled>
+          <Radio value="free" label="Free" />
+        </RadioGroup>
+      );
+
+      expect(screen.getByRole('radio', { name: 'Free' }).element()).toHaveClass(
+        'text-(--neba-disabled-fg)'
+      );
+    });
+
     it('takes no choice while the group is disabled', async () => {
       const onValueChange = vi.fn();
       const screen = await render(

@@ -163,7 +163,8 @@ const readOnlyDotClasses =
   'data-[checked]:[border-color:transparent]';
 
 const disabledDotClasses =
-  'cursor-not-allowed bg-transparent [border-color:var(--neba-disabled-border)] shadow-none ' +
+  'cursor-not-allowed bg-transparent [border-color:var(--neba-disabled-border)] ' +
+  'text-(--neba-disabled-fg) shadow-none ' +
   'data-[checked]:bg-(--neba-disabled-bg)';
 
 /**

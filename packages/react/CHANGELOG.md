@@ -10,6 +10,8 @@
 
 - **A `Switch`'s thumb rests as far from the end of the track when it is on as from the start when it is off.** Its travel was worked out against the track's outer box rather than the box inside its hairline, so at `md` an on thumb sat 5 pixels from the end and an off one 3 from the start.
 
+- **A disabled `Radio` that is chosen draws its dot in the disabled grey.** The dot takes the ring's text colour, and the disabled ring set none, so the dot was the page's text colour where a disabled `Checkbox`'s tick is grey.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes
