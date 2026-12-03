@@ -2405,12 +2405,17 @@
  * It is `::after` rather than an element because the gallery is a `<ul>`, and a
  * spacer `<span>` between the `<li>`s is markup that says a list item is
  * something it is not.
+ *
+ * Its start margin gives back the gap in front of it. A box of no width still
+ * needs that gap to sit on a row, so a last row that was exactly full sent the
+ * spacer onto a line of its own and added a row gap at the foot of the wall.
  * ------------------------------------------------------------------------- */
 
 .neba-gallery-justified::after {
   content: '';
   flex-grow: 1000000000;
   min-inline-size: 0;
+  margin-inline-start: calc(-1 * var(--n-gap, 0px));
 }
 
 /* ---------------------------------------------------------------------------

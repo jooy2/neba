@@ -903,6 +903,20 @@ void main() {
       expect(shown(tester).protect, isTrue);
     });
 
+    // The viewer took the watermark and the protection but not the colour, so
+    // a grey wall opened every picture in colour.
+    testWidgets('opens a picture in the filter the tiles are drawn in', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        NebaGallery(items: three, preview: true, columns: 3, filter: NebaImageFilter.grayscale),
+      );
+      await open(tester, 'a');
+
+      expect(shown(tester).filter, NebaImageFilter.grayscale.matrix);
+    });
+
     testWidgets('closes on Escape', (WidgetTester tester) async {
       await pump(tester, NebaGallery(items: three, preview: true, columns: 3));
       await open(tester, 'a');

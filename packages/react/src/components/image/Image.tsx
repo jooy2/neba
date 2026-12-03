@@ -1165,7 +1165,10 @@ export const Image = React.forwardRef<HTMLImageElement, ImageProps>(function Ima
         classNames?.image
       )}
       style={{
-        filter: tint === 'none' ? undefined : tint,
+        // `--n-dim` is the brightness a Gallery tile lays over its picture
+        // under the pointer. It is read here because this inline filter would
+        // otherwise win over the Gallery's class and the tile would not dim.
+        filter: tint === 'none' ? undefined : `${tint} var(--n-dim,)`,
         objectPosition: placed,
         ...pose,
         ...guarded?.style
@@ -1436,20 +1439,36 @@ export const Image = React.forwardRef<HTMLImageElement, ImageProps>(function Ima
    * it is a line nobody sees. Over the top it lands on the outermost edge,
    * which is where a frame's line belongs — around the mount, not inside it.
    */
-  const mounted =
+  // A `cut` frame's shadow, drawn by the element around it, since its own
+  // `clip-path` would cut a `box-shadow` away.
+  const cutShadow =
+    shape !== null && shape.shape === 'cut' && shape.elevation
+      ? cutShadows[shape.elevation]
+      : undefined;
+  const rootBox: React.CSSProperties = {
+    width: narrowed ? 'fit-content' : undefined,
+    maxWidth: narrowed ? '100%' : undefined,
+    ...(preview ? null : style)
+  };
+  const mount =
     shape === null ? (
       framed
     ) : (
       <span
-        className={cx('relative block', classNames?.frame, preview ? '' : className)}
+        className={cx(
+          'relative block',
+          classNames?.frame,
+          preview || cutShadow !== undefined ? '' : className
+        )}
         style={{
           ...shapeStyle(shape.shape, outerCorner),
           padding: mat,
           background: shape.background ?? (mat === undefined ? undefined : 'var(--neba-surface)'),
-          boxShadow: shape.elevation ? `var(--neba-shadow-${shape.elevation})` : undefined,
-          width: narrowed ? 'fit-content' : undefined,
-          maxWidth: narrowed ? '100%' : undefined,
-          ...(preview ? null : style)
+          boxShadow:
+            shape.elevation && cutShadow === undefined
+              ? `var(--neba-shadow-${shape.elevation})`
+              : undefined,
+          ...(cutShadow === undefined ? rootBox : null)
         }}
       >
         {framed}
@@ -1457,9 +1476,20 @@ export const Image = React.forwardRef<HTMLImageElement, ImageProps>(function Ima
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
-            style={{ ...shapeStyle(shape.shape, outerCorner), boxShadow: line }}
+            style={lineStyle(shape.shape, outerCorner, line)}
           />
         )}
+      </span>
+    );
+  const mounted =
+    cutShadow === undefined ? (
+      mount
+    ) : (
+      <span
+        className={cx('block', preview ? '' : className)}
+        style={{ filter: cutShadow, ...rootBox }}
+      >
+        {mount}
       </span>
     );
 
@@ -1577,14 +1607,97 @@ function turnedPreviewStyle(file: PixelSize | null): React.CSSProperties {
   };
 }
 
-/** The frame's line, as the inset shadow that draws it — or nothing. */
-function mountLine(shape: NebaImageFrameOptions): string | undefined {
+interface MountLine {
+  width: string;
+  color: string;
+}
+
+/**
+ * The frame's line, as its width and its colour — or nothing. The colour is
+ * the house hairline unless the caller names one; it used to be
+ * `--neba-line`, which no stylesheet defines, and an unknown colour made the
+ * whole shadow that draws the line invalid.
+ */
+function mountLine(shape: NebaImageFrameOptions): MountLine | undefined {
   if (shape.border === undefined || shape.border === false) return undefined;
 
-  const width = shape.border === true ? '1px' : toLength(shape.border);
-
-  return `inset 0 0 0 ${width} ${shape.borderColor ?? 'var(--neba-line)'}`;
+  return {
+    width: shape.border === true ? '1px' : (toLength(shape.border) ?? '1px'),
+    color: shape.borderColor ?? 'var(--neba-border)'
+  };
 }
+
+/**
+ * The layer that draws the line, on the frame's silhouette.
+ *
+ * An inset shadow follows a radius, so four of the shapes take one. On a `cut`
+ * frame it ran along the box's four sides and stopped where each corner was
+ * cut, which left the diagonals with no line. There the line is the band
+ * between the cut outline and the same outline drawn the line's width inside
+ * it, filled with the line's colour: one polygon traced around the outside and
+ * then around the inside, which `evenodd` turns into a ring. A diagonal moved
+ * in by the width meets the sides `width × (√2 − 1)` further along than the
+ * corner does.
+ */
+function lineStyle(
+  shape: NebaImageFrameShape,
+  corner: string,
+  line: MountLine
+): React.CSSProperties {
+  if (shape !== 'cut') {
+    return { ...shapeStyle(shape, corner), boxShadow: `inset 0 0 0 ${line.width} ${line.color}` };
+  }
+
+  const width = line.width;
+  const inner = `calc(${corner} + ${width} * 0.41421)`;
+  const ring = [
+    ...cutOutline(corner, '0px'),
+    `${corner} 0px`,
+    ...cutOutline(inner, width),
+    `${inner} ${width}`
+  ];
+
+  return { background: line.color, clipPath: `polygon(evenodd, ${ring.join(', ')})` };
+}
+
+/** The eight corners of a `cut` outline drawn `inset` in from the box's edge. */
+function cutOutline(corner: string, inset: string): string[] {
+  const farCorner = `calc(100% - ${corner})`;
+  const farInset = `calc(100% - ${inset})`;
+
+  return [
+    `${corner} ${inset}`,
+    `${farCorner} ${inset}`,
+    `${farInset} ${corner}`,
+    `${farInset} ${farCorner}`,
+    `${farCorner} ${farInset}`,
+    `${corner} ${farInset}`,
+    `${inset} ${farCorner}`,
+    `${inset} ${corner}`
+  ];
+}
+
+/**
+ * The house shadow ladder as `drop-shadow()` filters, for a `cut` frame.
+ *
+ * A `clip-path` cuts away everything outside its polygon, the element's own
+ * `box-shadow` included, so a cut frame with an elevation drew no shadow. A
+ * filter on the element around it shadows what is drawn, cut corners and all.
+ * A drop shadow has no spread, so each layer of `--neba-shadow-*` is written
+ * with its negative spread taken off its blur, which keeps the shadow as far
+ * from the edge, and the result halved, since a drop shadow's third length is
+ * a standard deviation where a box shadow's is twice that. Keep it in step
+ * with the ladder in `styles.css`.
+ */
+const cutShadows: Record<Exclude<NebaElevation, 0>, string> = {
+  1: 'drop-shadow(0 1px 0.5px var(--neba-shadow-ambient))',
+  2:
+    'drop-shadow(0 2px 1px var(--neba-shadow-ambient)) ' +
+    'drop-shadow(0 5px 2.5px var(--neba-shadow-ambient))',
+  3:
+    'drop-shadow(0 4px 2.5px var(--neba-shadow-ambient)) ' +
+    'drop-shadow(0 12px 6.5px var(--neba-shadow-ambient))'
+};
 
 /** The mark, placed once or tiled, whichever of the two ways it was given. */
 function renderMark(watermark: NebaImageWatermark, slot: string | undefined) {

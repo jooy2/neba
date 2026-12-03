@@ -496,6 +496,7 @@ class _NebaGalleryState extends State<NebaGallery> {
                   unavailableLabel: image['unavailable']!,
                   quarters: nebaQuarters(item.rotate),
                   flip: item.flip,
+                  filter: widget.filter.matrix,
                   watermark: widget.watermark,
                   protect: widget.protect,
                   borderRadius: BorderRadius.circular(tokens.radius[NebaSize.md]!),

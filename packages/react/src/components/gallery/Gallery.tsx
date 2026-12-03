@@ -388,7 +388,10 @@ const tileHoverClasses: Record<NebaGalleryHover, string> = {
 const pictureHoverClasses: Record<NebaGalleryHover, string> = {
   none: '',
   lift: '',
-  dim: 'group-hover/tile:[filter:brightness(0.82)] group-has-[:focus-visible]/tile:[filter:brightness(0.82)] supports-[not_selector(:has(*))]:group-focus-within/tile:[filter:brightness(0.82)]',
+  // Written to `--n-dim`, which the picture's inline `filter` reads after the
+  // Gallery's `filter`: a class that set `filter` itself lost to that inline
+  // declaration, so a Gallery with a `filter` did not dim.
+  dim: '[filter:var(--n-dim,none)] group-hover/tile:[--n-dim:brightness(0.82)] group-has-[:focus-visible]/tile:[--n-dim:brightness(0.82)] supports-[not_selector(:has(*))]:group-focus-within/tile:[--n-dim:brightness(0.82)]',
   zoom: 'group-hover/tile:[transform:scale(1.06)] group-has-[:focus-visible]/tile:[transform:scale(1.06)] supports-[not_selector(:has(*))]:group-focus-within/tile:[transform:scale(1.06)]'
 };
 
@@ -779,6 +782,9 @@ export const Gallery = React.forwardRef<HTMLUListElement, GalleryProps>(
 
     const listStyle: React.CSSProperties = {
       gap: space,
+      // What the justified layout's spacer gives back, so it still fits on a
+      // last row that is exactly full.
+      ...(layout === 'justified' ? { '--n-gap': space } : null),
       ...responsiveSlots('cols', lanes, (value) => String(Math.max(1, Math.round(value)))),
       ...(layout === 'grid' || layout === 'quilted'
         ? { gridTemplateColumns: 'repeat(var(--n-cols), minmax(0, 1fr))' }
@@ -863,6 +869,7 @@ export const Gallery = React.forwardRef<HTMLUListElement, GalleryProps>(
               index={openAt}
               onIndexChange={setOpenAt}
               locale={locale}
+              filter={filter}
               watermark={watermark}
               protect={protect}
               messages={messages}

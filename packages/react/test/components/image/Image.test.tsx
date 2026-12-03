@@ -823,7 +823,8 @@ describe('Image', () => {
       const screen = await render(<Image src={OK} alt="A ridge" filter="grayscale" />);
       const picture = screen.container.querySelector('img') as HTMLImageElement;
 
-      expect(picture.style.filter).toBe('grayscale(1)');
+      // Followed by the hook a Gallery tile dims it through, empty here.
+      expect(picture.style.filter.startsWith('grayscale(1) ')).toBe(true);
     });
 
     it('passes a chain of its own straight through', async () => {
@@ -832,7 +833,7 @@ describe('Image', () => {
       );
       const picture = screen.container.querySelector('img') as HTMLImageElement;
 
-      expect(picture.style.filter).toBe('hue-rotate(40deg) contrast(1.1)');
+      expect(picture.style.filter.startsWith('hue-rotate(40deg) contrast(1.1) ')).toBe(true);
     });
 
     // The fade and the treatment ride one declaration, so a filter a caller

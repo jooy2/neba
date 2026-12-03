@@ -74,6 +74,14 @@
 
 - **A horizontal `BarChart` keeps its value labels inside the chart.** The room for them was kept above the plot, where an upright chart writes them, so a bar that reached the end of the scale wrote its number past the right edge. A turned chart keeps the widest label's room on the right instead, and no longer keeps the unused room on top.
 
+- **An `Image` frame's `border` draws its line.** Its colour defaulted to a token no stylesheet defines, which made the whole line invalid, so `frame={{ border: true }}` drew nothing; it is the house hairline now.
+
+- **A `cut` frame keeps its `elevation` and draws its line along the cut corners.** The `clip-path` that cuts the corners cut the frame's shadow away with them, and the line ran along the box's four sides and stopped short of each diagonal. The shadow is drawn by an element around the frame now, and the line is a ring on the cut outline.
+
+- **A `Gallery` with a `filter` dims under `hover="dim"`**, and its viewer opens a picture in that `filter`. The dim was a class setting `filter`, which the picture's own inline treatment overrode, and the viewer took the `watermark` and `protect` but not the `filter`.
+
+- **A `justified` Gallery whose last row is exactly full ends on that row.** The spacer that keeps the last row at the height of the others needed a gap's room as well, so it went onto a line of its own and added a row gap at the foot of the wall.
+
 - **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.
 
 ## 1.20.0 (2026-11-10)

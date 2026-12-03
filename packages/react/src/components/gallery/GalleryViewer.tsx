@@ -9,7 +9,7 @@ import { fillMessage } from '../../internal/i18n.js';
 import { cx, hasContent, metaTextClasses, srOnlyClasses } from '../../internal/styles.js';
 import { isSideways, shownRatioOf } from './Gallery.js';
 import type { GalleryMessages } from '../../internal/i18n.js';
-import type { NebaImageProtection, NebaImageWatermark } from '../image/Image.js';
+import type { NebaImageFilter, NebaImageProtection, NebaImageWatermark } from '../image/Image.js';
 import type { NebaGalleryItem } from './Gallery.js';
 
 export interface GalleryViewerProps {
@@ -18,6 +18,7 @@ export interface GalleryViewerProps {
   index: number | null;
   onIndexChange: (index: number | null) => void;
   locale?: string;
+  filter?: NebaImageFilter | (string & {});
   watermark?: NebaImageWatermark;
   protect?: boolean | NebaImageProtection;
   /** Resolved by the Gallery, so the viewer resolves nothing a second time. */
@@ -43,6 +44,7 @@ export function GalleryViewer({
   index,
   onIndexChange,
   locale,
+  filter,
   watermark,
   protect,
   messages
@@ -120,6 +122,7 @@ export function GalleryViewer({
               rounded="md"
               rotate={current.rotate}
               flip={current.flip}
+              filter={filter}
               watermark={watermark}
               protect={protect}
               className={

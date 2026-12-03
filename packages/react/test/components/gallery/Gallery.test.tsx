@@ -715,6 +715,20 @@ describe('Gallery', () => {
       expect(box?.style.width).toMatch(/^min\(100%, .*vh\)$/);
     });
 
+    // The viewer took the watermark and the protection but not the colour, so
+    // a grey wall opened every picture in colour.
+    it('opens a picture in the filter the tiles are drawn in', async () => {
+      const screen = await render(<Gallery items={[items[0]]} filter="grayscale" preview />);
+
+      await screen.getByRole('button', { name: /A ridge/ }).click();
+
+      const dialog = screen.getByRole('dialog').element();
+
+      await vi.waitFor(() => expect(dialog.querySelector('img')).not.toBeNull());
+
+      expect((dialog.querySelector('img') as HTMLImageElement).style.filter).toContain('grayscale');
+    });
+
     it('opens the larger file when the item has one', async () => {
       const screen = await render(
         <Gallery items={[{ ...items[0], full: `${OK}#full` }]} preview />
