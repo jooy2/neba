@@ -188,9 +188,11 @@ void main() {
       expect(shown(tester), <String>['Nadia']);
     });
 
+    // It said the `empty` namespace's "Nothing here", where the table
+    // namespace it shares with Table says "No data".
     testWidgets('says so when there are no rows', (WidgetTester tester) async {
       await pump(tester, const NebaDataTable<_Row>(headers: _columns, items: <_Row>[]));
-      expect(find.text('Nothing here'), findsOneWidget);
+      expect(find.text('No data'), findsOneWidget);
 
       await pump(
         tester,
@@ -645,7 +647,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Nothing here'), findsOneWidget);
+      expect(find.text('No data'), findsOneWidget);
     });
 
     testWidgets('types into its own field, reports the query and goes back to page one', (
@@ -1915,6 +1917,35 @@ void main() {
 
       expect(tintOf(tester, 'Nadia'), Color.alphaBlend(const Color(0x00000000), tokens.panelPress));
     });
+
+    // The sheet's ground is white at 9% over a transparent backing in the dark
+    // theme, so the cells scrolling under a pinned column showed through it.
+    testWidgets('covers what scrolls under it in the dark theme', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        host(
+          Overlay.wrap(
+            child: const Align(
+              alignment: AlignmentDirectional.topStart,
+              child: NebaDataTable<_Row>(headers: wide, items: _people),
+            ),
+          ),
+          width: 500,
+          brightness: Brightness.dark,
+        ),
+      );
+
+      final NebaTokens tokens = NebaTheme.of(tester.element(find.text('Nadia')));
+      final List<Color> grounds = <Color>[
+        for (final ColoredBox box in tester.widgetList<ColoredBox>(
+          find.ancestor(of: find.text('Nadia'), matching: find.byType(ColoredBox)),
+        ))
+          box.color,
+      ];
+
+      expect(tokens.panelPress.a, lessThan(1));
+      expect(grounds[1], tokens.surface);
+      expect(Color.alphaBlend(grounds[0], grounds[1]).a, 1);
+    });
   });
 
   group('column order', () {
@@ -2314,7 +2345,7 @@ void main() {
       await pump(tester, grouped(folded: <String>['', 'Core', 'Docs']));
 
       expect(find.text('Core'), findsOneWidget);
-      expect(find.text('Nothing here'), findsNothing);
+      expect(find.text('No data'), findsNothing);
     });
 
     testWidgets('groups after the sort, so each group stays sorted', (WidgetTester tester) async {

@@ -102,6 +102,12 @@
 
 - **A `CommandPalette`'s highlighted row is washed and rounded as a `Select`'s and a `Combobox`'s are**, in the family's hover wash at the `xs` corner. It took the resting wash at the size's own corner, so the same highlight looked different in the palette.
 
+- **A grouped `DataTable` with every group folded keeps its group headings.** Folding the last open group left no rows, so the table drew its empty line in place of the headings, and there was nothing left to open a group with.
+
+- **A `DataTable`'s pinned columns cover what scrolls under them in the dark theme.** Their ground was the sheet's panel, which is mixed into a transparent backing and is white at 9% in the dark theme, so the cells scrolling sideways showed through. The panel is now laid over the page's own colour. A folded group's pinned cells also take the group heading's wash, which they had left out.
+
+- **An empty `DataTable` says "No data", as a `Table` does.** It said the `empty` namespace's "Nothing here", while the `table` namespace's `empty` is documented as the words both tables share. A registered language's `table.empty` now reaches the DataTable too; `empty` still sets words of your own.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes

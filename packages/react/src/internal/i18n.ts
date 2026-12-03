@@ -190,7 +190,7 @@ export interface EmptyMessages {
   title: string;
 }
 
-/** The `empty` namespace, as Empty, DataTable, HeatmapChart and PieChart read it. */
+/** The `empty` namespace, as Empty, HeatmapChart and PieChart read it. */
 export const emptyMessages: MessageTable<EmptyMessages> = {
   '': { title: 'Nothing here' }
 };

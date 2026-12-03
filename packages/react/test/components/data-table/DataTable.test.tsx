@@ -103,6 +103,14 @@ describe('DataTable', () => {
       expect(bodyRows(screen.container)).toHaveLength(1);
     });
 
+    // It said the `empty` namespace's "Nothing here", where Table, which
+    // shares the table namespace with it, says "No data".
+    it('says No data when there are no rows, as a Table does', async () => {
+      const screen = await render(<DataTable headers={HEADERS} items={[]} />);
+
+      await expect.element(screen.getByText('No data')).toBeInTheDocument();
+    });
+
     it('says so when there are no rows', async () => {
       const screen = await render(<DataTable headers={HEADERS} items={[]} empty="Nobody here." />);
 
@@ -3014,6 +3022,27 @@ describe('grouping', () => {
     await expect.element(screen.getByText('Cy')).toBeInTheDocument();
   });
 
+  // With every group folded there were no rows, and the table drew its empty
+  // line instead of the headings that open a group again.
+  it('keeps every heading when every group is folded', async () => {
+    const screen = await render(
+      <DataTable
+        headers={HEADERS}
+        items={CITIES}
+        getRowKey={key}
+        groupBy={(row) => row.city}
+        defaultCollapsedGroups={['Seoul', 'Oslo']}
+      />
+    );
+
+    await expect.element(screen.getByRole('button', { name: /Seoul/ })).toBeInTheDocument();
+    await expect.element(screen.getByRole('button', { name: /Oslo/ })).toBeInTheDocument();
+    expect(screen.getByText('No data').query()).toBeNull();
+
+    await screen.getByRole('button', { name: /Oslo/ }).click();
+    await expect.element(screen.getByText('Cy')).toBeInTheDocument();
+  });
+
   it('puts an aggregate in the column it is a total of', async () => {
     const columns: DataTableColumn<Person>[] = [
       { key: 'name', label: 'Name' },
@@ -3095,8 +3124,8 @@ describe('a boolean in a column with no render', () => {
 });
 
 describe('ungrouped rows', () => {
-  // Rows `groupBy` put in no group were headed by the empty-state text,
-  // "Nothing here", above rows that were plainly there.
+  // Rows `groupBy` put in no group were headed by the empty-state text above
+  // rows that were plainly there.
   it('heads them with the word for no group rather than with the empty text', async () => {
     const screen = await render(
       <DataTable
@@ -3108,7 +3137,7 @@ describe('ungrouped rows', () => {
     );
 
     await expect.element(screen.getByText('No group')).toBeInTheDocument();
-    expect(screen.getByText('Nothing here').query()).toBeNull();
+    expect(screen.getByText('No data').query()).toBeNull();
   });
 });
 

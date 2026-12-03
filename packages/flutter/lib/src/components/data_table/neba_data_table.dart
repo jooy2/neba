@@ -2331,6 +2331,12 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
   /// [pieces] laid across the table at [height], the pinned ones last so they
   /// are drawn over the columns that scroll under them.
   Widget _strip(_Geometry geometry, double height, List<_Piece> pieces) {
+    // A pinned piece is drawn over the page's own colour. Its ground is the
+    // sheet's panel, which is mixed into a backing that is transparent outside
+    // reduced transparency, so on its own it was white at 9% in the dark theme
+    // and what scrolled under it showed through.
+    final Color under = NebaTheme.of(context).surface;
+
     return SizedBox(
       width: geometry.width,
       height: height,
@@ -2360,7 +2366,7 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
                     child: child!,
                   );
                 },
-                child: piece.child,
+                child: ColoredBox(color: under, child: piece.child),
               ),
         ],
       ),
@@ -2798,11 +2804,7 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
         child: DefaultTextStyle.merge(
           style: TextStyle(color: look.tokens.mutedFg),
           textAlign: TextAlign.center,
-          child: Center(
-            child:
-                widget.empty ??
-                Text(nebaMessages(context, 'empty', locale: widget.locale)['title']!),
-          ),
+          child: Center(child: widget.empty ?? Text(look.messages['empty']!)),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import {
   colorRow,
   densityRow,
+  elevationRow,
   from,
   renamed,
   sizeRow,
@@ -50,6 +51,7 @@ export default {
     sizeRow('DataTable', 'NebaSize.sm'),
     colorRow('DataTable'),
     densityRow('DataTable', 'NebaDensity.compact'),
+    elevationRow('DataTable'),
     from('DataTable', 'headers', { type: 'List<NebaDataTableColumn<T>>' }),
     from('DataTable', 'items', { type: 'List<T>' }),
     renamed('DataTable', 'getRowKey', 'rowKey', { type: 'Object Function(T row, int index)?' }),

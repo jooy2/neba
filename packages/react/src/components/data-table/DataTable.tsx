@@ -26,7 +26,7 @@ import {
 import { beginPointerDrag, drawnScale } from '../../internal/drag.js';
 import { memoise } from '../../internal/cache.js';
 import { dateFormatter } from '../../internal/format.js';
-import { emptyMessages, fillMessage, tableMessages, useMessages } from '../../internal/i18n.js';
+import { fillMessage, tableMessages, useMessages } from '../../internal/i18n.js';
 import { searchHaystack, searchText } from '../../internal/search.js';
 import { ChevronIcon } from '../../internal/icons.js';
 import { observeResize } from '../../internal/observe.js';
@@ -749,15 +749,19 @@ interface PinOffsets {
   end: ReadonlyMap<string, number>;
 }
 
+/** The sheet's own ground, as a layer a row's tint can be laid over. */
+const pinnedPanel = 'linear-gradient(var(--n-panel-press), var(--n-panel-press))';
+
 /**
  * A pinned cell's own styles.
  *
- * The background is two declarations rather than one because the row's tint
- * is a custom property that is often transparent: a sticky cell painted only
- * with `var(--n-row)` has the scrolling content showing through it. The
- * `linear-gradient` composites that tint over the sheet's own colour, which
- * is the one form that keeps stripes, hover and selection while staying
- * opaque.
+ * The background is layers over the page's own colour because neither the
+ * row's tint nor the sheet's ground covers anything on its own: the tint is
+ * often transparent, and `--n-panel-press` is mixed into `--neba-backing`,
+ * which is transparent too outside reduced transparency, so in the dark theme
+ * it is white at 9% and the cells scrolling under a pinned column showed
+ * through. The tint over the sheet's ground over `--neba-surface` keeps
+ * stripes, hover and selection and is opaque.
  */
 function pinnedStyle(edge: 'start' | 'end', offset: number, header: boolean): React.CSSProperties {
   return {
@@ -768,8 +772,10 @@ function pinnedStyle(edge: 'start' | 'end', offset: number, header: boolean): Re
     // cell above the sticky headings beside it too, which are `z-20`: at a lower
     // number the headings scrolling past slid over the frozen one.
     zIndex: header ? 21 : 1,
-    backgroundColor: 'var(--n-panel-press)',
-    backgroundImage: header ? undefined : 'linear-gradient(var(--n-row), var(--n-row))'
+    backgroundColor: 'var(--neba-surface)',
+    backgroundImage: header
+      ? pinnedPanel
+      : `linear-gradient(var(--n-row), var(--n-row)), ${pinnedPanel}`
   };
 }
 
@@ -1343,7 +1349,6 @@ export function DataTable<Row>(rawProps: DataTableProps<Row>) {
   } = useStyleDefaults(rawProps, ['size', 'density', 'variant', 'locale']);
 
   const messages = useMessages(tableMessages, locale);
-  const emptyText = useMessages(emptyMessages, locale);
   const resolved = resolveLocales(useIntlLocale(locale));
   const reactId = React.useId();
 
@@ -3004,6 +3009,7 @@ export function DataTable<Row>(rawProps: DataTableProps<Row>) {
     const entry = sortFor(column.key);
     const order = entry ? sort.findIndex((item) => item.key === column.key) + 1 : 0;
     const align = column.headerAlign ?? column.align ?? 'start';
+    const pinned = pinStyle(column, true);
     const hasHandle = canResize && index < columns.length - 1;
     // A heading is named from what is in it, and the separator and the sort
     // order in it have words of their own, so a heading with either is named
@@ -3046,13 +3052,16 @@ export function DataTable<Row>(rawProps: DataTableProps<Row>) {
         )}
         style={{
           ...headCellStyle,
-          ...pinStyle(column, true),
+          ...pinned,
           // The heading being carried takes the wash a dragged Sidebar or Panes
           // handle takes, laid over its own opaque ground so a sticky heading
           // stays opaque. It was `opacity`, which the design language keeps off
           // every state because it also fades the text that says what it is.
+          // A pinned heading never moves, so the two never meet.
           backgroundImage:
-            movingKey === column.key ? 'linear-gradient(var(--n-soft), var(--n-soft))' : undefined,
+            movingKey === column.key
+              ? 'linear-gradient(var(--n-soft), var(--n-soft))'
+              : pinned.backgroundImage,
           top: stickyHeader ? (rowSpan === 2 || !hasGroups ? 0 : headerHeight) : undefined,
           textAlign: align,
           // A sorted column is written in the accent, and through the same inline
@@ -3218,7 +3227,15 @@ export function DataTable<Row>(rawProps: DataTableProps<Row>) {
     return (
       <tr
         data-neba-group={label}
-        style={{ height: `${rowHeight}px`, backgroundColor: 'var(--n-soft)' }}
+        // The wash through the row's slot, so a pinned cell lays it over its
+        // own ground as it lays a row's tint.
+        style={
+          {
+            height: `${rowHeight}px`,
+            '--n-row': 'var(--n-soft)',
+            backgroundColor: 'var(--n-row)'
+          } as React.CSSProperties
+        }
       >
         {showTicks ? <td style={{ ...cellStyle, padding: 0, ...tickPinStyle(false) }} /> : null}
 
@@ -3606,7 +3623,9 @@ export function DataTable<Row>(rawProps: DataTableProps<Row>) {
               paged={paged}
               pageIndex={pageIndex}
               instead={
-                paged.length === 0 ? (
+                // A grouped table with every group folded has no rows to show
+                // and still has its headings, which are the way to open one.
+                paged.length === 0 && (!groups || groups.order.length === 0) ? (
                   <tr>
                     <td
                       colSpan={columnCount}
@@ -3616,7 +3635,7 @@ export function DataTable<Row>(rawProps: DataTableProps<Row>) {
                         color: 'var(--n-cell-ink, var(--neba-muted-fg))'
                       }}
                     >
-                      {empty ?? emptyText.title}
+                      {empty ?? messages.empty}
                     </td>
                   </tr>
                 ) : groups ? (
