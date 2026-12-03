@@ -82,9 +82,9 @@ Tooltip은 `child`에 병합되지 않고 감싸므로 어떤 위젯이든 trigg
 
 ### delay와 <Fw react="TooltipProvider" flutter="NebaTooltipProvider" />
 
-`delay`는 포인터가 머문 뒤 열릴 때까지의 시간, `closeDelay`는 벗어난 뒤 닫힐 때까지의 시간입니다.
+Tooltip은 포인터가 트리거에 닿는 즉시 열립니다. `delay`를 주면 포인터가 그만큼 머문 뒤에 열리고, `closeDelay`는 벗어난 뒤 닫힐 때까지의 시간입니다.
 
-<Fw react="TooltipProvider" flutter="NebaTooltipProvider" code />로 감싸면 그 안의 Tooltip들이 지연을 공유합니다. 하나가 열린 뒤에는 이웃이 즉시 열리고, 잠시 쉬면 지연이 다시 적용됩니다. 아이콘 버튼이 여러 개 놓인 툴바에서 매번 지연을 기다리지 않게 됩니다.
+<Fw react="TooltipProvider" flutter="NebaTooltipProvider" code />로 감싸면 그 안의 Tooltip들이 한 지연을 함께 씁니다. 하나가 열린 뒤에는 이웃이 즉시 열리고, 잠시 쉬면 지연이 다시 적용됩니다. 아이콘 버튼이 여러 개 놓인 툴바에서 매번 지연을 기다리지 않게 됩니다.
 
 ::: fw flutter
 

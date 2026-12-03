@@ -140,9 +140,27 @@ void main() {
       expect(find.text('Copy to clipboard'), findsOneWidget);
     });
 
-    testWidgets('waits 600 milliseconds of rest by default', (WidgetTester tester) async {
+    testWidgets('opens at once by default', (WidgetTester tester) async {
       await tester.pumpWidget(
         scene(NebaTooltip(content: const Text('Copy to clipboard'), child: copy())),
+      );
+
+      final TestGesture mouse = await mouseAt(tester, Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.byKey(triggerKey)));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Copy to clipboard'), findsOneWidget);
+    });
+
+    testWidgets('waits a delay of rest, started again by a move', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        scene(
+          NebaTooltip(
+            delay: const Duration(milliseconds: 600),
+            content: const Text('Copy to clipboard'),
+            child: copy(),
+          ),
+        ),
       );
 
       final Offset centre = tester.getCenter(find.byKey(triggerKey));

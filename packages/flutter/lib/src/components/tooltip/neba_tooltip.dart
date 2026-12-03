@@ -85,7 +85,8 @@ class NebaTooltip extends StatefulWidget {
   final double sideOffset;
 
   /// How long the pointer has to rest before the tooltip opens. Defaults to
-  /// the [NebaTooltipProvider]'s, then 600 milliseconds.
+  /// the [NebaTooltipProvider]'s, then none: a tooltip the reader waits for is
+  /// one they move on before seeing.
   final Duration? delay;
 
   /// How long it waits before closing once the pointer has left. Defaults to
@@ -109,8 +110,8 @@ class NebaTooltip extends StatefulWidget {
   /// for the tooltip that only exists while a label is cut short.
   final bool disabled;
 
-  /// The wait before a tooltip opens when nothing says otherwise.
-  static const Duration defaultDelay = Duration(milliseconds: 600);
+  /// The wait before a tooltip opens when nothing says otherwise: none.
+  static const Duration defaultDelay = Duration.zero;
 
   /// The widest a tooltip gets.
   static const double maxWidth = 256;
@@ -296,8 +297,8 @@ class _NebaTooltipState extends State<NebaTooltip> {
 /// opened, its neighbours open at once and without a fade, and the wait comes
 /// back [timeout] after the last one closed.
 ///
-/// Worth wrapping a toolbar in. Without it, moving along a row of icon
-/// buttons means waiting out the whole delay at every stop.
+/// Worth wrapping a toolbar in whose tooltips wait. Without it, moving along
+/// a row of icon buttons means waiting out the whole delay at every stop.
 class NebaTooltipProvider extends StatefulWidget {
   /// A group of the tooltips in [child].
   const NebaTooltipProvider({

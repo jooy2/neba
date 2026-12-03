@@ -7700,10 +7700,10 @@ export const propTables: Record<string, PropRow[]> = {
     {
       name: 'delay',
       type: 'number',
-      default: '600',
+      default: '0',
       description: {
-        ko: '열리기까지 포인터가 머물러야 하는 시간(ms)',
-        en: 'How long the pointer has to rest before it opens, in ms'
+        ko: '열리기까지 포인터가 머물러야 하는 시간(ms). 기본값은 TooltipProvider의 것이고, 그것도 없으면 바로 열립니다',
+        en: "How long the pointer has to rest before it opens, in ms. Defaults to the TooltipProvider's, and otherwise it opens at once"
       }
     },
     {

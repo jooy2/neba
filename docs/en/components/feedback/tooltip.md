@@ -82,9 +82,9 @@ The tooltip wraps `child` rather than merging onto it, so any widget can be the 
 
 ### delay and <Fw react="TooltipProvider" flutter="NebaTooltipProvider" />
 
-`delay` is how long the pointer must rest before opening; `closeDelay` is how long the tooltip stays after it leaves.
+A tooltip opens the moment the pointer reaches its trigger. `delay` is how long the pointer must rest before it opens instead; `closeDelay` is how long the tooltip stays after it leaves.
 
-Wrapping tooltips in a <Fw react="TooltipProvider" flutter="NebaTooltipProvider" code /> makes them share the delay: once one has opened, its neighbours open instantly, and the delay comes back after a pause. That way a row of icon buttons does not make you wait at every stop.
+Wrapping tooltips in a <Fw react="TooltipProvider" flutter="NebaTooltipProvider" code /> gives them one delay and makes them share it: once one has opened, its neighbours open instantly, and the delay comes back after a pause. That way a row of icon buttons does not make you wait at every stop.
 
 ::: fw flutter
 

@@ -48,13 +48,13 @@ export default function TooltipGrouped() {
     <TooltipProvider delay={400}>
       <ButtonGroup variant="outline" color="secondary">
         <Tooltip content="Bold">
-          <Button startIcon={<BoldIcon />} />
+          <Button aria-label="Bold" startIcon={<BoldIcon />} />
         </Tooltip>
         <Tooltip content="Italic">
-          <Button startIcon={<ItalicIcon />} />
+          <Button aria-label="Italic" startIcon={<ItalicIcon />} />
         </Tooltip>
         <Tooltip content="Underline">
-          <Button startIcon={<UnderlineIcon />} />
+          <Button aria-label="Underline" startIcon={<UnderlineIcon />} />
         </Tooltip>
       </ButtonGroup>
     </TooltipProvider>

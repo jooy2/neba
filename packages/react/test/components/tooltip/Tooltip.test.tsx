@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Button, Tooltip } from 'neba';
+import { Button, Tooltip, TooltipProvider } from 'neba';
 
 describe('Tooltip', () => {
   describe('rendering', () => {
@@ -77,6 +77,35 @@ describe('Tooltip', () => {
       await screen.getByRole('button', { name: 'Copy' }).hover();
 
       await expect.element(screen.getByRole('tooltip')).toBeInTheDocument();
+    });
+
+    // Base UI waits 600 milliseconds where nothing says otherwise, and a
+    // tooltip the reader waits for is one they move on before seeing.
+    it('opens at once with no delay given', async () => {
+      const screen = await render(
+        <Tooltip content="Copy to clipboard">
+          <Button>Copy</Button>
+        </Tooltip>
+      );
+
+      await screen.getByRole('button', { name: 'Copy' }).hover();
+
+      await expect.element(screen.getByRole('tooltip'), { timeout: 300 }).toBeInTheDocument();
+    });
+
+    it('waits for the delay of the provider around it', async () => {
+      const screen = await render(
+        <TooltipProvider delay={1500}>
+          <Tooltip content="Copy to clipboard">
+            <Button>Copy</Button>
+          </Tooltip>
+        </TooltipProvider>
+      );
+
+      await screen.getByRole('button', { name: 'Copy' }).hover();
+      await new Promise((resolve) => setTimeout(resolve, 400));
+
+      expect(screen.getByRole('tooltip').query()).toBeNull();
     });
 
     it('does not open when it is disabled', async () => {

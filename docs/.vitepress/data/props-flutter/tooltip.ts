@@ -30,10 +30,10 @@ export default {
     }),
     from('Tooltip', 'delay', {
       type: 'Duration?',
-      default: 'Duration(milliseconds: 600)',
+      default: 'Duration.zero',
       description: {
-        ko: '열리기까지 포인터가 머물러야 하는 시간. 기본값은 NebaTooltipProvider의 것, 그다음 600밀리초입니다',
-        en: "How long the pointer has to rest before it opens. Defaults to the NebaTooltipProvider's, then 600 milliseconds"
+        ko: '열리기까지 포인터가 머물러야 하는 시간. 기본값은 NebaTooltipProvider의 것이고, 그것도 없으면 바로 열립니다',
+        en: "How long the pointer has to rest before it opens. Defaults to the NebaTooltipProvider's, and otherwise it opens at once"
       }
     }),
     from('Tooltip', 'closeDelay', {

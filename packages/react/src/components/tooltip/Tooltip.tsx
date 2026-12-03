@@ -43,8 +43,10 @@ export interface TooltipProps
   /** Distance from the trigger, in pixels. @default 6 */
   sideOffset?: number;
   /**
-   * How long the pointer has to rest before it opens, in milliseconds.
-   * @default 600
+   * How long the pointer has to rest before it opens, in milliseconds. A
+   * tooltip that makes the reader wait is one they move on before seeing, so
+   * it opens at once unless this or a `TooltipProvider` says otherwise.
+   * @default 0
    */
   delay?: number;
   /** How long it waits before closing once the pointer leaves. @default 0 */
@@ -64,17 +66,32 @@ export interface TooltipProps
   disabled?: boolean;
 }
 
+export type TooltipProviderProps = React.ComponentProps<typeof BaseUITooltip.Provider>;
+
+/**
+ * The `delay` of the `TooltipProvider` around a tooltip, which is the one a
+ * tooltip without its own waits for. Base UI resolves the same thing, but
+ * falls back to 600 milliseconds where nothing says, and a tooltip here opens
+ * at once; so the provider's value is handed down as well, and a tooltip
+ * passes Base UI a number every time.
+ */
+const ProviderDelayContext = React.createContext<number | undefined>(undefined);
+
 /**
  * Shares one delay across a group of tooltips: once any of them has opened, its
  * neighbours open instantly, and the wait comes back after a pause.
  *
- * Worth wrapping a toolbar in. Without it, moving along a row of icon buttons
- * means waiting out the full delay at every stop, which is what makes tooltips
- * feel like they are fighting the pointer.
+ * Worth wrapping a toolbar in whose tooltips wait. Without it, moving along a
+ * row of icon buttons means waiting out the full delay at every stop, which is
+ * what makes tooltips feel like they are fighting the pointer.
  */
-export const TooltipProvider = BaseUITooltip.Provider;
-
-export type TooltipProviderProps = React.ComponentProps<typeof BaseUITooltip.Provider>;
+export function TooltipProvider({ delay, ...props }: TooltipProviderProps) {
+  return (
+    <ProviderDelayContext.Provider value={delay}>
+      <BaseUITooltip.Provider delay={delay} {...props} />
+    </ProviderDelayContext.Provider>
+  );
+}
 
 /**
  * The plate.
@@ -161,6 +178,7 @@ export function Tooltip(rawProps: TooltipProps) {
     ...props
   } = useStyleDefaults(rawProps, ['size', 'density']);
 
+  const providerDelay = React.useContext(ProviderDelayContext);
   const arrowSize = arrowSizes[size];
   // The caller's own `id` when there is one. Left in the spread, it replaced
   // this one on the popup and left the trigger described by an element that
@@ -191,7 +209,7 @@ export function Tooltip(rawProps: TooltipProps) {
     >
       <BaseUITooltip.Trigger
         render={children}
-        delay={delay}
+        delay={delay ?? providerDelay ?? 0}
         closeDelay={closeDelay}
         disabled={disabled}
         aria-describedby={isOpen ? popupId : undefined}
