@@ -18,6 +18,7 @@ import type {
   NebaSlots
 } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
+import { useFieldsetDisabled } from '../../internal/fieldset.js';
 import { useIntlLocale } from '../../internal/media.js';
 import { fillMessage, sliderMessages, useMessages } from '../../internal/i18n.js';
 
@@ -297,7 +298,7 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(function Sli
     description,
     showValue = false,
     marks = false,
-    disabled = false,
+    disabled: disabledProp,
     classNames,
     min = 0,
     max = 100,
@@ -312,6 +313,7 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(function Sli
     locale,
     ...props
   } = useStyleDefaults(rawProps, ['size', 'locale']);
+  const disabled = useFieldsetDisabled(disabledProp);
   // A locale that is not a plain tag is the caller's own choice and goes through
   // as it is; only a missing one is pinned while the page hydrates.
   const unnamedLocale = useIntlLocale(undefined);

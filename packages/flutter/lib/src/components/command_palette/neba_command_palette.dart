@@ -538,8 +538,6 @@ class _NebaCommandPaletteState extends State<NebaCommandPalette>
         highlighted: place == _highlight,
         reveal: _reveal,
         disabled: item.disabled,
-        wash: roles.soft,
-        borderRadius: radius,
         padding: EdgeInsets.symmetric(
           horizontal: insetX,
           vertical: _rowPadY[density == NebaDensity.compact ? NebaSize.xs : size]!,

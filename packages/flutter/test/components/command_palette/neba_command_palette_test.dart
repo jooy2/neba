@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neba/neba.dart';
+import 'package:neba/src/internal/listbox.dart';
 import 'package:neba/src/internal/surface.dart';
 
 import '../../support/host.dart';
@@ -314,6 +315,35 @@ void main() {
       await press(tester, LogicalKeyboardKey.enter);
 
       expect(selected?.value, 'deploy');
+    });
+
+    // The palette washed its rows in `soft` at the size's own corners, where
+    // a Select and a Combobox wash in `softHover` at `xs`.
+    testWidgets('lights the highlighted row as a list does', (WidgetTester tester) async {
+      final NebaTokens tokens = NebaTokens.light();
+
+      await pump(
+        tester,
+        const NebaCommandPalette(
+          items: items,
+          shortcut: null,
+          defaultOpen: true,
+          size: NebaSize.lg,
+        ),
+      );
+      await press(tester, LogicalKeyboardKey.arrowDown);
+
+      final Finder row = find
+          .ancestor(of: find.text('Go to overview'), matching: find.byType(NebaListRow))
+          .first;
+      final DecoratedBox wash = tester.widget<DecoratedBox>(
+        find.descendant(of: row, matching: find.byType(DecoratedBox)).first,
+      );
+      final BoxDecoration decoration = wash.decoration as BoxDecoration;
+
+      expect(tester.widget<NebaListRow>(row).highlighted, isTrue);
+      expect(decoration.color, tokens.roles(NebaColor.primary).softHover);
+      expect(decoration.borderRadius, BorderRadius.circular(tokens.radius[NebaSize.xs]!));
     });
 
     testWidgets('passes over a disabled one on the way round', (WidgetTester tester) async {

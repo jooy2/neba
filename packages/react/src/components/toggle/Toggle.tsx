@@ -22,6 +22,7 @@ import {
 } from '../../internal/styles.js';
 import type { NebaElevation, NebaSize, NebaStyleProps, NebaVariant } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
+import { useFieldsetDisabled } from '../../internal/fieldset.js';
 
 export interface ToggleProps
   extends NebaStyleProps, Omit<React.ComponentPropsWithoutRef<'button'>, 'color' | 'value'> {
@@ -223,7 +224,9 @@ export const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(
     const color = colorProp ?? group?.color ?? 'primary';
     const density = densityProp ?? group?.density ?? 'default';
     const elevation = elevationProp ?? group?.elevation ?? 0;
-    const disabled = disabledProp ?? group?.disabled ?? false;
+    // A disabled Fieldset around it stops it in the browser, and has to be
+    // drawn as well.
+    const disabled = useFieldsetDisabled(disabledProp ?? group?.disabled);
 
     const iconOnly = children === undefined || children === null || children === false;
 

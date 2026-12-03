@@ -89,8 +89,10 @@ const rowClasses =
   '[transition:background-color_var(--neba-duration)_var(--neba-ease)] ' +
   // The highlight is Base UI's, and it is one thing rather than two: the pointer
   // and the arrow keys move the same mark, so a reader never has to work out
-  // which of two highlighted rows Enter would run.
-  'data-[highlighted]:bg-(--n-soft) data-[highlighted]:text-(--n-on-tint) ' +
+  // which of two highlighted rows Enter would run. The wash and the corners are
+  // a Select's and a Combobox's, so a highlighted row is one thing everywhere.
+  'rounded-(--neba-radius-xs) ' +
+  'data-[highlighted]:bg-(--n-soft-hover) data-[highlighted]:text-(--n-on-tint) ' +
   'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--neba-disabled-fg)';
 
 /**
@@ -309,7 +311,6 @@ export function CommandPaletteSheet({
                           onClick={() => run(item)}
                           className={cx(
                             rowClasses,
-                            radiusClasses[size],
                             insetX[size],
                             rowPadY[density === 'compact' ? 'xs' : size],
                             classNames?.item

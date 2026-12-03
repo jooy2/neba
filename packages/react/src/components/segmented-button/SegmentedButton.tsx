@@ -27,6 +27,7 @@ import type {
   NebaVariant
 } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
+import { useFieldsetDisabled } from '../../internal/fieldset.js';
 
 /** A segment's value. The same restraint Tabs and Select put on theirs. */
 export type SegmentValue = string | number;
@@ -285,7 +286,7 @@ export const SegmentedButton = React.forwardRef<HTMLDivElement, SegmentedButtonP
       value: valueProp,
       defaultValue = null,
       onValueChange,
-      disabled = false,
+      disabled: disabledProp,
       readOnly = false,
       name,
       fullWidth = false,
@@ -294,6 +295,7 @@ export const SegmentedButton = React.forwardRef<HTMLDivElement, SegmentedButtonP
       children,
       ...props
     } = useStyleDefaults(rawProps, ['size', 'density', 'variant']);
+    const disabled = useFieldsetDisabled(disabledProp);
     const [uncontrolled, setUncontrolled] = React.useState<SegmentValue | null>(defaultValue);
     const controlled = valueProp !== undefined;
     const value = controlled ? valueProp : uncontrolled;

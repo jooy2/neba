@@ -1,6 +1,22 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Checkbox, ColorPicker, Fieldset, FilePicker, Select, Switch, TextField } from 'neba';
+import {
+  Button,
+  Checkbox,
+  ColorPicker,
+  Fieldset,
+  FilePicker,
+  IconButton,
+  Rating,
+  Segment,
+  SegmentedButton,
+  Select,
+  Slider,
+  Switch,
+  TextField,
+  Toggle,
+  ToggleGroup
+} from 'neba';
 
 describe('Fieldset', () => {
   describe('rendering', () => {
@@ -143,6 +159,40 @@ describe('Fieldset', () => {
           .element(screen.getByText(text, { exact: true }).first())
           .toHaveClass('text-(--neba-disabled-fg)');
       }
+    });
+
+    // The browser stopped them, and each drew itself from its own `disabled`
+    // prop, so a disabled group's buttons, slider and stars looked available.
+    it('draws every button, slider and rating inside it disabled', async () => {
+      const screen = await render(
+        <Fieldset legend="Editor" disabled>
+          <Button>Save</Button>
+          <IconButton label="Add" icon={<span>+</span>} />
+          <Toggle>Bold</Toggle>
+          <ToggleGroup data-testid="toggles">
+            <Toggle value="italic">Italic</Toggle>
+          </ToggleGroup>
+          <SegmentedButton aria-label="Range" defaultValue="day">
+            <Segment value="day">Day</Segment>
+          </SegmentedButton>
+          <Slider label="Volume" defaultValue={40} classNames={{ track: 'a-track' }} />
+          <Rating label="Score" data-testid="rating" />
+        </Fieldset>
+      );
+
+      for (const name of ['Save', 'Add', 'Bold', 'Italic']) {
+        await expect
+          .element(screen.getByRole('button', { name }), { message: name })
+          .toHaveClass('text-(--neba-disabled-fg)');
+      }
+      await expect.element(screen.getByTestId('toggles')).toHaveAttribute('data-disabled');
+      await expect
+        .element(screen.getByRole('radio', { name: 'Day' }))
+        .toHaveClass('text-(--neba-disabled-fg)');
+      expect(screen.container.querySelector('.a-track')).toHaveClass('bg-(--neba-disabled-bg)');
+      expect(
+        screen.getByTestId('rating').element().querySelector('[class*="text-(--neba-disabled-fg)"]')
+      ).not.toBeNull();
     });
 
     // Neither is a control Base UI's Fieldset knows about, so the drop zone and

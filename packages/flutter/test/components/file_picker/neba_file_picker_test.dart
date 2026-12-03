@@ -161,7 +161,13 @@ void main() {
       );
 
       expect(glyph, findsOneWidget);
-      expect(tester.getSize(glyph).width, 14 * 1.8);
+      // 1.8 times the title, which is what grows with `size`; it was 1.8 times
+      // the text around the picker at every size.
+      expect(tester.getSize(glyph).width, NebaScale.sheetTitleText[NebaSize.md]! * 1.8);
+
+      await pump(tester, const NebaFilePicker(size: NebaSize.xl));
+
+      expect(tester.getSize(glyph).width, NebaScale.sheetTitleText[NebaSize.xl]! * 1.8);
 
       await pump(tester, const NebaFilePicker(showIcon: false));
 

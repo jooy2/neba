@@ -454,6 +454,14 @@ export const FilePicker = React.forwardRef<HTMLInputElement, FilePickerProps>(
       over && !inert ? zoneOverClasses : ''
     );
 
+    // Set at the title's size, so the glyph is 1.8 times the title under it
+    // rather than 1.8 times whatever text is around the picker; greyed with the
+    // rest of a disabled box.
+    const glyphClassNames =
+      'flex items-center [&_svg]:size-[1.8em] ' +
+      sheetTitleClasses[size] +
+      (disabled ? ' text-(--neba-disabled-fg)' : ' text-(--n-accent)');
+
     return (
       <div
         className={cx(
@@ -485,7 +493,7 @@ export const FilePicker = React.forwardRef<HTMLInputElement, FilePickerProps>(
         {/* The drag listeners belong to the shell rather than to the button: a
           drop is a gesture over an *area*, and the file list under the box is
           part of the same area as far as the pointer is concerned. */}
-        <div className="flex w-full flex-col" {...handlers}>
+        <div className={`flex w-full flex-col ${stackGapClasses[size]}`} {...handlers}>
           <button
             ref={zoneRef}
             // The spotlight, and only the spotlight: pressing the zone opens a
@@ -505,13 +513,11 @@ export const FilePicker = React.forwardRef<HTMLInputElement, FilePickerProps>(
             onClick={browse}
           >
             {icon === undefined ? (
-              <span className="flex items-center text-(--n-accent) [&_svg]:size-[1.8em]">
+              <span className={glyphClassNames}>
                 <UploadIcon />
               </span>
             ) : hasContent(icon) ? (
-              <span className="flex items-center text-(--n-accent) [&_svg]:size-[1.8em]">
-                {icon}
-              </span>
+              <span className={glyphClassNames}>{icon}</span>
             ) : null}
 
             <span className={`font-medium ${sheetTitleClasses[size]}`}>
@@ -544,61 +550,61 @@ export const FilePicker = React.forwardRef<HTMLInputElement, FilePickerProps>(
             className="absolute size-px overflow-hidden opacity-0 [clip-path:inset(50%)]"
             onChange={(event) => add(Array.from(event.target.files ?? []))}
           />
-        </div>
 
-        {showList && files.length > 0 ? (
-          <ul
-            ref={listRef}
-            role="list"
-            className={`flex w-full flex-col ${stackGapClasses[size]} m-0 list-none p-0`}
-          >
-            {files.map((file, index) => (
-              <li
-                key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
-                className={
-                  'flex w-full items-center gap-2 px-2 py-1.5 ' +
-                  radiusClasses.xs +
-                  ' ' +
-                  controlTextLeadingClasses[size] +
-                  ' bg-(--n-soft) text-(--neba-fg)'
-                }
-              >
-                <span className="min-w-0 flex-1 truncate">{file.name}</span>
-                <span
-                  className={`shrink-0 text-(--neba-muted-fg) tabular-nums ${metaTextClasses[size]}`}
+          {showList && files.length > 0 ? (
+            <ul
+              ref={listRef}
+              role="list"
+              className={`flex w-full flex-col ${stackGapClasses[size]} m-0 list-none p-0`}
+            >
+              {files.map((file, index) => (
+                <li
+                  key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
+                  className={
+                    'flex w-full items-center gap-2 px-2 py-1.5 ' +
+                    radiusClasses.xs +
+                    ' ' +
+                    controlTextLeadingClasses[size] +
+                    ' bg-(--n-soft) text-(--neba-fg)'
+                  }
                 >
-                  {formatFileSize(file.size)}
-                </span>
-                {inert ? null : (
-                  <button
-                    type="button"
-                    aria-label={removeLabel(file.name)}
-                    className={
-                      'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full ' +
-                      // Drawn at the size of the name beside it, pressed at the
-                      // size of a finger.
-                      hitAreaClasses +
-                      // Muted until the pointer is on it, in colour rather
-                      // than in opacity.
-                      ' size-[1.3em] text-(--neba-muted-fg) ' +
-                      '[transition:color_var(--neba-duration)_var(--neba-ease)] ' +
-                      '[&_svg]:size-[0.9em] ' +
-                      'hover:text-(--neba-fg) focus-visible:text-(--neba-fg) ' +
-                      'focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-1'
-                    }
-                    onClick={(event) => {
-                      refocusAt.current =
-                        event.currentTarget === document.activeElement ? index : null;
-                      commit(files.filter((_, at) => at !== index));
-                    }}
+                  <span className="min-w-0 flex-1 truncate">{file.name}</span>
+                  <span
+                    className={`shrink-0 text-(--neba-muted-fg) tabular-nums ${metaTextClasses[size]}`}
                   >
-                    <CloseIcon />
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+                    {formatFileSize(file.size)}
+                  </span>
+                  {inert ? null : (
+                    <button
+                      type="button"
+                      aria-label={removeLabel(file.name)}
+                      className={
+                        'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full ' +
+                        // Drawn at the size of the name beside it, pressed at the
+                        // size of a finger.
+                        hitAreaClasses +
+                        // Muted until the pointer is on it, in colour rather
+                        // than in opacity.
+                        ' size-[1.3em] text-(--neba-muted-fg) ' +
+                        '[transition:color_var(--neba-duration)_var(--neba-ease)] ' +
+                        '[&_svg]:size-[0.9em] ' +
+                        'hover:text-(--neba-fg) focus-visible:text-(--neba-fg) ' +
+                        'focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-1'
+                      }
+                      onClick={(event) => {
+                        refocusAt.current =
+                          event.currentTarget === document.activeElement ? index : null;
+                        commit(files.filter((_, at) => at !== index));
+                      }}
+                    >
+                      <CloseIcon />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
 
         {hasContent(description) && !hasError ? (
           <span id={descriptionId} className={`${metaTextClasses[size]} text-(--neba-muted-fg)`}>

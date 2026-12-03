@@ -6,6 +6,7 @@ import { ButtonGroupContext, type ButtonGroupContextValue } from '../../internal
 import { cx } from '../../internal/styles.js';
 import type { NebaElevation, NebaOrientation, NebaStyleProps, NebaVariant } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
+import { useFieldsetDisabled } from '../../internal/fieldset.js';
 
 export interface ToggleGroupProps
   extends
@@ -100,6 +101,9 @@ export const ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(
       children,
       ...props
     } = useStyleDefaults(rawProps, ['size', 'density', 'variant']);
+    // Each Toggle reads the Fieldset itself; the group's own arrow keys need it
+    // too.
+    const fieldsetDisabled = useFieldsetDisabled(disabled);
 
     // Every value passes through as-is, `undefined` included: a Toggle reads the
     // group only as a fallback, so "not set here" keeps meaning "use the
@@ -118,7 +122,7 @@ export const ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(
           onValueChange={(next) => onValueChange?.(next)}
           multiple={multiple}
           orientation={orientation}
-          disabled={disabled}
+          disabled={fieldsetDisabled}
           loopFocus={loopFocus}
           className={cx(
             baseClasses,

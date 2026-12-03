@@ -207,6 +207,20 @@ describe('FilePicker', () => {
       await expect.element(screen.getByText('notes.txt')).toBeInTheDocument();
     });
 
+    // The listeners wrapped only the box and the hidden input, so a file
+    // dropped on the list under it was opened by the browser instead.
+    it('takes a file dropped on its list', async () => {
+      const onFilesChange = vi.fn();
+      const screen = await render(
+        <FilePicker multiple defaultValue={[file('notes.txt')]} onFilesChange={onFilesChange} />
+      );
+
+      await drop(screen.getByText('notes.txt').element(), [file('todo.txt')]);
+
+      expect(onFilesChange).toHaveBeenCalledTimes(1);
+      await expect.element(screen.getByText('todo.txt')).toBeInTheDocument();
+    });
+
     // A folder arrives in `dataTransfer.files` as a zero-byte `File` with no
     // type and nothing on it that says what it is. Added silently, it goes into
     // the list looking like a file and the upload that follows sends nothing.
@@ -443,6 +457,14 @@ describe('FilePicker', () => {
 
       await expect.element(screen.getByRole('button', { name: /Drop files here/ })).toBeDisabled();
       expect(input.disabled).toBe(true);
+    });
+
+    // The glyph kept its colour family on a greyed box.
+    it('greys its glyph while disabled', async () => {
+      const screen = await render(<FilePicker disabled />);
+      const zone = screen.getByRole('button', { name: /Drop files here/ }).element();
+
+      expect(zone.querySelector('svg')!.parentElement).toHaveClass('text-(--neba-disabled-fg)');
     });
 
     it('drops the remove buttons when read-only', async () => {

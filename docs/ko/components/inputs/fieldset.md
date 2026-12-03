@@ -66,7 +66,7 @@ legend는 <Fw react="안에 있는 모든 컨트롤의" flutter="묶음의" /> �
 
 ::: fw react
 
-진짜 `<fieldset>`만 할 수 있는 일입니다. 안의 모든 컨트롤에 닿습니다. 세 단계 아래의 컴포넌트가 렌더링해 이 fieldset의 존재조차 모르는 컨트롤까지 포함해서입니다. 필드 컴포넌트인 TextField, NumberField, OtpField, Select, Combobox, Checkbox, RadioGroup, Switch와 날짜·시간 picker는 그 안에서 모양도 비활성으로 그립니다.
+진짜 `<fieldset>`만 할 수 있는 일입니다. 안의 모든 컨트롤에 닿습니다. 세 단계 아래의 컴포넌트가 렌더링해 이 fieldset의 존재조차 모르는 컨트롤까지 포함해서입니다. 그 안의 Neba 컨트롤은 모양도 비활성으로 그려집니다. TextField, NumberField, OtpField, Select, Combobox, DatePicker, TimePicker, DateTimePicker, DateRangePicker, TreeSelect, ColorPicker, FilePicker, PromptInput, Checkbox, CheckboxGroup, RadioGroup, Switch, Slider, Rating, SegmentedButton, Toggle, ToggleGroup, [Button](./button), IconButton이 그렇습니다.
 
 :::
 

@@ -66,7 +66,7 @@ The legend becomes the accessible name of <Fw react="every control inside" flutt
 
 ::: fw react
 
-The one thing only a real `<fieldset>` can do: it reaches every control inside, including ones a component three levels down rendered and never heard of it. The field components — TextField, NumberField, OtpField, Select, Combobox, Checkbox, RadioGroup, Switch and the date and time pickers — also draw themselves disabled inside it.
+The one thing only a real `<fieldset>` can do: it reaches every control inside, including ones a component three levels down rendered and never heard of it. Every Neba control inside it is also drawn disabled: TextField, NumberField, OtpField, Select, Combobox, DatePicker, TimePicker, DateTimePicker, DateRangePicker, TreeSelect, ColorPicker, FilePicker, PromptInput, Checkbox, CheckboxGroup, RadioGroup, Switch, Slider, Rating, SegmentedButton, Toggle, ToggleGroup, [Button](./button) and IconButton.
 
 :::
 

@@ -213,6 +213,19 @@ describe('CommandPalette', () => {
       expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ value: 'deploy' }));
     });
 
+    // The palette washed its rows in `--n-soft` at the size's own corners,
+    // where a Select and a Combobox wash in `--n-soft-hover` at `xs`.
+    it('lights the highlighted row as a list does', async () => {
+      const screen = await render(
+        <CommandPalette items={ITEMS} shortcut={false} defaultOpen size="lg" />
+      );
+      const row = screen.getByRole('option', { name: 'Go to deployments' });
+
+      await expect.element(row).toHaveClass('data-[highlighted]:bg-(--n-soft-hover)');
+      await expect.element(row).toHaveClass('rounded-(--neba-radius-xs)');
+      await expect.element(row).not.toHaveClass('rounded-(--neba-radius-lg)');
+    });
+
     it('never runs a disabled one', async () => {
       const onSelect = vi.fn();
       const screen = await render(

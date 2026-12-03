@@ -739,9 +739,8 @@ class _Zone extends StatelessWidget {
     final NebaTokens tokens = NebaTheme.of(context);
     final BorderRadius radius = BorderRadius.circular(tokens.radius[size]!);
     final double titleSize = NebaScale.sheetTitleText[size]!;
-    // 1.8 times the text around the picker, as the React package's `1.8em`
-    // reads the font size the box inherits rather than its own.
-    final double glyphSize = (DefaultTextStyle.of(context).style.fontSize ?? 14) * 1.8;
+    // 1.8 times the title under it, so the glyph grows with `size`.
+    final double glyphSize = titleSize * 1.8;
     final bool active = pressable && !disabled && !readOnly;
     final Duration duration = nebaDuration(context, NebaScale.duration);
     final Widget? icon = this.icon;

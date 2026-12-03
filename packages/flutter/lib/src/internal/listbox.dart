@@ -140,8 +140,6 @@ class NebaListRow extends StatefulWidget {
     this.onPressed,
     this.semanticLabel,
     this.padding,
-    this.borderRadius,
-    this.wash,
     super.key,
   });
 
@@ -181,12 +179,6 @@ class NebaListRow extends StatefulWidget {
   /// Around [child], in place of a list's: the gutter for the tick at the
   /// start, and the row's padding. A CommandPalette's rows have no gutter.
   final EdgeInsetsGeometry? padding;
-
-  /// The highlight's corners, in place of a list's, the `xs` step's.
-  final BorderRadius? borderRadius;
-
-  /// The highlight's colour, in place of a list's, the family's `softHover`.
-  final Color? wash;
 
   @override
   State<NebaListRow> createState() => _NebaListRowState();
@@ -240,7 +232,7 @@ class _NebaListRowState extends State<NebaListRow> {
         ? roles.onTint
         : tokens.fg;
     final Widget? indicator = widget.indicator;
-    final Color wash = widget.wash ?? roles.softHover;
+    final Color wash = roles.softHover;
 
     Widget row = Padding(
       padding:
@@ -286,7 +278,7 @@ class _NebaListRowState extends State<NebaListRow> {
         return DecoratedBox(
           decoration: BoxDecoration(
             color: wash,
-            borderRadius: widget.borderRadius ?? BorderRadius.circular(tokens.radius[NebaSize.xs]!),
+            borderRadius: BorderRadius.circular(tokens.radius[NebaSize.xs]!),
           ),
           child: child,
         );

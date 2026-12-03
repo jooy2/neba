@@ -94,6 +94,14 @@
 
 - **The forward arrow on an open `TreeView` branch with no children yet stays on that branch.** An `expandable` branch whose children have not arrived has nothing to step into, and the arrow moved the focus to the next row, a sibling, instead.
 
+- **Inside a disabled `Fieldset`, a `Button`, `IconButton`, `Toggle`, `ToggleGroup`, `SegmentedButton`, `Slider` and `Rating` are drawn disabled.** The browser stopped them, but each drew itself from its own `disabled`, so they looked available. The Fieldset page now lists every control it greys, `CheckboxGroup` included.
+
+- **A `FilePicker`'s glyph grows with `size`**, at 1.8 times the title under it, and turns grey on a disabled box. The box set no text size, so the glyph was 1.8 times the page's text at every size, and it kept its colour family while the rest of the box went grey.
+
+- **A file dropped on a `FilePicker`'s list is taken.** Only the box and its hidden input listened for a drop, so a file let go over the list under the box was opened by the browser instead.
+
+- **A `CommandPalette`'s highlighted row is washed and rounded as a `Select`'s and a `Combobox`'s are**, in the family's hover wash at the `xs` corner. It took the resting wash at the size's own corner, so the same highlight looked different in the palette.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes

@@ -15,6 +15,7 @@ import {
 } from '../../internal/styles.js';
 import type { NebaColor, NebaSize } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
+import { useFieldsetDisabled } from '../../internal/fieldset.js';
 
 export interface RatingProps extends Omit<
   React.ComponentPropsWithoutRef<'div'>,
@@ -146,7 +147,7 @@ export const Rating = React.forwardRef<HTMLDivElement, RatingProps>(function Rat
     emptyIcon,
     clearable = true,
     readOnly = false,
-    disabled = false,
+    disabled: disabledProp,
     name: nameProp,
     required = false,
     size = 'md',
@@ -159,6 +160,7 @@ export const Rating = React.forwardRef<HTMLDivElement, RatingProps>(function Rat
     onPointerLeave,
     ...props
   } = useStyleDefaults(rawProps, ['size', 'locale']);
+  const disabled = useFieldsetDisabled(disabledProp);
 
   const messages = useMessages(ratingMessages, locale);
   /* The stars are native radios, and a shared `name` is what makes them one
