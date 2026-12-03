@@ -139,7 +139,11 @@ class _NebaStreamingTextState extends State<NebaStreamingText> with TickerProvid
   /// is when nothing has streamed.
   bool _streamed = false;
 
-  late final Ticker _ticker = createTicker(_tick);
+  // Made the first time the text has something to play, and only disposed if
+  // it was: made in dispose, it would ask a tree that is going away for its
+  // ticker mode.
+  Ticker? _tickerOrNull;
+  Ticker get _ticker => _tickerOrNull ??= createTicker(_tick);
   Duration _clock = Duration.zero;
   Duration _fadeTime = NebaScale.duration;
 
@@ -208,7 +212,7 @@ class _NebaStreamingTextState extends State<NebaStreamingText> with TickerProvid
 
   @override
   void dispose() {
-    _ticker.dispose();
+    _tickerOrNull?.dispose();
     _blink?.dispose();
     super.dispose();
   }
@@ -217,7 +221,7 @@ class _NebaStreamingTextState extends State<NebaStreamingText> with TickerProvid
   void _settle(String text) {
     _plain = text.length;
     _born.clear();
-    _ticker.stop();
+    _tickerOrNull?.stop();
     _streamed = widget.streaming;
   }
 
@@ -287,7 +291,7 @@ class _NebaStreamingTextState extends State<NebaStreamingText> with TickerProvid
     setState(() => _plain = plain.clamp(0, text.length));
 
     if (_born.isEmpty) {
-      _ticker.stop();
+      _tickerOrNull?.stop();
       // A stream that has ended is plain text again once its last word is in.
       _streamed = widget.streaming;
     }

@@ -2098,7 +2098,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
     with SingleTickerProviderStateMixin {
   final FocusNode _focus = FocusNode(debugLabel: 'NebaChart');
   final GlobalKey _plotKey = GlobalKey();
-  late final NebaChartEmphasis _emphasis = NebaChartEmphasis(vsync: this);
+  late final NebaChartEmphasis _emphasis;
   late final NebaChartPressOutside _outside = NebaChartPressOutside(
     plot: _plotKey,
     onPress: _clear,
@@ -2125,6 +2125,15 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
   Object? _tracedKey;
   Widget? _table;
   Object? _tableKey;
+
+  @override
+  void initState() {
+    super.initState();
+    // Made here rather than on first use: a chart nobody pointed at would
+    // otherwise make it in dispose, when its ticker can no longer read the
+    // tree.
+    _emphasis = NebaChartEmphasis(vsync: this);
+  }
 
   @override
   void didUpdateWidget(NebaCartesianChart<T> oldWidget) {

@@ -15,6 +15,7 @@ import 'package:neba/src/internal/surface.dart';
 import 'package:neba/src/internal/tile.dart';
 
 import '../../support/host.dart';
+import '../../support/semantics.dart';
 
 void main() {
   final NebaTokens tokens = NebaTokens.light();
@@ -71,16 +72,18 @@ void main() {
   }
 
   Matcher aTab(String label, {required bool selected, bool enabled = true}) {
-    return matchesSemantics(
-      label: label,
-      role: SemanticsRole.tab,
-      hasSelectedState: true,
-      isSelected: selected,
-      hasEnabledState: true,
-      isEnabled: enabled,
-      isFocusable: true,
-      hasTapAction: enabled,
-      hasFocusAction: true,
+    return allOf(
+      hasRole(SemanticsRole.tab),
+      matchesSemantics(
+        label: label,
+        hasSelectedState: true,
+        isSelected: selected,
+        hasEnabledState: true,
+        isEnabled: enabled,
+        isFocusable: true,
+        hasTapAction: enabled,
+        hasFocusAction: true,
+      ),
     );
   }
 
@@ -271,13 +274,15 @@ void main() {
       );
       expect(
         tester.getSemantics(tab('Usage')),
-        matchesSemantics(
-          label: 'Usage',
-          role: SemanticsRole.tab,
-          hasSelectedState: true,
-          hasEnabledState: true,
-          isFocusable: true,
-          hasFocusAction: true,
+        allOf(
+          hasRole(SemanticsRole.tab),
+          matchesSemantics(
+            label: 'Usage',
+            hasSelectedState: true,
+            hasEnabledState: true,
+            isFocusable: true,
+            hasFocusAction: true,
+          ),
         ),
       );
       semantics.dispose();

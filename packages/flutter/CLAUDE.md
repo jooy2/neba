@@ -27,6 +27,7 @@ The package is a port of the React package in `../react`, not a second design. W
 - **The Dart conventions of the house**: explicit types rather than `var`, `final` and `const` wherever they apply, braces around every control body, named parameters from three arguments up, no `print`. `analysis_options.yaml` enforces most of it, including `public_member_api_docs`: every exported symbol is documentation for somebody.
 - **`dart format` at a page width of 100**, and `flutter analyze` with no issue at all, info included.
 - **Dev dependencies are pinned to an exact version** (`flutter_lints: 6.0.0`), as the house rules ask. The package's own constraint on the SDK stays a range, because a library's constraints are its consumers' constraints.
+- **Nothing that holds a ticker is made in `dispose`.** A `late final` controller, ticker or emphasis first read in `dispose` is made there, and its ticker asks a tree that is going away for its ticker mode, which Flutter 3.41 asserts on. Make it in `initState`, or keep it nullable and dispose it with `?.`.
 
 ## One design language, in widget terms
 
@@ -134,6 +135,8 @@ One component is one commit, `[dart] feat: port NebaX to Flutter, with its tests
 - `test/internal/` — the arithmetic, checked directly: the colour conversions against values a browser gives.
 
 A test that reads a file of the React package does so by a path relative to this folder, which is where `flutter test` runs.
+
+The suite has to pass on the floor `pubspec.yaml` declares, Flutter 3.41, as well as on the latest stable release, so a test uses only what 3.41's `flutter_test` has: `matchesSemantics` takes no `role` there, and `hasRole` in `test/support/semantics.dart` checks it beside it.
 
 ## Commands
 

@@ -870,7 +870,11 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
   late final TextEditingController _searchField = TextEditingController(
     text: widget.search ?? widget.defaultSearch ?? '',
   );
-  late final Ticker _autoScroll = createTicker(_autoScrollTick);
+  // Made the first time a drag reaches an edge, and only disposed if it was:
+  // made in dispose, it would ask a tree that is going away for its ticker
+  // mode.
+  Ticker? _autoScrollTicker;
+  Ticker get _autoScroll => _autoScrollTicker ??= createTicker(_autoScrollTick);
 
   // What an uncontrolled table keeps.
   late List<NebaDataTableSort> _sortState = widget.defaultSort ?? <NebaDataTableSort>[];
@@ -973,7 +977,7 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
     NebaInputModality.pointer.removeListener(_handleModality);
     _tableFocus.removeListener(_handleTableFocus);
     _tableFocus.dispose();
-    _autoScroll.dispose();
+    _autoScrollTicker?.dispose();
     _clickTimer?.cancel();
     _vertical.dispose();
     _horizontal.dispose();
@@ -1901,7 +1905,7 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
     _drag = (position: event.position, speed: speed, key: drag.key);
 
     // While the body runs, its frame takes the run once it has scrolled.
-    if (_autoScroll.isActive && speed != 0) {
+    if ((_autoScrollTicker?.isActive ?? false) && speed != 0) {
       return;
     }
 
@@ -1934,7 +1938,7 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
     final ({Offset position, double speed, Object key})? drag = _drag;
 
     if (drag == null || drag.speed == 0 || !_vertical.hasClients) {
-      _autoScroll.stop();
+      _autoScrollTicker?.stop();
 
       return;
     }
@@ -1953,7 +1957,7 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
     _dragTo(drag.position);
 
     if (next == from) {
-      _autoScroll.stop();
+      _autoScrollTicker?.stop();
     }
   }
 
@@ -2030,8 +2034,8 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
   void _endDrag() {
     _drag = null;
 
-    if (_autoScroll.isActive) {
-      _autoScroll.stop();
+    if (_autoScrollTicker?.isActive ?? false) {
+      _autoScrollTicker?.stop();
     }
   }
 

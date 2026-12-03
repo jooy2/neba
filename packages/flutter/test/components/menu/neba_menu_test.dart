@@ -15,6 +15,7 @@ import 'package:neba/src/internal/menu.dart';
 import 'package:neba/src/internal/surface.dart';
 
 import '../../support/host.dart';
+import '../../support/semantics.dart';
 
 void main() {
   final NebaTokens tokens = NebaTokens.light();
@@ -79,21 +80,23 @@ void main() {
     bool link = false,
     bool focused = false,
   }) {
-    return matchesSemantics(
-      role: role,
-      label: label,
-      hasEnabledState: true,
-      isEnabled: enabled,
-      isFocusable: true,
-      hasFocusAction: true,
-      hasTapAction: enabled,
-      hasCheckedState: checked != null,
-      isChecked: checked ?? false,
-      isInMutuallyExclusiveGroup: radio,
-      hasExpandedState: expanded != null,
-      isExpanded: expanded ?? false,
-      isLink: link,
-      isFocused: focused,
+    return allOf(
+      hasRole(role),
+      matchesSemantics(
+        label: label,
+        hasEnabledState: true,
+        isEnabled: enabled,
+        isFocusable: true,
+        hasFocusAction: true,
+        hasTapAction: enabled,
+        hasCheckedState: checked != null,
+        isChecked: checked ?? false,
+        isInMutuallyExclusiveGroup: radio,
+        hasExpandedState: expanded != null,
+        isExpanded: expanded ?? false,
+        isLink: link,
+        isFocused: focused,
+      ),
     );
   }
 

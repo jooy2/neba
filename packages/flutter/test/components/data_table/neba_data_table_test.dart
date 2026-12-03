@@ -1032,6 +1032,8 @@ void main() {
       final List<String?> printed = <String?>[];
       final DebugPrintCallback previous = debugPrint;
 
+      // Put back in the body as well as on tear-down: Flutter 3.41 checks the
+      // foundation's debug variables before the tear-downs run.
       debugPrint = (String? message, {int? wrapWidth}) => printed.add(message);
       addTearDown(() => debugPrint = previous);
 
@@ -1053,6 +1055,7 @@ void main() {
       );
       await pump(tester, const SizedBox());
       await pump(tester, NebaDataTable<_Row>(headers: _rowColumns, items: _numbered(20)));
+      debugPrint = previous;
 
       expect(printed, hasLength(1));
     });

@@ -13,6 +13,7 @@ import 'package:neba/src/internal/focus_ring.dart';
 import 'package:neba/src/internal/messages.dart';
 
 import '../../support/host.dart';
+import '../../support/semantics.dart';
 
 const String source = 'const answer = 42;\nconsole.log(answer);';
 
@@ -642,7 +643,10 @@ void main() {
 
       expect(
         tester.getSemantics(find.bySemanticsLabel('answer.ts').last),
-        matchesSemantics(label: 'answer.ts', isFocusable: true, role: SemanticsRole.region),
+        allOf(
+          hasRole(SemanticsRole.region),
+          matchesSemantics(label: 'answer.ts', isFocusable: true),
+        ),
       );
 
       semantics.dispose();

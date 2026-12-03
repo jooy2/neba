@@ -12,6 +12,7 @@ import 'package:neba/neba.dart';
 import 'package:neba/src/internal/menu.dart';
 
 import '../../support/host.dart';
+import '../../support/semantics.dart';
 
 void main() {
   final NebaTokens tokens = NebaTokens.light();
@@ -80,17 +81,19 @@ void main() {
   bool focused(WidgetTester tester, String label) => node(tester, label).hasPrimaryFocus;
 
   Matcher word(String label, {bool enabled = true, bool expanded = false, bool focused = false}) {
-    return matchesSemantics(
-      role: SemanticsRole.menuItem,
-      label: label,
-      hasEnabledState: true,
-      isEnabled: enabled,
-      isFocusable: enabled,
-      hasFocusAction: enabled,
-      hasTapAction: enabled,
-      hasExpandedState: true,
-      isExpanded: expanded,
-      isFocused: focused,
+    return allOf(
+      hasRole(SemanticsRole.menuItem),
+      matchesSemantics(
+        label: label,
+        hasEnabledState: true,
+        isEnabled: enabled,
+        isFocusable: enabled,
+        hasFocusAction: enabled,
+        hasTapAction: enabled,
+        hasExpandedState: true,
+        isExpanded: expanded,
+        isFocused: focused,
+      ),
     );
   }
 
