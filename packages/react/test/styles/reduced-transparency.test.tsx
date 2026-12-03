@@ -18,7 +18,7 @@ import { cdp, server } from 'vitest/browser';
 // Where the provider gives `cdp()` its `send`; the test config names only the
 // provider's context, which leaves the session's type empty.
 import type {} from '@vitest/browser-playwright';
-import { Button, Card, Pill, Switch } from 'neba';
+import { Button, Card, Mockup, Pill, Switch, WindowPane } from 'neba';
 import standaloneCss from '../../src/standalone.css?inline';
 
 let sheet: HTMLStyleElement;
@@ -288,6 +288,62 @@ describe('prefers-reduced-transparency', () => {
         });
 
         expect(matchMedia('(prefers-reduced-transparency: reduce)').matches).toBe(false);
+      } finally {
+        await session.send('Emulation.setEmulatedMedia', { features: [] });
+      }
+    }
+  );
+
+  // Both were mixed into `transparent`, so the chrome stayed see-through for a
+  // reader who asked for less transparency, with nothing behind it blurred.
+  it.runIf(server.browser === 'chromium')(
+    "lays a window's chrome and a mockup's bars on the surface when the reader asks",
+    async () => {
+      const session = cdp();
+
+      await session.send('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-reduced-transparency', value: 'no-preference' }]
+      });
+
+      const screen = await render(
+        <>
+          <WindowPane title="Notes" transparency={0.3} data-testid="window">
+            Body
+          </WindowPane>
+          <Mockup device="mobile" time="9:41">
+            Screen
+          </Mockup>
+        </>
+      );
+
+      await expect.element(screen.getByText('9:41')).toBeInTheDocument();
+
+      const pane = screen.getByTestId('window').element();
+      const chrome = [
+        ...[...pane.querySelectorAll<HTMLElement>('*')].filter((element) =>
+          ['var(--n-window-bar)', 'var(--n-window-body)'].includes(element.style.backgroundColor)
+        ),
+        screen.getByText('9:41').element().parentElement!
+      ];
+
+      // The title bar, the body and the status bar.
+      expect(chrome).toHaveLength(3);
+
+      for (const element of chrome) {
+        expect(alpha(getComputedStyle(element).backgroundColor)).toBeLessThan(1);
+      }
+
+      try {
+        await session.send('Emulation.setEmulatedMedia', {
+          features: [
+            { name: 'prefers-reduced-transparency', value: 'reduce' },
+            { name: 'prefers-reduced-motion', value: 'reduce' }
+          ]
+        });
+
+        for (const element of chrome) {
+          expect(alpha(getComputedStyle(element).backgroundColor)).toBe(1);
+        }
       } finally {
         await session.send('Emulation.setEmulatedMedia', { features: [] });
       }

@@ -528,7 +528,7 @@ export function MockupCutout({
  * where that is not true.
  */
 const barClasses =
-  'relative z-10 flex shrink-0 items-center [background:color-mix(in_oklab,var(--neba-surface)_88%,transparent)]';
+  'relative z-10 flex shrink-0 items-center [background:color-mix(in_oklab,var(--neba-surface)_88%,var(--neba-backing))]';
 
 const barTextClasses = 'font-medium text-(--neba-fg) tabular-nums';
 

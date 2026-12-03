@@ -387,7 +387,7 @@ describe('WindowPane', () => {
       );
 
       expect(slot(screen, '--n-window-body')).toBe(
-        'color-mix(in oklab, var(--neba-surface) 60%, transparent)'
+        'color-mix(in oklab, var(--neba-surface) 60%, var(--neba-backing))'
       );
       expect(screen.getByTestId('window').element()).toHaveClass(
         '[backdrop-filter:var(--neba-blur)]'

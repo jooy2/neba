@@ -114,6 +114,10 @@
 
 - **A `DateRangePicker`'s presets scroll after eight of the calendar's own cells.** The column read a cell size that is set on the calendar beside it, so it always took the 2rem fallback and was 256 pixels tall at every `size`.
 
+- **A `CodeBlock`'s `fontFamily`, `fontSize` and `lineHeight` reach the code.** They were set on the block's root, where the `<pre>`'s monospaced face and the size ladder's class on the box around the lines overrode all three, so the code kept the `size`'s type whatever was passed. Each is now set on the element it overrides, and `fontFamily` sets the title and the language in the bar as well. `letterSpacing` already worked.
+
+- **A `WindowPane` with `transparency` and a `Mockup`'s system bars turn opaque for a reader who asked for less transparency.** Their chrome was mixed into `transparent` rather than into the backing every other sheet is mixed into, so it stayed see-through with nothing behind it blurred.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes

@@ -688,6 +688,25 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
     const titleId = React.useId();
     const titleIsNode = hasContent(title) && typeof title !== 'string';
     const namedByTitle = titleIsNode && toolbar;
+
+    /*
+     * The overrides go on the elements whose classes they override, since a
+     * style on the root only reaches what declares nothing of its own: the
+     * `<pre>` and the bar's monospaced words name their face with `font-mono`,
+     * and the box around the lines takes its size and leading from the ladder.
+     * The face is the bar's as well as the code's, as it is in Flutter.
+     */
+    const typeface = React.useMemo<React.CSSProperties | undefined>(
+      () => (fontFamily ? { fontFamily } : undefined),
+      [fontFamily]
+    );
+    const codeText: React.CSSProperties | undefined =
+      fontSize === undefined && lineHeight === undefined
+        ? undefined
+        : {
+            ...(fontSize === undefined ? null : { fontSize: toLength(fontSize) }),
+            ...(lineHeight === undefined ? null : { lineHeight })
+          };
     const regionName = typeof title === 'string' && title !== '' ? title : (name ?? messages.code);
 
     /*
@@ -710,6 +729,7 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
         <pre
           ref={codeRef}
           className={cx('m-0 bg-transparent p-0 font-mono', wrap ? 'w-full' : 'w-max min-w-full')}
+          style={typeface}
         >
           {lines.map((tokens, index) => {
             const number = startLine + index;
@@ -738,7 +758,7 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
           })}
         </pre>
       ),
-      [lines, wrap, startLine, density, size, lineNumbers, marked, prompt]
+      [lines, wrap, startLine, density, size, lineNumbers, marked, prompt, typeface]
     );
 
     const body = (
@@ -780,9 +800,6 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
           {
             ...surfaceSlots(color, elevation),
             '--n-code-gutter': gutter,
-            ...(fontFamily ? { fontFamily } : null),
-            ...(fontSize === undefined ? null : { fontSize: toLength(fontSize) }),
-            ...(lineHeight === undefined ? null : { lineHeight }),
             ...(letterSpacing === undefined ? null : { letterSpacing: toLength(letterSpacing) }),
             ...style
           } as React.CSSProperties
@@ -803,6 +820,7 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
               <span
                 id={titleId}
                 className={cx('min-w-0 truncate font-mono', metaTextClasses[size])}
+                style={typeface}
               >
                 {title}
               </span>
@@ -814,6 +832,7 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
                   'min-w-0 truncate font-mono tracking-wide text-(--n-code-dim) uppercase select-none',
                   metaTextClasses[size]
                 )}
+                style={typeface}
               >
                 {name}
               </span>
@@ -845,7 +864,9 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
           </div>
         ) : null}
 
-        <div className={cx('flex min-h-0 flex-col', codeTextClasses[size])}>{body}</div>
+        <div className={cx('flex min-h-0 flex-col', codeTextClasses[size])} style={codeText}>
+          {body}
+        </div>
 
         {/*
         The copy button changes its own label, which a screen reader reading the

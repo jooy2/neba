@@ -661,10 +661,15 @@ describe('CodeBlock', () => {
         />
       );
       const root = screen.getByTestId('block').element() as HTMLElement;
+      const pre = root.querySelector('pre')!;
+      // The box that holds the scroll box, where the size ladder's class is.
+      const lines = pre.parentElement!.parentElement!;
 
-      expect(root.style.fontFamily).toBe('Iosevka');
-      expect(root.style.fontSize).toBe('15px');
-      expect(root.style.lineHeight).toBe('2');
+      // Each on the element whose class it overrides; whether it then reaches
+      // the code is `test/styles/code-lines.test.tsx`'s question.
+      expect(pre.style.fontFamily).toBe('Iosevka');
+      expect(lines.style.fontSize).toBe('15px');
+      expect(lines.style.lineHeight).toBe('2');
       expect(root.style.letterSpacing).toBe('0.04em');
     });
 

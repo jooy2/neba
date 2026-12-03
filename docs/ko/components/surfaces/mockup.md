@@ -107,7 +107,7 @@ const NebaMockup(device: NebaMockupDevice.tablet);
 
 ::: fw react
 
-화면은 `neba-screen`이라는 이름의 container이므로, 안의 내용은 창이 아니라 기기에 container query로 반응할 수 있습니다. 아래 두 목업은 페이지에서 똑같이 300픽셀 너비이고, 다른 것은 그 뒤의 화면뿐입니다.
+화면은 `neba-screen`이라는 이름의 container이므로, 안의 내용은 창이 아니라 기기에 container query로 반응할 수 있습니다. 아래 두 목업은 페이지에서 똑같이 230픽셀 너비이고, 다른 것은 그 뒤의 화면뿐입니다.
 
 :::
 

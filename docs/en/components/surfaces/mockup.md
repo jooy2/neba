@@ -107,7 +107,7 @@ const NebaMockup(device: NebaMockupDevice.tablet);
 
 ::: fw react
 
-Because the screen is a container named `neba-screen`, content inside can answer to the device with a container query rather than to the window. Both mockups below are 300 pixels wide on the page; only the screens behind them differ.
+Because the screen is a container named `neba-screen`, content inside can answer to the device with a container query rather than to the window. Both mockups below are 230 pixels wide on the page; only the screens behind them differ.
 
 :::
 

@@ -519,11 +519,15 @@ export function orderControls(
  * surface, but 30% of it is whatever is behind the window".
  * ------------------------------------------------------------------------- */
 
-/** Mixes a colour toward nothing. `0` leaves it exactly as it was. */
+/**
+ * Mixes a colour toward the backing, which is nothing at all unless the reader
+ * asked for less transparency, and the page's surface if they did. `0` leaves
+ * it exactly as it was.
+ */
 function veil(color: string, transparency: number): string {
   const keep = Math.round((1 - transparency) * 100);
 
-  return keep >= 100 ? color : `color-mix(in oklab, ${color} ${keep}%, transparent)`;
+  return keep >= 100 ? color : `color-mix(in oklab, ${color} ${keep}%, var(--neba-backing))`;
 }
 
 export function windowSlots(options: {
