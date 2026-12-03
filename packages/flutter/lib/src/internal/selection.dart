@@ -41,9 +41,20 @@ import 'package:neba/src/types.dart';
     return (controls: null, menu: null);
   }
 
-  return (
-    controls: NebaSelectionHandles(roles.accent),
-    menu: (BuildContext context, EditableTextState state) {
+  return (controls: NebaSelectionHandles(roles.accent), menu: _menuFor(roles));
+}
+
+/// One toolbar builder per look, handed out again for the same one: an
+/// editable handed a builder that is not identical to the last one throws its
+/// overlay away on Flutter 3.41, and the handles on screen with it. A few
+/// families in two themes is all there ever is.
+final Map<Object, EditableTextContextMenuBuilder> _menus =
+    <Object, EditableTextContextMenuBuilder>{};
+
+EditableTextContextMenuBuilder _menuFor(NebaColorRoles roles) {
+  return _menus.putIfAbsent(
+    (roles.line, roles.soft, roles.softPress, roles.ring),
+    () => (BuildContext context, EditableTextState state) {
       return NebaTextToolbar(
         anchors: state.contextMenuAnchors,
         items: state.contextMenuButtonItems,

@@ -40,6 +40,21 @@ void main() {
     expect(editable(tester).contextMenuBuilder, isNotNull);
   });
 
+  testWidgets('hands an editable the same toolbar on every build, so a rebuild keeps it', (
+    WidgetTester tester,
+  ) async {
+    await pump(tester, const NebaTextField(semanticLabel: 'Name'));
+    final EditableTextContextMenuBuilder? first = editable(tester).contextMenuBuilder;
+
+    await pump(tester, const NebaTextField(semanticLabel: 'Name', placeholder: 'Ada'));
+
+    expect(identical(editable(tester).contextMenuBuilder, first), isTrue);
+    expect(
+      editable(tester).selectionControls,
+      NebaSelectionHandles(NebaTokens.light().roles(NebaColor.primary).accent),
+    );
+  });
+
   testWidgets('leaves a code field\'s hidden editable without handles', (
     WidgetTester tester,
   ) async {
