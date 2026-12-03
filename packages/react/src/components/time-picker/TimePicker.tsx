@@ -67,7 +67,7 @@ export interface TimePickerProps extends PickerShellProps {
   locale?: string;
   /**
    * How the trigger writes the chosen time. Passed straight to `Intl`.
-   * @default { hour: 'numeric', minute: '2-digit', hour12 }, plus seconds when shown
+   * @default { hour: 'numeric', minute: '2-digit' }, plus seconds when shown and `hour12` when set
    */
   format?: Intl.DateTimeFormatOptions;
   placeholder?: React.ReactNode;
@@ -213,10 +213,13 @@ export const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
           minute: '2-digit',
           ...(showSeconds ? { second: '2-digit' as const } : {}),
           // On the dial the columns are drawn on, so `hour12={false}` does not
-          // leave the trigger saying "9:30 PM" over a 24-hour clock.
-          hour12
+          // leave the trigger saying "9:30 PM" over a 24-hour clock. Only when
+          // it was asked for: left to the locale, `Intl` already writes the
+          // locale's own clock, and naming it here would size a hydrated
+          // trigger's `en-US` samples on the reader's clock instead.
+          ...(hour12Prop === undefined ? {} : { hour12: hour12Prop })
         },
-      [format, showSeconds, hour12]
+      [format, showSeconds, hour12Prop]
     );
 
     const now = new Date();
