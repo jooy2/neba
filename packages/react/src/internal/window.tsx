@@ -900,9 +900,9 @@ export function WindowControls({
             {/*
               On macOS the glyph is an affordance rather than a state: it stays
               out of the way of a window that is only being looked at, and comes
-              back the moment the pointer is over the set. That is the same
-              exception `chipRemoveClasses` makes to the rule against carrying
-              state in `opacity` — nothing here is changing what it is.
+              back the moment the pointer is over the set. It arrives and
+              leaves in `opacity`, as a floating surface does, and is never
+              drawn part of the way: nothing here is changing what it is.
             */}
             <span
               className={cx(

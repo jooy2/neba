@@ -578,10 +578,12 @@ export const FilePicker = React.forwardRef<HTMLInputElement, FilePickerProps>(
                       // Drawn at the size of the name beside it, pressed at the
                       // size of a finger.
                       hitAreaClasses +
-                      ' size-[1.3em] text-(--neba-muted-fg) opacity-70 ' +
-                      '[transition:opacity_var(--neba-duration)_var(--neba-ease),color_var(--neba-duration)_var(--neba-ease)] ' +
+                      // Muted until the pointer is on it, in colour rather
+                      // than in opacity.
+                      ' size-[1.3em] text-(--neba-muted-fg) ' +
+                      '[transition:color_var(--neba-duration)_var(--neba-ease)] ' +
                       '[&_svg]:size-[0.9em] ' +
-                      'hover:text-(--neba-fg) hover:opacity-100 focus-visible:opacity-100 ' +
+                      'hover:text-(--neba-fg) focus-visible:text-(--neba-fg) ' +
                       'focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-1'
                     }
                     onClick={(event) => {

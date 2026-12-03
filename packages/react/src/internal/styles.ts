@@ -1113,6 +1113,20 @@ export const citationMarkClasses =
   'inline-flex shrink-0 items-center justify-center rounded-[0.3em] min-w-[1.5em] px-[0.35em] py-[0.05em] bg-(--n-soft) text-[0.8em]/[1.6] font-semibold text-(--n-on-tint) tabular-nums';
 
 /**
+ * A small round × lit under the pointer: drawn in the full ink of the words
+ * beside it, with a wash of that ink behind it while the pointer is on it.
+ *
+ * The ×s in a chip, an alert, a toast and a picker's trigger used to rest at
+ * seven tenths of their ink and come up to all of it, which is a state carried
+ * in `opacity` — the one axis the design language keeps for nothing. A wash is
+ * a colour, the same `currentColor` wash a chat bubble's actions take, so it
+ * reads on a solid sheet and a bare one alike.
+ */
+export const inkWashClasses =
+  '[transition:background-color_var(--neba-duration)_var(--neba-ease)] ' +
+  'not-disabled:hover:[background-color:color-mix(in_oklab,currentColor_16%,transparent)]';
+
+/**
  * The × that removes a chip.
  *
  * Written once because two components draw it: Chip's own `onDelete`, and the
@@ -1122,18 +1136,15 @@ export const citationMarkClasses =
  * this file makes.
  *
  * Sized in `em` so it tracks the chip's label at every step of the scale, and
- * it is the one place in the library where `opacity` carries a state: this is
- * not a control changing what it is, it is an affordance that stays out of the
- * way of the word beside it until the pointer is on it.
+ * lit by `inkWashClasses` under the pointer.
  */
 export const chipRemoveClasses =
   'relative ms-0.5 inline-flex shrink-0 items-center justify-center rounded-full ' +
-  'size-[1.15em] cursor-pointer opacity-70 ' +
+  'size-[1.15em] cursor-pointer ' +
   // Drawn at the size of the word beside it, pressed at the size of a finger.
   `${hitAreaClasses} ` +
-  '[transition:opacity_var(--neba-duration)_var(--neba-ease)] ' +
-  'hover:opacity-100 focus-visible:opacity-100 ' +
-  'focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-1 ' +
+  inkWashClasses +
+  ' focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-1 ' +
   'disabled:cursor-not-allowed';
 
 /**

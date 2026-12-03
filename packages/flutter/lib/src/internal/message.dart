@@ -16,12 +16,11 @@ import 'package:flutter/widgets.dart';
 
 import 'package:neba/src/components/box/neba_box.dart';
 import 'package:neba/src/internal/focus_ring.dart';
-import 'package:neba/src/internal/glyphs.dart';
 import 'package:neba/src/internal/hit.dart';
 import 'package:neba/src/internal/ink.dart';
 import 'package:neba/src/internal/interaction.dart';
 import 'package:neba/src/internal/live_region.dart';
-import 'package:neba/src/internal/motion.dart';
+import 'package:neba/src/internal/remove.dart';
 import 'package:neba/src/theme/scale.dart';
 import 'package:neba/src/types.dart';
 
@@ -234,18 +233,10 @@ class _DismissButton extends StatelessWidget {
               visible: interaction.focusVisible,
               color: ring,
               borderRadius: BorderRadius.circular(extent),
-              child: AnimatedOpacity(
-                opacity: interaction.hovered || interaction.focusVisible ? 1 : 0.7,
-                duration: nebaDuration(context, NebaScale.duration),
-                curve: NebaScale.ease,
-                child: SizedBox.square(
-                  dimension: extent,
-                  child: OverflowBox(
-                    maxWidth: glyph,
-                    maxHeight: glyph,
-                    child: NebaGlyph(NebaGlyphs.close, size: glyph),
-                  ),
-                ),
+              child: NebaCloseGlyph(
+                lit: interaction.hovered || interaction.focusVisible,
+                extent: extent,
+                glyph: glyph,
               ),
             );
           },

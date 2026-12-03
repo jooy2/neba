@@ -11,6 +11,7 @@ import {
   hasContent,
   hitAreaClasses,
   iconClasses,
+  inkWashClasses,
   radiusClasses,
   sheetBodyClasses,
   sheetHeaderGapClasses,
@@ -238,9 +239,9 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(function Alert
               // Drawn at the size of the text beside it, pressed at the size of
               // a finger.
               hitAreaClasses +
-              ' opacity-70 [transition:opacity_var(--neba-duration)_var(--neba-ease)] ' +
-              'hover:opacity-100 focus-visible:opacity-100 ' +
-              'focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-2'
+              ' ' +
+              inkWashClasses +
+              ' focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-2'
             }
           >
             <CloseIcon />

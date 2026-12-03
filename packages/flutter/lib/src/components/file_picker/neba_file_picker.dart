@@ -1059,18 +1059,18 @@ class _RemoveButton extends StatelessWidget {
               color: ring,
               offset: 1,
               borderRadius: BorderRadius.circular(extent),
-              child: AnimatedOpacity(
-                opacity: lit ? 1 : 0.7,
-                duration: nebaDuration(context, NebaScale.duration),
-                curve: NebaScale.ease,
-                child: SizedBox.square(
-                  dimension: extent,
-                  child: Center(
-                    child: NebaGlyph(
-                      NebaGlyphs.close,
-                      size: glyph,
-                      color: lit ? tokens.fg : tokens.mutedFg,
-                    ),
+              // Muted until the pointer is on it, in colour rather than in
+              // opacity.
+              child: SizedBox.square(
+                dimension: extent,
+                child: Center(
+                  child: TweenAnimationBuilder<Color?>(
+                    tween: ColorTween(end: lit ? tokens.fg : tokens.mutedFg),
+                    duration: nebaDuration(context, NebaScale.duration),
+                    curve: NebaScale.ease,
+                    builder: (BuildContext context, Color? ink, Widget? _) {
+                      return NebaGlyph(NebaGlyphs.close, size: glyph, color: ink);
+                    },
                   ),
                 ),
               ),

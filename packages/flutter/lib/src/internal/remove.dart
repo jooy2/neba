@@ -13,9 +13,10 @@ import 'package:neba/src/internal/interaction.dart';
 import 'package:neba/src/internal/motion.dart';
 import 'package:neba/src/theme/scale.dart';
 
-/// A round × [extent] across, drawn at the size of the words beside it and
-/// at seven tenths of their ink until the pointer or the keyboard reaches it,
-/// with [padding] around it that takes the press as well.
+/// A round × [extent] across, drawn at the size of the words beside it in
+/// their ink and lit by a wash of it while the pointer or the keyboard is on
+/// it ([NebaCloseGlyph]), with [padding] around it that takes the press as
+/// well.
 class NebaRemoveButton extends StatelessWidget {
   /// A × named [label] that calls [onPressed].
   const NebaRemoveButton({
@@ -68,23 +69,73 @@ class NebaRemoveButton extends StatelessWidget {
                 color: ring,
                 borderRadius: BorderRadius.circular(extent),
                 offset: 1,
-                child: AnimatedOpacity(
-                  opacity: interaction.hovered || interaction.focusVisible ? 1 : 0.7,
-                  duration: nebaDuration(context, NebaScale.duration),
-                  curve: NebaScale.ease,
-                  child: SizedBox.square(
-                    dimension: extent,
-                    child: OverflowBox(
-                      maxWidth: glyph,
-                      maxHeight: glyph,
-                      child: NebaGlyph(NebaGlyphs.close, size: glyph),
-                    ),
-                  ),
+                child: NebaCloseGlyph(
+                  lit: enabled && (interaction.hovered || interaction.focusVisible),
+                  extent: extent,
+                  glyph: glyph,
                 ),
               ),
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// The round × itself, the React package's `inkWashClasses`: the glyph in
+/// the full ink of the words beside it, or [color], and while [lit] a wash of
+/// that ink behind it.
+///
+/// A fainter × at rest was a state carried in opacity, which the design
+/// language keeps for nothing; a wash is a colour, and it reads on a solid
+/// sheet and a bare one alike.
+class NebaCloseGlyph extends StatelessWidget {
+  /// A × [extent] across with a [glyph] inside it.
+  const NebaCloseGlyph({
+    required this.lit,
+    required this.extent,
+    required this.glyph,
+    this.color,
+    super.key,
+  });
+
+  /// Whether the pointer or the keyboard is on it.
+  final bool lit;
+
+  /// The round button's width and height.
+  final double extent;
+
+  /// The × inside it, which may overhang the round button a little.
+  final double glyph;
+
+  /// The ink, when it is not the ambient icon or text colour.
+  final Color? color;
+
+  /// How much of the ink the wash lays down.
+  static const double wash = 0.16;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color ink =
+        color ??
+        IconTheme.of(context).color ??
+        DefaultTextStyle.of(context).style.color ??
+        const Color(0xFF000000);
+
+    return AnimatedContainer(
+      duration: nebaDuration(context, NebaScale.duration),
+      curve: NebaScale.ease,
+      width: extent,
+      height: extent,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: ink.withValues(alpha: lit ? ink.a * wash : 0),
+      ),
+      child: OverflowBox(
+        maxWidth: glyph,
+        maxHeight: glyph,
+        child: NebaGlyph(NebaGlyphs.close, size: glyph, color: color),
       ),
     );
   }

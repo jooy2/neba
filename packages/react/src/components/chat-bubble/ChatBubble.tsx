@@ -302,9 +302,9 @@ const previewSurfaceClasses =
 
 /**
  * The affordance stays out of the way of the message until the row is reached
- * for — the same allowance `chipRemoveClasses` takes, and for the same reason:
- * this is not a control changing what it is, it is a handle that would otherwise
- * sit in the middle of a conversation being read.
+ * for, arriving in `opacity` as a floating surface does and never resting part
+ * of the way: this is not a control changing what it is, it is a handle that
+ * would otherwise sit in the middle of a conversation being read.
  *
  * A pointer that cannot hover has nothing to reveal it, so it is simply always
  * there on touch.

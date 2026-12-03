@@ -20,6 +20,8 @@
 
 - **A `Meter` keeps its track and its bar apart in a forced palette**, as a `ProgressLinear` does: they now carry the hooks the forced-colours rules read, so the bar is drawn in the highlight colour on an outlined track rather than in the same system colour as the track.
 
+- **The small ×s no longer say they are under the pointer in `opacity`.** A `Chip`'s, an `Alert`'s, a `Toast`'s, a multiple `Combobox` chip's and a picker's clear button rested at seven tenths of their ink and came up to all of it, against the rule that a state is never opacity. They are drawn in the full ink of the words beside them now, and the pointer lays a wash of that ink behind them, as it does behind a `ChatBubble`'s actions. A `FilePicker` row's × keeps its muted colour at rest and turns to the text colour under the pointer or the focus, without the fade.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes

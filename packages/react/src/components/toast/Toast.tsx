@@ -13,6 +13,7 @@ import {
   hasContent,
   hitAreaClasses,
   iconClasses,
+  inkWashClasses,
   metaTextClasses,
   popupFadeClasses,
   radiusClasses,
@@ -491,8 +492,7 @@ function ToastItem({
           className={cx(
             'relative inline-flex size-[1.15em] cursor-pointer items-center justify-center rounded-full',
             hitAreaClasses,
-            'opacity-70 [transition:opacity_var(--neba-duration)_var(--neba-ease)]',
-            'hover:opacity-100 focus-visible:opacity-100',
+            inkWashClasses,
             'focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-2',
             classNames?.close
           )}
