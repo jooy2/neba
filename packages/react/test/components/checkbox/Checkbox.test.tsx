@@ -93,6 +93,17 @@ describe('Checkbox', () => {
       expect(checkbox).toHaveClass('text-(--neba-disabled-fg)');
     });
 
+    // A ticked box deepened under the pointer and a mixed one held its fill, so
+    // the parent of a CheckboxGroup said nothing when the pointer reached it.
+    it('deepens a mixed box under the pointer as it does a ticked one', async () => {
+      const screen = await render(<Checkbox label="All" indeterminate />);
+
+      expect(screen.getByRole('checkbox').element()).toHaveClass(
+        'data-[checked]:hover:bg-(--n-fill-hover)',
+        'data-[indeterminate]:hover:bg-(--n-fill-hover)'
+      );
+    });
+
     it('does not toggle when read-only', async () => {
       const onCheckedChange = vi.fn();
       const screen = await render(

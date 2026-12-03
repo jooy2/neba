@@ -12,6 +12,8 @@
 
 - **A disabled `Radio` that is chosen draws its dot in the disabled grey.** The dot takes the ring's text colour, and the disabled ring set none, so the dot was the page's text colour where a disabled `Checkbox`'s tick is grey.
 
+- **A mixed `Checkbox` deepens under the pointer, as a ticked one does.** The parent of a `CheckboxGroup` whose children disagree held its fill while the pointer was on it.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes

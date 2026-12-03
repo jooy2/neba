@@ -329,8 +329,8 @@ class NebaTickLook {
 
   /// The look of a tick that is [marked] or not, in [roles]' family.
   ///
-  /// A read-only tick answers no pointer. [hoverMarked] is whether a marked
-  /// tick deepens under the pointer, which a checkbox's dash does not.
+  /// A read-only tick answers no pointer. A marked one deepens under it, a
+  /// checkbox's dash as much as its tick.
   factory NebaTickLook.of({
     required NebaTokens tokens,
     required NebaColorRoles roles,
@@ -338,7 +338,6 @@ class NebaTickLook {
     required bool disabled,
     required bool readOnly,
     required bool hovered,
-    bool hoverMarked = true,
   }) {
     if (disabled) {
       return NebaTickLook(
@@ -353,7 +352,7 @@ class NebaTickLook {
 
     if (marked) {
       return NebaTickLook(
-        fill: lit && hoverMarked ? roles.fillHover : roles.fill,
+        fill: lit ? roles.fillHover : roles.fill,
         edge: edgeless,
         ink: roles.onSolid,
         textured: true,
@@ -401,7 +400,6 @@ class NebaTick extends StatelessWidget {
     this.onToggle,
     this.disabled = false,
     this.readOnly = false,
-    this.hoverMarked = true,
     this.focusNode,
     this.autofocus = false,
     super.key,
@@ -431,9 +429,6 @@ class NebaTick extends StatelessWidget {
 
   /// In the focus order, but taking no input.
   final bool readOnly;
-
-  /// Whether a marked tick deepens under the pointer.
-  final bool hoverMarked;
 
   /// The focus node, when the caller drives the focus.
   final FocusNode? focusNode;
@@ -465,7 +460,6 @@ class NebaTick extends StatelessWidget {
           disabled: disabled,
           readOnly: readOnly,
           hovered: interaction.hovered,
-          hoverMarked: hoverMarked,
         );
 
         Widget tick = NebaFocusRing(

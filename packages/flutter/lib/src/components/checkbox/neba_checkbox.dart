@@ -263,8 +263,6 @@ class _NebaCheckboxState extends State<NebaCheckbox> {
       marked: marked,
       disabled: disabled,
       readOnly: readOnly,
-      // A dash holds its fill under the pointer; only a tick deepens.
-      hoverMarked: !indeterminate,
       onToggle: _toggle,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,

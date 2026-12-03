@@ -461,6 +461,16 @@ void main() {
       await mouse.removePointer();
     });
 
+    testWidgets('deepens a dash under the pointer as it does a tick', (WidgetTester tester) async {
+      await pump(tester, const NebaCheckbox(label: Text('Some'), indeterminate: true));
+
+      final TestGesture mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: tester.getCenter(sheet()));
+      await tester.pump();
+      expect(sheetOf(tester).fill, primary.fillHover);
+      await mouse.removePointer();
+    });
+
     testWidgets('scales the square with size, from the provider too', (WidgetTester tester) async {
       await pump(tester, const NebaCheckbox(label: Text('Tick'), size: NebaSize.xl));
       expect(tester.getSize(sheet()), const Size.square(24));

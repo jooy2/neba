@@ -106,7 +106,8 @@ const restClasses =
   'data-[checked]:[border-color:transparent] ' +
   'data-[checked]:hover:bg-(--n-fill-hover) ' +
   'data-[indeterminate]:bg-(--n-fill) data-[indeterminate]:text-(--n-on-solid) ' +
-  'data-[indeterminate]:[border-color:transparent]';
+  'data-[indeterminate]:[border-color:transparent] ' +
+  'data-[indeterminate]:hover:bg-(--n-fill-hover)';
 
 const readOnlyClasses =
   surfaceClasses +
