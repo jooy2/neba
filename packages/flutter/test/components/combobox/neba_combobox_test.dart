@@ -4,6 +4,7 @@
 // the elements, the classes and the ARIA it writes.
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -570,6 +571,27 @@ void main() {
       expect(find.text('React'), findsOneWidget);
       expect(find.text('Svelte'), findsOneWidget);
       expect(textOf(tester), '');
+    });
+
+    testWidgets('names the field typed into beside the chips, as a single one is named', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      await pump(
+        tester,
+        const NebaCombobox<String>.multiple(
+          items: frameworks,
+          label: Text('Also used'),
+          defaultValue: <String>['react'],
+        ),
+      );
+
+      final SemanticsData field = tester.getSemantics(find.byType(EditableText)).getSemanticsData();
+      expect(field.flagsCollection.isTextField, isTrue);
+      expect(field.label, 'Also used');
+
+      semantics.dispose();
     });
 
     testWidgets('reports a list, and keeps the list open and the field empty', (

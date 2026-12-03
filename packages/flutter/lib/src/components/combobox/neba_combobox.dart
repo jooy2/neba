@@ -1203,7 +1203,12 @@ class _NebaComboboxState<T> extends State<NebaCombobox<T>>
               child: _ChipsLayout(
                 textDirection: Directionality.of(context),
                 gap: chosen.isEmpty ? 0 : 6,
-                children: <Widget>[for (final T value in chosen) chip(value), input(focused)],
+                children: <Widget>[
+                  for (final T value in chosen) chip(value),
+                  // The chips are a node of their own, which leaves the field
+                  // beside them unnamed unless it carries the name too.
+                  Semantics(container: true, label: semantics.label, child: input(focused)),
+                ],
               ),
             )
           : input(focused);
