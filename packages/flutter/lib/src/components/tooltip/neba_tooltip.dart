@@ -280,6 +280,10 @@ class _NebaTooltipState extends State<NebaTooltip> {
       ),
       focusDelay: Duration.zero,
       closeOnTriggerPress: true,
+      // Nothing in a tooltip takes the focus, so it is never a stop of its
+      // own: Tab from the trigger goes on to the next control, wherever the
+      // plate happens to be drawn.
+      inTabOrder: false,
       instant: _instant,
       enabled: !widget.disabled,
       popup: ExcludeSemantics(excluding: described != null, child: popup),

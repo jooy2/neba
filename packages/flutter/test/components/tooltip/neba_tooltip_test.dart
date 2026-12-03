@@ -321,6 +321,46 @@ void main() {
       expect(find.text('Copy to clipboard'), findsNothing);
     });
 
+    testWidgets('lets Tab go from its trigger to the next control, never into itself', (
+      WidgetTester tester,
+    ) async {
+      // The keys an app binds, which a bare tree has none of.
+      await tester.pumpWidget(
+        Shortcuts(
+          shortcuts: WidgetsApp.defaultShortcuts,
+          child: Actions(
+            actions: WidgetsApp.defaultActions,
+            // The tooltip opens below the trigger and the next control is
+            // further down, so in reading order the open plate comes between.
+            child: scene(
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 120,
+                children: <Widget>[
+                  NebaTooltip(
+                    side: NebaSide.bottom,
+                    content: const Text('Copy to clipboard'),
+                    child: copy(),
+                  ),
+                  NebaButton(onPressed: () {}, child: const Text('Paste')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      Focus.of(tester.element(find.text('Copy'))).requestFocus();
+      await settle(tester);
+      expect(find.text('Copy to clipboard'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await settle(tester);
+
+      expect(Focus.of(tester.element(find.text('Paste'))).hasPrimaryFocus, isTrue);
+      expect(find.text('Copy to clipboard'), findsNothing);
+    });
+
     testWidgets('closes on Escape', (WidgetTester tester) async {
       await tester.pumpWidget(
         scene(
