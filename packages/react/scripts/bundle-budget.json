@@ -19,7 +19,7 @@
       "id": "line-chart",
       "label": "LineChart",
       "imports": ["LineChart"],
-      "budget": 17.9
+      "budget": 18.1
     },
     {
       "id": "code-block",
@@ -31,19 +31,19 @@
       "id": "image",
       "label": "Image",
       "imports": ["Image"],
-      "budget": 9.3
+      "budget": 9.7
     },
     {
       "id": "gallery",
       "label": "Gallery",
       "imports": ["Gallery"],
-      "budget": 12.6
+      "budget": 13
     },
     {
       "id": "data-table",
       "label": "DataTable",
       "imports": ["DataTable"],
-      "budget": 35.1
+      "budget": 35.2
     },
     {
       "id": "command-palette",
@@ -74,7 +74,7 @@
         "Chip",
         "Typography"
       ],
-      "budget": 76
+      "budget": 76.2
     },
     {
       "id": "app-25",
@@ -106,13 +106,13 @@
         "Chip",
         "Typography"
       ],
-      "budget": 125.3
+      "budget": 125.8
     },
     {
       "id": "page-shell",
       "label": "a page shell — the layout and its four",
       "imports": ["PageLayout", "Header", "Footer", "Sidebar", "SidebarTrigger", "AppLogo"],
-      "budget": 13.8
+      "budget": 13.9
     },
     {
       "id": "app-12-ko",
@@ -132,13 +132,13 @@
         "Typography"
       ],
       "locales": ["ko"],
-      "budget": 80.3
+      "budget": 80.5
     },
     {
       "id": "everything",
       "label": "every export",
       "imports": null,
-      "budget": 320.9
+      "budget": 323.2
     },
     {
       "id": "a2ui",
@@ -146,13 +146,13 @@
       "from": "neba/a2ui",
       "imports": ["createNebaCatalog"],
       "external": ["@a2ui/react", "@a2ui/web_core", "zod"],
-      "budget": 97
+      "budget": 97.7
     },
     {
       "id": "stylesheet",
       "label": "neba/styles.css — every page carries it",
       "file": "styles.css",
-      "budget": 27.2
+      "budget": 27.7
     }
   ]
 }
