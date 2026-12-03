@@ -194,6 +194,27 @@ describe('Timeline', () => {
       expect(items[2].querySelector('[aria-hidden="true"].absolute')).toBeNull();
     });
 
+    // On its own it is a sequence of one, and its line ran off into nothing.
+    it('draws no line from a step with no Timeline around it', async () => {
+      const screen = await render(
+        <ol>
+          <TimelineItem title="Ordered">a</TimelineItem>
+        </ol>
+      );
+
+      expect(screen.container.querySelector('li [aria-hidden="true"].absolute')).toBeNull();
+    });
+
+    it("sets the meta on the title's line height", async () => {
+      const screen = await render(
+        <Timeline>
+          <TimelineItem title="Ordered" meta="12 Jul" />
+        </Timeline>
+      );
+
+      await expect.element(screen.getByText('12 Jul')).toHaveClass('leading-[1.25rem]');
+    });
+
     it('takes the line away for connector="none"', async () => {
       const screen = await render(
         <Timeline>

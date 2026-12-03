@@ -47,10 +47,25 @@ interface TimelineItemContextValue {
 }
 
 const TimelineContext = React.createContext<TimelineContextValue | null>(null);
+// A step with no Timeline around it is a sequence of one, and the last step
+// of it: its line would run off into nothing.
 const TimelineItemContext = React.createContext<TimelineItemContextValue>({
   index: 0,
-  last: false
+  last: true
 });
+
+/**
+ * The meta's line, which is the title's: the meta is set smaller, and with the
+ * page's line height it was a line box of another height on the title's
+ * baseline.
+ */
+const metaLeadingClasses: Record<NebaSize, string> = {
+  xs: 'leading-[1rem]',
+  sm: 'leading-[1.125rem]',
+  md: 'leading-[1.25rem]',
+  lg: 'leading-[1.5rem]',
+  xl: 'leading-[1.75rem]'
+};
 
 export interface TimelineProps extends Omit<React.ComponentPropsWithoutRef<'ol'>, 'color'> {
   /**
@@ -332,7 +347,15 @@ export const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
               </span>
             ) : null}
             {hasContent(meta) ? (
-              <span className={cx('text-(--neba-muted-fg)', metaTextClasses[size])}>{meta}</span>
+              <span
+                className={cx(
+                  'text-(--neba-muted-fg)',
+                  metaTextClasses[size],
+                  metaLeadingClasses[size]
+                )}
+              >
+                {meta}
+              </span>
             ) : null}
           </div>
         ) : null}

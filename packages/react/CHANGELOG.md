@@ -28,6 +28,8 @@
 
 - **A `DataList`'s hairline runs across the whole row, in one piece.** It was a border on the label and another on the value, which broke at the column gap and, since the two are lined up on their baselines, sat at two heights. Each pair is now a `<div>` around its `<dt>` and `<dd>`, the one wrapper a `<dl>` allows, laid on the list's columns with `subgrid` and drawing the rule itself. Chrome and Edge 111 to 116, which have no `subgrid`, lay the rows out as before with no hairline between them. A label also takes its value's line height, where it took the page's.
 
+- **A `TimelineItem` with no `Timeline` around it draws no line to a next step**, since it has none, and a step's `meta` takes its title's line height, where it took the page's.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes
