@@ -95,6 +95,8 @@ You do not write an `@source` of your own on this path either. The classes Neba'
 
 The upshot is that nothing depends on where your own CSS file sits. If you have seen `@source '../node_modules/neba'` in an older README, you can delete it: that path was only correct for a CSS file exactly one directory deep.
 
+In a Vite project, run Tailwind through `@tailwindcss/vite`. Under `@tailwindcss/postcss`, Vite inlines every `@import` before the PostCSS plugins see the file, so the `@source` inside `neba/tailwind.css` is read against your own CSS file, and the components' classes are never generated. If you have to keep the PostCSS plugin in Vite, add an `@source` that points at `node_modules/neba/dist` from your CSS file. PostCSS run on the file as it is written, outside Vite, needs neither.
+
 This path carries no reset, because Preflight already is one.
 
 :::

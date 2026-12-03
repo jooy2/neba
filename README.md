@@ -78,6 +78,8 @@ If your project already runs Tailwind v4, import `neba/tailwind.css` instead: th
 @import "neba/tailwind.css";
 ```
 
+In a Vite project, run Tailwind through `@tailwindcss/vite`: under `@tailwindcss/postcss`, Vite inlines the import before Tailwind sees it, and the components' classes are not generated.
+
 ## Usage
 
 Import components from the package root:

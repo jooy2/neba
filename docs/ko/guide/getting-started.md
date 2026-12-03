@@ -95,6 +95,8 @@ import 'neba/styles.css';
 
 덕분에 **CSS 파일을 프로젝트 어디에 두어도 됩니다.** 직접 쓴 `@source '../node_modules/neba'`가 남아 있다면 지우세요. 그 경로는 CSS 파일이 정확히 한 단계 깊이에 있을 때만 맞습니다.
 
+Vite 프로젝트에서는 Tailwind를 `@tailwindcss/vite`로 돌리세요. `@tailwindcss/postcss`를 쓰면 Vite가 PostCSS 플러그인보다 먼저 `@import`를 모두 펼쳐 넣기 때문에, `neba/tailwind.css` 안의 `@source`가 여러분의 CSS 파일을 기준으로 해석되고 컴포넌트의 클래스는 생성되지 않습니다. Vite에서 PostCSS 플러그인을 계속 써야 한다면, 여러분의 CSS 파일에서 `node_modules/neba/dist`를 가리키는 `@source`를 추가하세요. Vite 밖에서 파일을 쓰인 그대로 PostCSS에 넘기는 빌드라면 둘 다 필요 없습니다.
+
 이 경로에는 reset이 포함되지 않습니다. Tailwind의 Preflight가 이미 그 역할을 하기 때문입니다.
 
 :::

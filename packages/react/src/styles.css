@@ -38,6 +38,11 @@
  *
  * This is why consumers do not need an `@source '../node_modules/neba'` of
  * their own — a path that would depend on where their CSS file happens to sit.
+ * It holds only while Tailwind resolves the `@import` of this file itself.
+ * Vite inlines every `@import` before a PostCSS plugin runs, so under
+ * `@tailwindcss/postcss` in Vite the `.` is read against the consumer's file
+ * and the classes are lost; `@tailwindcss/vite` and PostCSS outside Vite keep
+ * them. The docs meet the same thing and name `packages/react/src` instead.
  *
  * The same line is what the standalone build scans: `src/standalone.css` pulls
  * this file in from `src/`, so `.` means the components' `.tsx` there. One
