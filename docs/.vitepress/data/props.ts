@@ -5766,6 +5766,26 @@ export const propTables: Record<string, PropRow[]> = {
       }
     },
     slotsProp('popup', 'tree', 'item', 'empty'),
+    {
+      name: 'startIcon',
+      type: 'ReactNode',
+      description: { ko: '값 앞의 글리프', en: 'The glyph before the value' }
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: {
+        ko: '값이 있어야 합니다. 비어 있으면 폼 제출이 막히고 focus가 trigger로 옮겨집니다. 읽기 전용이면 검사하지 않습니다',
+        en: 'A value is needed. An empty one stops its form from submitting and takes the focus to its trigger; a read-only one is not checked'
+      }
+    },
+    {
+      name: 'fullWidth',
+      type: 'boolean',
+      default: 'false',
+      description: { ko: '컨테이너 너비만큼 확장', en: 'Stretches to the width of the container' }
+    },
     ...fieldProps,
     labelPlacementRow({
       ko: '라벨 위치. 트리거 위, 위쪽 테두리를 끊어 낸 노치, 또는 아무것도 고르지 않았고 트리거에 포커스가 없고 목록이 닫혀 있는 동안 placeholder 자리. startIcon이 있으면 float도 노치에 머뭅니다',

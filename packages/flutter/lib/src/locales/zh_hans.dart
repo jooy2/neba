@@ -131,6 +131,7 @@ const NebaLocale zhHans = NebaLocale(<String, Map<String, String>>{
     'remove': '移除 {label}',
     'add': '添加“{label}”',
     'open': '打开',
+    'search': '搜索',
   },
   'toast': <String, String>{'label': '通知'},
   'overlay': <String, String>{'label': '加载中'},

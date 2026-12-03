@@ -150,6 +150,7 @@ const NebaLocale vi = NebaLocale(<String, Map<String, String>>{
     'remove': 'Gỡ bỏ {label}',
     'add': 'Thêm “{label}”',
     'open': 'Mở',
+    'search': 'Tìm kiếm',
   },
   'toast': <String, String>{'label': 'Thông báo'},
   'overlay': <String, String>{'label': 'Đang tải'},

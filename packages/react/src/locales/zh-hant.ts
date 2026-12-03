@@ -162,7 +162,8 @@ export const zhHant: NebaLocale = {
     empty: '沒有相符的項目',
     remove: '移除 {label}',
     add: '新增「{label}」',
-    open: '開啟'
+    open: '開啟',
+    search: '搜尋'
   },
   toast: {
     label: '通知'

@@ -309,6 +309,12 @@ class _NebaTreeSelectState<T> extends State<NebaTreeSelect<T>> {
   List<NebaTreeItem<T>>? _rows;
   bool? _rowsBranches;
 
+  // Every item a single choice can show, which the trigger is measured
+  // against, kept while the items and `selectableBranches` stay as they are.
+  List<NebaTreeSelectItem<T>> _choosable = <NebaTreeSelectItem<T>>[];
+  Map<T, NebaTreeSelectItem<T>>? _choosableFor;
+  bool? _choosableBranches;
+
   FocusNode get _triggerNode {
     return widget.focusNode ?? (_ownNode ??= FocusNode(debugLabel: 'NebaTreeSelect'));
   }
@@ -416,6 +422,23 @@ class _NebaTreeSelectState<T> extends State<NebaTreeSelect<T>> {
   Widget _labelOf(NebaTreeSelectItem<T> item) => item.label ?? Text('${item.value}');
 
   String _wordsOf(NebaTreeSelectItem<T> item) => nebaPlainText(item.label) ?? '${item.value}';
+
+  /// The items that may be chosen, so the trigger keeps one width as the
+  /// value changes. A `format` writes something this cannot know, and a
+  /// multiple choice joins any number of labels, so both are measured as the
+  /// one label they start from at most.
+  List<NebaTreeSelectItem<T>> _choosableItems() {
+    if (!identical(_choosableFor, _byValue) || _choosableBranches != widget.selectableBranches) {
+      _choosable = <NebaTreeSelectItem<T>>[
+        for (final NebaTreeSelectItem<T> item in _byValue.values)
+          if (_selectable(item) && !item.disabled) item,
+      ];
+      _choosableFor = _byValue;
+      _choosableBranches = widget.selectableBranches;
+    }
+
+    return _choosable;
+  }
 
   List<NebaTreeItem<T>> _rowsOf(List<NebaTreeSelectItem<T>> items) {
     return <NebaTreeItem<T>>[
@@ -552,6 +575,9 @@ class _NebaTreeSelectState<T> extends State<NebaTreeSelect<T>> {
     // The picker shell every picker wears. A label of the caller's own, or a
     // format, is drawn as it is and measured as it is.
     final bool plain = widget.format == null && (written == null || written is Text);
+    final List<NebaTreeSelectItem<T>> choosable = widget.format == null
+        ? _choosableItems()
+        : const [];
 
     return NebaPickerField(
       variant: variant,
@@ -560,7 +586,7 @@ class _NebaTreeSelectState<T> extends State<NebaTreeSelect<T>> {
       density: density,
       elevation: widget.elevation ?? 0,
       value: (plain ? null : nebaPlainText(written)) ?? words,
-      samples: <String>[?words],
+      samples: <String>[?words, for (final NebaTreeSelectItem<T> item in choosable) _wordsOf(item)],
       placeholder: placeholder,
       display: switch (written) {
         final Widget shown when !plain => DefaultTextStyle.merge(
@@ -574,7 +600,11 @@ class _NebaTreeSelectState<T> extends State<NebaTreeSelect<T>> {
       sizer: switch (measured) {
         final Widget sample when !plain => NebaWidthSizer(
           style: TextStyle(fontSize: NebaScale.controlText[size]),
-          samples: <Widget>[sample, ?placeholder],
+          samples: <Widget>[
+            sample,
+            ?placeholder,
+            for (final NebaTreeSelectItem<T> item in choosable) _labelOf(item),
+          ],
         ),
         _ => null,
       },
@@ -627,7 +657,7 @@ class _NebaTreeSelectState<T> extends State<NebaTreeSelect<T>> {
     final bool searching = needle.isNotEmpty;
     final List<T> expanded = searching ? _branchValues(_shown) : widget.expanded ?? _expandedOwn;
     final String searchWords =
-        widget.searchPlaceholder ?? nebaMessages(context, 'command', locale: locale)['search']!;
+        widget.searchPlaceholder ?? nebaMessages(context, 'combobox', locale: locale)['search']!;
 
     final Widget tree = _shown.isEmpty
         ? Padding(
@@ -638,6 +668,9 @@ class _NebaTreeSelectState<T> extends State<NebaTreeSelect<T>> {
             ),
           )
         : NebaTreeView<T>(
+            // Named as the field is, so a screen reader does not meet an
+            // unnamed tree.
+            label: nebaPlainText(widget.label) ?? widget.semanticLabel,
             size: size,
             color: family,
             multiple: widget.multiple,

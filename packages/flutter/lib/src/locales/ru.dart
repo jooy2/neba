@@ -152,6 +152,7 @@ const NebaLocale ru = NebaLocale(<String, Map<String, String>>{
     'remove': 'Удалить {label}',
     'add': 'Добавить «{label}»',
     'open': 'Открыть',
+    'search': 'Поиск',
   },
   'toast': <String, String>{'label': 'Уведомления'},
   'overlay': <String, String>{'label': 'Загрузка'},

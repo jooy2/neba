@@ -555,8 +555,14 @@ class _NebaTreeViewState<T> extends State<NebaTreeView<T>> {
         return KeyEventResult.handled;
       }
 
-      // The first child is the next row showing.
-      return move(index + 1, down: true);
+      // The first child is the next row showing, when it is a child: an open
+      // branch whose children have not arrived yet has none, and the next row
+      // is a sibling the key would have skipped to.
+      if (index + 1 < rows.length && rows[index + 1].parent?.key == key) {
+        return move(index + 1, down: true);
+      }
+
+      return KeyEventResult.handled;
     }
 
     if (pressed == back) {

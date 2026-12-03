@@ -159,7 +159,8 @@ export const ar: NebaLocale = {
     empty: 'لا توجد نتائج مطابقة',
     remove: 'إزالة {label}',
     add: 'إضافة «{label}»',
-    open: 'فتح'
+    open: 'فتح',
+    search: 'بحث'
   },
   toast: {
     label: 'الإشعارات'

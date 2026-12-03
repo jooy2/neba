@@ -159,7 +159,8 @@ export const ja: NebaLocale = {
     empty: '一致する項目がありません',
     remove: '{label} を削除',
     add: '「{label}」を追加',
-    open: '開く'
+    open: '開く',
+    search: '検索'
   },
   toast: {
     label: '通知'

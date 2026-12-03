@@ -135,6 +135,7 @@ const NebaLocale ko = NebaLocale(<String, Map<String, String>>{
     'remove': '{label} 삭제',
     'add': '“{label}” 추가',
     'open': '열기',
+    'search': '검색',
   },
   'toast': <String, String>{'label': '알림'},
   'overlay': <String, String>{'label': '불러오는 중'},

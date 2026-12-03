@@ -159,7 +159,8 @@ export const vi: NebaLocale = {
     empty: 'Không có kết quả',
     remove: 'Gỡ bỏ {label}',
     add: 'Thêm “{label}”',
-    open: 'Mở'
+    open: 'Mở',
+    search: 'Tìm kiếm'
   },
   toast: {
     label: 'Thông báo'

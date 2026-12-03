@@ -4,12 +4,8 @@ import * as React from 'react';
 import { TreeItem, TreeView, type TreeViewValue } from '../tree-view/TreeView.js';
 import { PickerShell, type PickerShellProps } from '../../internal/picker.js';
 import { searchHaystack, searchText } from '../../internal/search.js';
-import {
-  actionMessages,
-  commandMessages,
-  comboboxMessages,
-  useMessages
-} from '../../internal/i18n.js';
+import { widestSamples } from '../../internal/sizer.js';
+import { actionMessages, comboboxMessages, useMessages } from '../../internal/i18n.js';
 import type { NebaSlots } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
 
@@ -215,11 +211,10 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
     } = useStyleDefaults(rawProps, ['size', 'density', 'variant', 'locale', 'labelPlacement']);
 
     const messages = useMessages(comboboxMessages, locale);
-    // The word on a field somebody types a filter into is already written down
-    // once, for CommandPalette. One more spelling of "Search" is one more thing
-    // to translate and one more chance for the two to disagree.
-    const searchMessages = useMessages(commandMessages, locale);
     const actions = useMessages(actionMessages, locale);
+    // What names the tree in the popup: the field's own label, when it has
+    // one, by the id the shell draws it with.
+    const labelId = React.useId();
 
     const asArray = (next: TreeViewValue | TreeViewValue[] | null | undefined): TreeViewValue[] =>
       next === null || next === undefined ? [] : Array.isArray(next) ? next : [next];
@@ -304,6 +299,28 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
       }
     };
 
+    /*
+     * Every label a single choice can show, so the trigger keeps one width as
+     * the value changes. A `format` writes something this cannot know, and a
+     * multiple choice joins any number of labels, so both are measured as
+     * the one label they start from at most.
+     */
+    const samples = React.useMemo(() => {
+      if (format) {
+        return [];
+      }
+
+      const labels: React.ReactNode[] = [];
+
+      for (const item of byValue.values()) {
+        if (isSelectable(item) && !item.disabled) {
+          labels.push(item.label);
+        }
+      }
+
+      return widestSamples(labels);
+    }, [format, byValue, isSelectable]);
+
     const chosen = held
       .map((entry) => byValue.get(entry))
       .filter((item): item is TreeSelectItem => item !== undefined);
@@ -349,6 +366,8 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
         disabled={disabled}
         triggerRef={ref}
         display={display}
+        samples={samples}
+        labelId={labelId}
         empty={chosen.length === 0}
         clearable={clearable}
         onClear={() => commit([])}
@@ -365,8 +384,8 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
             <input
               type="text"
               value={query}
-              placeholder={searchPlaceholder ?? searchMessages.search}
-              aria-label={searchPlaceholder ?? searchMessages.search}
+              placeholder={searchPlaceholder ?? messages.search}
+              aria-label={searchPlaceholder ?? messages.search}
               onChange={(event) => setQuery(event.currentTarget.value)}
               className="neba-input w-full shrink-0 bg-transparent px-1 py-1 [font:inherit] text-(--neba-fg) [outline:none] placeholder:text-(--neba-muted-fg)"
             />
@@ -395,6 +414,8 @@ export const TreeSelect = React.forwardRef<HTMLButtonElement, TreeSelectProps>(
                         onExpandedChange?.(next);
                       }
                 }
+                aria-labelledby={shell.label ? labelId : undefined}
+                label={shell.label ? undefined : shell['aria-label']}
                 className={classNames?.tree}
               >
                 {rows}

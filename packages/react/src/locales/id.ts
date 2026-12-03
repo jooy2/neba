@@ -163,7 +163,8 @@ export const id: NebaLocale = {
     empty: 'Tidak ada yang cocok',
     remove: 'Hapus {label}',
     add: 'Tambahkan “{label}”',
-    open: 'Buka'
+    open: 'Buka',
+    search: 'Cari'
   },
   toast: {
     label: 'Notifikasi'

@@ -773,15 +773,18 @@ export interface ComboboxMessages {
   add: string;
   /** The chevron that opens the list, when there is no label to name it by. */
   open: string;
+  /** Placeholder and accessible name of a TreeSelect's search field. */
+  search: string;
 }
 
-/** The `combobox` namespace, as Combobox read it. */
+/** The `combobox` namespace, as Combobox and TreeSelect read it. */
 export const comboboxMessages: MessageTable<ComboboxMessages> = {
   '': {
     empty: 'No matches',
     remove: 'Remove {label}',
     add: 'Add “{label}”',
-    open: 'Open'
+    open: 'Open',
+    search: 'Search'
   }
 };
 

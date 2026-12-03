@@ -150,6 +150,7 @@ const NebaLocale hi = NebaLocale(<String, Map<String, String>>{
     'remove': '{label} हटाएँ',
     'add': '“{label}” जोड़ें',
     'open': 'खोलें',
+    'search': 'खोजें',
   },
   'toast': <String, String>{'label': 'सूचनाएँ'},
   'overlay': <String, String>{'label': 'लोड हो रहा है'},

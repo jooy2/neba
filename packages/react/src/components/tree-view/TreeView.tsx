@@ -640,12 +640,20 @@ export const TreeView = React.forwardRef<HTMLUListElement, TreeViewProps>(
           break;
         case forward:
           // Open a shut branch; on an open one, step into it. The first child is
-          // the next row in the document, which is what makes that one line.
+          // the next row in the document when it is inside this one; an open
+          // branch whose children have not arrived yet has none, and the next
+          // row is a sibling the key would have skipped to.
           if (open === 'false') {
             event.preventDefault();
             openBranch(target);
           } else if (open === 'true') {
-            move(rows[index + 1]);
+            const first = rows[index + 1];
+
+            if (first && target.contains(first)) {
+              move(first);
+            } else {
+              event.preventDefault();
+            }
           }
           break;
         case back:

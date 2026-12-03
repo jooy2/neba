@@ -146,6 +146,7 @@ const NebaLocale tr = NebaLocale(<String, Map<String, String>>{
     'remove': '{label} kaldır',
     'add': '“{label}” ekle',
     'open': 'Aç',
+    'search': 'Ara',
   },
   'toast': <String, String>{'label': 'Bildirimler'},
   'overlay': <String, String>{'label': 'Yükleniyor'},

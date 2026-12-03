@@ -150,6 +150,7 @@ const NebaLocale ar = NebaLocale(<String, Map<String, String>>{
     'remove': 'إزالة {label}',
     'add': 'إضافة «{label}»',
     'open': 'فتح',
+    'search': 'بحث',
   },
   'toast': <String, String>{'label': 'الإشعارات'},
   'overlay': <String, String>{'label': 'جارٍ التحميل'},

@@ -150,6 +150,7 @@ const NebaLocale th = NebaLocale(<String, Map<String, String>>{
     'remove': 'นำ {label} ออก',
     'add': 'เพิ่ม “{label}”',
     'open': 'เปิด',
+    'search': 'ค้นหา',
   },
   'toast': <String, String>{'label': 'การแจ้งเตือน'},
   'overlay': <String, String>{'label': 'กำลังโหลด'},

@@ -153,11 +153,17 @@ interface InternalShellProps extends PickerShellProps {
   /** What the trigger reads. A placeholder when `empty`. */
   display: React.ReactNode;
   /**
-   * Every string the display could hold, so the trigger stops changing width
-   * with its value. `displaySamples` in `internal/date` produces them and
-   * `WidthSizer` is what lays them out.
+   * Everything the display could hold, so the trigger stops changing width
+   * with its value. `displaySamples` in `internal/date` produces them for a
+   * date, a TreeSelect hands over its labels, and `WidthSizer` is what lays
+   * them out.
    */
-  samples?: string[];
+  samples?: readonly React.ReactNode[];
+  /**
+   * The id the label is drawn with, for a popup whose contents are named by
+   * the field's label. One is made up when it is not given.
+   */
+  labelId?: string;
   /** Nothing has been chosen yet, so the display is muted. */
   empty: boolean;
   /** Offers the × that empties the control. */
@@ -232,6 +238,7 @@ export function PickerShell({
   style,
   display,
   samples,
+  labelId: labelIdProp,
   empty,
   clearable = false,
   onClear,
@@ -250,7 +257,7 @@ export function PickerShell({
   const disabled = useFieldsetDisabled(disabledProp);
   const generatedId = React.useId();
   const triggerId = id ?? `${generatedId}-trigger`;
-  const labelId = `${generatedId}-label`;
+  const labelId = labelIdProp ?? `${generatedId}-label`;
   const descriptionId = `${generatedId}-description`;
   const errorId = `${generatedId}-error`;
 

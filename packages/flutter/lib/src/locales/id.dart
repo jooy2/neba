@@ -150,6 +150,7 @@ const NebaLocale id = NebaLocale(<String, Map<String, String>>{
     'remove': 'Hapus {label}',
     'add': 'Tambahkan “{label}”',
     'open': 'Buka',
+    'search': 'Cari',
   },
   'toast': <String, String>{'label': 'Notifikasi'},
   'overlay': <String, String>{'label': 'Memuat'},

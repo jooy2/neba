@@ -178,6 +178,37 @@ void main() {
       expect(tester.getSize(find.byType(NebaFieldShell)).width, 400);
     });
 
+    // The trigger was measured against the label it held, so choosing a
+    // longer one moved everything beside it.
+    testWidgets('keeps one width whichever label it holds', (WidgetTester tester) async {
+      const List<NebaTreeSelectItem<String>> places = <NebaTreeSelectItem<String>>[
+        NebaTreeSelectItem<String>(value: 'kr', label: Text('Korea')),
+        NebaTreeSelectItem<String>(value: 'uk', label: Text('United Kingdom of Great Britain')),
+      ];
+
+      await pump(
+        tester,
+        NebaTreeSelect<String>(
+          items: places,
+          value: const <String>['kr'],
+          onValueChange: (List<String> _) {},
+        ),
+      );
+
+      final double short = tester.getSize(find.byType(NebaFieldShell)).width;
+
+      await pump(
+        tester,
+        NebaTreeSelect<String>(
+          items: places,
+          value: const <String>['uk'],
+          onValueChange: (List<String> _) {},
+        ),
+      );
+
+      expect(tester.getSize(find.byType(NebaFieldShell)).width, short);
+    });
+
     testWidgets('names the trigger from a notched label', (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
 
@@ -415,6 +446,35 @@ void main() {
         FocusManager.instance.primaryFocus,
         tester.widget<EditableText>(searchField()).focusNode,
       );
+    });
+
+    // The tree in the popup had no name, so a screen reader met an unnamed
+    // list.
+    testWidgets('names the tree by the field\'s label', (WidgetTester tester) async {
+      await pump(tester, const NebaTreeSelect<String>(items: regions, label: Text('Region')));
+      await open(tester);
+
+      expect(tester.widget<NebaTreeView<String>>(tree()).label, 'Region');
+
+      await pump(
+        tester,
+        const NebaTreeSelect<String>(
+          key: ValueKey<String>('unlabelled'),
+          items: regions,
+          semanticLabel: 'Shipping region',
+        ),
+      );
+      await open(tester);
+
+      expect(tester.widget<NebaTreeView<String>>(tree()).label, 'Shipping region');
+    });
+
+    // The field took the CommandPalette's "Type a command or search…".
+    testWidgets('says Search in its search field', (WidgetTester tester) async {
+      await pump(tester, const NebaTreeSelect<String>(items: regions, searchable: true));
+      await open(tester);
+
+      expect(find.text('Search'), findsOneWidget);
     });
 
     testWidgets('closes on Escape and gives the focus back to the trigger', (

@@ -159,7 +159,8 @@ export const tr: NebaLocale = {
     empty: 'Eşleşme yok',
     remove: '{label} kaldır',
     add: '“{label}” ekle',
-    open: 'Aç'
+    open: 'Aç',
+    search: 'Ara'
   },
   toast: {
     label: 'Bildirimler'

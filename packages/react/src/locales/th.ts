@@ -159,7 +159,8 @@ export const th: NebaLocale = {
     empty: 'ไม่พบรายการที่ตรงกัน',
     remove: 'นำ {label} ออก',
     add: 'เพิ่ม “{label}”',
-    open: 'เปิด'
+    open: 'เปิด',
+    search: 'ค้นหา'
   },
   toast: {
     label: 'การแจ้งเตือน'

@@ -145,6 +145,7 @@ const Map<String, Map<String, String>> nebaEnglishMessages = <String, Map<String
     'remove': 'Remove {label}',
     'add': 'Add “{label}”',
     'open': 'Open',
+    'search': 'Search',
   },
   'toast': <String, String>{'label': 'Notifications'},
   'overlay': <String, String>{'label': 'Loading'},

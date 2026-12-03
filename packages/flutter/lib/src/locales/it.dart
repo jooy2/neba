@@ -156,6 +156,7 @@ const NebaLocale it = NebaLocale(<String, Map<String, String>>{
     'remove': 'Rimuovi {label}',
     'add': 'Aggiungi «{label}»',
     'open': 'Apri',
+    'search': 'Cerca',
   },
   'toast': <String, String>{'label': 'Notifiche'},
   'overlay': <String, String>{'label': 'Caricamento'},

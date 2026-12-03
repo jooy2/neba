@@ -135,6 +135,7 @@ const NebaLocale ja = NebaLocale(<String, Map<String, String>>{
     'remove': '{label} を削除',
     'add': '「{label}」を追加',
     'open': '開く',
+    'search': '検索',
   },
   'toast': <String, String>{'label': '通知'},
   'overlay': <String, String>{'label': '読み込み中'},

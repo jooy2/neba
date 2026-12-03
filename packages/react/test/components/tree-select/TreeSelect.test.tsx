@@ -165,6 +165,26 @@ describe('TreeSelect', () => {
     await expect.element(screen.getByRole('textbox')).toHaveFocus();
   });
 
+  // The popup's tree had no name, so a screen reader heard an unnamed tree.
+  it("names the tree in its popup by the field's label", async () => {
+    const screen = await render(<TreeSelect label="Region" items={REGIONS} />);
+
+    await screen.getByRole('button', { name: 'Region', exact: false }).click();
+
+    await expect.element(screen.getByRole('tree', { name: 'Region' })).toBeInTheDocument();
+  });
+
+  // It took the CommandPalette's words, "Type a command or search…".
+  it('says Search in its search field', async () => {
+    const screen = await render(<TreeSelect label="Region" items={REGIONS} searchable />);
+
+    await screen.getByRole('button', { name: 'Region', exact: false }).click();
+
+    await expect
+      .element(screen.getByRole('textbox', { name: 'Search' }))
+      .toHaveAttribute('placeholder', 'Search');
+  });
+
   describe('searching', () => {
     it('keeps a match and every ancestor of it', async () => {
       // The ancestors are the point: a tree filtered to bare matches is a list,

@@ -159,7 +159,8 @@ export const it: NebaLocale = {
     empty: 'Nessun risultato',
     remove: 'Rimuovi {label}',
     add: 'Aggiungi «{label}»',
-    open: 'Apri'
+    open: 'Apri',
+    search: 'Cerca'
   },
   toast: {
     label: 'Notifiche'

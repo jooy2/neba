@@ -163,7 +163,8 @@ export const es: NebaLocale = {
     empty: 'Sin coincidencias',
     remove: 'Quitar {label}',
     add: 'Añadir «{label}»',
-    open: 'Abrir'
+    open: 'Abrir',
+    search: 'Buscar'
   },
   toast: {
     label: 'Notificaciones'

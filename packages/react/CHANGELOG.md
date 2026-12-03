@@ -84,6 +84,16 @@
 
 - **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.
 
+- **A `TreeSelect`'s search field says "Search".** It took the `CommandPalette`'s "Type a command or search…", which is not what a tree is searched for. The word is a new `search` key in the `combobox` messages, in every language the library ships; `searchPlaceholder` still sets one of your own.
+
+- **A `TreeSelect` is one width whichever label it holds.** The trigger was as wide as the label it was showing, so choosing a longer one moved everything beside the field. It now keeps the room of the longest label it can show, as a `Select` does; a `format` of your own is still measured as what it writes.
+
+- **The tree in a `TreeSelect`'s popup is named by the field's label**, or by its `aria-label`. A screen reader met it as an unnamed tree.
+
+- **The `TreeSelect` props table lists `startIcon`, `required` and `fullWidth`**, which it took and did not mention.
+
+- **The forward arrow on an open `TreeView` branch with no children yet stays on that branch.** An `expandable` branch whose children have not arrived has nothing to step into, and the arrow moved the focus to the next row, a sibling, instead.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes

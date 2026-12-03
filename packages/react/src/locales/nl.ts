@@ -159,7 +159,8 @@ export const nl: NebaLocale = {
     empty: 'Geen resultaten',
     remove: '{label} verwijderen',
     add: '‘{label}’ toevoegen',
-    open: 'Openen'
+    open: 'Openen',
+    search: 'Zoeken'
   },
   toast: {
     label: 'Meldingen'

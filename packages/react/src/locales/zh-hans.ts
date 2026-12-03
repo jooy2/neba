@@ -162,7 +162,8 @@ export const zhHans: NebaLocale = {
     empty: '无匹配项',
     remove: '移除 {label}',
     add: '添加“{label}”',
-    open: '打开'
+    open: '打开',
+    search: '搜索'
   },
   toast: {
     label: '通知'

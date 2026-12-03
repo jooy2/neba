@@ -297,6 +297,27 @@ describe('TreeView', () => {
       expect(screen.getByText('Installation').query()).not.toBeNull();
     });
 
+    // The next row was taken for the first child, so an open branch whose
+    // children had not arrived sent the focus on to its sibling.
+    it('stays on an open branch that has no children yet', async () => {
+      const screen = await render(
+        <TreeView defaultExpanded={['remote']}>
+          <TreeItem value="remote" label="Remote" expandable />
+          <TreeItem value="local" label="Local" />
+        </TreeView>
+      );
+      const row = screen.getByRole('treeitem', { name: 'Remote' });
+
+      await expect.element(row).toHaveAttribute('aria-expanded', 'true');
+      row.element().focus();
+      await expect
+        .poll(() => document.activeElement?.getAttribute('data-neba-value'))
+        .toBe('remote');
+      await userEvent.keyboard('{ArrowRight}');
+
+      expect(document.activeElement?.getAttribute('data-neba-value')).toBe('remote');
+    });
+
     it('steps over the rows of a shut branch with the arrow keys', async () => {
       const screen = await render(<Docs keepMounted />);
 

@@ -89,8 +89,8 @@ export default {
       type: 'bool',
       default: 'false',
       description: {
-        ko: '주어진 너비만큼 늘어납니다. 주지 않으면 trigger는 지금 쓰고 있는 것만큼의 너비입니다',
-        en: 'Stretches to the width it is given. Otherwise the trigger is as wide as what it is writing'
+        ko: '주어진 너비만큼 늘어납니다. 주지 않으면 trigger는 담을 수 있는 가장 긴 라벨만큼, format이 있으면 지금 쓰는 것만큼의 너비입니다',
+        en: 'Stretches to the width it is given. Otherwise the trigger is as wide as the longest label it can hold, or with a format, as what it is writing'
       }
     },
     from('TreeSelect', 'readOnly', {

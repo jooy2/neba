@@ -9,7 +9,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { DatePicker } from 'neba';
+import { DatePicker, TreeSelect } from 'neba';
 import standaloneCss from '../../src/standalone.css?inline';
 
 let sheet: HTMLStyleElement;
@@ -69,5 +69,21 @@ describe('picker shell', () => {
     await expect.element(screen.getByText('Pick a day')).toBeInTheDocument();
 
     expect(shellOf(trigger.element()).getBoundingClientRect().width).toBeCloseTo(filled, 1);
+  });
+
+  // A TreeSelect gave the shell nothing to measure, so its field was as wide
+  // as whichever label it held.
+  it('keeps a TreeSelect one width whichever label it holds', async () => {
+    const items = [
+      { value: 'kr', label: 'Korea' },
+      { value: 'uk', label: 'United Kingdom of Great Britain' }
+    ];
+    const screen = await render(<TreeSelect label="Region" items={items} value={['kr']} />);
+    const trigger = screen.getByRole('button', { name: 'Region', exact: false });
+    const short = shellOf(trigger.element()).getBoundingClientRect().width;
+
+    await screen.rerender(<TreeSelect label="Region" items={items} value={['uk']} />);
+
+    expect(shellOf(trigger.element()).getBoundingClientRect().width).toBeCloseTo(short, 1);
   });
 });

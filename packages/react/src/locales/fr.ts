@@ -164,7 +164,8 @@ export const fr: NebaLocale = {
     empty: 'Aucun résultat',
     remove: 'Supprimer {label}',
     add: 'Ajouter « {label} »',
-    open: 'Ouvrir'
+    open: 'Ouvrir',
+    search: 'Rechercher'
   },
   toast: {
     label: 'Notifications'

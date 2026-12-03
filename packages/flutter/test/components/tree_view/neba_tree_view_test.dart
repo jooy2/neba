@@ -847,6 +847,26 @@ void main() {
       expect(focused(tester), 'components');
     });
 
+    // The next row of an open branch with nothing in it yet is a sibling,
+    // and the arrow moved the focus there.
+    testWidgets('stays on an open branch that has no children yet', (WidgetTester tester) async {
+      await pump(
+        tester,
+        const NebaTreeView<String>(
+          defaultExpanded: <String>['remote'],
+          children: <NebaTreeItem<String>>[
+            NebaTreeItem<String>(value: 'remote', label: Text('Remote'), expandable: true),
+            NebaTreeItem<String>(value: 'local', label: Text('Local')),
+          ],
+        ),
+      );
+      await focus(tester, 'Remote');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+
+      expect(node(tester, 'Remote').hasPrimaryFocus, isTrue);
+    });
+
     testWidgets('opens with the forward arrow without choosing the row', (
       WidgetTester tester,
     ) async {

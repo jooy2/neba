@@ -159,7 +159,8 @@ export const ko: NebaLocale = {
     empty: '일치하는 항목 없음',
     remove: '{label} 삭제',
     add: '“{label}” 추가',
-    open: '열기'
+    open: '열기',
+    search: '검색'
   },
   toast: {
     label: '알림'

@@ -163,7 +163,8 @@ export const hi: NebaLocale = {
     empty: 'कोई मिलान नहीं',
     remove: '{label} हटाएँ',
     add: '“{label}” जोड़ें',
-    open: 'खोलें'
+    open: 'खोलें',
+    search: 'खोजें'
   },
   toast: {
     label: 'सूचनाएँ'

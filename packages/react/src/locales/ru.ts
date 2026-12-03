@@ -163,7 +163,8 @@ export const ru: NebaLocale = {
     empty: 'Совпадений нет',
     remove: 'Удалить {label}',
     add: 'Добавить «{label}»',
-    open: 'Открыть'
+    open: 'Открыть',
+    search: 'Поиск'
   },
   toast: {
     label: 'Уведомления'
