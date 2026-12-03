@@ -34,6 +34,8 @@
 
 - **A `Toast` flicked away fades where the finger let it go.** It jumped back to its place in the stack for the length of the fade.
 
+- **A `Panes` handle, a `Sidebar`'s edge and a `DataTable` column's boundary light on the frame of the press**, and drain back over the full duration when they are let go. They faded in on the press as well, so on a touch screen a drag was under way before its handle had lit.
+
 - **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.
 
 ## 1.20.0 (2026-11-10)

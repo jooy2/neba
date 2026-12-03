@@ -572,6 +572,9 @@ const resizeHandleClasses =
   // arrow keys move is drawn while they move it.
   'hover:after:[background:var(--n-accent)] data-[dragging]:after:[background:var(--n-accent)] ' +
   'focus-visible:after:[background:var(--n-accent)] ' +
+  // Lit on the frame of the press and drained on the release, which a drag's
+  // own mark says more reliably than `:active` does.
+  'active:after:[transition-duration:0ms] data-[dragging]:after:[transition-duration:0ms] ' +
   // Inside the edge: the handle is as tall as the header cell, and the header
   // is at the top of the box that scrolls.
   '[outline:0_solid_transparent] focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-[-2px]';

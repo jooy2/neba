@@ -5,7 +5,13 @@ import { useMergedRef } from '../../internal/refs.js';
 import { beginPointerDrag, drawnScale } from '../../internal/drag.js';
 import { useLayoutEffectOnClient } from '../../internal/layout-effect.js';
 import { observeResize } from '../../internal/observe.js';
-import { cx, lengthUnit, toPixels, transitionClasses } from '../../internal/styles.js';
+import {
+  cx,
+  dragPressClasses,
+  lengthUnit,
+  toPixels,
+  transitionClasses
+} from '../../internal/styles.js';
 import type { NebaColor, NebaOrientation, NebaSize } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
 import { panesMessages, useMessages } from '../../internal/i18n.js';
@@ -435,7 +441,8 @@ export const Panes = React.forwardRef<HTMLDivElement, PanesProps>(function Panes
           // Or a finger moving across the handle starts a scroll, and the
           // browser cancels the pointer a few pixels into the drag.
           'touch-none',
-          'hover:bg-(--n-soft) data-[dragging]:bg-(--n-soft)'
+          'hover:bg-(--n-soft) data-[dragging]:bg-(--n-soft)',
+          dragPressClasses
         )
       : ''
   );
@@ -515,7 +522,9 @@ export const Panes = React.forwardRef<HTMLDivElement, PanesProps>(function Panes
                   transitionClasses,
                   horizontal ? 'h-full w-px' : 'h-px w-full',
                   resizable
-                    ? 'group-hover/handle:bg-(--n-accent) group-focus-visible/handle:bg-(--n-accent) group-data-[dragging]/handle:bg-(--n-accent)'
+                    ? 'group-hover/handle:bg-(--n-accent) group-focus-visible/handle:bg-(--n-accent) group-data-[dragging]/handle:bg-(--n-accent) ' +
+                        // Lit on the frame of the press, as the track is.
+                        'group-active/handle:[transition-duration:0ms] group-data-[dragging]/handle:[transition-duration:0ms]'
                     : ''
                 )}
               />

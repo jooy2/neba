@@ -16,6 +16,7 @@ import {
 import type { PageLayoutCollapse, SidebarSide } from '../../internal/page-layout.js';
 import {
   cx,
+  dragPressClasses,
   surfaceClasses,
   surfaceSlots,
   toLength,
@@ -571,6 +572,7 @@ export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(function Side
             side === 'start' ? 'end-0 -me-1' : 'start-0 -ms-1',
             'bg-transparent hover:bg-(--n-soft) data-[dragging]:bg-(--n-soft)',
             transitionClasses,
+            dragPressClasses,
             // No `[outline:none]` beside it: the house transition already declares
             // the ring at rest for the colour to travel from, and two `outline`
             // shorthands of equal specificity are decided by the order Tailwind

@@ -606,6 +606,15 @@ export const transitionClasses =
 export const pressTransitionClasses = 'active:[transition-duration:0ms]';
 
 /**
+ * The same, for a handle that is dragged. `:active` is not a press a drag can
+ * rely on: a finger on a `touch-none` handle may never set it, and a captured
+ * pointer can leave the handle while it is still held. The mark a drag puts on
+ * its target is set on the press and taken off on the release in every case.
+ */
+export const dragPressClasses =
+  'active:[transition-duration:0ms] data-[dragging]:[transition-duration:0ms]';
+
+/**
  * The two ends of a popup's fade: not there yet, and not there any more.
  *
  * Split out from `popupFadeClasses` below for exactly one caller —
