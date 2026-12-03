@@ -37,11 +37,13 @@ declare const process: { env: { NODE_ENV?: string } };
 interface NavigationMenuContextValue {
   size: NebaSize;
   density: NebaStyleProps['density'];
+  orientation: NebaOrientation;
 }
 
 const NavigationMenuContext = React.createContext<NavigationMenuContextValue>({
   size: 'md',
-  density: 'default'
+  density: 'default',
+  orientation: 'horizontal'
 });
 
 export interface NavigationMenuProps
@@ -129,7 +131,7 @@ export interface NavigationMenuLinkProps extends Omit<
 
 /** The row of words. A nav's items sit at control height — they are the page's. */
 const triggerClasses =
-  'inline-flex shrink-0 cursor-pointer select-none items-center justify-center ' +
+  'inline-flex shrink-0 cursor-pointer select-none items-center ' +
   'whitespace-nowrap font-medium leading-none no-underline ' +
   'text-(--neba-fg) bg-transparent ' +
   '[-webkit-tap-highlight-color:transparent] [touch-action:manipulation] ' +
@@ -204,8 +206,12 @@ export const NavigationMenuLink = React.forwardRef<HTMLAnchorElement, Navigation
         )}
         {...props}
       >
+        {/* At the title's size and on its first line: the link sets no size of
+            its own, so the glyph was 1.2em of the page's text at every size. */}
         {hasContent(startIcon) ? (
-          <span className="flex h-[1lh] shrink-0 items-center">{startIcon}</span>
+          <span className={`flex h-[1lh] shrink-0 items-center ${controlTextLeadingClasses[size]}`}>
+            {startIcon}
+          </span>
         ) : null}
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className={`font-medium ${controlTextLeadingClasses[size]}`}>{title}</span>
@@ -239,7 +245,8 @@ export function NavigationMenuItem({
   keepMounted = true,
   children
 }: NavigationMenuItemProps) {
-  const { size, density } = React.useContext(NavigationMenuContext);
+  const { size, density, orientation } = React.useContext(NavigationMenuContext);
+  const rail = orientation === 'vertical';
   const href = safeHref(hrefProp);
   const hasPanel = hasContent(children);
   const isLink = href !== undefined && !hasPanel;
@@ -258,8 +265,11 @@ export function NavigationMenuItem({
     );
   }, [hrefProp, hasPanel]);
 
+  // A rail's items are as wide as the rail, with the words at its start and a
+  // panel's chevron at its end, so every row's wash is one width.
   const chrome =
     triggerClasses +
+    (rail ? ' w-full justify-start' : ' justify-center') +
     ' ' +
     controlHeightClasses[size] +
     ' ' +
@@ -300,7 +310,12 @@ export function NavigationMenuItem({
             {/* Drawn pointing down and turned when the panel is open, which is
                 the one allowance the no-transform rule makes: a glyph rotating
                 is not a control moving. */}
-            <BaseUINavigationMenu.Icon className="flex items-center [transition:rotate_var(--neba-duration)_var(--neba-ease)] data-[popup-open]:rotate-180">
+            <BaseUINavigationMenu.Icon
+              className={cx(
+                'flex items-center [transition:rotate_var(--neba-duration)_var(--neba-ease)] data-[popup-open]:rotate-180',
+                rail ? 'ms-auto' : ''
+              )}
+            >
               <ChevronIcon />
             </BaseUINavigationMenu.Icon>
           </BaseUINavigationMenu.Trigger>
@@ -357,7 +372,10 @@ export const NavigationMenu = React.forwardRef<HTMLElement, NavigationMenuProps>
       children,
       ...props
     } = useStyleDefaults(rawProps, ['size', 'density']);
-    const context = React.useMemo(() => ({ size, density }), [size, density]);
+    const context = React.useMemo(
+      () => ({ size, density, orientation }),
+      [size, density, orientation]
+    );
 
     // Both ends of the component take them. The panel is portalled to the end
     // of the document, so it is not a descendant of the Root and inherits

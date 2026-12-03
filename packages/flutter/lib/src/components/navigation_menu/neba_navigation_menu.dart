@@ -1084,9 +1084,11 @@ class _NebaNavigationMenuItemState extends State<NebaNavigationMenuItem> {
     final Widget? startIcon = widget.startIcon;
     final double gap = NebaScale.gap[size]!;
 
+    // A rail's items are as wide as the rail, with the words at its start and
+    // a panel's chevron at its end, so every row's wash is one width.
     final Widget word = Row(
       mainAxisSize: scope.vertical ? MainAxisSize.max : MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: scope.vertical ? MainAxisAlignment.start : MainAxisAlignment.center,
       spacing: gap,
       children: <Widget>[
         if (startIcon != null)
@@ -1094,7 +1096,7 @@ class _NebaNavigationMenuItemState extends State<NebaNavigationMenuItem> {
             data: IconThemeData(size: text * 1.2),
             child: startIcon,
           ),
-        Flexible(child: widget.label),
+        if (scope.vertical) Expanded(child: widget.label) else Flexible(child: widget.label),
         // Drawn pointing down and turned while the panel is open: a glyph
         // turning is not a control moving.
         if (hasPanel) NebaDisclosureChevron(open: open, size: text * 1.2),
@@ -1261,7 +1263,6 @@ class NebaNavigationMenuLink extends StatelessWidget {
     final NebaColorRoles roles = tokens.roles(scope?.color ?? NebaColor.primary);
     final BorderRadius radius = BorderRadius.circular(tokens.radius[size]!);
     final bool enabled = onPressed != null;
-    final double ambient = DefaultTextStyle.of(context).style.fontSize ?? 16;
     final double text = NebaScale.controlText[size]!;
     final double meta = NebaScale.metaText[size]!;
     final Widget? startIcon = this.startIcon;
@@ -1272,12 +1273,13 @@ class NebaNavigationMenuLink extends StatelessWidget {
       spacing: NebaScale.gap[size]!,
       children: <Widget>[
         if (startIcon != null)
-          // On the first line of the link's own text, at 1.2 times its size.
+          // On the title's first line, at 1.2 times its size. It was the text
+          // around the menu's, whatever `size` the menu was.
           SizedBox(
-            height: ambient * 1.5,
+            height: NebaScale.controlLeading[size]!,
             child: Center(
               child: IconTheme.merge(
-                data: IconThemeData(size: ambient * 1.2),
+                data: IconThemeData(size: text * 1.2),
                 child: startIcon,
               ),
             ),

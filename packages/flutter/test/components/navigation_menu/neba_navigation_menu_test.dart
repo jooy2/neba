@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neba/neba.dart';
+import 'package:neba/src/internal/disclosure.dart';
 import 'package:neba/src/internal/surface.dart';
 
 import '../../support/host.dart';
@@ -766,6 +767,57 @@ void main() {
       expect(pricing.top, greaterThan(product.bottom));
       expect(pricing.left, product.left);
       expect(pricing.width, product.width);
+    });
+
+    // The words were centred in each row of the rail, so a short label and a
+    // long one started in different places and so did their chevrons.
+    testWidgets("puts the words at the start of a rail's rows and a chevron at the end", (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        scene(SizedBox(width: 240, child: nav(orientation: NebaOrientation.vertical))),
+      );
+
+      final Finder chevrons = find.byType(NebaDisclosureChevron);
+
+      expect(tester.getTopLeft(find.text('Docs')).dx, tester.getTopLeft(find.text('Product')).dx);
+      expect(tester.getRect(chevrons.at(1)).right, tester.getRect(chevrons.first).right);
+      expect(
+        tester.getRect(chevrons.first).right,
+        greaterThan(tester.getRect(find.byType(NebaNavigationMenuItem).first).center.dx),
+      );
+    });
+
+    // It was 1.2 times the text around the menu, whatever its size.
+    testWidgets("sets a link's glyph at the size of its title", (WidgetTester tester) async {
+      for (final NebaSize size in <NebaSize>[NebaSize.xs, NebaSize.xl]) {
+        await tester.pumpWidget(
+          scene(
+            NebaNavigationMenu(
+              size: size,
+              children: <Widget>[
+                NebaNavigationMenuItem(
+                  label: const Text('Product'),
+                  children: <Widget>[
+                    NebaNavigationMenuLink(
+                      title: const Text('Analytics'),
+                      startIcon: const Icon(IconData(0x41)),
+                      href: Uri.parse('/analytics'),
+                      onPressed: go,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.tap(find.text('Product'));
+        await settle(tester);
+
+        expect(tester.getSize(find.byType(Icon)).width, NebaScale.controlText[size]! * 1.2);
+
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     // The panel hung below the item and covered the next one down.

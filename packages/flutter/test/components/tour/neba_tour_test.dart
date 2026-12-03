@@ -339,6 +339,25 @@ void main() {
       expect(Focus.of(tester.element(find.text('Next'))).hasPrimaryFocus, isTrue);
     });
 
+    // Previous is not on the first step, so going back to it took the button
+    // that held the focus away with nowhere for the focus to go.
+    testWidgets('hands the focus to Next when Previous goes back to the first step', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(page(NebaTour(steps: steps(), defaultOpen: true)));
+      await settle(tester);
+      await tester.tap(find.text('Next'));
+      await settle(tester);
+
+      Focus.of(tester.element(find.text('Previous'))).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await settle(tester);
+
+      expect(find.text('This writes the change.'), findsOneWidget);
+      expect(Focus.of(tester.element(find.text('Next'))).hasPrimaryFocus, isTrue);
+    });
+
     testWidgets('moves the card to the target of each step', (WidgetTester tester) async {
       await tester.pumpWidget(page(NebaTour(steps: steps(), defaultOpen: true), deployTop: 420));
       await settle(tester);

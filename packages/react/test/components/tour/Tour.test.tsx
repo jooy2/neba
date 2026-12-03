@@ -128,6 +128,23 @@ describe('Tour', () => {
       await expect.element(screen.getByText('This writes the change.')).toBeInTheDocument();
     });
 
+    // Previous is not on the first step, so going back to it took the button
+    // that held the focus away, and the focus fell to the page.
+    it('hands the focus to Next when Previous goes back to the first step', async () => {
+      const screen = await render(<Page steps={STEPS} defaultOpen />);
+
+      await screen.getByRole('button', { name: 'Next' }).click();
+      await expect.element(screen.getByText('And this ships it.')).toBeInTheDocument();
+
+      const previous = screen.getByRole('button', { name: 'Previous' });
+
+      (previous.element() as HTMLElement).focus();
+      await userEvent.keyboard('{Enter}');
+
+      await expect.element(screen.getByText('This writes the change.')).toBeInTheDocument();
+      await expect.element(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+    });
+
     // The card is rewritten in place and the focus stays on Next.
     it('says which step it moved to', async () => {
       const screen = await render(<Page steps={STEPS} defaultOpen />);

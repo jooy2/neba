@@ -245,6 +245,11 @@ class _NebaTourState extends State<NebaTour> {
   bool _listening = false;
   GlobalKey? _scrolledTo;
 
+  // Previous is not on the first step, so going back to it takes away the
+  // button that held the focus; Next is where the focus goes instead.
+  final FocusNode _previousNode = FocusNode(debugLabel: 'NebaTour previous');
+  final FocusNode _nextNode = FocusNode(debugLabel: 'NebaTour next');
+
   bool get _running => (widget.open ?? _open) && widget.steps.isNotEmpty;
 
   int get _index {
@@ -278,6 +283,8 @@ class _NebaTourState extends State<NebaTour> {
   @override
   void dispose() {
     _listen(false);
+    _previousNode.dispose();
+    _nextNode.dispose();
     super.dispose();
   }
 
@@ -298,6 +305,20 @@ class _NebaTourState extends State<NebaTour> {
     }
 
     widget.onStepChange?.call(next);
+  }
+
+  void _goBack(int next) {
+    final bool handOver = next == 0 && _previousNode.hasFocus;
+
+    _goTo(next);
+
+    if (handOver) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _nextNode.requestFocus();
+        }
+      });
+    }
   }
 
   void _finish() {
@@ -602,7 +623,8 @@ class _NebaTourState extends State<NebaTour> {
                 if (!first)
                   NebaButton(
                     key: const ValueKey<String>('previous'),
-                    onPressed: () => _goTo(index - 1),
+                    focusNode: _previousNode,
+                    onPressed: () => _goBack(index - 1),
                     size: buttonSize,
                     variant: NebaVariant.outline,
                     color: widget.color,
@@ -610,6 +632,7 @@ class _NebaTourState extends State<NebaTour> {
                   ),
                 NebaButton(
                   key: const ValueKey<String>('next'),
+                  focusNode: _nextNode,
                   onPressed: last ? _finish : () => _goTo(index + 1),
                   size: buttonSize,
                   color: widget.color,

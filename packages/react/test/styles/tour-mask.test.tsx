@@ -10,6 +10,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
+import { userEvent } from 'vitest/browser';
 import { Tour } from 'neba';
 import standaloneCss from '../../src/standalone.css?inline';
 
@@ -99,5 +100,26 @@ describe("a Tour's mask", () => {
         return hole && [hole.x, hole.y, hole.width, hole.height].map(Math.round);
       })
       .toEqual([target.x - 4, target.y - 4, target.width + 8, target.height + 8].map(Math.round));
+  });
+
+  // The mask was there or not with the tour, so it appeared at once under a
+  // card that was still fading in, and was gone while the card faded out.
+  it('arrives and leaves with the card', async () => {
+    const screen = await render(
+      <Tour defaultOpen steps={[{ title: 'Here', content: 'This one.' }]} />
+    );
+    const mask = () => document.querySelector<HTMLElement>('[aria-hidden="true"].fixed.z-40');
+
+    await expect.element(screen.getByText('This one.')).toBeInTheDocument();
+    await expect.poll(() => mask()?.hasAttribute('data-starting-style')).toBe(false);
+
+    await userEvent.keyboard('{Escape}');
+
+    // Still drawn while the card fades out, on the same fade.
+    expect(mask()).not.toBeNull();
+    expect(mask()!.hasAttribute('data-ending-style')).toBe(true);
+    expect(getComputedStyle(mask()!).transitionProperty).toContain('opacity');
+
+    await expect.poll(() => mask() === null || mask()!.hidden).toBe(true);
   });
 });

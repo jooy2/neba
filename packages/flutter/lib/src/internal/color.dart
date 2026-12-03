@@ -506,19 +506,10 @@ Color hsvColor(NebaHsv hsv, [double alpha = 1]) {
 }
 
 /// Black or white, whichever contrasts more on [hsv]: the tick on a chosen
-/// swatch. Measured by relative luminance, with the React package's 0.03928
-/// threshold, so the crossover is near 0.18 rather than halfway and a mid
-/// grey, an orange or a green takes black.
+/// swatch. Measured by relative luminance, so the crossover is near 0.18
+/// rather than halfway and a mid grey, an orange or a green takes black.
 Color readableInk(NebaHsv hsv) {
-  final ({int r, int g, int b}) rgb = hsvToRgb(hsv);
-
-  double channel(int value) {
-    final double scaled = value / 255;
-
-    return scaled <= 0.03928 ? scaled / 12.92 : math.pow((scaled + 0.055) / 1.055, 2.4).toDouble();
-  }
-
-  final double light = 0.2126 * channel(rgb.r) + 0.7152 * channel(rgb.g) + 0.0722 * channel(rgb.b);
+  final double light = luminance(hsvColor(hsv));
   final double onWhite = 1.05 / (light + 0.05);
   final double onBlack = (light + 0.05) / 0.05;
 

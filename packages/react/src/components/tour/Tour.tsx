@@ -190,28 +190,29 @@ function Mask({
   radius: number;
   className?: string;
 }) {
-  if (spot === null) {
-    return (
-      <div
-        aria-hidden="true"
-        className={cx('pointer-events-none fixed inset-0 z-40 bg-(--neba-scrim)', className)}
-      />
-    );
-  }
-
+  // The popover's backdrop, so it arrives and leaves with the card on the same
+  // fade rather than appearing at once under a card that is still fading in.
   return (
-    <div
+    <BaseUIPopover.Backdrop
       aria-hidden="true"
       className={cx(
-        'pointer-events-none fixed top-0 left-0 z-40 [box-shadow:0_0_0_9999px_var(--neba-scrim)]',
+        'pointer-events-none fixed z-40',
+        spot === null
+          ? 'inset-0 bg-(--neba-scrim)'
+          : 'top-0 left-0 [box-shadow:0_0_0_9999px_var(--neba-scrim)]',
+        popupFadeClasses,
         className
       )}
-      style={{
-        translate: `${spot.left}px ${spot.top}px`,
-        width: spot.width,
-        height: spot.height,
-        borderRadius: radius
-      }}
+      style={
+        spot === null
+          ? undefined
+          : {
+              translate: `${spot.left}px ${spot.top}px`,
+              width: spot.width,
+              height: spot.height,
+              borderRadius: radius
+            }
+      }
     />
   );
 }
@@ -287,6 +288,27 @@ export function Tour(rawProps: TourProps) {
     if (step === undefined) setUncontrolledStep(next);
     onStepChange?.(next);
   };
+
+  /*
+   * Previous is not on the first step, so going back to it takes away the
+   * button that held the focus, and the focus fell to the page. Next is where
+   * it goes instead, once the step has been drawn.
+   */
+  const previousRef = React.useRef<HTMLButtonElement | null>(null);
+  const nextRef = React.useRef<HTMLButtonElement | null>(null);
+  const handOver = React.useRef(false);
+
+  const goBack = (next: number) => {
+    handOver.current = next === 0 && document.activeElement === previousRef.current;
+    goTo(next);
+  };
+
+  useLayoutEffectOnClient(() => {
+    if (handOver.current) {
+      handOver.current = false;
+      nextRef.current?.focus();
+    }
+  }, [index]);
 
   /**
    * The element the card is anchored to, found again whenever the step changes.
@@ -421,9 +443,7 @@ export function Tour(rawProps: TourProps) {
             dim inside a Card with a `backdrop-filter` is fixed to that card
             instead of the window, so it dimmed only the card and cut its hole
             in the wrong place. */}
-        {running && mask ? (
-          <Mask spot={spot} radius={spot ? 8 : 0} className={classNames?.mask} />
-        ) : null}
+        {mask ? <Mask spot={spot} radius={spot ? 8 : 0} className={classNames?.mask} /> : null}
 
         <BaseUIPopover.Positioner
           className="neba-portal z-(--neba-z-portal) [outline:none]"
@@ -518,15 +538,17 @@ export function Tour(rawProps: TourProps) {
                 ) : null}
                 {!first ? (
                   <Button
+                    ref={previousRef}
                     size={buttonSize}
                     variant="outline"
                     color={color}
-                    onClick={() => goTo(index - 1)}
+                    onClick={() => goBack(index - 1)}
                   >
                     {previousLabel ?? messages.previous}
                   </Button>
                 ) : null}
                 <Button
+                  ref={nextRef}
                   size={buttonSize}
                   color={color}
                   onClick={() => (last ? finish() : goTo(index + 1))}

@@ -126,6 +126,14 @@
 
 - **A `ToolCall`'s heading over an `error` follows `labels.error`.** The status word took it and the heading kept the `locale`'s "Failed", so a call relabelled for one language said two different words for one failure.
 
+- **A vertical `NavigationMenu`'s rows are as wide as the rail, with the words at the start and an item's chevron at the end.** Each row was only as wide as its words, so a rail of different labels drew a ragged column of hover plates.
+
+- **A `NavigationMenuLink`'s `startIcon` follows `size`.** It was set at 1.2em of the body text around the menu, so an `xs` or an `xl` menu drew its links' titles at one size and their icons at another.
+
+- **A `Tour`'s mask arrives and leaves with the card.** It appeared at once and vanished at once while the card faded, so the page went dark before anything could be read on it and lit up again under a card still on screen.
+
+- **Going back to a `Tour`'s first step hands the focus to Next.** The first step has no Previous button, so the press that took the tour back there took away the button holding the focus, and the focus fell to the page behind the card.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes
