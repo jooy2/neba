@@ -9,6 +9,8 @@ export default function PopoverControlled() {
       <Popover
         open={open}
         onOpenChange={setOpen}
+        dismissible={false}
+        showClose
         trigger={<Button variant="outline">Trigger</Button>}
         title="Controlled"
       >

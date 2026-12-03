@@ -12,7 +12,13 @@ export default function SelectSizes() {
   return (
     <div className="flex flex-wrap items-end gap-3">
       {SIZES.map((size) => (
-        <Select key={size} items={ITEMS} size={size} defaultValue="week" />
+        <Select
+          key={size}
+          aria-label={`Period, ${size}`}
+          items={ITEMS}
+          size={size}
+          defaultValue="week"
+        />
       ))}
     </div>
   );

@@ -13,12 +13,25 @@ export default function ComboboxSizes() {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-3">
         {SIZES.map((size) => (
-          <Combobox key={size} items={ITEMS} size={size} defaultValue="week" />
+          <Combobox
+            key={size}
+            aria-label={`Period, ${size}`}
+            items={ITEMS}
+            size={size}
+            defaultValue="week"
+          />
         ))}
       </div>
       <div className="flex flex-wrap items-end gap-3">
         {SIZES.map((size) => (
-          <Combobox key={size} multiple items={ITEMS} size={size} defaultValue={['week']} />
+          <Combobox
+            key={size}
+            aria-label={`Periods, ${size}`}
+            multiple
+            items={ITEMS}
+            size={size}
+            defaultValue={['week']}
+          />
         ))}
       </div>
     </div>

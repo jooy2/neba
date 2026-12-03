@@ -21,6 +21,8 @@ class _PopoverControlledState extends State<PopoverControlled> {
         NebaPopover(
           open: _open,
           onOpenChange: (bool open) => setState(() => _open = open),
+          dismissible: false,
+          showClose: true,
           trigger: NebaButton(
             onPressed: () {},
             variant: NebaVariant.outline,

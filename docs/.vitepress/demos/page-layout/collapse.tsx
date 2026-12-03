@@ -42,7 +42,8 @@ export default function PageLayoutCollapse() {
         <div className="flex flex-col gap-2 p-5">
           <Typography level="h6">Narrow</Typography>
           <Typography color="secondary">
-            Below the breakpoint the column is a drawer, and the hamburger is what opens it.
+            Below xl the column is a drawer, and the hamburger is what opens it. The width is the
+            window&apos;s, so a window 1280 pixels or wider keeps the column.
           </Typography>
         </div>
       </PageLayout>

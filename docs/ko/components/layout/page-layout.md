@@ -99,7 +99,7 @@ header와 사이드바 중 어느 쪽이 위쪽 모서리를 차지하는지 정
 
 ### collapseBelow
 
-이 너비보다 좁아지면 두 사이드바가 열이 아니라 drawer가 됩니다. [SidebarTrigger](./sidebar#sidebartrigger)가 그것을 여는 버튼이며, 정확히 같은 너비에서 나타납니다. <Fw react="`none`이면" flutter="어떤 너비도 그보다 좁지 않은 `NebaBreakpoint.xs`이면" /> 어느 너비에서도 열로 남습니다.
+이 너비보다 좁아지면 두 사이드바가 열이 아니라 drawer가 됩니다. [SidebarTrigger](./sidebar#sidebartrigger)가 그것을 여는 버튼이며, 정확히 같은 너비에서 나타납니다. 기준은 layout 자신의 너비가 아니라 창의 너비입니다. 그래서 넓은 창 안의 좁은 틀에 놓인 layout은 열을 유지하고, 아래 미리보기도 창이 1280픽셀 이상이면 열로 보입니다. <Fw react="`none`이면" flutter="어떤 너비도 그보다 좁지 않은 `NebaBreakpoint.xs`이면" /> 어느 너비에서도 열로 남습니다.
 
 <Demo src="page-layout/collapse" minHeight="360">
 

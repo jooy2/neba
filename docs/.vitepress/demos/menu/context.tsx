@@ -28,7 +28,7 @@ export default function MenuContext() {
     >
       <div
         tabIndex={0}
-        className="flex h-32 items-center justify-center rounded-(--neba-radius-md) border border-dashed border-(--n-line) text-[0.8125rem] text-(--neba-muted-fg) select-none"
+        className="flex h-32 items-center justify-center rounded-(--neba-radius-md) border border-dashed border-(--neba-border) text-[0.8125rem] text-(--neba-muted-fg) select-none"
       >
         Right-click anywhere in this box
       </div>

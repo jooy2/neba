@@ -5,7 +5,7 @@ export default function DrawerInline() {
   const [open, setOpen] = useState(true);
 
   return (
-    <div className="flex h-64 w-full overflow-hidden rounded-xl border border-[var(--n-line)]">
+    <div className="flex h-64 w-full overflow-hidden rounded-xl border border-(--neba-border)">
       <Drawer
         mode="inline"
         open={open}

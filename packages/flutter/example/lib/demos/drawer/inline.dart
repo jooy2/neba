@@ -22,7 +22,7 @@ class _DrawerInlineState extends State<DrawerInline> {
       height: 256,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        border: Border.all(color: tokens.roles(NebaColor.primary).line),
+        border: Border.all(color: tokens.border),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(

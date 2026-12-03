@@ -109,7 +109,7 @@ popup은 focus를 받을 수 있는 내용을 담으므로, 필터 패널이나 
 
 ### 제어 컴포넌트
 
-`open`과 `onOpenChange`를 함께 넘기면 state의 주인은 caller가 되므로, 페이지의 다른 무엇이든 이 popup을 열고 닫을 수 있습니다. 넘기지 않으면 popover가 스스로 관리하고 `defaultOpen`이 초기 상태를 정합니다.
+`open`과 `onOpenChange`를 함께 넘기면 state의 주인은 caller가 되므로, 페이지의 다른 무엇이든 이 popup을 열고 닫을 수 있습니다. 넘기지 않으면 popover가 스스로 관리하고 `defaultOpen`이 초기 상태를 정합니다. popup 바깥의 버튼을 누르는 것은 popup 바깥을 누르는 것이기도 해서, 버튼의 handler가 실행되기 전에 popup이 닫히고 handler가 다시 엽니다. 이 예제처럼 `dismissible`을 끄고 ×를 닫는 수단으로 남겨 두세요.
 
 <Demo src="popover/controlled" minHeight="220">
 

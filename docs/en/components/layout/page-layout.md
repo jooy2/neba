@@ -99,7 +99,7 @@ Which of the header and the sidebars takes the top corner. `full` (the default) 
 
 ### collapseBelow
 
-Below this width both sidebars stop being columns and become drawers. A [SidebarTrigger](./sidebar#sidebartrigger) is what opens them, and it appears at exactly the same width. <Fw react="`none`" flutter="`NebaBreakpoint.xs`, the breakpoint no width is below," /> keeps the columns at every width.
+Below this width both sidebars stop being columns and become drawers. A [SidebarTrigger](./sidebar#sidebartrigger) is what opens them, and it appears at exactly the same width. The width is the window's rather than the layout's own, so a layout in a narrow frame of a wide window keeps its columns, as the preview below does in a window 1280 pixels or wider. <Fw react="`none`" flutter="`NebaBreakpoint.xs`, the breakpoint no width is below," /> keeps the columns at every width.
 
 <Demo src="page-layout/collapse" minHeight="360">
 

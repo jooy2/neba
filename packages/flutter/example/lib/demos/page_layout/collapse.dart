@@ -61,7 +61,8 @@ class PageLayoutCollapse extends StatelessWidget {
               children: <Widget>[
                 NebaTypography('Narrow', level: NebaTypographyLevel.h6),
                 NebaTypography(
-                  'Below the breakpoint the column is a drawer, and the hamburger is what opens it.',
+                  'Below xl the column is a drawer, and the hamburger is what opens it. The width '
+                  "is the window's, so a window 1280 pixels or wider keeps the column.",
                   color: NebaColor.secondary,
                 ),
               ],

@@ -109,7 +109,7 @@ The popup holds focusable content, so a filter panel, a small form or a colour p
 
 ### Controlled
 
-Pass `open` with `onOpenChange` and the caller owns the state, so anything else on the page can open or close it. Without them the popover manages itself and `defaultOpen` sets the starting state.
+Pass `open` with `onOpenChange` and the caller owns the state, so anything else on the page can open or close it. Without them the popover manages itself and `defaultOpen` sets the starting state. A button outside the popup is also a press outside it, which closes the popup before the button's own handler runs and lets the handler open it again; turn `dismissible` off, as here, and give the popup the × as its way out.
 
 <Demo src="popover/controlled" minHeight="220">
 
