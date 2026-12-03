@@ -164,6 +164,8 @@ NebaPageLayout(
 );
 ```
 
+A list too long to build at once goes in `slivers` instead of `child`: a `SliverList.builder` there lays out only the rows on screen. The slivers are the scroll view between the bars, so they take `scroll: NebaPageLayoutScroll.content`; with `page` the whole page is one scroll view and its content is a `child`.
+
 :::
 
 ### height

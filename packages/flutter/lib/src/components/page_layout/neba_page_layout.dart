@@ -86,6 +86,7 @@ class NebaPageLayout extends StatefulWidget {
   /// A layout around [child].
   const NebaPageLayout({
     this.child,
+    this.slivers,
     this.header,
     this.footer,
     this.sidebar,
@@ -108,10 +109,21 @@ class NebaPageLayout extends StatefulWidget {
     this.color = NebaColor.primary,
     this.controller,
     super.key,
-  });
+  }) : assert(child == null || slivers == null, 'A page is a child or slivers, not both.'),
+       assert(
+         slivers == null || scroll == NebaPageLayoutScroll.content,
+         'slivers are the scroll view between the bars, which only NebaPageLayoutScroll.content '
+         'has: with NebaPageLayoutScroll.page the whole page is one.',
+       );
 
   /// The page: the main region.
   final Widget? child;
+
+  /// The main region as slivers, in place of [child], for content built as
+  /// it scrolls into view: a list of thousands of rows laid out a screen at a
+  /// time rather than all at once. They are the scroll view between the bars,
+  /// so they need [scroll] at [NebaPageLayoutScroll.content].
+  final List<Widget>? slivers;
 
   /// The bar across the top, usually a `NebaHeader`. The layout reads its
   /// `position` to decide whether it holds the bar at the top; anything else
@@ -367,7 +379,15 @@ class _NebaPageLayoutState extends State<NebaPageLayout> {
         visible: _mainFocused,
         color: tokens.roles(widget.color).ring,
         offset: -focusRingWidth,
-        child: widget.child ?? const SizedBox.shrink(),
+        child: switch (widget.slivers) {
+          // The scroll view itself, inside the landmark and its insets, so
+          // the insets hold still around it rather than scrolling away.
+          final List<Widget> slivers => CustomScrollView(
+            controller: widget.controller,
+            slivers: slivers,
+          ),
+          null => widget.child ?? const SizedBox.shrink(),
+        },
       ),
     );
 
@@ -490,7 +510,9 @@ class _NebaPageLayoutState extends State<NebaPageLayout> {
                   children: <Widget>[
                     if (!fullHeader && header != null) header,
                     Expanded(
-                      child: SingleChildScrollView(controller: widget.controller, child: main),
+                      child: widget.slivers == null
+                          ? SingleChildScrollView(controller: widget.controller, child: main)
+                          : main,
                     ),
                     if (!fullFooter && footer != null) footer,
                   ],

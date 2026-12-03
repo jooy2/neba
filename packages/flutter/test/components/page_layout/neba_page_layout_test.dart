@@ -488,6 +488,72 @@ void main() {
     });
   });
 
+  group('slivers', () {
+    Widget rows({ScrollController? controller}) {
+      return NebaPageLayout(
+        scroll: NebaPageLayoutScroll.content,
+        controller: controller,
+        header: const NebaHeader(brand: <Widget>[Text('Neba')]),
+        slivers: <Widget>[
+          SliverList.builder(
+            itemCount: 10000,
+            itemBuilder: (BuildContext context, int index) =>
+                SizedBox(height: 40, child: Text('Row $index')),
+          ),
+        ],
+      );
+    }
+
+    testWidgets('builds only the rows on screen of content given as slivers', (
+      WidgetTester tester,
+    ) async {
+      final ScrollController controller = ScrollController();
+      addTearDown(controller.dispose);
+
+      await pumpWindow(tester, rows(controller: controller));
+
+      expect(find.text('Row 0'), findsOneWidget);
+      expect(find.text('Row 500'), findsNothing);
+
+      controller.jumpTo(40 * 500);
+      await tester.pump();
+
+      expect(find.text('Row 500'), findsOneWidget);
+      expect(find.text('Row 0'), findsNothing);
+    });
+
+    testWidgets('keeps the slivers inside the main region, under the header', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      await pumpWindow(tester, rows());
+
+      expect(
+        tester.getTopLeft(find.text('Row 0')).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.byType(NebaHeader)).dy),
+      );
+      expect(
+        find.ancestor(
+          of: find.text('Row 0'),
+          matching: find.byWidgetPredicate(
+            (Widget widget) => widget is Semantics && widget.properties.role == SemanticsRole.main,
+          ),
+        ),
+        findsOneWidget,
+      );
+
+      semantics.dispose();
+    });
+
+    test('takes slivers only where the content is what scrolls', () {
+      expect(
+        () => NebaPageLayout(slivers: const <Widget>[SliverToBoxAdapter(child: Text('Page'))]),
+        throwsAssertionError,
+      );
+    });
+  });
+
   group('height', () {
     testWidgets('is the window by default', (WidgetTester tester) async {
       await pumpWindow(tester, NebaPageLayout(child: page(100)));
