@@ -419,8 +419,6 @@ class NebaFieldShell extends StatefulWidget {
 }
 
 class _NebaFieldShellState extends State<NebaFieldShell> {
-  static final ValueNotifier<bool> _neverTyping = ValueNotifier<bool>(false);
-
   final ValueNotifier<Offset?> _pointer = ValueNotifier<Offset?>(null);
   bool _hovered = false;
   bool _focused = false;
@@ -561,7 +559,7 @@ class _NebaFieldShellState extends State<NebaFieldShell> {
             if (lit)
               Positioned.fill(
                 child: ValueListenableBuilder<bool>(
-                  valueListenable: widget.typing ?? _neverTyping,
+                  valueListenable: widget.typing ?? const _NeverTyping(),
                   builder: (BuildContext context, bool typing, Widget? _) {
                     return NebaGlow(
                       interaction: NebaInteraction(hovered: hovered),
@@ -635,6 +633,21 @@ class _NebaFieldShellState extends State<NebaFieldShell> {
       ),
     );
   }
+}
+
+/// The typing mark of a shell nothing is typed into: always false, and never
+/// heard to change, so it keeps no listeners and is never disposed.
+class _NeverTyping implements ValueListenable<bool> {
+  const _NeverTyping();
+
+  @override
+  bool get value => false;
+
+  @override
+  void addListener(VoidCallback listener) {}
+
+  @override
+  void removeListener(VoidCallback listener) {}
 }
 
 /// Marks [typing] on every key pressed in [child], which puts a field's light
