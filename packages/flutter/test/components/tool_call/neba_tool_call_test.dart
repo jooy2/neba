@@ -580,6 +580,27 @@ void main() {
       semantics.dispose();
     });
 
+    // The status word followed `labels['error']` and the heading over the
+    // error did not.
+    testWidgets('heads an error with the word it was given', (WidgetTester tester) async {
+      await pump(
+        tester,
+        const NebaToolCall(
+          name: Text('deploy'),
+          status: NebaRunStatus.error,
+          error: Text('No such environment'),
+          labels: <String, String>{'error': 'Échec'},
+          defaultOpen: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Set in capitals, as the stylesheet sets it.
+      expect(find.text('No such environment'), findsOneWidget);
+      expect(find.text('FAILED'), findsNothing);
+      expect(find.text('ÉCHEC'), findsOneWidget);
+    });
+
     testWidgets('takes the locale from a provider', (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
 

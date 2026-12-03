@@ -341,7 +341,7 @@ class _NebaToolCallState extends State<NebaToolCall> with NebaFoldState<NebaTool
                       _Block(
                         size: size,
                         label: failed
-                            ? nebaRunWord(run, NebaRunStatus.error, null)
+                            ? nebaRunWord(run, NebaRunStatus.error, labels)
                             : labels?['result'] ?? tool['result']!,
                         value: body,
                         accent: status == NebaRunStatus.error ? roles.accent : null,

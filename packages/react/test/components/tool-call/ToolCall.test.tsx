@@ -229,6 +229,27 @@ describe('ToolCall', () => {
       await expect.element(screen.getByText('En cours')).toBeInTheDocument();
     });
 
+    // The status word followed `labels.error` and the heading over the error
+    // did not.
+    it('heads an error with the word it was given', async () => {
+      const screen = await render(
+        <ToolCall
+          name="deploy"
+          status="error"
+          error="No such environment"
+          labels={{ error: 'Échec' }}
+          defaultOpen
+        />
+      );
+
+      const body = screen.getByText('No such environment');
+
+      await expect.element(body).toBeVisible();
+      // The heading is the element before the error in its block; read by its
+      // text rather than its rendered capitals.
+      expect(body.element().previousElementSibling?.textContent).toBe('Échec');
+    });
+
     it('takes the locale from a provider', async () => {
       const screen = await render(
         <NebaProvider defaults={{ locale: 'de-DE' }}>

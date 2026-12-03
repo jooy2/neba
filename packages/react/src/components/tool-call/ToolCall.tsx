@@ -381,7 +381,7 @@ export const ToolCall = React.forwardRef<HTMLDivElement, ToolCallProps>(
                 size={size}
                 // An `error` is not a result, and a heading that called it one
                 // said the call had come back with something.
-                label={status === 'error' && hasContent(error) ? run.error : words.result}
+                label={status === 'error' && hasContent(error) ? words.error : words.result}
                 className={classNames?.result}
                 value={body}
                 accent={status === 'error'}

@@ -124,6 +124,8 @@
 
 - **An `AnimateScramble` draws a `characters` pool by character.** It indexed the pool by UTF-16 unit, so a pool with an emoji in it drew half of one. An endless scramble is also held while it is off the screen, as the other endless effects are, rather than redrawing its noise out of view.
 
+- **A `ToolCall`'s heading over an `error` follows `labels.error`.** The status word took it and the heading kept the `locale`'s "Failed", so a call relabelled for one language said two different words for one failure.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes
