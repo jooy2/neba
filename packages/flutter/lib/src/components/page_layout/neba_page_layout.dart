@@ -109,20 +109,18 @@ class NebaPageLayout extends StatefulWidget {
     this.color = NebaColor.primary,
     this.controller,
     super.key,
-  }) : assert(child == null || slivers == null, 'A page is a child or slivers, not both.'),
-       assert(
-         slivers == null || scroll == NebaPageLayoutScroll.content,
-         'slivers are the scroll view between the bars, which only NebaPageLayoutScroll.content '
-         'has: with NebaPageLayoutScroll.page the whole page is one.',
-       );
+  }) : assert(child == null || slivers == null, 'A page is a child or slivers, not both.');
 
   /// The page: the main region.
   final Widget? child;
 
   /// The main region as slivers, in place of [child], for content built as
   /// it scrolls into view: a list of thousands of rows laid out a screen at a
-  /// time rather than all at once. They are the scroll view between the bars,
-  /// so they need [scroll] at [NebaPageLayoutScroll.content].
+  /// time rather than all at once. With [scroll] at
+  /// [NebaPageLayoutScroll.content] they are the scroll view between the
+  /// bars; with [NebaPageLayoutScroll.page] they are laid out in the page's
+  /// own scroll view, between the sidebars, which hold their places beside
+  /// them as they do beside a [child].
   final List<Widget>? slivers;
 
   /// The bar across the top, usually a `NebaHeader`. The layout reads its
@@ -371,33 +369,60 @@ class _NebaPageLayoutState extends State<NebaPageLayout> {
     final Widget? startSlot = sideSlot(widget.sidebar, NebaSidebarSide.start);
     final Widget? endSlot = sideSlot(widget.endSidebar, NebaSidebarSide.end);
 
-    Widget content = Focus(
-      focusNode: _main,
-      // Inside the edge, since the ring would otherwise sit outside the
-      // page's own; a press does not light it.
-      child: NebaFocusRing(
-        visible: _mainFocused,
-        color: tokens.roles(widget.color).ring,
-        offset: -focusRingWidth,
-        child: switch (widget.slivers) {
-          // The scroll view itself, inside the landmark and its insets, so
-          // the insets hold still around it rather than scrolling away.
-          final List<Widget> slivers => CustomScrollView(
-            controller: widget.controller,
-            slivers: slivers,
-          ),
-          null => widget.child ?? const SizedBox.shrink(),
-        },
-      ),
-    );
+    final List<Widget>? slivers = widget.slivers;
+    Widget content;
 
-    if (landmark) {
-      content = Semantics(
-        container: true,
-        explicitChildNodes: true,
-        role: SemanticsRole.main,
-        child: content,
+    if (slivers != null && widget.scroll == NebaPageLayoutScroll.page) {
+      // The page is one scroll view and the slivers are laid out in it,
+      // beside the sidebars, so the region around them is drawn in slivers
+      // too: the focus Focus would announce goes on the landmark instead.
+      content = Focus(
+        focusNode: _main,
+        includeSemantics: false,
+        child: SliverSemantics(
+          container: landmark,
+          explicitChildNodes: landmark,
+          role: landmark ? SemanticsRole.main : null,
+          focusable: true,
+          focused: _mainFocused,
+          onFocus: defaultTargetPlatform == TargetPlatform.iOS ? null : _main.requestFocus,
+          sliver: NebaFocusRing.sliver(
+            visible: _mainFocused,
+            color: tokens.roles(widget.color).ring,
+            offset: -focusRingWidth,
+            sliver: SliverMainAxisGroup(slivers: slivers),
+          ),
+        ),
       );
+    } else {
+      content = Focus(
+        focusNode: _main,
+        // Inside the edge, since the ring would otherwise sit outside the
+        // page's own; a press does not light it.
+        child: NebaFocusRing(
+          visible: _mainFocused,
+          color: tokens.roles(widget.color).ring,
+          offset: -focusRingWidth,
+          child: switch (slivers) {
+            // The scroll view itself, inside the landmark and its insets, so
+            // the insets hold still around it rather than scrolling away.
+            final List<Widget> slivers => CustomScrollView(
+              controller: widget.controller,
+              slivers: slivers,
+            ),
+            null => widget.child ?? const SizedBox.shrink(),
+          },
+        ),
+      );
+
+      if (landmark) {
+        content = Semantics(
+          container: true,
+          explicitChildNodes: true,
+          role: SemanticsRole.main,
+          child: content,
+        );
+      }
     }
 
     final Widget mainSlot = region(
@@ -668,7 +693,12 @@ enum _BandSlot { start, contentHeader, main, contentFooter, end, footer }
 /// constraints a sliver is laid out with: how far it has scrolled past the
 /// top, how much of it a pinned header covers, and how much of the window is
 /// left.
-class _PageBand extends SlottedMultiChildRenderObjectWidget<_BandSlot, RenderBox> {
+///
+/// Every part is a box but the main region, which is a box for a `child` and a
+/// sliver for `slivers`: a list built as it scrolls into view has no height to
+/// lay out as a box, so it follows the content's header in the band's own
+/// scroll, as the second sliver of a `SliverMainAxisGroup` follows the first.
+class _PageBand extends SlottedMultiChildRenderObjectWidget<_BandSlot, RenderObject> {
   const _PageBand({
     required this.textDirection,
     required this.headerPinned,
@@ -741,7 +771,7 @@ class _PageBand extends SlottedMultiChildRenderObjectWidget<_BandSlot, RenderBox
 }
 
 class _RenderPageBand extends RenderSliver
-    with SlottedContainerRenderObjectMixin<_BandSlot, RenderBox>, RenderSliverHelpers {
+    with SlottedContainerRenderObjectMixin<_BandSlot, RenderObject>, RenderSliverHelpers {
   _RenderPageBand({
     required TextDirection textDirection,
     required bool headerPinned,
@@ -816,9 +846,13 @@ class _RenderPageBand extends RenderSliver
 
   /// Where each child is, in the band's own scroll coordinates: across, and
   /// down from the band's top.
-  final Map<RenderBox, Offset> _at = <RenderBox, Offset>{};
+  final Map<RenderObject, Offset> _at = <RenderObject, Offset>{};
 
-  RenderBox? _child(_BandSlot slot) => childForSlot(slot);
+  /// Where a sliver main region's first painted pixel is, down from the
+  /// band's.
+  double _sliverAt = 0;
+
+  RenderBox? _child(_BandSlot slot) => childForSlot(slot) as RenderBox?;
 
   @override
   void setupParentData(RenderObject child) {
@@ -842,7 +876,7 @@ class _RenderPageBand extends RenderSliver
     final RenderBox? start = _child(_BandSlot.start);
     final RenderBox? end = _child(_BandSlot.end);
     final RenderBox? contentHeader = _child(_BandSlot.contentHeader);
-    final RenderBox main = _child(_BandSlot.main)!;
+    final RenderObject main = childForSlot(_BandSlot.main)!;
     final RenderBox? contentFooter = _child(_BandSlot.contentFooter);
     final RenderBox? footer = _child(_BandSlot.footer);
 
@@ -891,16 +925,69 @@ class _RenderPageBand extends RenderSliver
       math.max(start != null && _startSticky ? held : 0, end != null && _endSticky ? held : 0),
     );
 
-    main.layout(
-      BoxConstraints(
-        minWidth: inner,
-        maxWidth: inner,
-        minHeight: math.max(0, floor - headerHeight - contentFooterHeight),
-      ),
-      parentUsesSize: true,
-    );
+    final double least = math.max(0, floor - headerHeight - contentFooterHeight);
+    final double scrolled = c.scrollOffset;
+    // The first row of the band the header does not cover, and the last the
+    // window shows, in the band's own coordinates.
+    final double top = scrolled + c.overlap;
+    final double bottom = scrolled + c.remainingPaintExtent;
+    final double innerX = ltr ? startWidth : endWidth;
+    final double mainHeight;
 
-    final double row = headerHeight + main.size.height + contentFooterHeight;
+    if (main is RenderSliver) {
+      // Where the content's header ends in the window, and what is left of
+      // the cache window past it, as a SliverMainAxisGroup works them out for
+      // its second child.
+      final double before = calculatePaintOffset(c, from: 0, to: headerHeight);
+      final double headerCache = calculateCacheOffset(c, from: 0, to: headerHeight);
+      final double cacheOrigin = headerCache == 0
+          ? c.cacheOrigin
+          : math.min(c.cacheOrigin + headerCache, 0.0);
+      final double sliverScrolled = math.max(0, scrolled - headerHeight);
+      final double sliverCacheOrigin = math.max(cacheOrigin, -sliverScrolled);
+      // What lies over the slivers' top: the bar above the band, and the
+      // content's header, which is at the top of the window while it is held.
+      final double headerEnd = headerHeight == 0
+          ? 0
+          : (_contentHeaderPinned ? c.overlap : -scrolled) + headerHeight;
+
+      main.layout(
+        c.copyWith(
+          scrollOffset: sliverScrolled,
+          cacheOrigin: sliverCacheOrigin,
+          overlap: math.max(0, math.max(c.overlap, headerEnd) - before),
+          remainingPaintExtent: math.max(0, c.remainingPaintExtent - before),
+          remainingCacheExtent: math.max(
+            0,
+            c.remainingCacheExtent - headerCache + cacheOrigin - sliverCacheOrigin,
+          ),
+          crossAxisExtent: inner,
+          precedingScrollExtent: c.precedingScrollExtent + headerHeight,
+        ),
+        parentUsesSize: true,
+      );
+
+      final SliverGeometry slivers = main.geometry!;
+      final double? correction = slivers.scrollOffsetCorrection;
+
+      if (correction != null) {
+        geometry = SliverGeometry(scrollOffsetCorrection: correction);
+        return;
+      }
+
+      _sliverAt = before + slivers.paintOrigin;
+      (main.parentData! as SliverPhysicalParentData).paintOffset = Offset(innerX, _sliverAt);
+      mainHeight = math.max(slivers.scrollExtent, least);
+    } else {
+      main as RenderBox;
+      main.layout(
+        BoxConstraints(minWidth: inner, maxWidth: inner, minHeight: least),
+        parentUsesSize: true,
+      );
+      mainHeight = main.size.height;
+    }
+
+    final double row = headerHeight + mainHeight + contentFooterHeight;
 
     // A column that does not hold its place stretches to the band, as a flex
     // item does.
@@ -913,15 +1000,8 @@ class _RenderPageBand extends RenderSliver
     }
 
     final double total = row + footerHeight;
-    final double scrolled = c.scrollOffset;
-    // The first row of the band the header does not cover, and the last the
-    // window shows, in the band's own coordinates.
-    final double top = scrolled + c.overlap;
-    final double bottom = scrolled + c.remainingPaintExtent;
-
     final double startX = ltr ? 0 : width - startWidth;
     final double endX = ltr ? width - endWidth : 0;
-    final double innerX = ltr ? startWidth : endWidth;
 
     double heldAt(double extent, bool sticky) {
       return sticky ? clampDouble(top, 0, math.max(0, row - extent)) : 0;
@@ -944,7 +1024,7 @@ class _RenderPageBand extends RenderSliver
     }
 
     if (contentFooter != null) {
-      final double natural = headerHeight + main.size.height;
+      final double natural = headerHeight + mainHeight;
 
       _at[contentFooter] = Offset(
         innerX,
@@ -972,7 +1052,7 @@ class _RenderPageBand extends RenderSliver
 
   /// The children from the back to the front: the content, the columns
   /// beside it, and the bars that hold their places over it.
-  Iterable<RenderBox> get _paintOrder sync* {
+  Iterable<RenderObject> get _paintOrder sync* {
     for (final _BandSlot slot in const <_BandSlot>[
       _BandSlot.main,
       _BandSlot.start,
@@ -981,7 +1061,7 @@ class _RenderPageBand extends RenderSliver
       _BandSlot.contentHeader,
       _BandSlot.footer,
     ]) {
-      final RenderBox? child = _child(slot);
+      final RenderObject? child = childForSlot(slot);
 
       if (child != null) {
         yield child;
@@ -990,23 +1070,40 @@ class _RenderPageBand extends RenderSliver
   }
 
   @override
-  double childMainAxisPosition(RenderBox child) => _at[child]!.dy - constraints.scrollOffset;
+  double childMainAxisPosition(RenderObject child) {
+    return child is RenderSliver ? _sliverAt : _at[child]!.dy - constraints.scrollOffset;
+  }
 
   @override
-  double childCrossAxisPosition(RenderBox child) => _at[child]!.dx;
+  double childCrossAxisPosition(RenderObject child) => _at[child]!.dx;
 
   @override
   double? childScrollOffset(RenderObject child) => _at[child]?.dy ?? 0;
 
   @override
-  void applyPaintTransform(covariant RenderBox child, Matrix4 transform) {
-    applyPaintTransformForBoxChild(child, transform);
+  void applyPaintTransform(RenderObject child, Matrix4 transform) {
+    if (child is RenderBox) {
+      applyPaintTransformForBoxChild(child, transform);
+    } else {
+      (child.parentData! as SliverPhysicalParentData).applyPaintTransform(transform);
+    }
   }
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (geometry!.visible) {
-      for (final RenderBox child in _paintOrder) {
+    if (!geometry!.visible) {
+      return;
+    }
+
+    for (final RenderObject child in _paintOrder) {
+      if (child is RenderSliver) {
+        if (child.geometry!.visible) {
+          context.paintChild(
+            child,
+            offset + (child.parentData! as SliverPhysicalParentData).paintOffset,
+          );
+        }
+      } else {
         context.paintChild(
           child,
           offset + Offset(childCrossAxisPosition(child), childMainAxisPosition(child)),
@@ -1023,13 +1120,27 @@ class _RenderPageBand extends RenderSliver
   }) {
     final BoxHitTestResult boxResult = BoxHitTestResult.wrap(result);
 
-    for (final RenderBox child in _paintOrder.toList().reversed) {
-      if (hitTestBoxChild(
-        boxResult,
-        child,
-        mainAxisPosition: mainAxisPosition,
-        crossAxisPosition: crossAxisPosition,
-      )) {
+    for (final RenderObject child in _paintOrder.toList().reversed) {
+      final bool hit = switch (child) {
+        final RenderSliver sliver =>
+          sliver.geometry!.visible &&
+              result.addWithAxisOffset(
+                mainAxisPosition: mainAxisPosition,
+                crossAxisPosition: crossAxisPosition,
+                paintOffset: (sliver.parentData! as SliverPhysicalParentData).paintOffset,
+                mainAxisOffset: childMainAxisPosition(sliver),
+                crossAxisOffset: childCrossAxisPosition(sliver),
+                hitTest: sliver.hitTest,
+              ),
+        _ => hitTestBoxChild(
+          boxResult,
+          child as RenderBox,
+          mainAxisPosition: mainAxisPosition,
+          crossAxisPosition: crossAxisPosition,
+        ),
+      };
+
+      if (hit) {
         return true;
       }
     }
@@ -1041,11 +1152,22 @@ class _RenderPageBand extends RenderSliver
   void visitChildrenForSemantics(RenderObjectVisitor visitor) {
     // In reading order, which is the order of the slots.
     for (final _BandSlot slot in _BandSlot.values) {
-      final RenderBox? child = _child(slot);
+      final RenderObject? child = childForSlot(slot);
 
-      if (child != null) {
-        visitor(child);
+      if (child == null) {
+        continue;
       }
+
+      // A sliver off the window and out of the cache has nothing to say, as
+      // a viewport leaves it out.
+      if (child is RenderSliver &&
+          !child.geometry!.visible &&
+          child.geometry!.cacheExtent == 0 &&
+          !child.ensureSemantics) {
+        continue;
+      }
+
+      visitor(child);
     }
   }
 }

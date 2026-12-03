@@ -93,8 +93,8 @@ export default {
       name: 'slivers',
       type: 'List<Widget>?',
       description: {
-        ko: 'child 대신 main 영역을 sliver로 받습니다. 행이 수천 개인 목록처럼 보일 때 만들어지는 내용에 씁니다. 바 사이의 스크롤 뷰가 되므로 scroll이 NebaPageLayoutScroll.content여야 합니다',
-        en: 'The main region as slivers, in place of child, for content built as it scrolls into view, such as a list of thousands of rows. They are the scroll view between the bars, so they need scroll at NebaPageLayoutScroll.content'
+        ko: 'child 대신 main 영역을 sliver로 받습니다. 행이 수천 개인 목록처럼 보일 때 만들어지는 내용에 씁니다. scroll이 content면 바 사이의 스크롤 뷰가 되고, page면 페이지의 스크롤 뷰 안에서 사이드바 사이에 놓입니다',
+        en: "The main region as slivers, in place of child, for content built as it scrolls into view, such as a list of thousands of rows. With scroll at content they are the scroll view between the bars, and with page they are laid out in the page's scroll view between the sidebars"
       }
     }
   ]

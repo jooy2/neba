@@ -164,7 +164,7 @@ NebaPageLayout(
 );
 ```
 
-한 번에 다 만들기에는 너무 긴 목록은 `child` 대신 `slivers`에 넣습니다. 그 안의 `SliverList.builder`는 화면에 보이는 행만 만듭니다. sliver는 바 사이의 스크롤 뷰가 되므로 `scroll: NebaPageLayoutScroll.content`와 함께 씁니다. `page`에서는 페이지 전체가 하나의 스크롤 뷰이고 내용은 `child`입니다.
+한 번에 다 만들기에는 너무 긴 목록은 `child` 대신 `slivers`에 넣습니다. 그 안의 `SliverList.builder`는 화면에 보이는 행만 만듭니다. `scroll: NebaPageLayoutScroll.content`에서는 sliver가 바 사이의 스크롤 뷰가 됩니다. `page`에서는 페이지 전체를 이루는 하나의 스크롤 뷰 안, 사이드바 사이에 놓이고, 사이드바는 `child` 옆에서처럼 제자리를 지킵니다.
 
 :::
 

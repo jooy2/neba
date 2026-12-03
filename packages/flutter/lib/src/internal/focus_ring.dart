@@ -13,6 +13,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -101,7 +102,20 @@ class NebaFocusRing extends StatelessWidget {
     this.offset = focusRingOffset,
     this.keyboardOnly = true,
     super.key,
-  });
+  }) : _sliver = false;
+
+  /// The same ring around a sliver, drawn around the whole of its scroll
+  /// extent, so that an edge scrolled out of the window is out of it too.
+  const NebaFocusRing.sliver({
+    required this.visible,
+    required this.color,
+    required Widget sliver,
+    this.borderRadius = BorderRadius.zero,
+    this.offset = focusRingOffset,
+    this.keyboardOnly = true,
+    super.key,
+  }) : child = sliver,
+       _sliver = true;
 
   /// Whether the ring is shown.
   final bool visible;
@@ -125,6 +139,8 @@ class NebaFocusRing extends StatelessWidget {
   /// The control.
   final Widget child;
 
+  final bool _sliver;
+
   @override
   Widget build(BuildContext context) {
     if (!keyboardOnly) {
@@ -144,6 +160,15 @@ class NebaFocusRing extends StatelessWidget {
       duration: nebaDuration(context, NebaScale.duration),
       curve: NebaScale.ease,
       builder: (BuildContext context, Color? ring, Widget? child) {
+        if (_sliver) {
+          return _SliverRing(
+            color: ring ?? color,
+            borderRadius: borderRadius,
+            offset: offset,
+            sliver: child,
+          );
+        }
+
         return CustomPaint(
           foregroundPainter: _RingPainter(ring ?? color, borderRadius, offset),
           child: child,
@@ -185,5 +210,103 @@ class _RingPainter extends CustomPainter {
     return oldDelegate.color != color ||
         oldDelegate.borderRadius != borderRadius ||
         oldDelegate.offset != offset;
+  }
+}
+
+/// The ring as [_RingPainter] draws it, around a sliver's whole scroll extent
+/// rather than a box's size.
+class _SliverRing extends SingleChildRenderObjectWidget {
+  const _SliverRing({
+    required this.color,
+    required this.borderRadius,
+    required this.offset,
+    required Widget? sliver,
+  }) : super(child: sliver);
+
+  final Color color;
+  final BorderRadius borderRadius;
+  final double offset;
+
+  @override
+  _RenderSliverRing createRenderObject(BuildContext context) {
+    return _RenderSliverRing(color: color, borderRadius: borderRadius, offset: offset);
+  }
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderSliverRing renderObject) {
+    renderObject
+      ..color = color
+      ..borderRadius = borderRadius
+      ..offset = offset;
+  }
+}
+
+class _RenderSliverRing extends RenderProxySliver {
+  _RenderSliverRing({
+    required Color color,
+    required BorderRadius borderRadius,
+    required double offset,
+  }) : _color = color,
+       _borderRadius = borderRadius,
+       _offset = offset;
+
+  Color _color;
+  set color(Color value) {
+    if (value != _color) {
+      _color = value;
+      markNeedsPaint();
+    }
+  }
+
+  BorderRadius _borderRadius;
+  set borderRadius(BorderRadius value) {
+    if (value != _borderRadius) {
+      _borderRadius = value;
+      markNeedsPaint();
+    }
+  }
+
+  double _offset;
+  set offset(double value) {
+    if (value != _offset) {
+      _offset = value;
+      markNeedsPaint();
+    }
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+
+    final SliverGeometry? geometry = this.geometry;
+
+    if (_color.a == 0 || geometry == null || !geometry.visible) {
+      return;
+    }
+
+    // Where the sliver would be if nothing were scrolled out of the window.
+    final double scrolled = constraints.scrollOffset;
+    final Rect extent = switch (constraints.axis) {
+      Axis.vertical => Rect.fromLTWH(
+        0,
+        -scrolled,
+        constraints.crossAxisExtent,
+        geometry.scrollExtent,
+      ),
+      Axis.horizontal => Rect.fromLTWH(
+        -scrolled,
+        0,
+        geometry.scrollExtent,
+        constraints.crossAxisExtent,
+      ),
+    };
+
+    context.canvas.drawRRect(
+      _borderRadius.toRRect(extent.shift(offset)).inflate(_offset + focusRingWidth / 2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = focusRingWidth
+        ..color = _color,
+    );
   }
 }
