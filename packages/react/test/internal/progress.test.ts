@@ -50,6 +50,11 @@ describe('progressFraction', () => {
     expect(progressFraction(50, 100, 100)).toBeNull();
     expect(progressFraction(50, 100, 0)).toBeNull();
   });
+
+  it('has no answer for a range bound that is not a number', () => {
+    expect(progressFraction(50, 0, Number.NaN)).toBeNull();
+    expect(progressFraction(50, Number.NaN, 100)).toBeNull();
+  });
 });
 
 describe('thresholdColor', () => {

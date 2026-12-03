@@ -16,6 +16,10 @@
 
 - **The chosen tab of a `Tabs` bar with `overflow="wrap"` is marked by a straight line.** The line was the bottom border of a pill-shaped box, so in `outline` and `text` it curved up at both ends, before hydration as well as after.
 
+- **A `Meter`'s bar is as long as the share written beside it.** Base UI drew a full bar for an `Infinity` and for a range with no width, where the text said 0%; the bar is now empty there too. A range bound that is not a number is no reading either, on the progress indicators as on the meter, where it made the share `NaN`.
+
+- **A `Meter` keeps its track and its bar apart in a forced palette**, as a `ProgressLinear` does: they now carry the hooks the forced-colours rules read, so the bar is drawn in the highlight colour on an outlined track rather than in the same system colour as the track.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes

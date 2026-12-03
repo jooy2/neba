@@ -218,7 +218,9 @@ export function progressFraction(
     return null;
   }
 
-  if (max <= min) {
+  // Written so a range bound that is not a number fails it too: `NaN <= min`
+  // is false, and the share came out as `NaN` rather than as no reading.
+  if (!(max > min)) {
     return null;
   }
 

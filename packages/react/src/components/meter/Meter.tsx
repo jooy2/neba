@@ -68,7 +68,10 @@ export interface MeterProps extends Omit<
 }
 
 /** The same groove a ProgressLinear cuts, because they are the same object. */
-const trackClasses = 'relative w-full overflow-hidden rounded-full bg-(--n-soft)';
+// `neba-progress-track` and `neba-progress-indicator` are the hooks the
+// forced-colours block in `styles.css` reads, as on the progress bar.
+const trackClasses =
+  'neba-progress-track relative w-full overflow-hidden rounded-full bg-(--n-soft)';
 
 /**
  * How much of something there is, on a scale that is known in advance — disk
@@ -158,7 +161,11 @@ export const Meter = React.forwardRef<HTMLDivElement, MeterProps>(function Meter
         <BaseUIMeter.Indicator
           // An inline width, never a transform — and a transition on it so a
           // reading that changes travels there rather than jumping.
-          className="absolute top-0 rounded-full bg-(--n-fill) [transition:width_var(--neba-duration-fill)_var(--neba-ease),background-color_var(--neba-duration)_var(--neba-ease)]"
+          className="neba-progress-indicator absolute top-0 rounded-full bg-(--n-fill) [transition:width_var(--neba-duration-fill)_var(--neba-ease),background-color_var(--neba-duration)_var(--neba-ease)]"
+          // The width the reading beside it says. Base UI works out its own,
+          // which is a full bar for an `Infinity` or a range with no width,
+          // where the text says 0%.
+          style={{ width: `${(fraction ?? 0) * 100}%` }}
         />
       </BaseUIMeter.Track>
     </BaseUIMeter.Root>

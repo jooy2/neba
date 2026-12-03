@@ -38,6 +38,39 @@ describe('Meter', () => {
     });
   });
 
+  describe('the bar', () => {
+    const bar = (root: Element) =>
+      root.querySelector<HTMLElement>('.neba-progress-track > .neba-progress-indicator')!;
+
+    it('carries the hooks the forced-colours block reads', async () => {
+      const screen = await render(<Meter value={40} label="Storage" />);
+
+      expect(bar(screen.container)).not.toBeNull();
+    });
+
+    it('is as long as the share it writes', async () => {
+      const screen = await render(<Meter value={3} max={4} label="Seats" />);
+
+      expect(bar(screen.container).style.width).toBe('75%');
+    });
+
+    // Base UI clamps an `Infinity` and a range with no width to a full bar,
+    // while the text beside it said 0%.
+    it('draws no bar for a reading it cannot place, as its text says', async () => {
+      const screen = await render(
+        <>
+          <Meter value={Number.POSITIVE_INFINITY} label="Unbounded" showValue />
+          <Meter value={50} min={100} max={100} label="Empty range" showValue />
+        </>
+      );
+
+      for (const meter of screen.container.querySelectorAll('[role="meter"]')) {
+        expect(bar(meter).style.width).toBe('0%');
+        expect(meter.textContent).toContain('0%');
+      }
+    });
+  });
+
   describe('value text', () => {
     it('does not draw the value unless asked', async () => {
       const screen = await render(<Meter value={40} label="Storage" />);
