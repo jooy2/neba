@@ -24,9 +24,8 @@ const Map<String, String> _widerThanAPhone = <String, String>{
   // are in the React package: a calendar is as wide as its size says.
   'calendar/marks': 'a calendar at lg',
   // `Mod+Alt+Shift+Delete` written out in words, as it is everywhere but on a
-  // Mac, in the monospaced face the gallery does not bundle, which a test
-  // then draws a full em wide per letter.
-  'shortcut/keys': 'key caps in a face the test cannot load',
+  // Mac: 350 pixels of key caps in Roboto Mono.
+  'shortcut/keys': 'a combination wider than a phone',
 };
 
 void main() {
@@ -41,6 +40,16 @@ void main() {
     }
 
     await inter.load();
+
+    final FontLoader mono = FontLoader('Roboto Mono');
+
+    for (final String face in <String>['Regular', 'SemiBold']) {
+      mono.addFont(
+        File('assets/fonts/RobotoMono-$face.ttf').readAsBytes().then(ByteData.sublistView),
+      );
+    }
+
+    await mono.load();
   });
 
   for (final MapEntry<String, Widget Function()> demo in demos.entries) {

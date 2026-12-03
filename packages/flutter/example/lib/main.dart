@@ -7,6 +7,20 @@ import 'package:neba_example/host_bridge.dart';
 /// gallery's demos names it with `package: 'neba_example'`.
 const String galleryFont = 'Inter';
 
+/// The faces the gallery reaches past [galleryFont] for a script or a symbol
+/// Inter does not have, cut down to the characters the demos draw in them.
+/// Without them a web build fetches a Noto font from Google for every one. A
+/// run in the monospaced stack reaches them after its own faces.
+const List<String> galleryFallbackFonts = <String>[
+  'Noto Sans KR',
+  'Noto Sans JP',
+  'Noto Sans TC',
+  'Noto Sans Arabic',
+  'Noto Sans Math',
+  'Noto Sans Symbols 2',
+  'Noto Sans Symbols',
+];
+
 /// The gallery: every demo in a list, or one demo on its own.
 ///
 /// `?demo=button/variants` shows that demo alone, which is how the
@@ -108,6 +122,7 @@ class _Page extends StatelessWidget {
       child: DefaultTextStyle(
         style: TextStyle(
           fontFamily: galleryFont,
+          fontFamilyFallback: galleryFallbackFonts,
           color: tokens.fg,
           fontSize: NebaScale.controlText[NebaSize.md],
         ),
@@ -184,6 +199,7 @@ class _Embedded extends StatelessWidget {
     return DefaultTextStyle(
       style: TextStyle(
         fontFamily: galleryFont,
+        fontFamilyFallback: galleryFallbackFonts,
         color: tokens.fg,
         fontSize: NebaScale.controlText[NebaSize.md],
       ),
