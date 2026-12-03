@@ -138,7 +138,11 @@ export interface ContextMenuProps
 }
 
 export interface MenuItemProps {
-  /** What the row does. Not given, and not a link, the row is a label. */
+  /**
+   * What the row does. A row with neither this nor an `href` is still an item
+   * that can be pressed and closes the menu; a heading that cannot be picked
+   * is a `MenuGroup`'s `label`.
+   */
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
   /** Renders the row as a real `<a>`. A menu of links has to be links. */
   href?: string;
@@ -480,7 +484,41 @@ export function MenuItem({
   );
 }
 
-/** A row that ticks. The tick lands in the same slot a `startIcon` would. */
+/**
+ * Asks the menu to keep its rows mounted, once, when a row holds a state of its
+ * own. Base UI keeps an uncontrolled tick in the row, and the row lives in the
+ * popup, so a popup that unmounts on closing would forget it.
+ */
+function useHeldState(uncontrolled: boolean, holdRows: (() => void) | undefined) {
+  React.useEffect(() => {
+    if (uncontrolled) {
+      holdRows?.();
+    }
+  }, [uncontrolled, holdRows]);
+}
+
+/**
+ * Whether a menu keeps its rows mounted because one of them asked, and the call
+ * that asks. A submenu passes the request on to the menu it is in, since a
+ * submenu kept mounted inside a popup that unmounts is unmounted with it.
+ */
+function useHolding(holdParent?: () => void): [boolean, () => void] {
+  const [holding, setHolding] = React.useState(false);
+  const holdRows = React.useCallback(() => {
+    setHolding(true);
+    holdParent?.();
+  }, [holdParent]);
+
+  return [holding, holdRows];
+}
+
+/**
+ * A row that ticks. The tick lands in the same slot a `startIcon` would.
+ *
+ * Left uncontrolled, the tick lasts as long as the menu does: the first time
+ * the row is drawn, the menu starts keeping its rows mounted while closed, as
+ * `keepMounted` does, so closing and opening it again keeps what was ticked.
+ */
 export function MenuCheckboxItem({
   checked,
   defaultChecked,
@@ -496,8 +534,9 @@ export function MenuCheckboxItem({
   className,
   style
 }: MenuCheckboxItemProps) {
-  const { size, density } = React.useContext(MenuContext);
+  const { size, density, holdRows } = React.useContext(MenuContext);
   const slots = color ? surfaceSlots(color, 0) : undefined;
+  useHeldState(checked === undefined, holdRows);
 
   return (
     <BaseUIMenu.CheckboxItem
@@ -533,7 +572,12 @@ export function MenuCheckboxItem({
   );
 }
 
-/** One choice out of a set. Wraps the rows that make up the set. */
+/**
+ * One choice out of a set. Wraps the rows that make up the set.
+ *
+ * Left uncontrolled, the choice lasts as long as the menu does, as a
+ * `MenuCheckboxItem`'s tick does.
+ */
 export function MenuRadioGroup({
   value,
   defaultValue,
@@ -542,6 +586,9 @@ export function MenuRadioGroup({
   children,
   className
 }: MenuRadioGroupProps) {
+  const { holdRows } = React.useContext(MenuContext);
+  useHeldState(value === undefined, holdRows);
+
   return (
     <BaseUIMenu.RadioGroup
       value={value}
@@ -663,8 +710,10 @@ export function MenuSubmenu({
   style
 }: MenuSubmenuProps) {
   const menu = React.useContext(MenuContext);
-  const { size, density, color, keepMounted } = menu;
+  const { size, density, color, keepMounted, holdRows: holdParent } = menu;
   const direction = useDirection();
+  const [holding, holdRows] = useHolding(holdParent);
+  const inner = React.useMemo(() => ({ ...menu, holdRows }), [menu, holdRows]);
 
   return (
     <BaseUIMenu.SubmenuRoot>
@@ -694,7 +743,7 @@ export function MenuSubmenu({
 
       {/* The menu's own answer: a menu of links kept in the DOM that dropped
           the links one level down would have kept half of them. */}
-      <BaseUIMenu.Portal keepMounted={keepMounted}>
+      <BaseUIMenu.Portal keepMounted={keepMounted || holding}>
         <BaseUIMenu.Positioner
           className="neba-portal z-(--neba-z-portal) [outline:none]"
           side={side ?? 'inline-end'}
@@ -710,7 +759,7 @@ export function MenuSubmenu({
             )}
             style={{ ...surfaceSlots(color, 3), ...style }}
           >
-            {children}
+            <MenuContext.Provider value={inner}>{children}</MenuContext.Provider>
           </BaseUIMenu.Popup>
         </BaseUIMenu.Positioner>
       </BaseUIMenu.Portal>
@@ -756,9 +805,10 @@ export function Menu(rawProps: MenuProps) {
     style,
     children
   } = useStyleDefaults(rawProps, ['size', 'density']);
+  const [holding, holdRows] = useHolding();
   const context = React.useMemo(
-    () => ({ size, color, density, keepMounted }),
-    [size, color, density, keepMounted]
+    () => ({ size, color, density, keepMounted, holdRows }),
+    [size, color, density, keepMounted, holdRows]
   );
 
   return (
@@ -775,7 +825,7 @@ export function Menu(rawProps: MenuProps) {
           <BaseUIMenu.Trigger render={trigger} openOnHover={openOnHover} disabled={disabled} />
         ) : null}
 
-        <BaseUIMenu.Portal keepMounted={keepMounted}>
+        <BaseUIMenu.Portal keepMounted={keepMounted || holding}>
           {/* `neba-portal` is a hook, not a style: a portalled popup leaves the
               subtree a host may have scoped its CSS reset to. */}
           <BaseUIMenu.Positioner
@@ -841,9 +891,10 @@ export const ContextMenu = React.forwardRef<HTMLDivElement, ContextMenuProps>(
       style,
       ...props
     } = useStyleDefaults(rawProps, ['size', 'density']);
+    const [holding, holdRows] = useHolding();
     const context = React.useMemo(
-      () => ({ size, color, density, keepMounted }),
-      [size, color, density, keepMounted]
+      () => ({ size, color, density, keepMounted, holdRows }),
+      [size, color, density, keepMounted, holdRows]
     );
 
     return (
@@ -862,7 +913,7 @@ export const ContextMenu = React.forwardRef<HTMLDivElement, ContextMenuProps>(
             they carry on down to the same node the menu is listening on. */}
           <BaseUIContextMenu.Trigger ref={ref} render={children} {...props} />
 
-          <BaseUIContextMenu.Portal keepMounted={keepMounted}>
+          <BaseUIContextMenu.Portal keepMounted={keepMounted || holding}>
             <BaseUIContextMenu.Positioner className="neba-portal z-(--neba-z-portal) [outline:none]">
               <BaseUIContextMenu.Popup
                 className={cx(

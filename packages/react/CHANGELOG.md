@@ -52,6 +52,10 @@
 
 - **A `FloatingActionButton` calls `onOpenChange` only when the dial opens or closes.** With `openOnHover`, a mouse leaving a closed dial reported `false` and a mouse arriving at an open one reported `true`.
 
+- **An uncontrolled `MenuCheckboxItem` or `MenuRadioGroup` keeps its state when the menu closes and opens again.** The rows live in the popup, which unmounted on closing, so every opening started the ticks over. A menu now keeps its rows mounted while closed, as `keepMounted` does, from the first time it draws one of these rows; a menu of plain rows still builds them only on opening.
+
+- **`MenuItem.onClick`'s description says what a row without it is.** It called such a row a label, but the row is still a `menuitem` that can be pressed and closes the menu. A heading that cannot be picked is a `MenuGroup`'s `label`.
+
 - **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.
 
 ## 1.20.0 (2026-11-10)

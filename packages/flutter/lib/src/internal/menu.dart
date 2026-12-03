@@ -102,6 +102,22 @@ abstract interface class NebaMenuRoot {
   /// Tab, in any popup of the menu: the menu closes, and the focus moves on
   /// from its trigger as if the menu had never been there.
   void tab({required bool forward});
+
+  /// Where a row of any popup of the menu keeps a state of its own, an
+  /// uncontrolled tick or choice. A popup is taken down on closing, and the
+  /// row with it, so the state is kept here, with the widget that opened the
+  /// menu, for as long as the menu lasts.
+  PageStorageBucket get held;
+}
+
+/// [children], each under a [PageStorageKey] of its place among them, so that
+/// a row's place in its menu is what its state in [NebaMenuRoot.held] is kept
+/// under. A popup, a group and a set of radio rows lay their rows out with it.
+List<Widget> nebaMenuSlots(List<Widget> children) {
+  return <Widget>[
+    for (int index = 0; index < children.length; index++)
+      KeyedSubtree(key: PageStorageKey<int>(index), child: children[index]),
+  ];
 }
 
 /// The menu a row is in: the size, colour and density every row of it takes,
@@ -351,7 +367,10 @@ class NebaMenuSheet extends StatefulWidget {
 
 class _NebaMenuSheetState extends State<NebaMenuSheet> implements NebaMenuLevel {
   final FocusNode _popup = FocusNode(debugLabel: 'NebaMenu popup', skipTraversal: true);
-  final ScrollController _scroll = ScrollController();
+  // A popup opens at its top, as a new one does, rather than where the last
+  // opening was scrolled to: the rows keep their state in the menu's storage,
+  // and a scroll view under a stored key would keep its offset there too.
+  final ScrollController _scroll = ScrollController(keepScrollOffset: false);
   final GlobalKey _viewport = GlobalKey();
   final List<NebaMenuEntry> _entries = <NebaMenuEntry>[];
 
@@ -728,7 +747,7 @@ class _NebaMenuSheetState extends State<NebaMenuSheet> implements NebaMenuLevel 
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: widget.children,
+            children: nebaMenuSlots(widget.children),
           ),
         ),
       ),
@@ -739,6 +758,8 @@ class _NebaMenuSheetState extends State<NebaMenuSheet> implements NebaMenuLevel 
       constraints: BoxConstraints(minWidth: nebaMenuMinWidth, maxHeight: tallest),
       child: IntrinsicWidth(child: sheet),
     );
+
+    sheet = PageStorage(bucket: menu.root.held, child: sheet);
 
     return Focus(
       focusNode: _popup,

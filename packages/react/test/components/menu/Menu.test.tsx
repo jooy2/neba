@@ -328,6 +328,94 @@ describe('Menu', () => {
     });
   });
 
+  // The popup unmounted on closing and took an uncontrolled row's state with
+  // it, so every opening started the ticks over.
+  describe('rows that hold state, across openings', () => {
+    function View() {
+      return (
+        <Menu trigger={<Button>View</Button>}>
+          <MenuCheckboxItem defaultChecked>Sidebar</MenuCheckboxItem>
+          <MenuCheckboxItem>Terminal</MenuCheckboxItem>
+          <MenuRadioGroup defaultValue="comfortable">
+            <MenuRadioItem value="comfortable">Comfortable</MenuRadioItem>
+            <MenuRadioItem value="compact">Compact</MenuRadioItem>
+          </MenuRadioGroup>
+          <MenuSubmenu label="Panels">
+            <MenuCheckboxItem>Outline</MenuCheckboxItem>
+          </MenuSubmenu>
+        </Menu>
+      );
+    }
+
+    async function reopen(screen: Awaited<ReturnType<typeof render>>) {
+      const trigger = screen.getByRole('button', { name: 'View' });
+
+      await userEvent.keyboard('{Escape}');
+      await expect.element(screen.getByRole('menu')).not.toBeInTheDocument();
+      await trigger.click();
+      await expect.element(screen.getByRole('menu')).toBeInTheDocument();
+    }
+
+    it('keeps what was ticked and chosen when the menu is opened again', async () => {
+      const screen = await render(<View />);
+
+      await screen.getByRole('button', { name: 'View' }).click();
+      await screen.getByRole('menuitemcheckbox', { name: 'Sidebar' }).click();
+      await screen.getByRole('menuitemcheckbox', { name: 'Terminal' }).click();
+      await screen.getByRole('menuitemradio', { name: 'Compact' }).click();
+
+      await reopen(screen);
+
+      await expect
+        .element(screen.getByRole('menuitemcheckbox', { name: 'Sidebar' }))
+        .toHaveAttribute('aria-checked', 'false');
+      await expect
+        .element(screen.getByRole('menuitemcheckbox', { name: 'Terminal' }))
+        .toHaveAttribute('aria-checked', 'true');
+      await expect
+        .element(screen.getByRole('menuitemradio', { name: 'Compact' }))
+        .toHaveAttribute('aria-checked', 'true');
+    });
+
+    it('keeps a tick inside a submenu as well', async () => {
+      const screen = await render(<View />);
+
+      await screen.getByRole('button', { name: 'View' }).click();
+      await screen.getByRole('menuitem', { name: 'Panels' }).hover();
+      await screen.getByRole('menuitemcheckbox', { name: 'Outline' }).click();
+      await expect
+        .element(screen.getByRole('menuitemcheckbox', { name: 'Outline' }))
+        .toHaveAttribute('aria-checked', 'true');
+
+      await userEvent.keyboard('{Escape}');
+      await reopen(screen);
+      await screen.getByRole('menuitem', { name: 'Panels' }).hover();
+
+      await expect
+        .element(screen.getByRole('menuitemcheckbox', { name: 'Outline' }))
+        .toHaveAttribute('aria-checked', 'true');
+    });
+
+    // A menu of plain rows still builds them only on opening.
+    it('keeps the rows of a menu with no state of its own out of a closed menu', async () => {
+      const screen = await render(
+        <Menu trigger={<Button>Actions</Button>}>
+          <MenuItem>Rename</MenuItem>
+          <MenuCheckboxItem checked onCheckedChange={() => {}}>
+            Pinned
+          </MenuCheckboxItem>
+        </Menu>
+      );
+
+      await screen.getByRole('button', { name: 'Actions' }).click();
+      await expect.element(screen.getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument();
+
+      await userEvent.keyboard('{Escape}');
+
+      await expect.poll(() => document.body.textContent?.includes('Rename')).toBe(false);
+    });
+  });
+
   // These all open from a real trigger rather than with `defaultOpen`. A menu
   // that was already open when the page loaded has no anchor to be positioned
   // against, so Base UI leaves it at the origin with nothing to reach into — a

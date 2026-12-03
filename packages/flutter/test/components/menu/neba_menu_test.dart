@@ -743,6 +743,90 @@ void main() {
     });
   });
 
+  // The popup is taken down on closing, and an uncontrolled row's state went
+  // with it, so every opening started the ticks over.
+  group('rows that hold state, across openings', () {
+    Widget view() {
+      return scene(
+        NebaMenu(
+          trigger: actions(),
+          children: const <Widget>[
+            NebaMenuCheckboxItem(defaultChecked: true, child: Text('Sidebar')),
+            NebaMenuCheckboxItem(child: Text('Terminal')),
+            NebaMenuRadioGroup<String>(
+              defaultValue: 'comfortable',
+              children: <Widget>[
+                NebaMenuRadioItem<String>(value: 'comfortable', child: Text('Comfortable')),
+                NebaMenuRadioItem<String>(value: 'compact', child: Text('Compact')),
+              ],
+            ),
+            NebaMenuSubmenu(
+              label: Text('Panels'),
+              children: <Widget>[NebaMenuCheckboxItem(child: Text('Outline'))],
+            ),
+          ],
+        ),
+      );
+    }
+
+    Future<void> reopen(WidgetTester tester) async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await settle(tester);
+      expect(find.byType(NebaMenuSheet), findsNothing);
+
+      await tester.tap(find.text('Actions'));
+      await settle(tester);
+    }
+
+    testWidgets('keeps what was ticked and chosen when the menu is opened again', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      await tester.pumpWidget(view());
+      await tester.tap(find.text('Actions'));
+      await settle(tester);
+      await tester.tap(find.text('Sidebar'));
+      await tester.tap(find.text('Terminal'));
+      await tester.tap(find.text('Compact'));
+      await settle(tester);
+
+      await reopen(tester);
+
+      expect(tester.getSemantics(find.text('Sidebar')), containsSemantics(isChecked: false));
+      expect(tester.getSemantics(find.text('Terminal')), containsSemantics(isChecked: true));
+      expect(tester.getSemantics(find.text('Compact')), containsSemantics(isChecked: true));
+      semantics.dispose();
+    });
+
+    testWidgets('keeps a tick inside a submenu as well', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      await tester.pumpWidget(view());
+      await tester.tap(find.text('Actions'));
+      await settle(tester);
+
+      final TestGesture mouse = await mouseAt(tester, tester.getCenter(find.text('Panels')));
+      await mouse.moveBy(const Offset(1, 0));
+      await tester.pump(nebaSubmenuDelay);
+      await settle(tester);
+      await tester.tap(find.text('Outline'));
+      await settle(tester);
+      expect(tester.getSemantics(find.text('Outline')), containsSemantics(isChecked: true));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await settle(tester);
+      await reopen(tester);
+      await mouse.moveTo(tester.getCenter(find.text('Panels')));
+      await mouse.moveBy(const Offset(1, 0));
+      await tester.pump(nebaSubmenuDelay);
+      await settle(tester);
+
+      expect(tester.getSemantics(find.text('Outline')), containsSemantics(isChecked: true));
+      semantics.dispose();
+    });
+  });
+
   group('submenus', () {
     Widget share({TextDirection textDirection = TextDirection.ltr}) {
       return scene(

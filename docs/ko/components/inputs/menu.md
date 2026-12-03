@@ -174,7 +174,7 @@ popup은 앱의 루트 `Overlay`에 그려집니다. `MaterialApp`, `CupertinoAp
 
 ### 체크와 라디오 행
 
-체크 표시는 여러 개를 동시에 켜는 항목, 점은 여럿 중 하나를 고르는 항목에 씁니다. 두 경우 모두 선택 후 메뉴가 닫히지 않습니다. 행 단위로 <Fw react="`closeOnClick`을" flutter="`closeOnPress`를" /> 지정할 수 있습니다.
+체크 표시는 여러 개를 동시에 켜는 항목, 점은 여럿 중 하나를 고르는 항목에 씁니다. 두 경우 모두 선택 후 메뉴가 닫히지 않습니다. 행 단위로 <Fw react="`closeOnClick`을" flutter="`closeOnPress`를" /> 지정할 수 있습니다. uncontrolled로 둔 체크와 선택은 메뉴가 있는 동안 유지되므로, 메뉴를 닫았다가 다시 열어도 그대로입니다.
 
 <Demo src="menu/state" minHeight="300">
 

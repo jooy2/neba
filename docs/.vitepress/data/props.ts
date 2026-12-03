@@ -990,7 +990,10 @@ const menuItemRows: PropRow[] = [
   {
     name: 'onClick',
     type: '(event) => void',
-    description: { ko: '행이 하는 일', en: 'What the row does' }
+    description: {
+      ko: '행이 하는 일. 이것도 href도 없는 행도 누를 수 있고, 고르면 메뉴가 닫힙니다. 고를 수 없는 제목은 MenuGroup의 label입니다',
+      en: 'What the row does. A row with neither this nor href can still be pressed and closes the menu; a heading that cannot be picked is a MenuGroup label'
+    }
   },
   {
     name: 'href',
@@ -8377,8 +8380,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'defaultChecked',
       type: 'boolean',
       description: {
-        ko: '체크된 채로 시작할지 여부 (uncontrolled)',
-        en: 'Whether it starts ticked, uncontrolled'
+        ko: '체크된 채로 시작할지 여부 (uncontrolled). 체크는 메뉴를 닫았다 열어도 유지됩니다',
+        en: 'Whether it starts ticked, uncontrolled. The tick is kept when the menu closes and opens again'
       }
     },
     {
@@ -8414,8 +8417,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'defaultValue',
       type: 'string | number',
       description: {
-        ko: '처음 선택된 행의 값 (uncontrolled)',
-        en: 'The value chosen to begin with, uncontrolled'
+        ko: '처음 선택된 행의 값 (uncontrolled). 선택은 메뉴를 닫았다 열어도 유지됩니다',
+        en: 'The value chosen to begin with, uncontrolled. The choice is kept when the menu closes and opens again'
       }
     },
     {

@@ -174,7 +174,7 @@ There is no depth limit: a submenu's children are menu rows too, so one of them 
 
 ### Checkable and radio rows
 
-A tick is for items that can be on together; a dot is for one-of-a-set. Neither closes the menu when picked. <Fw react="`closeOnClick`" flutter="`closeOnPress`" /> can be set per row.
+A tick is for items that can be on together; a dot is for one-of-a-set. Neither closes the menu when picked. <Fw react="`closeOnClick`" flutter="`closeOnPress`" /> can be set per row. Left uncontrolled, a tick or a choice lasts as long as the menu does, so closing the menu and opening it again keeps it.
 
 <Demo src="menu/state" minHeight="300">
 

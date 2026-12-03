@@ -521,6 +521,9 @@ class _NebaMenubarMenuState extends State<NebaMenubarMenu> implements NebaMenuRo
   }
 
   @override
+  final PageStorageBucket held = PageStorageBucket();
+
+  @override
   void closeAll() => _bar?._hide(this);
 
   @override

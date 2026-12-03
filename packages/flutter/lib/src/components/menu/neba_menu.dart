@@ -239,6 +239,9 @@ class _NebaMenuState extends State<NebaMenu> implements NebaMenuRoot {
   }
 
   @override
+  final PageStorageBucket held = PageStorageBucket();
+
+  @override
   void closeAll() => _change(false);
 
   @override
@@ -492,6 +495,9 @@ class _NebaContextMenuState extends State<NebaContextMenu> implements NebaMenuRo
   }
 
   @override
+  final PageStorageBucket held = PageStorageBucket();
+
+  @override
   void closeAll() => _change(false);
 
   @override
@@ -741,7 +747,10 @@ class NebaMenuCheckboxItem extends StatefulWidget {
 }
 
 class _NebaMenuCheckboxItemState extends State<NebaMenuCheckboxItem> {
-  late bool _checked = widget.defaultChecked;
+  // Kept in the menu as well as here: the row is taken down with the popup on
+  // every closing, and would start over at the next opening.
+  late bool _checked =
+      PageStorage.maybeOf(context)?.readState(context) as bool? ?? widget.defaultChecked;
 
   bool get _isChecked => widget.checked ?? _checked;
 
@@ -768,6 +777,7 @@ class _NebaMenuCheckboxItemState extends State<NebaMenuCheckboxItem> {
 
         if (widget.checked == null) {
           setState(() => _checked = next);
+          PageStorage.maybeOf(context)?.writeState(context, next);
         }
 
         widget.onCheckedChange?.call(next);
@@ -816,7 +826,12 @@ class NebaMenuRadioGroup<T> extends StatefulWidget {
 }
 
 class _NebaMenuRadioGroupState<T> extends State<NebaMenuRadioGroup<T>> {
-  late T? _value = widget.defaultValue;
+  // Kept in the menu as well, as a ticked row's state is. In a record, since
+  // `null` is a value a set can be on.
+  late T? _value = switch (PageStorage.maybeOf(context)?.readState(context)) {
+    (final T? held,) => held,
+    _ => widget.defaultValue,
+  };
 
   T? get _current => widget.value ?? _value;
 
@@ -827,6 +842,7 @@ class _NebaMenuRadioGroupState<T> extends State<NebaMenuRadioGroup<T>> {
 
     if (widget.value == null) {
       setState(() => _value = value);
+      PageStorage.maybeOf(context)?.writeState(context, (value,));
     }
 
     widget.onValueChange?.call(value);
@@ -841,7 +857,7 @@ class _NebaMenuRadioGroupState<T> extends State<NebaMenuRadioGroup<T>> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: widget.children,
+        children: nebaMenuSlots(widget.children),
       ),
     );
   }
@@ -1004,7 +1020,7 @@ class NebaMenuGroup extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           if (heading != null) ExcludeSemantics(excluding: name != null, child: heading),
-          ...children,
+          ...nebaMenuSlots(children),
         ],
       ),
     );

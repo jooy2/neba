@@ -29,6 +29,14 @@ export interface MenuContextValue {
    * inside, so the rows one level down are kept along with the rest.
    */
   keepMounted?: boolean;
+  /**
+   * Called by a row that keeps a state of its own: an uncontrolled
+   * `MenuCheckboxItem` or `MenuRadioGroup`. Its state lives in the popup, and a
+   * popup that unmounts on closing would start it over at every opening, so
+   * the menu it is in keeps its rows mounted from then on, and so does every
+   * menu around that one.
+   */
+  holdRows?: () => void;
 }
 
 export const MenuContext = React.createContext<MenuContextValue>({
