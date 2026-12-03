@@ -40,6 +40,8 @@
 
 - **Only the `Slider` thumb a drag holds is ringed, and a thumb keeps its top light under a ring.** Base UI marks every thumb of a range as dragged at once, so both rang while one moved, and the ring took the place of the light in the thumb's shadow, so the light went out under the pointer and in a drag. The ring of a drag also lands on the press now and drains back on the release.
 
+- **A range `Slider`'s thumbs say which end they are in the `locale`'s words.** They were read as "20 start range" in English whatever the language, since the words were Base UI's; they come from a new `slider` namespace now, which `neba/locales` fills in all nineteen languages. A `getAriaValueText` still replaces them.
+
 - **A vertical `Slider` fills a height it is given**, and is 10rem tall where it is given none. The box holding its track was fixed at 10rem, so a height on the slider left the track as it was.
 
 - **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.

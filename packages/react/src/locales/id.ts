@@ -69,6 +69,10 @@ export const id: NebaLocale = {
     value: '{value} dari {max}',
     empty: 'Belum ada peringkat'
   },
+  slider: {
+    rangeStart: '{value} awal rentang',
+    rangeEnd: '{value} akhir rentang'
+  },
   number: {
     increase: 'Tambah',
     decrease: 'Kurangi'

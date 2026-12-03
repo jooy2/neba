@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { Slider } from 'neba';
+import { ko, registerMessages } from 'neba/locales';
+
+registerMessages('ko', ko);
 
 describe('Slider', () => {
   describe('rendering', () => {
@@ -50,6 +53,31 @@ describe('Slider', () => {
       await expect
         .element(screen.getByRole('slider', { name: 'Maximum price' }))
         .toHaveAttribute('aria-valuetext', '80 dollars');
+    });
+
+    // Base UI read a range's thumbs in English whatever the locale.
+    it("reads which end of a range a thumb is, in the locale's words", async () => {
+      const screen = await render(
+        <>
+          <Slider aria-label="Price" defaultValue={[20, 80]} />
+          <Slider aria-label="가격" locale="ko" defaultValue={[20, 80]} />
+        </>
+      );
+
+      const [start, end, koStart, koEnd] = screen.getByRole('slider').all();
+
+      await expect.element(start).toHaveAttribute('aria-valuetext', '20 start range');
+      await expect.element(end).toHaveAttribute('aria-valuetext', '80 end range');
+      await expect.element(koStart).toHaveAttribute('aria-valuetext', '20 범위 시작');
+      await expect.element(koEnd).toHaveAttribute('aria-valuetext', '80 범위 끝');
+    });
+
+    it('reads a single thumb as its value alone', async () => {
+      const screen = await render(<Slider aria-label="Volume" defaultValue={40} />);
+
+      await expect
+        .element(screen.getByRole('slider'))
+        .not.toHaveAttribute('aria-valuetext', /range/);
     });
 
     it('shows the value only when asked', async () => {

@@ -69,6 +69,10 @@ export const vi: NebaLocale = {
     value: '{value} trên {max}',
     empty: 'Chưa đánh giá'
   },
+  slider: {
+    rangeStart: '{value} đầu khoảng',
+    rangeEnd: '{value} cuối khoảng'
+  },
   number: {
     increase: 'Tăng',
     decrease: 'Giảm'

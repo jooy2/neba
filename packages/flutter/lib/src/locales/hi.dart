@@ -61,6 +61,10 @@ const NebaLocale hi = NebaLocale(<String, Map<String, String>>{
     'value': '{max} में से {value}',
     'empty': 'कोई रेटिंग नहीं',
   },
+  'slider': <String, String>{
+    'rangeStart': '{value} सीमा की शुरुआत',
+    'rangeEnd': '{value} सीमा का अंत',
+  },
   'number': <String, String>{'increase': 'बढ़ाएँ', 'decrease': 'घटाएँ'},
   'pagination': <String, String>{
     'label': 'पृष्ठ क्रमांकन',

@@ -53,6 +53,7 @@ const NebaLocale zhHans = NebaLocale(<String, Map<String, String>>{
     'empty': '选择颜色',
   },
   'rating': <String, String>{'label': '评分', 'value': '{max} 分中的 {value} 分', 'empty': '未评分'},
+  'slider': <String, String>{'rangeStart': '{value} 范围起点', 'rangeEnd': '{value} 范围终点'},
   'number': <String, String>{'increase': '增加', 'decrease': '减少'},
   'pagination': <String, String>{
     'label': '分页',

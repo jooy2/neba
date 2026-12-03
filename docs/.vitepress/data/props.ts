@@ -6297,8 +6297,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'getAriaValueText',
       type: '(formattedValue: string, value: number, index: number) => string',
       description: {
-        ko: 'thumb의 값을 읽는 문장. "20달러"처럼 단위를 붙이거나 범위 slider의 영어 문구를 바꿀 때',
-        en: 'What a thumb value is read out as: a unit such as "20 dollars", or words in place of the English a range slider reads'
+        ko: 'thumb의 값을 읽는 문장. "20달러"처럼 단위를 붙일 때 씁니다. 주지 않으면 범위 slider의 thumb은 값 뒤에 어느 끝인지를 locale의 말로 덧붙여 읽습니다',
+        en: 'What a thumb value is read out as, such as "20 dollars". Without it, a range\'s thumbs are read with which end they are, in the locale\'s words'
       }
     },
     {

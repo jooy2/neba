@@ -57,6 +57,10 @@ const NebaLocale ru = NebaLocale(<String, Map<String, String>>{
     'empty': 'Выберите цвет',
   },
   'rating': <String, String>{'label': 'Оценка', 'value': '{value} из {max}', 'empty': 'Без оценки'},
+  'slider': <String, String>{
+    'rangeStart': '{value} начало диапазона',
+    'rangeEnd': '{value} конец диапазона',
+  },
   'number': <String, String>{'increase': 'Увеличить', 'decrease': 'Уменьшить'},
   'pagination': <String, String>{
     'label': 'Постраничная навигация',

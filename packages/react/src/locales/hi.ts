@@ -69,6 +69,10 @@ export const hi: NebaLocale = {
     value: '{max} में से {value}',
     empty: 'कोई रेटिंग नहीं'
   },
+  slider: {
+    rangeStart: '{value} सीमा की शुरुआत',
+    rangeEnd: '{value} सीमा का अंत'
+  },
   number: {
     increase: 'बढ़ाएँ',
     decrease: 'घटाएँ'

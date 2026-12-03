@@ -61,6 +61,10 @@ const NebaLocale th = NebaLocale(<String, Map<String, String>>{
     'value': '{value} จาก {max}',
     'empty': 'ยังไม่มีคะแนน',
   },
+  'slider': <String, String>{
+    'rangeStart': '{value} จุดเริ่มต้นช่วง',
+    'rangeEnd': '{value} จุดสิ้นสุดช่วง',
+  },
   'number': <String, String>{'increase': 'เพิ่ม', 'decrease': 'ลด'},
   'pagination': <String, String>{
     'label': 'การแบ่งหน้า',

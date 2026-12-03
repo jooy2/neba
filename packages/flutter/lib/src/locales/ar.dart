@@ -61,6 +61,10 @@ const NebaLocale ar = NebaLocale(<String, Map<String, String>>{
     'value': '{value} من {max}',
     'empty': 'بدون تقييم',
   },
+  'slider': <String, String>{
+    'rangeStart': '{value} بداية النطاق',
+    'rangeEnd': '{value} نهاية النطاق',
+  },
   'number': <String, String>{'increase': 'زيادة', 'decrease': 'إنقاص'},
   'pagination': <String, String>{
     'label': 'ترقيم الصفحات',

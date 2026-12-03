@@ -69,6 +69,10 @@ export const ru: NebaLocale = {
     value: '{value} из {max}',
     empty: 'Без оценки'
   },
+  slider: {
+    rangeStart: '{value} начало диапазона',
+    rangeEnd: '{value} конец диапазона'
+  },
   number: {
     increase: 'Увеличить',
     decrease: 'Уменьшить'

@@ -61,6 +61,10 @@ const NebaLocale es = NebaLocale(<String, Map<String, String>>{
     'value': '{value} de {max}',
     'empty': 'Sin valoración',
   },
+  'slider': <String, String>{
+    'rangeStart': '{value} inicio del rango',
+    'rangeEnd': '{value} fin del rango',
+  },
   'number': <String, String>{'increase': 'Aumentar', 'decrease': 'Disminuir'},
   'pagination': <String, String>{
     'label': 'Paginación',

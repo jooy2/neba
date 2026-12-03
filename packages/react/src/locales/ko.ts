@@ -69,6 +69,10 @@ export const ko: NebaLocale = {
     value: '{max}점 만점에 {value}점',
     empty: '별점 없음'
   },
+  slider: {
+    rangeStart: '{value} 범위 시작',
+    rangeEnd: '{value} 범위 끝'
+  },
   number: {
     increase: '값 늘리기',
     decrease: '값 줄이기'

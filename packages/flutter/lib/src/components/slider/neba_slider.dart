@@ -14,6 +14,7 @@ import 'package:neba/src/internal/field.dart';
 import 'package:neba/src/internal/fieldset.dart';
 import 'package:neba/src/internal/focus_ring.dart';
 import 'package:neba/src/internal/format.dart';
+import 'package:neba/src/internal/messages.dart';
 import 'package:neba/src/internal/motion.dart';
 import 'package:neba/src/internal/progress.dart';
 import 'package:neba/src/internal/surface.dart';
@@ -389,10 +390,13 @@ class _NebaSliderState extends State<NebaSlider> {
       return spoken(written, value, index);
     }
 
-    // Base UI's own words for the two ends of a range, which the React
-    // package reads in English too.
-    if (count == 2) {
-      return '$written ${index == 0 ? 'start' : 'end'} range';
+    // A range's thumbs say which end they are, in the slider's language.
+    if (count > 1) {
+      final Map<String, String> words = nebaMessages(context, 'slider');
+
+      return fillNebaMessage(words[index == 0 ? 'rangeStart' : 'rangeEnd']!, <String, String>{
+        'value': written,
+      });
     }
 
     return written;

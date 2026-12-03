@@ -69,6 +69,10 @@ export const tr: NebaLocale = {
     value: '{max} üzerinden {value}',
     empty: 'Değerlendirilmedi'
   },
+  slider: {
+    rangeStart: '{value} aralık başlangıcı',
+    rangeEnd: '{value} aralık sonu'
+  },
   number: {
     increase: 'Artır',
     decrease: 'Azalt'

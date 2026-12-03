@@ -19,6 +19,7 @@ import type {
 } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
 import { useIntlLocale } from '../../internal/media.js';
+import { fillMessage, sliderMessages, useMessages } from '../../internal/i18n.js';
 
 type BaseSliderProps = Omit<
   React.ComponentPropsWithoutRef<typeof BaseUISlider.Root>,
@@ -87,7 +88,8 @@ export interface SliderProps extends BaseSliderProps {
   /**
    * What a thumb's value is read out as. Handed the value as the slider shows
    * it, the number itself and the thumb's index — the way to say "20 dollars"
-   * rather than "20", or to replace the English Base UI reads for a range.
+   * rather than "20". A range's thumbs are otherwise read with which end they
+   * are, in the `locale`'s words.
    */
   getAriaValueText?: (formattedValue: string, value: number, index: number) => string;
   /** Class names for the root: the column holding the label, the strip and the
@@ -313,6 +315,10 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(function Sli
   // A locale that is not a plain tag is the caller's own choice and goes through
   // as it is; only a missing one is pinned while the page hydrates.
   const unnamedLocale = useIntlLocale(undefined);
+  // `locale` is Intl's, which may be an `Intl.Locale` or a list of them; the
+  // message table reads the tag of the first.
+  const tag = [locale].flat()[0];
+  const messages = useMessages(sliderMessages, tag === undefined ? undefined : String(tag));
 
   const vertical = orientation === 'vertical';
   const descriptionId = React.useId();
@@ -341,6 +347,14 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(function Sli
   // an uncontrolled range slider works without being told it is one.
   const values = props.value ?? props.defaultValue;
   const thumbCount = Array.isArray(values) ? values.length : 1;
+  // Base UI reads a range's thumbs as "20 start range" in English whatever the
+  // locale, so the words come from the message table instead.
+  const valueText =
+    getAriaValueText ??
+    (thumbCount > 1
+      ? (formatted: string, _value: number, index: number) =>
+          fillMessage(index === 0 ? messages.rangeStart : messages.rangeEnd, { value: formatted })
+      : undefined);
 
   const control = (
     <BaseUISlider.Control
@@ -375,7 +389,7 @@ export const Slider = React.forwardRef<HTMLDivElement, SliderProps>(function Sli
             aria-labelledby={ariaLabelledBy}
             aria-describedby={describedBy}
             getAriaLabel={getAriaLabel}
-            getAriaValueText={getAriaValueText}
+            getAriaValueText={valueText}
             className={(state) =>
               cx(
                 disabled

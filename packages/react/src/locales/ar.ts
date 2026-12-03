@@ -69,6 +69,10 @@ export const ar: NebaLocale = {
     value: '{value} من {max}',
     empty: 'بدون تقييم'
   },
+  slider: {
+    rangeStart: '{value} بداية النطاق',
+    rangeEnd: '{value} نهاية النطاق'
+  },
   number: {
     increase: 'زيادة',
     decrease: 'إنقاص'

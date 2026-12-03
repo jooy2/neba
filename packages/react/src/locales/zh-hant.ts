@@ -72,6 +72,10 @@ export const zhHant: NebaLocale = {
     value: '{max} 分中的 {value} 分',
     empty: '未評分'
   },
+  slider: {
+    rangeStart: '{value} 範圍起點',
+    rangeEnd: '{value} 範圍終點'
+  },
   number: {
     increase: '增加',
     decrease: '減少'

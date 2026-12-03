@@ -61,6 +61,10 @@ const NebaLocale nl = NebaLocale(<String, Map<String, String>>{
     'value': '{value} van {max}',
     'empty': 'Geen beoordeling',
   },
+  'slider': <String, String>{
+    'rangeStart': '{value} begin van bereik',
+    'rangeEnd': '{value} einde van bereik',
+  },
   'number': <String, String>{'increase': 'Verhogen', 'decrease': 'Verlagen'},
   'pagination': <String, String>{
     'label': 'Paginering',

@@ -61,6 +61,7 @@ const NebaLocale vi = NebaLocale(<String, Map<String, String>>{
     'value': '{value} trên {max}',
     'empty': 'Chưa đánh giá',
   },
+  'slider': <String, String>{'rangeStart': '{value} đầu khoảng', 'rangeEnd': '{value} cuối khoảng'},
   'number': <String, String>{'increase': 'Tăng', 'decrease': 'Giảm'},
   'pagination': <String, String>{
     'label': 'Phân trang',

@@ -69,6 +69,10 @@ export const th: NebaLocale = {
     value: '{value} จาก {max}',
     empty: 'ยังไม่มีคะแนน'
   },
+  slider: {
+    rangeStart: '{value} จุดเริ่มต้นช่วง',
+    rangeEnd: '{value} จุดสิ้นสุดช่วง'
+  },
   number: {
     increase: 'เพิ่ม',
     decrease: 'ลด'

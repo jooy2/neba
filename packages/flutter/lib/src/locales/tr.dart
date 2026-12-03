@@ -57,6 +57,10 @@ const NebaLocale tr = NebaLocale(<String, Map<String, String>>{
     'value': '{max} üzerinden {value}',
     'empty': 'Değerlendirilmedi',
   },
+  'slider': <String, String>{
+    'rangeStart': '{value} aralık başlangıcı',
+    'rangeEnd': '{value} aralık sonu',
+  },
   'number': <String, String>{'increase': 'Artır', 'decrease': 'Azalt'},
   'pagination': <String, String>{
     'label': 'Sayfalama',

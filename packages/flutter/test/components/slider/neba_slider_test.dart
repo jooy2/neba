@@ -8,8 +8,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:neba/locales.dart';
 import 'package:neba/neba.dart';
 import 'package:neba/src/internal/focus_ring.dart';
+import 'package:neba/src/internal/messages.dart' show resetNebaMessages;
 import 'package:neba/src/internal/progress.dart';
 import 'package:neba/src/internal/surface.dart';
 
@@ -531,6 +533,27 @@ void main() {
       await pump(tester, const NebaSlider.range(showValue: true));
 
       expect(find.text('0 – 100'), findsOneWidget);
+    });
+
+    // The words were Base UI's English whatever the language.
+    testWidgets("says which end of the range each thumb is in the provider's language", (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      registerNebaMessages('ko', ko);
+      addTearDown(resetNebaMessages);
+
+      await pump(
+        tester,
+        const NebaProvider(
+          defaults: NebaDefaults(locale: Locale('ko')),
+          child: NebaSlider.range(label: Text('가격'), defaultValues: <double>[20, 80]),
+        ),
+      );
+
+      expect(dataOf(tester, 0).value, '20 범위 시작');
+      expect(dataOf(tester, 1).value, '80 범위 끝');
+      semantics.dispose();
     });
 
     testWidgets('says which end of the range each thumb is, unless told otherwise', (

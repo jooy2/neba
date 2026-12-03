@@ -57,6 +57,10 @@ const NebaLocale pl = NebaLocale(<String, Map<String, String>>{
     'empty': 'Wybierz kolor',
   },
   'rating': <String, String>{'label': 'Ocena', 'value': '{value} z {max}', 'empty': 'Brak oceny'},
+  'slider': <String, String>{
+    'rangeStart': '{value} początek zakresu',
+    'rangeEnd': '{value} koniec zakresu',
+  },
   'number': <String, String>{'increase': 'Zwiększ', 'decrease': 'Zmniejsz'},
   'pagination': <String, String>{
     'label': 'Paginacja',

@@ -59,6 +59,7 @@ const Map<String, Map<String, String>> nebaEnglishMessages = <String, Map<String
     'value': '{value} out of {max}',
     'empty': 'No rating',
   },
+  'slider': <String, String>{'rangeStart': '{value} start range', 'rangeEnd': '{value} end range'},
   'number': <String, String>{'increase': 'Increase', 'decrease': 'Decrease'},
   'pagination': <String, String>{
     'label': 'Pagination',

@@ -53,6 +53,7 @@ const NebaLocale ko = NebaLocale(<String, Map<String, String>>{
     'empty': '색상 선택',
   },
   'rating': <String, String>{'label': '별점', 'value': '{max}점 만점에 {value}점', 'empty': '별점 없음'},
+  'slider': <String, String>{'rangeStart': '{value} 범위 시작', 'rangeEnd': '{value} 범위 끝'},
   'number': <String, String>{'increase': '값 늘리기', 'decrease': '값 줄이기'},
   'pagination': <String, String>{
     'label': '페이지 매기기',

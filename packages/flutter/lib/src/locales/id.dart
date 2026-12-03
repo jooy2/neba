@@ -61,6 +61,10 @@ const NebaLocale id = NebaLocale(<String, Map<String, String>>{
     'value': '{value} dari {max}',
     'empty': 'Belum ada peringkat',
   },
+  'slider': <String, String>{
+    'rangeStart': '{value} awal rentang',
+    'rangeEnd': '{value} akhir rentang',
+  },
   'number': <String, String>{'increase': 'Tambah', 'decrease': 'Kurangi'},
   'pagination': <String, String>{
     'label': 'Penomoran halaman',

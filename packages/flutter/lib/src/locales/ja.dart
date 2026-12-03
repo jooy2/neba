@@ -53,6 +53,7 @@ const NebaLocale ja = NebaLocale(<String, Map<String, String>>{
     'empty': '色を選択',
   },
   'rating': <String, String>{'label': '評価', 'value': '{max} 段階中 {value}', 'empty': '評価なし'},
+  'slider': <String, String>{'rangeStart': '{value} 範囲の開始', 'rangeEnd': '{value} 範囲の終了'},
   'number': <String, String>{'increase': '増やす', 'decrease': '減らす'},
   'pagination': <String, String>{
     'label': 'ページ送り',

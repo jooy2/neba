@@ -69,6 +69,10 @@ export const ja: NebaLocale = {
     value: '{max} 段階中 {value}',
     empty: '評価なし'
   },
+  slider: {
+    rangeStart: '{value} 範囲の開始',
+    rangeEnd: '{value} 範囲の終了'
+  },
   number: {
     increase: '増やす',
     decrease: '減らす'

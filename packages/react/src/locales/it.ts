@@ -69,6 +69,10 @@ export const it: NebaLocale = {
     value: '{value} su {max}',
     empty: 'Nessuna valutazione'
   },
+  slider: {
+    rangeStart: "{value} inizio dell'intervallo",
+    rangeEnd: "{value} fine dell'intervallo"
+  },
   number: {
     increase: 'Aumenta',
     decrease: 'Diminuisci'

@@ -347,6 +347,28 @@ export const ratingMessages: MessageTable<RatingMessages> = {
 };
 
 /**
+ * Slider.
+ *
+ * What a range's thumbs are read out as, after the value. One thumb is read as
+ * its value and nothing more; two are the two ends of one range, and a screen
+ * reader that moves between them has to hear which end it is on.
+ */
+export interface SliderMessages {
+  /** The first thumb of a range. */
+  rangeStart: string;
+  /** And every thumb after it. */
+  rangeEnd: string;
+}
+
+/** The `slider` namespace, as Slider read it. */
+export const sliderMessages: MessageTable<SliderMessages> = {
+  '': {
+    rangeStart: '{value} start range',
+    rangeEnd: '{value} end range'
+  }
+};
+
+/**
  * NumberField.
  *
  * Two buttons with an arrow on each and nothing else, which is the same case
@@ -1326,6 +1348,8 @@ export interface NebaLocale {
   color?: Partial<ColorMessages>;
   /** Rating. */
   rating?: Partial<RatingMessages>;
+  /** Slider. */
+  slider?: Partial<SliderMessages>;
   /** Number. */
   number?: Partial<NumberMessages>;
   /** Pagination. */
@@ -1401,6 +1425,7 @@ const byNamespace: Record<keyof NebaLocale, MessageTable<never>> = {
   table: tableMessages as MessageTable<never>,
   color: colorMessages as MessageTable<never>,
   rating: ratingMessages as MessageTable<never>,
+  slider: sliderMessages as MessageTable<never>,
   number: numberMessages as MessageTable<never>,
   pagination: paginationMessages as MessageTable<never>,
   carousel: carouselMessages as MessageTable<never>,
