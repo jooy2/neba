@@ -94,6 +94,35 @@ void main() {
     );
 
     expect(tester.getSize(find.byType(NebaVisuallyHidden)), const Size(40, 20));
-    expect(find.byType(Opacity), findsNothing);
+    expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 1);
+  });
+
+  testWidgets('keeps its child, and the focus inside it, when it shows', (
+    WidgetTester tester,
+  ) async {
+    bool shown = false;
+
+    // A skip link: hidden until the focus reaches it.
+    await pump(
+      tester,
+      StatefulBuilder(
+        builder: (BuildContext context, StateSetter setState) => NebaVisuallyHidden(
+          visible: shown,
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onFocusChange: (bool focused) => setState(() => shown = focused),
+            child: NebaButton(onPressed: () {}, child: const Text('Skip to content')),
+          ),
+        ),
+      ),
+    );
+
+    Focus.of(tester.element(find.text('Skip to content'))).requestFocus();
+    await tester.pump();
+    await tester.pump();
+
+    expect(shown, isTrue);
+    expect(Focus.of(tester.element(find.text('Skip to content'))).hasPrimaryFocus, isTrue);
   });
 }

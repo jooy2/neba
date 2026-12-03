@@ -42,7 +42,7 @@ The changes to `neba` on pub.dev, the Flutter package. The React package keeps i
 
 - **`NebaDivider`**, a rule between two things in its colour's hairline: horizontal or vertical, the room it is given or a `length` in logical pixels, a `thickness`, and a label set into it that splits the line in the middle or leaves a short stub at the `start` or the `end`, turning with a vertical rule. A `Text` label is what a screen reader hears.
 
-- **`NebaVisuallyHidden`**, content a screen reader reads and the screen does not show: laid out at its own size in a box of none, painted transparent, out of the pointer's reach and still in the semantics tree with its actions; `visible` takes the hiding off, which is what a skip link needs.
+- **`NebaVisuallyHidden`**, content a screen reader reads and the screen does not show: laid out at its own size in a box of none, painted transparent, out of the pointer's reach and still in the semantics tree with its actions; `visible` takes the hiding off without building the child again, which is what a skip link needs: one that shows as it takes the focus keeps it.
 
 - **`NebaSkeleton`**, a placeholder in the shape of what is on its way: a `line` the height of body text, `lines` of them with the last one shorter, a `rect` block or a `circle`, a highlight travelling across it towards the end of the line that turns into a slow pulse under reduced motion, and a `semanticLabel` that makes the one skeleton standing for a region a live region.
 

@@ -2,6 +2,7 @@
 /// show.
 library;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// Content that is in the semantics tree and not on the screen: the words a
@@ -32,22 +33,28 @@ class NebaVisuallyHidden extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (visible) {
-      return child;
-    }
+    final bool hidden = !visible;
 
-    // Laid out at its own size from a box of none and transparent. A pointer
-    // never reaches it, since a hit test stops at the empty box around it,
-    // and it stays in the semantics tree with its actions: hiding it any
-    // other way takes it off the tree along with the screen.
-    return SizedBox.shrink(
+    // The same widgets either way, so the child is never built again when it
+    // shows: a skip link that came into view by taking the focus would
+    // otherwise lose it on the way.
+    //
+    // Hidden, it is laid out at its own size from a box of none and is
+    // transparent. A pointer never reaches it, since a hit test stops at the
+    // empty box around it, and it stays in the semantics tree with its
+    // actions: hiding it any other way takes it off the tree along with the
+    // screen. Shown, every box passes the constraints straight through.
+    return SizedBox(
+      width: hidden ? 0 : null,
+      height: hidden ? 0 : null,
       child: OverflowBox(
         alignment: AlignmentDirectional.topStart,
-        minWidth: 0,
-        minHeight: 0,
-        maxWidth: double.infinity,
-        maxHeight: double.infinity,
-        child: Opacity(opacity: 0, alwaysIncludeSemantics: true, child: child),
+        fit: OverflowBoxFit.deferToChild,
+        minWidth: hidden ? 0 : null,
+        minHeight: hidden ? 0 : null,
+        maxWidth: hidden ? double.infinity : null,
+        maxHeight: hidden ? double.infinity : null,
+        child: Opacity(opacity: hidden ? 0 : 1, alwaysIncludeSemantics: true, child: child),
       ),
     );
   }
