@@ -106,7 +106,7 @@ The chart sits on a [Box](../surfaces/box), as a [LineChart](./line-chart#props)
 
 ### Bubbles
 
-A `z` on a point turns it into a bubble. `maxRadius` is the radius of the largest one and everything else is scaled under it; leave it out and it is a twelfth of the plot's short side.
+A `z` on a point turns it into a bubble. `maxRadius` is the radius of the largest one and everything else is scaled under it; leave it out and it is a twelfth of the chart's height.
 
 The scale is taken across every series and does not move when the legend is filtered, so two bubbles the same size mean the same number wherever they are.
 

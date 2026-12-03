@@ -589,7 +589,10 @@ export interface NebaTimelinePoint {
 export interface NebaTimelineSeries {
   /** Its name on the axis, in the tooltip and in the table. */
   name?: string;
-  /** The spans on this row. Overlapping ones are drawn over each other. */
+  /**
+   * The spans on this row. Overlapping ones each take a lane of their own, the
+   * row splitting its height between them.
+   */
   data: readonly NebaTimelinePoint[];
   /** Overrides the palette slot this row would otherwise take. */
   color?: NebaColor | (string & {});

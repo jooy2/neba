@@ -880,7 +880,10 @@ function ChartTooltipPanel({ heading, items, x, y, flip, size }: TooltipProps) {
             {item.name ? (
               <span className="min-w-0 flex-1 truncate text-(--neba-muted-fg)">{item.name}</span>
             ) : null}
-            <span className="ms-auto shrink-0 font-medium tabular-nums text-(--neba-fg)">
+            {/* Free to shrink, so a value wider than the panel at its widest
+                wraps inside it rather than running out of it: a span's two
+                dates, or large text. The name gives up its room first. */}
+            <span className="ms-auto min-w-0 text-end font-medium tabular-nums [overflow-wrap:anywhere] text-(--neba-fg)">
               {item.label ?? item.formatted}
             </span>
           </li>
@@ -1661,6 +1664,12 @@ interface CartesianProps extends CartesianChartProps {
    * every visible non-`null` value and their extremes, through `format`.
    */
   summary?: { count: number; min: string; max: string };
+  /**
+   * How a reference on the value axis is written for a screen reader, for a
+   * chart whose value axis is not a number. Left out, it goes through `format`,
+   * which would read a timeline's deadline as a count of milliseconds.
+   */
+  formatReference?: (value: number) => string;
   /** The legend's swatch, for a chart whose marks are not all the same shape. */
   swatch?: (index: number, color: string) => React.ReactNode;
   /**
@@ -1678,11 +1687,15 @@ interface CartesianProps extends CartesianChartProps {
    * Without it a mark is read as "this series at this category", which is right
    * for anything whose marks sit in a grid the frame already understands. A
    * Gantt's rows are the frame's *categories* and its marks are spans within
-   * them, so there is no cell for the frame to look the answer up in.
+   * them, so there is no cell for the frame to look the answer up in, and the
+   * `index` and `category` a caller's `tooltip.render` is handed are the
+   * chart's to say too: a span's index is its place on its row, not a row.
    */
   markTooltip?: (mark: ChartMark) => {
     heading: React.ReactNode;
     items: readonly ChartTooltipItem[];
+    index: number;
+    category: NebaChartCategory;
   } | null;
   /** Bars, and only bars, run the other way. */
   horizontal?: boolean;
@@ -1751,6 +1764,7 @@ export function CartesianChart(rawProps: CartesianProps) {
     table,
     exportRows: ownExportRows,
     summary,
+    formatReference,
     swatch,
     scale: givenScale,
     markTooltip,
@@ -2521,7 +2535,7 @@ export function CartesianChart(rawProps: CartesianProps) {
   const referenceText = (one: NebaChartReference) => {
     const write = (value: number) =>
       (one.axis ?? 'value') === 'value'
-        ? formatValue(value)
+        ? (formatReference ?? formatValue)(value)
         : formatCategory(categoryScale ? value : (fullLabels[value] ?? value), intlLocale);
 
     return one.to === undefined ? write(one.value) : `${write(one.value)}–${write(one.to)}`;
@@ -3127,11 +3141,11 @@ export function CartesianChart(rawProps: CartesianProps) {
                   : { left: anchorX + 10, top: anchorY }
               }
             >
-              {tooltipOptions.render({
-                index: activeIndex,
-                category: markCategory ?? labels[activeIndex],
-                items
-              })}
+              {tooltipOptions.render(
+                supplied
+                  ? { index: supplied.index, category: supplied.category, items }
+                  : { index: activeIndex, category: markCategory ?? labels[activeIndex], items }
+              )}
             </div>
           ) : (
             <ChartTooltipPanel

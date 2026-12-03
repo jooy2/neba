@@ -1857,6 +1857,7 @@ class NebaCartesianChart<T> extends StatefulWidget {
     this.scale,
     this.summary,
     this.markTooltip,
+    this.formatReference,
     this.exportable = false,
     this.onExport,
     this.exportRows,
@@ -1910,9 +1911,18 @@ class NebaCartesianChart<T> extends StatefulWidget {
 
   /// What the tooltip says about a mark, for a chart whose marks are not
   /// cells of a grid the frame can look the answer up in: a heading and its
-  /// rows, or `null` for nothing.
-  final ({String heading, List<NebaChartTooltipItem> items})? Function(NebaChartMark mark)?
+  /// rows, or `null` for nothing. The `index` and `category` a caller's
+  /// tooltip builder is handed are the chart's to say too, since a span's
+  /// index is its place on its row rather than a row.
+  final ({String heading, List<NebaChartTooltipItem> items, int index, Object category})? Function(
+    NebaChartMark mark,
+  )?
   markTooltip;
+
+  /// How a reference on the value axis is written for a screen reader, for a
+  /// chart whose value axis is not a number. Through `format` when left out,
+  /// which would read a timeline's deadline as a count of milliseconds.
+  final String Function(double value)? formatReference;
 
   /// Draws a button in the plot's top corner that hands [onExport] the
   /// chart's numbers as CSV, the same numbers its hidden table holds. The
@@ -3293,7 +3303,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
 
     String reference(double value, NebaChartReference one) {
       if (one.axis == NebaChartReferenceAxis.value) {
-        return data.format(value);
+        return (widget.formatReference ?? data.format)(value);
       }
 
       final int index = value.round();
@@ -3434,9 +3444,8 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
               .firstOrNull
         : null;
     // A chart whose marks are not cells of a grid answers for its own panel.
-    final ({String heading, List<NebaChartTooltipItem> items})? supplied = activeMark == null
-        ? null
-        : widget.markTooltip?.call(activeMark);
+    final ({String heading, List<NebaChartTooltipItem> items, int index, Object category})?
+    supplied = activeMark == null ? null : widget.markTooltip?.call(activeMark);
     final List<NebaChartTooltipItem> items =
         supplied?.items ?? (picked == null ? readings : <NebaChartTooltipItem>[picked]);
     // A mark is titled with its own x, since on a plot with two value axes the
@@ -3588,8 +3597,8 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
               options.builder?.call(
                 context,
                 NebaChartTooltipContext(
-                  index: active,
-                  category: markCategory ?? data.labels[active],
+                  index: supplied?.index ?? active,
+                  category: supplied?.category ?? markCategory ?? data.labels[active],
                   items: items,
                 ),
               ) ??

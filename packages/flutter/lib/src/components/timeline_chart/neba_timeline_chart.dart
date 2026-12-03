@@ -108,8 +108,9 @@ class NebaTimelineChart extends StatelessWidget {
   /// out: 120, 160, 220, 280 and 360 logical pixels.
   final double? height;
 
-  /// How a number is written where the chart writes one of its own rather
-  /// than a date: a reference's value in the hidden list under the table.
+  /// How a number is written, as on the other charts. A timeline writes
+  /// times rather than numbers, on its axis, in its tooltip, its table and
+  /// the hidden list of its references, so nothing it draws reads this.
   final String Function(num value)? format;
 
   /// The language of the chart's own words and of its dates, as far as
@@ -297,6 +298,9 @@ class NebaTimelineChart extends StatelessWidget {
             ),
       height: height,
       format: format,
+      // A reference on the time axis is a moment, written to the precision a
+      // span's ends are.
+      formatReference: (double value) => chartTimeValue(value, unit, names, clock: clock),
       locale: locale,
       label: label,
       tooltip: tooltip,
@@ -350,8 +354,12 @@ class NebaTimelineChart extends StatelessWidget {
         // The span names itself when it can, and the row is then the second
         // line rather than a repeat of the first. Its value is a duration,
         // which is the one number a span has.
+        // A caller's tooltip builder is handed the row, which is what the
+        // frame's categories are; the span's index is only its place on it.
         return (
           heading: one.point.label ?? rowNames[mark.series],
+          index: mark.series,
+          category: rowNames[mark.series],
           items: <NebaChartTooltipItem>[
             NebaChartTooltipItem(
               seriesIndex: mark.series,

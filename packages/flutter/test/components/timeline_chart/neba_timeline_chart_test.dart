@@ -589,6 +589,27 @@ void main() {
       ]);
     });
 
+    // A named reference went through the number format, so a screen reader
+    // heard a deadline as a compacted count of milliseconds since 1970.
+    testWidgets('writes a named reference as a date in the list under the table', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        NebaTimelineChart(
+          series: _plan,
+          references: <NebaChartReference>[
+            NebaChartReference(
+              value: DateTime(2026, 8, 3).millisecondsSinceEpoch.toDouble(),
+              label: 'Deadline',
+            ),
+          ],
+        ),
+      );
+
+      expect(find.text('Deadline: Aug 3, 2026'), findsOneWidget);
+    });
+
     testWidgets('drops the label column when no span carries one', (WidgetTester tester) async {
       await pump(
         tester,
@@ -689,6 +710,37 @@ void main() {
 
       expect(_readout(tester), startsWith('Long'));
       expect(_marksOf(tester).activeMark, same(_marks(tester).first));
+    });
+
+    // The frame read a span's index on its row as a row, so the builder was
+    // handed the first row's name for the first span of every row.
+    testWidgets('hands the tooltip builder the row the span is on', (WidgetTester tester) async {
+      NebaChartTooltipContext? handed;
+
+      await pump(
+        tester,
+        NebaTimelineChart(
+          height: 200,
+          series: _plan,
+          tooltip: NebaChartTooltip(
+            builder: (BuildContext context, NebaChartTooltipContext reading) {
+              handed = reading;
+
+              return const Text('Panel');
+            },
+          ),
+        ),
+      );
+
+      final TestGesture pointer = await mouse(tester);
+
+      // The one span on the second row, which is the first span of its row.
+      await pointer.moveTo(onScreen(tester, _bars(tester)[2].rect.center));
+      await tester.pump();
+
+      expect(find.text('Panel'), findsOneWidget);
+      expect(handed?.index, 1);
+      expect(handed?.category, 'Build');
     });
 
     testWidgets('is not reachable when it is turned off', (WidgetTester tester) async {

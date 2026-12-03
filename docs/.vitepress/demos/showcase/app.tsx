@@ -963,7 +963,7 @@ function ShowcaseBody() {
                 label="Build minutes used"
                 caption="Build minutes"
                 value={82}
-                format={{ style: 'percent', maximumFractionDigits: 0 }}
+                format={{ style: 'unit', unit: 'percent', maximumFractionDigits: 0 }}
                 min={0}
                 max={100}
                 thresholds={[

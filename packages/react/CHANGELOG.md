@@ -134,6 +134,12 @@
 
 - **Going back to a `Tour`'s first step hands the focus to Next.** The first step has no Previous button, so the press that took the tour back there took away the button holding the focus, and the focus fell to the page behind the card.
 
+- **A `TimelineChart`'s named reference is read out as a date.** The list a screen reader reads under the table wrote it through the number format, so a deadline was heard as a compacted count of milliseconds since 1970. It is written now to the precision the spans' ends are.
+
+- **A `TimelineChart`'s `tooltip.render` is handed the row the span is on.** Its `index` and `category` were the span's place on its row read as a row, so the first span of every row was handed the first row's name.
+
+- **A value wider than a chart's tooltip wraps inside it.** The value could not shrink, so a long label or a span's two dates in large text ran past the panel's edge and out over the plot.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes

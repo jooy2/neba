@@ -265,6 +265,14 @@ export function TimelineChart(rawProps: TimelineChartProps) {
     [rows, thickness]
   );
 
+  /* A reference on the time axis is a moment, a deadline or today, and is
+     written as one in the list a screen reader reads under the table, to the
+     precision a span's ends are. */
+  const formatReference = React.useCallback(
+    (value: number) => formatTimeValue(value, spanUnit(scale.unit), intlLocale, clock),
+    [scale.unit, intlLocale, clock]
+  );
+
   const markTooltip = React.useCallback(
     (mark: ChartMark) => {
       const one = spans[mark.series]?.[mark.index];
@@ -292,7 +300,14 @@ export function TimelineChart(rawProps: TimelineChartProps) {
 
       // The span names itself when it can, and the row is then the second line
       // rather than a repeat of the first.
-      return { heading: one.span.label ?? names[mark.series], items };
+      // A caller's own `tooltip.render` is handed the row, which is what the
+      // frame's categories are; the span's index is only its place on it.
+      return {
+        heading: one.span.label ?? names[mark.series],
+        items,
+        index: mark.series,
+        category: names[mark.series]
+      };
     },
     [spans, names, colors, scale.unit, intlLocale, clock]
   );
@@ -322,6 +337,7 @@ export function TimelineChart(rawProps: TimelineChartProps) {
       bandRatio={barBandRatio[density]}
       marks={marks}
       markTooltip={markTooltip}
+      formatReference={formatReference}
       summary={summary}
       exportRows={() => timelineRows(names, series, spans, xAxis?.label, words)}
       table={(id) => (

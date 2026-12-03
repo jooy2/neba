@@ -471,6 +471,22 @@ describe('TimelineChart', () => {
       expect(cells[3]).toMatch(/3 Mar 2026.*11:00/);
     });
 
+    // A named reference went through the number format, so a screen reader
+    // heard a deadline as a compacted count of milliseconds since 1970.
+    it('writes a named reference as a date in the list under the table', async () => {
+      const screen = await render(
+        <TimelineChart
+          label="Plan"
+          locale="en-GB"
+          series={PLAN}
+          references={[{ value: at('2026-08-03T00:00:00').getTime(), label: 'Deadline' }]}
+        />
+      );
+
+      await expect.element(screen.getByRole('table', { name: 'Plan' })).toBeInTheDocument();
+      await expect.element(screen.getByText('Deadline: 3 Aug 2026')).toBeInTheDocument();
+    });
+
     it('drops the label column when no span carries one', async () => {
       const screen = await render(
         <TimelineChart
@@ -618,6 +634,33 @@ describe('TimelineChart', () => {
       await expect.element(status).toBeInTheDocument();
       expect(status.element().textContent).toContain('Long');
       expect(status.element().textContent).not.toContain('Short');
+    });
+
+    // The frame read a span's index on its row as a row, so `render` was
+    // handed the first row's name for the first span of every row.
+    it('hands tooltip.render the row the span is on', async () => {
+      const draw = vi.fn(() => <div>Panel</div>);
+      const screen = await render(
+        <TimelineChart label="Plan" height={200} series={PLAN} tooltip={{ render: draw }} />
+      );
+      const plot = screen.getByRole('img', { name: 'Plan' });
+
+      await expect.poll(() => bars(plot.element()).length).toBe(3);
+
+      // The one span on the second row, which is the first span of its row.
+      const api = bars(plot.element())[2];
+
+      await plot.hover({
+        position: {
+          x: Number(api.getAttribute('x')) + Number(api.getAttribute('width')) / 2,
+          y: Number(api.getAttribute('y')) + Number(api.getAttribute('height')) / 2
+        }
+      });
+
+      await expect.element(screen.getByText('Panel')).toBeInTheDocument();
+      expect(draw).toHaveBeenLastCalledWith(
+        expect.objectContaining({ index: 1, category: 'Build' })
+      );
     });
 
     it('is not reachable when it is turned off', async () => {
