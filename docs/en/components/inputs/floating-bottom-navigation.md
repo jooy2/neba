@@ -74,7 +74,7 @@ Its destinations are <Fw react="`BottomNavigationItem`" flutter="`NebaBottomNavi
 
 ::: fw react
 
-`offset` is how far the bar floats above the bottom edge, as a number of pixels or any CSS length. `safeArea` adds `env(safe-area-inset-bottom)` to that gap so the bar clears a phone's home indicator, and it moves the whole sheet up rather than only the row inside it.
+`offset` is how far the bar floats above the bottom edge, as a number of pixels or any CSS length. On a `fixed` or `sticky` bar, `safeArea` adds `env(safe-area-inset-bottom)` to that gap so the bar clears a phone's home indicator, and it moves the whole sheet up rather than only the row inside it. An `absolute` bar belongs to a region that is not against the edge of the screen, and adds none, as a FloatingActionButton does.
 
 ```tsx
 <FloatingBottomNavigation offset={24} safeArea={false} />

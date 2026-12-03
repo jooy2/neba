@@ -151,6 +151,38 @@ describe('FloatingActionButton', () => {
       await expect.element(button).toHaveAttribute('aria-expanded', 'false');
     });
 
+    // A pointer leaving a dial it did not leave open, or arriving at one that
+    // is already up, changes nothing, so a caller hears nothing either.
+    it('reports only the changes the pointer makes', async () => {
+      const onOpenChange = vi.fn();
+      const screen = await render(
+        <>
+          <FloatingActionButton label="Share" onOpenChange={onOpenChange}>
+            <FloatingAction label="Copy link" />
+          </FloatingActionButton>
+          <button type="button">Elsewhere</button>
+        </>
+      );
+      const button = screen.getByRole('button', { name: 'Share' });
+
+      await button.hover();
+      await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+
+      await button.click();
+      await button.click();
+      await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+
+      await screen.getByRole('button', { name: 'Elsewhere' }).hover();
+      await button.hover();
+      await expect.element(button).toHaveAttribute('aria-expanded', 'true');
+
+      await button.click();
+      await screen.getByRole('button', { name: 'Elsewhere' }).hover();
+      await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+
+      expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false]]);
+    });
+
     it('starts closed and says so', async () => {
       const screen = await render(dial());
 

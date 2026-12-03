@@ -74,7 +74,7 @@ Stack(
 
 ::: fw react
 
-`offset`은 바가 아래 가장자리에서 얼마나 떠 있는지를 픽셀 수나 CSS 길이로 정합니다. `safeArea`는 그 간격에 `env(safe-area-inset-bottom)`을 더해 폰의 홈 인디케이터를 피하며, 안쪽 줄만이 아니라 시트 전체를 올립니다.
+`offset`은 바가 아래 가장자리에서 얼마나 떠 있는지를 픽셀 수나 CSS 길이로 정합니다. `safeArea`는 `fixed`나 `sticky`인 바의 그 간격에 `env(safe-area-inset-bottom)`을 더해 폰의 홈 인디케이터를 피하며, 안쪽 줄만이 아니라 시트 전체를 올립니다. `absolute`인 바는 화면 가장자리에 닿지 않는 영역에 속하므로, FloatingActionButton처럼 inset을 더하지 않습니다.
 
 ```tsx
 <FloatingBottomNavigation offset={24} safeArea={false} />

@@ -14296,8 +14296,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'boolean',
       default: 'true',
       description: {
-        ko: 'offset에 env(safe-area-inset-bottom)을 더합니다. 시트 전체가 올라갑니다. 아래에 덮어야 할 것이 없기 때문입니다',
-        en: 'Adds env(safe-area-inset-bottom) to offset. The whole sheet moves up: there is nothing under it to keep covered'
+        ko: 'fixed나 sticky일 때 offset에 env(safe-area-inset-bottom)을 더해 홈 인디케이터를 피합니다. 시트 전체가 올라갑니다. absolute는 화면 가장자리에 닿지 않는 영역용이라 더하지 않습니다',
+        en: 'On a fixed or sticky bar, adds env(safe-area-inset-bottom) to offset, so the bar clears the home indicator. The whole sheet moves up. absolute is for a region that is not against the edge of the screen, and adds none'
       }
     },
     {

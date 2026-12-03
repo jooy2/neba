@@ -75,6 +75,22 @@ describe('FloatingBottomNavigation', () => {
       ).toBe('calc(16px + env(safe-area-inset-bottom))');
     });
 
+    // A bar in a region of the page is not against the screen's edge, so the
+    // inset would only lift it off the bottom of its region.
+    it('leaves the safe area off a bar placed in a region', async () => {
+      const screen = await render(
+        <FloatingBottomNavigation position="absolute" data-testid="bar">
+          <BottomNavigationItem value="home">Home</BottomNavigationItem>
+        </FloatingBottomNavigation>
+      );
+
+      expect(
+        (screen.getByTestId('bar').element() as HTMLElement).style.getPropertyValue(
+          '--n-nav-offset'
+        )
+      ).toBe('16px');
+    });
+
     it('goes back into the flow when it is told to', async () => {
       const screen = await render(
         <FloatingBottomNavigation position="static" data-testid="bar">

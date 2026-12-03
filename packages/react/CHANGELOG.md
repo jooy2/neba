@@ -48,6 +48,10 @@
 
 - **`ConfirmProvider`'s `defaults` takes any of a confirm's options**, as it already merged every one of them: a `confirmLabel` or a `cancelLabel` set there no longer needs a cast.
 
+- **An `absolute` `FloatingBottomNavigation` floats `offset` above the bottom of its region**, as a `FloatingActionButton` does. It added `env(safe-area-inset-bottom)` as well, which lifted a bar inside a phone-sized frame off its region's edge by the height of the screen's home indicator; only a `fixed` or `sticky` bar is ever against that edge.
+
+- **A `FloatingActionButton` calls `onOpenChange` only when the dial opens or closes.** With `openOnHover`, a mouse leaving a closed dial reported `false` and a mouse arriving at an open one reported `true`.
+
 - **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.
 
 ## 1.20.0 (2026-11-10)

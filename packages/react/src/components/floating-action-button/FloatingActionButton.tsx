@@ -324,15 +324,21 @@ export const FloatingActionButton = React.forwardRef<HTMLDivElement, FloatingAct
     const hasActions = React.Children.toArray(children).length > 0;
     const open = (controlled ? openProp : uncontrolled) && hasActions && !disabled;
 
+    // A dial that is already where it was asked to go reports nothing: a mouse
+    // leaving a closed dial, or arriving at an open one, is not a change.
     const setOpen = React.useCallback(
       (next: boolean) => {
+        if (next === open) {
+          return;
+        }
+
         if (!controlled) {
           setUncontrolled(next);
         }
 
         onOpenChange?.(next);
       },
-      [controlled, onOpenChange]
+      [open, controlled, onOpenChange]
     );
 
     const close = React.useCallback(() => setOpen(false), [setOpen]);

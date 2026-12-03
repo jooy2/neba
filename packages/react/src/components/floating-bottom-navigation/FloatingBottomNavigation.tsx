@@ -68,7 +68,9 @@ export interface FloatingBottomNavigationProps
   /**
    * Adds `env(safe-area-inset-bottom)` to `offset`, so the bar clears a phone's
    * home indicator rather than sitting on it. Unlike on BottomNavigation this
-   * moves the whole sheet: there is nothing under it to keep covered.
+   * moves the whole sheet: there is nothing under it to keep covered. Only a
+   * `fixed` or `sticky` bar is ever against that edge, so an `absolute` one,
+   * which sits in a region of the page, takes `offset` alone.
    * @default true
    */
   safeArea?: boolean;
@@ -396,7 +398,10 @@ export const FloatingBottomNavigation = React.forwardRef<
         // The whole sheet moves up rather than only the row inside it, which is
         // the other half of what `offset` means here: there is no acrylic below
         // the bar that would be left showing as a stripe.
-        '--n-nav-offset': safeArea ? `calc(${gap} + env(safe-area-inset-bottom))` : gap,
+        '--n-nav-offset':
+          safeArea && (position === 'fixed' || position === 'sticky')
+            ? `calc(${gap} + env(safe-area-inset-bottom))`
+            : gap,
         ...style
       } as React.CSSProperties,
       children: (
