@@ -67,7 +67,7 @@ export interface TimePickerProps extends PickerShellProps {
   locale?: string;
   /**
    * How the trigger writes the chosen time. Passed straight to `Intl`.
-   * @default { hour: 'numeric', minute: '2-digit' }, plus seconds when shown
+   * @default { hour: 'numeric', minute: '2-digit', hour12 }, plus seconds when shown
    */
   format?: Intl.DateTimeFormatOptions;
   placeholder?: React.ReactNode;
@@ -211,9 +211,12 @@ export const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
         format ?? {
           hour: 'numeric',
           minute: '2-digit',
-          ...(showSeconds ? { second: '2-digit' as const } : {})
+          ...(showSeconds ? { second: '2-digit' as const } : {}),
+          // On the dial the columns are drawn on, so `hour12={false}` does not
+          // leave the trigger saying "9:30 PM" over a 24-hour clock.
+          hour12
         },
-      [format, showSeconds]
+      [format, showSeconds, hour12]
     );
 
     const now = new Date();
@@ -302,7 +305,10 @@ export const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
                   size={size}
                   color={color}
                   density="compact"
-                  disabled={isBlocked(nowValue, 'second')}
+                  // The minute it stands for when the seconds are not shown: its
+                  // seconds are 0, so a `minTime` of the moment the page drew
+                  // blocked Now for the rest of that minute.
+                  disabled={isBlocked(nowValue, showSeconds ? 'second' : 'minute')}
                   onClick={() => {
                     commit(nowValue);
                     setOpen(false);

@@ -5,6 +5,7 @@ import { Button } from '../button/Button.js';
 import {
   Calendar,
   askOnEveryRender,
+  cellSizes,
   usePickerLabels,
   usePickerSamples,
   type CalendarProps,
@@ -416,9 +417,13 @@ export const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePick
             {presets && presets.length > 0 ? (
               <div
                 className={cx(
-                  'flex max-h-[calc(var(--n-cell,2rem)*8)] flex-col overflow-y-auto border-e pe-1.5',
+                  'flex max-h-[calc(var(--n-cell)*8)] flex-col overflow-y-auto border-e pe-1.5',
                   '[border-color:var(--n-line)]'
                 )}
+                // The cell is the calendar's, and this column is beside the
+                // calendar rather than in it, so it is set here as well: the
+                // cap was the fallback's 256 pixels at every size.
+                style={{ '--n-cell': cellSizes[size] } as React.CSSProperties}
               >
                 {presets.map((preset, index) => (
                   <Button

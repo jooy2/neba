@@ -40,6 +40,21 @@ describe('DateTimePicker', () => {
       await expect.element(screen.getByRole('grid')).toBeInTheDocument();
       await expect.element(screen.getByRole('listbox', { name: 'Hour' })).toBeInTheDocument();
     });
+
+    // The default format left `hour12` to the locale, so a 24-hour clock in
+    // en-US wrote "2:30 PM" over columns that ran to 23.
+    it('writes a 24-hour time when hour12 is off', async () => {
+      const screen = await render(
+        <DateTimePicker
+          locale={LOCALE}
+          label="Runs at"
+          defaultValue={JULY_27_1430}
+          hour12={false}
+        />
+      );
+
+      await expect.element(screen.getByText(/Jul 27, 2026.+14:30/)).toBeInTheDocument();
+    });
   });
 
   describe('choosing', () => {
@@ -99,6 +114,16 @@ describe('DateTimePicker', () => {
   });
 
   describe('bounds', () => {
+    // Now's seconds are 0 when they are not shown, so a `minDate` of the moment
+    // the page drew blocked it for the rest of that minute.
+    it('lets Now be pressed with minDate set to the moment it drew', async () => {
+      const screen = await render(
+        <DateTimePicker locale={LOCALE} label="Runs at" minDate={new Date()} defaultOpen />
+      );
+
+      await expect.element(screen.getByRole('button', { name: 'Now' })).toBeEnabled();
+    });
+
     // Choosing the day `minDate` falls on gave midnight, before the bound.
     it('moves a moment chosen before minDate up to the bound', async () => {
       const onValueChange = vi.fn();

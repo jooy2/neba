@@ -486,6 +486,31 @@ void main() {
       expect(presets.height, 256);
       expect(presets.right, lessThanOrEqualTo(calendar.left));
     });
+
+    // It was 256 pixels at every size, the React column's fallback.
+    testWidgets('caps the presets at eight of its own cells', (WidgetTester tester) async {
+      await pump(
+        tester,
+        NebaDateRangePicker(
+          size: NebaSize.xs,
+          defaultMonth: july,
+          presets: <NebaDateRangePreset>[
+            for (int day = 1; day <= 20; day++)
+              NebaDateRangePreset(label: Text('Preset $day'), value: stay),
+          ],
+        ),
+      );
+      await open(tester);
+
+      final Finder column = find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is Container &&
+            widget.decoration is BoxDecoration &&
+            (widget.decoration! as BoxDecoration).border is BorderDirectional,
+      );
+
+      expect(tester.getRect(column).height, nebaCalendarCell(NebaSize.xs) * 8);
+    });
   });
 
   group('states', () {

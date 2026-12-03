@@ -373,15 +373,24 @@ class _NebaDateTimePickerState extends State<NebaDateTimePicker> {
       locale: widget.locale,
       labels: widget.labels,
     );
+    // On the dial the columns are drawn on, so `hour12: false` does not leave
+    // the trigger saying "9:30 PM" over a 24-hour clock.
+    final String moment = names.dateTime.replaceAll(
+      '{time}',
+      nebaClockPattern(names.time, hour12: widget.hour12 ?? names.hour12, written12: names.hour12),
+    );
     final String Function(DateTime value) format =
-        widget.format ?? (DateTime value) => names.write(names.dateTime, value);
+        widget.format ?? (DateTime value) => names.write(moment, value);
     final DateTime? value = _current;
     final DateTime now = DateTime.now();
     final DateTime nowValue = NebaDate.withTime(now, seconds: widget.showSeconds ? null : 0);
     final bool nowBlocked =
         NebaDate.isDayOutside(nowValue, widget.minDate, widget.maxDate) ||
         (widget.shouldDisableDate?.call(nowValue) ?? false) ||
-        _isTimeBlocked(nowValue, NebaTimeUnit.second);
+        // The minute it stands for when the seconds are not shown: its seconds
+        // are 0, so a `minDate` of the moment the page drew blocked Now for the
+        // rest of that minute.
+        _isTimeBlocked(nowValue, widget.showSeconds ? NebaTimeUnit.second : NebaTimeUnit.minute);
 
     final Widget popup = Column(
       mainAxisSize: MainAxisSize.min,

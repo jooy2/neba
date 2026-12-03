@@ -108,6 +108,12 @@
 
 - **An empty `DataTable` says "No data", as a `Table` does.** It said the `empty` namespace's "Nothing here", while the `table` namespace's `empty` is documented as the words both tables share. A registered language's `table.empty` now reaches the DataTable too; `empty` still sets words of your own.
 
+- **A `TimePicker`'s and a `DateTimePicker`'s trigger writes the time on the dial its columns are drawn on.** The default `format` left `hour12` to the locale, so `hour12={false}` in `en-US` wrote "2:30 PM" over columns that ran to 23. The default now passes `hour12`; a `format` of your own is used as it is.
+
+- **Now can be pressed when `minTime` or `minDate` is the moment the page drew.** With the seconds hidden, Now's seconds are 0, and it was checked against the bound to the second, so a bound of `new Date()` held it disabled for the rest of that minute. It is checked as the minute it stands for, or to the second with `showSeconds`. This was true of `TimePicker` and `DateTimePicker` alike.
+
+- **A `DateRangePicker`'s presets scroll after eight of the calendar's own cells.** The column read a cell size that is set on the calendar beside it, so it always took the 2rem fallback and was 256 pixels tall at every `size`.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes

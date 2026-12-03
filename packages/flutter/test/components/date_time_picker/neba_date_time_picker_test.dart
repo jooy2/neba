@@ -123,6 +123,14 @@ void main() {
       );
     });
 
+    // The trigger kept the language's 12-hour pattern, so it said "2:30 PM"
+    // over columns that ran to 23.
+    testWidgets('writes a 24-hour time when hour12 is off', (WidgetTester tester) async {
+      await pump(tester, NebaDateTimePicker(defaultValue: julyHalfTwo, hour12: false));
+
+      expect(find.text('Jul 27, 2026, 14:30'), findsOneWidget);
+    });
+
     testWidgets('writes the day and the time in one string, or by a format', (
       WidgetTester tester,
     ) async {
@@ -364,6 +372,24 @@ void main() {
 
       expect(await nodeOf(tester, 'Hour', '08'), option('08', enabled: false));
       expect(await nodeOf(tester, 'Hour', '09'), option('09'));
+    });
+
+    // Now's seconds are 0 when they are not shown, so a `minDate` of the
+    // moment the page drew blocked it for the rest of that minute.
+    testWidgets('lets Now be pressed with minDate set to the moment it drew', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, NebaDateTimePicker(minDate: DateTime.now()));
+      await open(tester);
+
+      expect(
+        tester
+            .widget<NebaButton>(
+              find.ancestor(of: find.text('Now'), matching: find.byType(NebaButton)),
+            )
+            .onPressed,
+        isNotNull,
+      );
     });
 
     testWidgets('greys out Now when this moment is blocked', (WidgetTester tester) async {

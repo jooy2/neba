@@ -342,9 +342,15 @@ class _NebaTimePickerState extends State<NebaTimePicker> {
       labels: widget.labels,
     );
     final bool showSeconds = widget.showSeconds;
+    // On the dial the columns are drawn on, so `hour12: false` does not leave
+    // the trigger saying "9:30 PM" over a 24-hour clock.
+    final String clock = nebaClockPattern(
+      showSeconds ? names.timeWithSeconds : names.time,
+      hour12: widget.hour12 ?? names.hour12,
+      written12: names.hour12,
+    );
     final String Function(DateTime value) format =
-        widget.format ??
-        (DateTime value) => names.write(showSeconds ? names.timeWithSeconds : names.time, value);
+        widget.format ?? (DateTime value) => names.write(clock, value);
     final DateTime? value = _current;
     final DateTime now = DateTime.now();
     final DateTime nowValue = NebaDate.withTime(
@@ -403,7 +409,11 @@ class _NebaTimePickerState extends State<NebaTimePicker> {
                 ),
               if (widget.showNowButton)
                 NebaButton(
-                  onPressed: _isBlocked(nowValue, NebaTimeUnit.second)
+                  // The minute it stands for when the seconds are not shown:
+                  // its seconds are 0, so a `minTime` of the moment the page
+                  // drew blocked Now for the rest of that minute.
+                  onPressed:
+                      _isBlocked(nowValue, showSeconds ? NebaTimeUnit.second : NebaTimeUnit.minute)
                       ? null
                       : () {
                           _commit(nowValue);

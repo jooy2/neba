@@ -64,7 +64,7 @@ export interface DateTimePickerProps extends PickerShellProps {
   weekStartsOn?: NebaWeekday;
   /**
    * How the trigger writes the chosen moment. Passed straight to `Intl`.
-   * @default { dateStyle: 'medium', timeStyle: 'short' }
+   * @default { dateStyle: 'medium', timeStyle: 'short', hour12 }
    */
   format?: Intl.DateTimeFormatOptions;
   /** A 12-hour dial with an AM/PM column. Defaults to whatever the locale does. */
@@ -119,7 +119,7 @@ export const DateTimePicker = React.forwardRef<HTMLButtonElement, DateTimePicker
       shouldDisableTime,
       locale,
       weekStartsOn,
-      format = { dateStyle: 'medium', timeStyle: 'short' },
+      format: formatProp,
       hour12: hour12Prop,
       showSeconds = false,
       hourStep = 1,
@@ -144,6 +144,12 @@ export const DateTimePicker = React.forwardRef<HTMLButtonElement, DateTimePicker
     const intlLocale = useIntlLocale(locale);
     const firstDay = weekStartsOn ?? localeWeekStart(intlLocale);
     const hour12 = hour12Prop ?? isHour12(intlLocale);
+    // On the dial the columns are drawn on, so `hour12={false}` does not leave
+    // the trigger saying "9:30 PM" over a 24-hour clock.
+    const format = React.useMemo<Intl.DateTimeFormatOptions>(
+      () => formatProp ?? { dateStyle: 'medium', timeStyle: 'short', hour12 },
+      [formatProp, hour12]
+    );
 
     const [uncontrolledValue, setUncontrolledValue] = React.useState<Date | null>(
       defaultValue ?? null
@@ -228,7 +234,10 @@ export const DateTimePicker = React.forwardRef<HTMLButtonElement, DateTimePicker
     const nowBlocked =
       isDayOutside(nowValue, minDate, maxDate) ||
       (shouldDisableDate?.(nowValue) ?? false) ||
-      isTimeBlocked(nowValue, 'second');
+      // The minute it stands for when the seconds are not shown: its seconds
+      // are 0, so a `minDate` of the moment the page drew blocked Now for the
+      // rest of that minute.
+      isTimeBlocked(nowValue, showSeconds ? 'second' : 'minute');
 
     // Holds the trigger open at the width of the longest moment it could
     // show, so choosing an earlier one does not shrink the field.

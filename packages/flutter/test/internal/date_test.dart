@@ -160,6 +160,33 @@ void main() {
     });
   });
 
+  group('nebaClockPattern', () {
+    test('keeps a pattern on the dial it was written for', () {
+      expect(
+        nebaClockPattern('{dialHour}:{minute} {dayPeriod}', hour12: true, written12: true),
+        '{dialHour}:{minute} {dayPeriod}',
+      );
+    });
+
+    test('reads a 12-hour pattern on a 24-hour dial, wherever the day period stood', () {
+      expect(
+        nebaClockPattern('{dialHour}:{minute} {dayPeriod}', hour12: false, written12: true),
+        '{paddedHour}:{minute}',
+      );
+      expect(
+        nebaClockPattern('{dayPeriod} {dialHour}:{minute}', hour12: false, written12: true),
+        '{paddedHour}:{minute}',
+      );
+    });
+
+    test('reads a 24-hour pattern on a 12-hour dial', () {
+      expect(
+        nebaClockPattern('{paddedHour}:{minute}', hour12: true, written12: false),
+        '{dialHour}:{minute} {dayPeriod}',
+      );
+    });
+  });
+
   group('NebaDateNames', () {
     tearDown(resetNebaDateNames);
 

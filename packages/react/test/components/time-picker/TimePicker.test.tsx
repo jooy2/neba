@@ -34,6 +34,16 @@ describe('TimePicker', () => {
       await expect.element(screen.getByText('2:30 PM')).toBeInTheDocument();
     });
 
+    // The trigger's format left `hour12` to the locale, so a 24-hour clock in
+    // en-US wrote "2:30 PM" over columns that ran to 23.
+    it('writes a 24-hour time when hour12 is off', async () => {
+      const screen = await render(
+        <TimePicker locale={LOCALE} label="Starts at" defaultValue={HALF_TWO} hour12={false} />
+      );
+
+      await expect.element(screen.getByText('14:30')).toBeInTheDocument();
+    });
+
     it('adds the seconds to the trigger when the column is shown', async () => {
       const screen = await render(
         <TimePicker
@@ -271,6 +281,16 @@ describe('TimePicker', () => {
   });
 
   describe('bounds', () => {
+    // Now's seconds are 0 when they are not shown, so a `minTime` of the moment
+    // the page drew blocked it for the rest of that minute.
+    it('lets Now be pressed with minTime set to the moment it drew', async () => {
+      const screen = await render(
+        <TimePicker locale={LOCALE} label="Starts at" minTime={new Date()} defaultOpen />
+      );
+
+      await expect.element(screen.getByRole('button', { name: 'Now' })).toBeEnabled();
+    });
+
     it('keeps an hour that still contains an allowed minute', async () => {
       // The detail that separates a working time picker from a frustrating one:
       // 09:30 as a minimum leaves the hour 9 available and greys out the minutes

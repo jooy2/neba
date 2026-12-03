@@ -46,8 +46,8 @@ export default {
     from('DateTimePicker', 'hour12', {
       type: 'bool?',
       description: {
-        ko: '12시간 다이얼과 오전/오후 열. 기본값은 locale의 NebaDateNames.hour12이며, 영어는 12시간입니다',
-        en: "A 12-hour dial with an AM/PM column. Defaults to the locale's NebaDateNames.hour12, which is 12 hours in English"
+        ko: '12시간 다이얼과 오전/오후 열. 기본 format의 트리거도 이를 따릅니다. 기본값은 locale의 NebaDateNames.hour12이며, 영어는 12시간입니다',
+        en: "A 12-hour dial with an AM/PM column, which the trigger follows under the default format. Defaults to the locale's NebaDateNames.hour12, which is 12 hours in English"
       }
     }),
     from('DateTimePicker', 'showSeconds', { type: 'bool' }),

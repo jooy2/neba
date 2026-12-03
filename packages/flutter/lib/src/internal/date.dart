@@ -301,6 +301,32 @@ final List<DateTime> nebaDateSamples = List<DateTime>.unmodifiable(<DateTime>[
     }(),
 ]);
 
+/// A time pattern of [NebaDateNames] read on the dial a picker was asked for.
+///
+/// A language's patterns are written for its own [NebaDateNames.hour12], so a
+/// `hour12: false` picker in English wrote "2:30 PM" over columns that ran to
+/// 23. On a 24-hour dial the hour is two digits and the day period goes, as
+/// `Intl` writes it with `hour12: false`; on a 12-hour dial in a language that
+/// reads 24 hours, the hour is the dial's and the day period follows it.
+String nebaClockPattern(String pattern, {required bool hour12, required bool written12}) {
+  if (hour12 == written12) {
+    return pattern;
+  }
+
+  if (!hour12) {
+    return pattern
+        .replaceAll('{dialHour}', '{paddedHour}')
+        .replaceAll(RegExp(r'\s*\{dayPeriod\}\s*'), ' ')
+        .trim();
+  }
+
+  final String dial = pattern
+      .replaceAll('{paddedHour}', '{dialHour}')
+      .replaceAll('{hour}', '{dialHour}');
+
+  return dial.contains('{dayPeriod}') ? dial : '$dial {dayPeriod}';
+}
+
 /// What [format] writes for every one of [nebaDateSamples], each once.
 List<String> nebaDisplaySamples(String Function(DateTime date) format) {
   return <String>{for (final DateTime date in nebaDateSamples) format(date)}.toList();

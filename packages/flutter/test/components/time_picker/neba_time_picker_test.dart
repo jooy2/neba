@@ -233,6 +233,14 @@ void main() {
       expect(row('Hour', '0'), findsNothing);
     });
 
+    // The trigger kept the language's 12-hour pattern, so it said "2:30 PM"
+    // over columns that ran to 23.
+    testWidgets('writes a 24-hour time when hour12 is off', (WidgetTester tester) async {
+      await pump(tester, NebaTimePicker(defaultValue: halfTwo, hour12: false));
+
+      expect(find.text('14:30'), findsOneWidget);
+    });
+
     testWidgets('drops the meridiem and runs to 24 when hour12 is off', (
       WidgetTester tester,
     ) async {
@@ -512,11 +520,31 @@ void main() {
       expect(DefaultTextStyle.of(tester.element(row('Hour', '13'))).style.color, tokens.disabledFg);
     });
 
+    // Now's seconds are 0 when they are not shown, so a `minTime` of the
+    // moment the page drew blocked it for the rest of that minute.
+    testWidgets('lets Now be pressed with minTime set to the moment it drew', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, NebaTimePicker(minTime: DateTime.now()));
+      await open(tester);
+
+      expect(
+        tester
+            .widget<NebaButton>(
+              find.ancestor(of: find.text('Now'), matching: find.byType(NebaButton)),
+            )
+            .onPressed,
+        isNotNull,
+      );
+    });
+
     testWidgets('greys out the shortcut to now when now is blocked', (WidgetTester tester) async {
       await pump(
         tester,
         NebaTimePicker(
-          shouldDisableTime: (DateTime value, NebaTimeUnit unit) => unit == NebaTimeUnit.second,
+          // Now is asked about as the minute it stands for, since its seconds
+          // are not shown.
+          shouldDisableTime: (DateTime value, NebaTimeUnit unit) => unit == NebaTimeUnit.minute,
         ),
       );
       await open(tester);

@@ -733,7 +733,7 @@ class _RangeCalendarsState extends State<_RangeCalendars> {
 }
 
 /// The shortcuts, in a column beside the calendars that scrolls past eight
-/// cells of a `md` calendar and is ruled off from them.
+/// of their cells and is ruled off from them.
 class _Presets extends StatelessWidget {
   const _Presets({
     required this.size,
@@ -754,10 +754,8 @@ class _Presets extends StatelessWidget {
     return Align(
       alignment: AlignmentDirectional.topStart,
       child: ConstrainedBox(
-        // `max-h-[calc(var(--n-cell,2rem)*8)]`, which reads its fallback,
-        // since the cell is set on the calendar and not here: 256 at every
-        // size.
-        constraints: const BoxConstraints(maxHeight: 256),
+        // Eight of the calendar's cells at this size.
+        constraints: BoxConstraints(maxHeight: nebaCalendarCell(size) * 8),
         child: SizedBox(
           height: double.infinity,
           child: Container(

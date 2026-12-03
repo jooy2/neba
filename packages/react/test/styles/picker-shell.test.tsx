@@ -9,7 +9,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { DatePicker, TreeSelect } from 'neba';
+import { DatePicker, DateRangePicker, TreeSelect } from 'neba';
 import standaloneCss from '../../src/standalone.css?inline';
 
 let sheet: HTMLStyleElement;
@@ -85,5 +85,29 @@ describe('picker shell', () => {
     await screen.rerender(<TreeSelect label="Region" items={items} value={['uk']} />);
 
     expect(shellOf(trigger.element()).getBoundingClientRect().width).toBeCloseTo(short, 1);
+  });
+
+  // The column read the calendar's cell, which is set on the calendar beside
+  // it rather than above it, so it took the fallback and stopped at 256 pixels
+  // at every size.
+  it("caps a DateRangePicker's presets at eight of its own cells", async () => {
+    const presets = Array.from({ length: 20 }, (_, index) => ({
+      label: `Preset ${index + 1}`,
+      value: { start: new Date(2026, 6, 1), end: new Date(2026, 6, 1 + index) }
+    }));
+    const heights: number[] = [];
+
+    for (const size of ['xs', 'xl'] as const) {
+      const screen = await render(
+        <DateRangePicker label="Stay" size={size} presets={presets} defaultOpen />
+      );
+      const column = (await screen.getByRole('button', { name: 'Preset 1' }).element())
+        .parentElement as HTMLElement;
+
+      heights.push(column.getBoundingClientRect().height);
+      screen.unmount();
+    }
+
+    expect(heights[0]).toBeLessThan(heights[1]);
   });
 });

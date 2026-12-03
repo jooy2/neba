@@ -177,7 +177,7 @@ export function usePickerSamples(
  * which is a `md` Button, which is a `md` TextField. A calendar dropped beside a
  * form is on the form's grid.
  */
-const cellSizes: Record<NebaSize, string> = {
+export const cellSizes: Record<NebaSize, string> = {
   xs: '1.375rem',
   sm: '1.625rem',
   md: '2rem',
