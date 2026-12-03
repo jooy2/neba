@@ -5,6 +5,7 @@
 
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neba/neba.dart';
@@ -18,6 +19,23 @@ const List<Size> _screens = <Size>[Size(360, 640), Size(390, 844), Size(834, 119
 const String _gallery = '../../packages/flutter/example';
 
 void main() {
+  // The face the app draws in, which it takes from the gallery's package, so
+  // a phone's width is measured in the letters a phone shows rather than in
+  // the test font's squares, which are nearly twice as wide. Measured in
+  // those, `page-layout/hero` overflowed at 360 pixels once an earlier demo
+  // had loaded the logo's picture.
+  setUpAll(() async {
+    final FontLoader inter = FontLoader('packages/neba_example/Inter');
+
+    for (final String face in <String>['Regular', 'SemiBold']) {
+      inter.addFont(
+        File('$_gallery/assets/fonts/Inter-$face.ttf').readAsBytes().then(ByteData.sublistView),
+      );
+    }
+
+    await inter.load();
+  });
+
   for (final Size screen in _screens) {
     group('at ${screen.width.toInt()}×${screen.height.toInt()}', () {
       for (final String key in demos.keys) {

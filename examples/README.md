@@ -16,7 +16,7 @@ flutter run
 
 The flows in `integration_test/flows.dart` are written once and run in two places.
 
-- **On the host**, with no device: `flutter test`. `test/app_test.dart` runs every flow at a phone's size and at a tablet's, and `test/demos_test.dart` lays out every demo the way the app shows it at 360×640, 390×844 and 834×1194 and checks that no demo names a picture only the documentation site serves. This is what CI runs.
+- **On the host**, with no device: `flutter test`. `test/app_test.dart` runs every flow at a phone's size and at a tablet's, and `test/demos_test.dart` lays out every demo the way the app shows it, in the app's own Inter rather than the test font, at 360×640, 390×844 and 834×1194 and checks that no demo names a picture only the documentation site serves. This is what CI runs.
 - **On a simulator, an emulator or a real device**: `tool/flows.sh <device>`, which runs them through `flutter drive` and saves the screenshots they take on the host, in `build/screenshots/<device>/light` and `/dark`; or `flutter test integration_test -d <device>`, which runs the same flows and keeps no screenshots. `flutter devices` lists the ids, and `FLUTTER="fvm flutter" tool/flows.sh <device>` runs them on another SDK.
 
 The flows walk the three screens of a real app in both themes: the landing page's tabs, billing period, questions and sign-up form; the dashboard's search, channel list, selection, the dialog that asks before cancelling and the toast after fulfilling; and the sign-up flow's three steps. A screenshot is taken at each step, on Android after the binding turns Flutter's surface into an image it can read.
