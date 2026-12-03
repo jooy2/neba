@@ -76,11 +76,13 @@ export interface SwitchProps extends BaseSwitchProps {
 /**
  * Track and thumb.
  *
- * The thumb is inset 2px on every side, so its diameter is the track's height
- * minus 4 and the `inset-inline-start` it travels to is `100% − 2px − diameter`,
- * which puts "on" at the end of the line under either direction. That is the
- * one number per step that has to be written out; everything else falls out of
- * `inset-y-0.5` and `aspect-square`.
+ * The thumb is inset 2px on every side inside the 1px hairline, so its
+ * diameter is the track's height minus 6 and the `inset-inline-start` it
+ * travels to is `100% − 2px − diameter`, `100%` being the box inside the
+ * hairline. That puts "on" at the end of the line under either direction, as
+ * far from the end edge as "off" is from the start. It is the one number per
+ * step that has to be written out; everything else falls out of `inset-y-0.5`
+ * and `aspect-square`.
  */
 const trackClasses: Record<NebaSize, string> = {
   xs: 'h-3.5 w-6',
@@ -91,11 +93,11 @@ const trackClasses: Record<NebaSize, string> = {
 };
 
 const thumbTravelClasses: Record<NebaSize, string> = {
-  xs: 'data-[checked]:start-[calc(100%-0.75rem)]',
-  sm: 'data-[checked]:start-[calc(100%-0.875rem)]',
-  md: 'data-[checked]:start-[calc(100%-1.125rem)]',
-  lg: 'data-[checked]:start-[calc(100%-1.375rem)]',
-  xl: 'data-[checked]:start-[calc(100%-1.625rem)]'
+  xs: 'data-[checked]:start-[calc(100%-0.875rem+4px)]',
+  sm: 'data-[checked]:start-[calc(100%-1rem+4px)]',
+  md: 'data-[checked]:start-[calc(100%-1.25rem+4px)]',
+  lg: 'data-[checked]:start-[calc(100%-1.5rem+4px)]',
+  xl: 'data-[checked]:start-[calc(100%-1.75rem+4px)]'
 };
 
 /**

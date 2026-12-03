@@ -184,7 +184,7 @@ describe('Switch', () => {
       const screen = await render(<Switch label="Alerts" checked onCheckedChange={() => {}} />);
       const thumb = screen.getByRole('switch').element().firstElementChild as HTMLElement;
 
-      expect(thumb).toHaveClass('start-0.5', 'data-[checked]:start-[calc(100%-1.125rem)]');
+      expect(thumb).toHaveClass('start-0.5', 'data-[checked]:start-[calc(100%-1.25rem+4px)]');
       expect(thumb.outerHTML).not.toContain('translate');
       expect(thumb.outerHTML).not.toContain('scale');
     });

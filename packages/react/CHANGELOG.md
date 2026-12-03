@@ -6,6 +6,10 @@
 
 - **Neba UI is coming to Flutter.** The repository now also holds the Flutter package, `neba` on pub.dev, with the same design language computed from the same tokens. Its first release takes this release's version number, and from here the two share version numbers while each keeps its own changelog. This package's releases are tagged `react-vX.Y.Z` from now on; the earlier `vX.Y.Z` tags stay where they are.
 
+### Fixed
+
+- **A `Switch`'s thumb rests as far from the end of the track when it is on as from the start when it is off.** Its travel was worked out against the track's outer box rather than the box inside its hairline, so at `md` an on thumb sat 5 pixels from the end and an off one 3 from the start.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes
