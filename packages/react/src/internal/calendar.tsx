@@ -4,6 +4,8 @@ import * as React from 'react';
 import { useLayoutEffectOnClient } from './layout-effect.js';
 import { Button } from '../components/button/Button.js';
 import { ChevronIcon } from './icons.js';
+import { inertValue } from './inert.js';
+import { WidthSizer } from './sizer.js';
 import {
   controlHeightClasses,
   controlTextClasses,
@@ -367,6 +369,8 @@ interface HeaderProps {
   captionId: string;
   /** Read when a button is pressed rather than when the header is drawn. */
   actions: { readonly current: HeaderActions };
+  /** Whether the day view is one the calendar can show, so its header is kept room for. */
+  reserve: boolean;
 }
 
 /** What the header's buttons do. */
@@ -402,7 +406,8 @@ const Header = React.memo(function Header({
   showPreviousButton,
   showNextButton,
   captionId,
-  actions
+  actions,
+  reserve
 }: HeaderProps) {
   const monthName = monthLabels(locale, 'long')[month.getMonth()];
   const yearName = String(month.getFullYear());
@@ -490,57 +495,94 @@ const Header = React.memo(function Header({
     </Button>
   );
 
+  /*
+   * The widest the header gets: the day view's, with the longest month of the
+   * language in it, laid out at no height in the same cell as the header. The
+   * day view's header is wider than seven cells at every size in English, and
+   * it set the calendar's width, so the calendar grew in September and shrank
+   * back in May and in the month and year views, where the header is narrower.
+   * Holding it at the widest keeps every month and every view the same width.
+   */
+  const reserved = reserve ? (
+    <div
+      aria-hidden="true"
+      inert={inertValue(true)}
+      className="invisible col-start-1 row-start-1 flex h-0 items-center justify-between gap-1 overflow-hidden"
+    >
+      <span className="w-(--n-cell) shrink-0" />
+      <div className={cx('flex items-center', gapClasses[size])}>
+        {(monthFirst ? ['month', 'year'] : ['year', 'month']).map((part) => (
+          <Button
+            key={part}
+            variant="text"
+            size={size}
+            density="compact"
+            tabIndex={-1}
+            className={part === 'year' ? 'tabular-nums' : undefined}
+            endIcon={disclosure(false)}
+          >
+            {part === 'year' ? yearName : <WidthSizer samples={monthLabels(locale, 'long')} />}
+          </Button>
+        ))}
+      </div>
+      <span className="w-(--n-cell) shrink-0" />
+    </div>
+  ) : null;
+
   return (
-    <div className="flex items-center justify-between gap-1">
-      {/* What the grid below is showing, said again whenever it changes: a
+    <div className="grid">
+      {reserved}
+      <div className="col-start-1 row-start-1 flex items-center justify-between gap-1">
+        {/* What the grid below is showing, said again whenever it changes: a
           stepper press or an arrow key off the edge of the month moves every
           cell at once, and the focused cell's own name does not say that the
           month it is in has changed. It also names the grid. */}
-      <span id={captionId} className={srOnlyClasses} aria-live="polite">
-        {view === 'day'
-          ? dateFormatter(locale, { year: 'numeric', month: 'long' }).format(month)
-          : view === 'month'
-            ? yearName
-            : pageName}
-      </span>
-      <span id={`${captionId}-month`} hidden>
-        {labels.chooseMonth}
-      </span>
-      <span id={`${captionId}-year`} hidden>
-        {labels.chooseYear}
-      </span>
+        <span id={captionId} className={srOnlyClasses} aria-live="polite">
+          {view === 'day'
+            ? dateFormatter(locale, { year: 'numeric', month: 'long' }).format(month)
+            : view === 'month'
+              ? yearName
+              : pageName}
+        </span>
+        <span id={`${captionId}-month`} hidden>
+          {labels.chooseMonth}
+        </span>
+        <span id={`${captionId}-year`} hidden>
+          {labels.chooseYear}
+        </span>
 
-      {stepper(-1, showPreviousButton)}
+        {stepper(-1, showPreviousButton)}
 
-      <div className={cx('flex min-w-0 flex-1 items-center justify-center', gapClasses[size])}>
-        {view === 'year' ? (
-          // A range, not a control: there is nothing above a page of years to
-          // open. It keeps the row's height so switching views never moves it.
-          <span
-            className={cx(
-              'flex items-center font-medium tabular-nums text-(--neba-fg)',
-              controlHeightClasses[size],
-              controlTextClasses[size]
-            )}
-          >
-            {pageName}
-          </span>
-        ) : view === 'month' ? (
-          yearButton
-        ) : monthFirst ? (
-          <>
-            {monthButton}
-            {yearButton}
-          </>
-        ) : (
-          <>
-            {yearButton}
-            {monthButton}
-          </>
-        )}
+        <div className={cx('flex min-w-0 flex-1 items-center justify-center', gapClasses[size])}>
+          {view === 'year' ? (
+            // A range, not a control: there is nothing above a page of years to
+            // open. It keeps the row's height so switching views never moves it.
+            <span
+              className={cx(
+                'flex items-center font-medium tabular-nums text-(--neba-fg)',
+                controlHeightClasses[size],
+                controlTextClasses[size]
+              )}
+            >
+              {pageName}
+            </span>
+          ) : view === 'month' ? (
+            yearButton
+          ) : monthFirst ? (
+            <>
+              {monthButton}
+              {yearButton}
+            </>
+          ) : (
+            <>
+              {yearButton}
+              {monthButton}
+            </>
+          )}
+        </div>
+
+        {stepper(1, showNextButton)}
       </div>
-
-      {stepper(1, showNextButton)}
     </div>
   );
 });
@@ -827,10 +869,12 @@ export function Calendar({
         showNextButton={showNextButton}
         captionId={captionId}
         actions={headerActions}
+        reserve={granularity === 'day'}
       />
 
-      {/* Seven rows of cells, whichever view is drawn into it. */}
-      <div className="h-[calc(var(--n-cell)*7)] w-[calc(var(--n-cell)*7)]">
+      {/* Seven rows of cells, whichever view is drawn into it, centred under
+          a header that is wider than they are. */}
+      <div className="h-[calc(var(--n-cell)*7)] w-[calc(var(--n-cell)*7)] self-center">
         {view === 'day' ? (
           <DayGrid
             labelledBy={captionId}

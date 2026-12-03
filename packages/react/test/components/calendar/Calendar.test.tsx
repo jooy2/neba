@@ -57,6 +57,18 @@ describe('Calendar', () => {
       expect(root.className).toContain('[box-shadow:var(--n-elev)]');
       expect(root.className).not.toContain('border');
     });
+
+    // The chosen day reads `--n-fill`, which a container's slots do not write,
+    // so on a page it was told apart by its weight alone.
+    it('writes the fill the chosen day is drawn in', async () => {
+      const screen = await render(
+        <Calendar locale={LOCALE} defaultMonth={JULY} color="success" data-testid="cal" />
+      );
+      const root = screen.getByTestId('cal').element() as HTMLElement;
+
+      expect(root.style.getPropertyValue('--n-fill')).toBe('var(--neba-success-fill)');
+      expect(root.style.getPropertyValue('--n-on-solid')).toBe('var(--neba-success-on-solid)');
+    });
   });
 
   it('keeps the focus in the calendar after a month is picked from the month grid', async () => {

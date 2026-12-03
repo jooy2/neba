@@ -32,6 +32,7 @@ import 'package:neba/src/internal/ink.dart';
 import 'package:neba/src/internal/interaction.dart';
 import 'package:neba/src/internal/live_region.dart';
 import 'package:neba/src/internal/motion.dart';
+import 'package:neba/src/internal/sizer.dart';
 import 'package:neba/src/internal/surface.dart';
 import 'package:neba/src/theme/scale.dart';
 import 'package:neba/src/theme/theme.dart';
@@ -546,11 +547,9 @@ class _NebaCalendarGridState extends State<NebaCalendarGrid> {
       spacing: NebaScale.gap[size]!,
       children: <Widget>[
         _header(context, view: view, caption: caption, pageStart: pageStart),
-        // Seven rows of cells whichever view is drawn into them, and the
-        // grid at the start when the header is wider than it, as the
-        // stylesheet lays it out.
+        // Seven rows of cells whichever view is drawn into them, centred
+        // under a header that is wider than they are.
         Align(
-          alignment: AlignmentDirectional.centerStart,
           child: SizedBox(width: cell * 7, height: cell * 7, child: grid),
         ),
       ],
@@ -686,8 +685,75 @@ class _NebaCalendarGridState extends State<NebaCalendarGrid> {
       ),
     };
 
+    // The widest the header gets: the day view's, with the longest month of
+    // the language in it, laid out under the header and never drawn. The day
+    // view's header is wider than seven cells at every size in English, and
+    // it set the calendar's width, so the calendar grew in September and
+    // shrank back in May and in the month and year views, where the header is
+    // narrower. Holding it at the widest keeps every month and view one width.
+    Widget reserved(String part) {
+      final bool year = part == 'year';
+
+      return NebaButton(
+        onPressed: () {},
+        variant: NebaVariant.text,
+        size: size,
+        color: color,
+        density: NebaDensity.compact,
+        endIcon: NebaDisclosureChevron(open: false, color: tokens.mutedFg),
+        // Drawn as a `RichText`, so a `find.text` in a test meets only the
+        // header the reader sees.
+        child: Builder(
+          builder: (BuildContext context) => Stack(
+            children: <Widget>[
+              for (final Widget sample
+                  in year
+                      ? <Widget>[Text('${month.year}')]
+                      : nebaWidestSamples(<Widget>[
+                          for (final String name in names.months) Text(name),
+                        ]))
+                nebaSizerSample(
+                  context,
+                  sample,
+                  style: year
+                      ? const TextStyle(fontFeatures: <FontFeature>[FontFeature.tabularFigures()])
+                      : null,
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Stack(
       children: <Widget>[
+        if (widget.granularity == NebaDateGranularity.day)
+          ExcludeFocus(
+            child: Visibility(
+              visible: false,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: Row(
+                spacing: 4,
+                children: <Widget>[
+                  SizedBox(width: nebaCalendarCell(size)),
+                  Expanded(
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: NebaScale.gap[size]!,
+                        children: names.monthBeforeYear
+                            ? <Widget>[reserved('month'), reserved('year')]
+                            : <Widget>[reserved('year'), reserved('month')],
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: nebaCalendarCell(size)),
+                ],
+              ),
+            ),
+          ),
         Row(
           spacing: 4,
           children: <Widget>[

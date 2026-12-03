@@ -168,6 +168,60 @@ void main() {
       // Seven 32-pixel rows under a 32-pixel header, six apart.
       expect(days.height, 32 * 8 + 6);
     });
+
+    // The day view's header is wider than seven cells, and it set the
+    // calendar's width: September's widened it and the month view, whose
+    // header is narrower, took it back in. The grid stayed at the start.
+    testWidgets('is as wide in every month and view as in the widest, with the grid centred', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, NebaCalendar(defaultMonth: DateTime(2026, 5), bordered: false));
+
+      final Finder grid = find.byWidgetPredicate(
+        (Widget widget) => widget is SizedBox && widget.width == 32 * 7 && widget.height == 32 * 7,
+      );
+      final double may = tester.getSize(find.byType(NebaCalendar)).width;
+
+      expect(may, greaterThan(32 * 7));
+      expect(
+        tester.getRect(grid).left - tester.getRect(find.byType(NebaCalendar)).left,
+        moreOrLessEquals(
+          tester.getRect(find.byType(NebaCalendar)).right - tester.getRect(grid).right,
+        ),
+      );
+
+      for (int step = 0; step < 4; step++) {
+        await tester.tap(find.bySemanticsLabel('Next month'));
+        await tester.pump();
+      }
+
+      expect(find.text('September'), findsOneWidget);
+      expect(tester.getSize(find.byType(NebaCalendar)).width, may);
+
+      await tester.tap(find.text('September'));
+      await tester.pumpAndSettle();
+
+      expect(tester.getSize(find.byType(NebaCalendar)).width, may);
+
+      await tester.tap(find.text('2026'));
+      await tester.pumpAndSettle();
+
+      expect(tester.getSize(find.byType(NebaCalendar)).width, may);
+    });
+
+    // A calendar that never shows days keeps no room for their header.
+    testWidgets('keeps no room for a day header at month granularity', (WidgetTester tester) async {
+      await pump(
+        tester,
+        NebaCalendar(
+          defaultMonth: DateTime(2026, 9),
+          granularity: NebaDateGranularity.month,
+          bordered: false,
+        ),
+      );
+
+      expect(tester.getSize(find.byType(NebaCalendar)).width, 32 * 7);
+    });
   });
 
   testWidgets('keeps the focus in the calendar after a month is picked from the month grid', (

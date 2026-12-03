@@ -56,6 +56,10 @@
 
 - **`MenuItem.onClick`'s description says what a row without it is.** It called such a row a label, but the row is still a `menuitem` that can be pressed and closes the menu. A heading that cannot be picked is a `MenuGroup`'s `label`.
 
+- **A `Calendar` on a page fills its chosen days**, in its family, as a picker's popup does. It wrote a container's slots, which have no fill, so a chosen day was told apart by its weight alone.
+
+- **A `Calendar` is one width in every month and every view, with its grid centred.** Its day view's header is wider than seven cells at every size in English, and it set the calendar's width, so the calendar grew in September, shrank back in May and in the month and year views, and left the grid at the start under a wider header. The calendar, and every picker's popup, now keeps the width of the header with the language's longest month in it. A calendar at `month` or `year` granularity keeps no room for a header it never shows.
+
 - **A `Header` with nothing in the middle holds its `actions` at the far end.** With `align` at `start` or `end`, the middle was what pushed them there, so a bar with a brand and actions alone drew the actions straight after the brand.
 
 ## 1.20.0 (2026-11-10)

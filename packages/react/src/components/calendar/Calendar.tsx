@@ -19,8 +19,8 @@ import {
   toMonthOf,
   today
 } from '../../internal/date.js';
-import { popupPaddingClasses } from '../../internal/picker.js';
-import { cx, radiusClasses, surfaceClasses, surfaceSlots } from '../../internal/styles.js';
+import { popupPaddingClasses, popupSlots } from '../../internal/picker.js';
+import { cx, radiusClasses, surfaceClasses } from '../../internal/styles.js';
 import type {
   NebaColor,
   NebaDateGranularity,
@@ -311,7 +311,10 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
             : '[box-shadow:var(--n-elev)]',
           className
         )}
-        style={{ ...surfaceSlots(color, elevation), ...style }}
+        // The popup's slots rather than a container's: the chosen day is a fill
+        // in the calendar's family, and a container's slots have no fill, so
+        // on a page the chosen day was told apart by its weight alone.
+        style={{ ...popupSlots(color, elevation), ...style }}
         data-neba-calendar={calendarId}
         data-month={toISOMonth(month)}
         {...props}
