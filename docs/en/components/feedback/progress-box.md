@@ -54,7 +54,7 @@ The row takes the width of its plates or of the label above them, whichever is w
 
 ### count
 
-How many plates to draw. With a value, they fill left to right and the leading plate fills partially: all-or-nothing plates could only ever show 0, 25, 50, 75 or 100 at a count of four.
+How many plates to draw. With a value, they fill from the start edge, the left in a left-to-right language and the leading plate fills partially: all-or-nothing plates could only ever show 0, 25, 50, 75 or 100 at a count of four.
 
 <Demo src="progress-box/counts">
 
