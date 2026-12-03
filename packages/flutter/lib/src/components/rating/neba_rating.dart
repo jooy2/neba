@@ -300,7 +300,18 @@ class _NebaRatingState extends State<NebaRating> {
                   child: Row(
                     children: <Widget>[
                       for (int p = 0; p < steps; p++)
-                        Expanded(child: _segment(context, scores[index * steps + p], value)),
+                        Expanded(
+                          child: _segment(
+                            context,
+                            scores[index * steps + p],
+                            value,
+                            // The radio the group's one stop stands for: the
+                            // chosen one, or the first while none is.
+                            holdsFocus: chosen < 0
+                                ? index * steps + p == 0
+                                : index * steps + p == chosen,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -347,10 +358,16 @@ class _NebaRatingState extends State<NebaRating> {
     );
   }
 
-  Widget _segment(BuildContext context, double score, double value) {
+  Widget _segment(BuildContext context, double score, double value, {required bool holdsFocus}) {
     final bool interactive = _interactive;
 
+    // The group takes the keys through one focus node, and the radio it
+    // stands for says so, as a roving tab index puts the focus on one radio
+    // of a set: a screen reader then follows the focus to the star.
     return Semantics(
+      focusable: interactive && holdsFocus ? true : null,
+      focused: interactive && holdsFocus ? _focused : null,
+      onFocus: interactive && holdsFocus ? _focus.requestFocus : null,
       inMutuallyExclusiveGroup: true,
       checked: value == score,
       enabled: interactive,

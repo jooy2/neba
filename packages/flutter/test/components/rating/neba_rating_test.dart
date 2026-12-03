@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -153,11 +155,42 @@ void main() {
         hasEnabledState: true,
         isEnabled: true,
         hasTapAction: true,
+        // The one stop of the set is the chosen radio's.
+        isFocusable: true,
+        hasFocusAction: true,
+      ),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('3 out of 5')),
+      matchesSemantics(
+        label: '3 out of 5',
+        isInMutuallyExclusiveGroup: true,
+        hasCheckedState: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
       ),
     );
     // Every star is one named radio, with no second tap target of no name
     // under it.
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    // A screen reader that moves the focus there gives it to the group, and
+    // follows it to that radio.
+    tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
+      tester.getSemantics(find.bySemanticsLabel('2 out of 5')).id,
+      SemanticsAction.focus,
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(
+      tester
+          .getSemantics(find.bySemanticsLabel('2 out of 5'))
+          .getSemanticsData()
+          .flagsCollection
+          .isFocused,
+      Tristate.isTrue,
+    );
 
     await pump(tester, const NebaRating(value: 4.6, readOnly: true));
     expect(
