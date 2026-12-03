@@ -29,9 +29,11 @@ import 'package:neba/src/components/visually_hidden/neba_visually_hidden.dart';
 import 'package:neba/src/internal/chart.dart';
 import 'package:neba/src/internal/color.dart';
 import 'package:neba/src/internal/csv.dart';
+import 'package:neba/src/internal/drag.dart';
 import 'package:neba/src/internal/focus_ring.dart';
 import 'package:neba/src/internal/format.dart';
 import 'package:neba/src/internal/glyphs.dart';
+import 'package:neba/src/internal/hit.dart';
 import 'package:neba/src/internal/ink.dart';
 import 'package:neba/src/internal/interaction.dart';
 import 'package:neba/src/internal/live_region.dart';
@@ -1858,8 +1860,9 @@ class NebaCartesianChart<T> extends StatefulWidget {
     this.exportable = false,
     this.onExport,
     this.exportRows,
+    this.brush,
     super.key,
-  });
+  }) : assert(brush == null || brush is bool || brush is NebaChartBrush);
 
   /// The series, in the order their colours are handed out.
   final List<NebaChartSeries> series;
@@ -1924,6 +1927,12 @@ class NebaCartesianChart<T> extends StatefulWidget {
   /// out, the file is the grid of categories against series that the frame's
   /// own table reads out.
   final List<List<Object?>> Function()? exportRows;
+
+  /// `true`, `false` or a [NebaChartBrush]: a strip of the whole series
+  /// under the plot with a window on it the reader drags, the plot drawing
+  /// what is inside the window. The table and the export still hold every
+  /// category, since they are the data rather than the view.
+  final Object? brush;
 
   /// The category axis.
   final NebaChartAxis? xAxis;
@@ -2138,6 +2147,18 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
   Object? _markTraced;
 
   _ChartData? _data;
+
+  // The data of every category, for the table, the export and the strip,
+  // when a window narrows what is drawn.
+  _ChartData? _fullData;
+  Object? _fullKey;
+
+  // The window the reader last chose, for a brush whose range the caller
+  // does not hold.
+  (int, int)? _chosenRange;
+
+  // The window drawn, or `null` when the plot draws every category.
+  (int, int)? _window;
   Object? _dataKey;
   _ChartModel? _model;
   Object? _modelKey;
@@ -2453,9 +2474,11 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
 
   // ----- Data ----------------------------------------------------------------
 
-  _ChartData _dataFor(NebaTokens tokens) {
+  _ChartData _dataFor(NebaTokens tokens, {bool full = false}) {
     final NebaCartesianChart<T> widget = this.widget;
+    final (int, int)? window = full ? null : _window;
     final Object key = (
+      window,
       widget.series,
       widget.categories,
       widget.zeroGaps,
@@ -2473,15 +2496,35 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
       widget.scale,
       widget.summary,
     );
-    final _ChartData? cached = _data;
+    final _ChartData? cached = full ? _fullData : _data;
 
-    if (cached != null && key == _dataKey) {
+    if (cached != null && key == (full ? _fullKey : _dataKey)) {
       return cached;
     }
 
-    final List<NebaChartSeries> series = widget.zeroGaps
-        ? chartZeroGaps(widget.series)
-        : widget.series;
+    // Slicing the series here is the whole of the window: the scale, the
+    // axes, the marks, the crosshair, the tooltip and the summary all narrow
+    // with it, and none of them has to know there is one.
+    List<E> cut<E>(List<E> list) {
+      return window == null
+          ? list
+          : list.sublist(math.min(window.$1, list.length), math.min(window.$2 + 1, list.length));
+    }
+
+    final List<NebaChartSeries> source = window == null
+        ? widget.series
+        : <NebaChartSeries>[
+            for (final NebaChartSeries one in widget.series)
+              NebaChartSeries(
+                data: cut(one.data),
+                name: one.name,
+                color: one.color,
+                hidden: one.hidden,
+                axis: one.axis,
+              ),
+          ];
+    final List<Object>? categories = widget.categories == null ? null : cut(widget.categories!);
+    final List<NebaChartSeries> series = widget.zeroGaps ? chartZeroGaps(source) : source;
     final List<bool> visible = _visibility.visibleOf(series);
     final String Function(num value)? own = widget.format;
     final String Function(double value) format = own == null
@@ -2493,7 +2536,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
         : given;
     final int count = chartCategoryCount(series);
     final List<Object> labels = <Object>[
-      for (int index = 0; index < count; index++) chartCategoryAt(index, widget.categories, values),
+      for (int index = 0; index < count; index++) chartCategoryAt(index, categories, values),
     ];
     final NebaChartAxis? secondaryAxis = widget.secondaryAxis;
     // A second axis is what turns the split on, and a stack puts everything
@@ -2564,7 +2607,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
         ? chartCategoryExtent(<List<NebaChartValue>>[
             for (int index = 0; index < values.length; index++)
               if (visible[index]) values[index],
-          ], widget.categories)
+          ], categories)
         : null;
     final NebaChartScale? categoryScale = widget.valueCategories
         ? chartValueScale(
@@ -2640,8 +2683,14 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
     );
 
     chartWarnPaletteOverflow(series.length, tokens.chart.series.length);
-    _data = data;
-    _dataKey = key;
+
+    if (full) {
+      _fullData = data;
+      _fullKey = key;
+    } else {
+      _data = data;
+      _dataKey = key;
+    }
 
     return data;
   }
@@ -2673,6 +2722,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
       widget.bandRatio,
       widget.markInset,
       _exports,
+      _brushBand,
     );
     final _ChartModel? cached = _model;
 
@@ -2753,7 +2803,9 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
               ? 0
               : labelDepth + 12 + (categoryAxis?.label != null ? axisLabelBand : 0));
     final double left = leftAxis?.thickness ?? leftBand;
-    final double bottom = bottomAxis?.thickness ?? bottomBand;
+    // The strip lies over the band the drawing keeps at its foot, so a brush
+    // costs the box no height of its own.
+    final double bottom = (bottomAxis?.thickness ?? bottomBand) + _brushBand;
     // The last label is centred on the last tick, so half of it hangs past
     // the plot; a turned one hangs off one side only. A value axis along the
     // bottom anchors its two end labels inward and needs none of that.
@@ -3033,8 +3085,11 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
     // are not the reader's data.
     // A line's first and last points sit on the plot's edges, a bar's half a
     // band in from them, and a scale of numbers ends where its ticks do.
-    final double first = categoryScale?.min ?? (widget.inset ? 0 : -0.5);
-    final double last = categoryScale?.max ?? (widget.inset ? count - 1.0 : count - 0.5);
+    // A reference on an axis of columns counts from the first category of
+    // the whole series, so under a window it stays on its column.
+    final int offset = categoryScale == null ? (_window?.$1 ?? 0) : 0;
+    final double first = categoryScale?.min ?? (widget.inset ? 0.0 : -0.5) + offset;
+    final double last = categoryScale?.max ?? (widget.inset ? count - 1.0 : count - 0.5) + offset;
 
     for (final NebaChartReference one in widget.references ?? const <NebaChartReference>[]) {
       final bool onValue = one.axis == NebaChartReferenceAxis.value;
@@ -3053,7 +3108,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
             ? layout.valuePx(number)
             : categoryScale != null
             ? layout.categoryValuePx(number)
-            : layout.categoryAt(number);
+            : layout.categoryAt(number - offset);
       }
 
       // Which way the rule runs: a number on one axis is drawn across the
@@ -3136,6 +3191,33 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
   }
 
   bool get _exports => widget.exportable && widget.onExport != null;
+
+  NebaChartBrush? get _brush {
+    return switch (widget.brush) {
+      true => const NebaChartBrush(),
+      final NebaChartBrush one => one,
+      _ => null,
+    };
+  }
+
+  /// The band the strip takes at the foot of the drawing, with its gap above.
+  double get _brushBand => switch (_brush) {
+    final NebaChartBrush one => one.height + 10,
+    null => 0,
+  };
+
+  /// The window [NebaCartesianChart.brush] asks for over [count] categories,
+  /// held inside the series rather than trusted: a range the caller holds
+  /// that outran the data after a refresh would slice every series to
+  /// nothing.
+  (int, int) _rangeOf(int count) {
+    final int last = math.max(0, count - 1);
+    final NebaChartBrush? brush = _brush;
+    final (int, int) asked = brush?.range ?? _chosenRange ?? brush?.defaultRange ?? (0, last);
+    final int from = asked.$1.clamp(0, last);
+
+    return (from, math.max(from, asked.$2).clamp(0, last));
+  }
 
   /// The sheet the export writes: one header row and a row per category,
   /// which is the hidden table read out sideways, so a reader who exports and
@@ -3247,7 +3329,14 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
     final NebaSize size = widget.size ?? defaults.size ?? NebaSize.md;
     final NebaVariant variant = widget.variant ?? defaults.variant ?? NebaVariant.text;
     final Map<String, String> words = nebaMessages(context, 'chart', locale: widget.locale);
+    final int fullCount = chartCategoryCount(widget.series);
+    final NebaChartBrush? brush = _brush;
+    final (int, int) range = _rangeOf(fullCount);
+    _window = brush != null && (range.$1 > 0 || range.$2 < fullCount - 1) ? range : null;
     final _ChartData data = _dataFor(tokens);
+    // Every category, for the strip, which is a picture of all of it, and
+    // the table and the export, which are the data rather than the view.
+    final _ChartData full = _window == null ? data : _dataFor(tokens, full: true);
     final double plotHeight = widget.height ?? chartPlotHeights[size]!;
     final double fontSize = MediaQuery.textScalerOf(context).scale(chartFontSizes[size]!);
     final TextStyle base = DefaultTextStyle.of(context).style;
@@ -3257,6 +3346,20 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
     // A category axis on numbers has one more way to have nothing to draw:
     // every point placed by something that is not on a number line.
     final bool nothing = data.count == 0 || data.extent == null || data.offTheLine;
+    // A window can land on a stretch with nothing in it, a sensor offline for
+    // a week, and the plot then draws its empty state. The strip, the table
+    // and the export are about all of the data, so they stay: the strip above
+    // all, since it is the only way back out.
+    final bool emptyWindow =
+        _window != null &&
+        nothing &&
+        <int>[
+          for (int index = 0; index < full.given.length; index++)
+            if (full.visible[index] &&
+                full.given[index].any((NebaChartValue one) => one.value != null))
+              index,
+        ].isNotEmpty;
+    final bool nothingAtAll = nothing && !emptyWindow;
     final bool walksMarks = widget.marks != null;
     final NebaChartMark? activeMark = walksMarks && !nothing ? _activeMark : null;
     final int? column = walksMarks ? activeMark?.index : _column;
@@ -3358,7 +3461,11 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
       height: plotHeight,
       builder: (BuildContext context, double width) {
         if (nothing) {
-          return NebaChartEmpty(empty: widget.empty, size: size, locale: widget.locale);
+          // Clear of the strip, which is still drawn over the foot of the box.
+          return Padding(
+            padding: EdgeInsets.only(bottom: emptyWindow ? _brushBand : 0),
+            child: NebaChartEmpty(empty: widget.empty, size: size, locale: widget.locale),
+          );
         }
 
         final _ChartModel model = _modelFor(
@@ -3495,15 +3602,61 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
     );
 
     final ValueChanged<String>? onExport = widget.onExport;
-    final Widget drawn = _exports && !nothing && onExport != null
+    Widget brushed = readable;
+
+    if (brush != null && !nothingAtAll) {
+      // The first series that is drawn, and all of it: a strip with every
+      // series on it is a thumbnail of a smear, which is what the window is
+      // there to get away from.
+      final int outline = math.max(0, full.visible.indexOf(true));
+
+      // A sibling of the plot and never a child of it: the plot is one image
+      // to a screen reader, and the two handles are the one control that
+      // decides what it shows. Laid over the band the drawing keeps at its
+      // foot.
+      brushed = Stack(
+        fit: StackFit.passthrough,
+        children: <Widget>[
+          readable,
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: brush.height,
+            child: _BrushStrip(
+              outline: <double?>[
+                if (outline < full.given.length)
+                  for (final NebaChartValue one in full.given[outline]) one.value,
+              ],
+              count: fullCount,
+              range: range,
+              onRange: (int from, int to) {
+                setState(() => _chosenRange = (from, to));
+                brush.onRangeChange?.call((from, to));
+              },
+              color: outline < full.colors.length ? full.colors[outline] : tokens.fg,
+              roles: tokens.roles(widget.color),
+              grid: tokens.chartGrid,
+              label: widget.label ?? words['label']!,
+              startWord: words['start']!,
+              endWord: words['end']!,
+              categoryText: (int index) =>
+                  index < full.labels.length ? chartCategoryText(full.labels[index]) : '$index',
+            ),
+          ),
+        ],
+      );
+    }
+
+    final Widget drawn = _exports && !nothingAtAll && onExport != null
         ? NebaChartExport.over(
-            readable,
-            rows: widget.exportRows ?? () => _exportRows(data),
+            brushed,
+            rows: widget.exportRows ?? () => _exportRows(full),
             onExport: onExport,
             label: words['exportCsv']!,
             color: widget.color,
           )
-        : readable;
+        : brushed;
 
     return NebaChartSurface(
       plot: drawn,
@@ -3519,10 +3672,402 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
       padded: widget.padded,
       transition: widget.transition,
       hidden: <Widget>[
-        if (!nothing) _tableFor(data, widget.label),
+        if (!nothingAtAll) _tableFor(full, widget.label),
         if (mode != NebaChartTooltipMode.none) NebaChartStatus(heading: heading, items: items),
       ],
     );
+  }
+}
+
+/// Which part of a brush's window a gesture has hold of.
+enum _Grip { start, end, window }
+
+/// The strip under a plot, and the window on it: the React package's
+/// `ChartBrush`.
+///
+/// A chart of two thousand points has no points on it at a card's width, so
+/// the plot draws a window of them and this draws all of them, small, with
+/// the window marked on it. A window with no overview beside it is a reader
+/// who cannot tell where in the year they are.
+///
+/// One drag region over the whole strip decides from where the press landed
+/// which part it took hold of: a handle across a finger's width around it,
+/// or the window between them. The handles are sliders a screen reader names
+/// and the keys move.
+class _BrushStrip extends StatefulWidget {
+  const _BrushStrip({
+    required this.outline,
+    required this.count,
+    required this.range,
+    required this.onRange,
+    required this.color,
+    required this.roles,
+    required this.grid,
+    required this.label,
+    required this.startWord,
+    required this.endWord,
+    required this.categoryText,
+  });
+
+  /// The whole of the first drawn series, for the shape under the window.
+  final List<double?> outline;
+
+  /// How many categories there are altogether.
+  final int count;
+
+  /// The window, its first and last category.
+  final (int, int) range;
+
+  /// Called with a new window.
+  final void Function(int from, int to) onRange;
+
+  /// The outline's colour.
+  final Color color;
+
+  /// The chart's family, for the window and the handles.
+  final NebaColorRoles roles;
+
+  /// The track.
+  final Color grid;
+
+  /// The chart's name, which the strip is a group under, so two brushed
+  /// charts on a page are not four sliders called Start and End.
+  final String label;
+
+  /// What the first handle is called.
+  final String startWord;
+
+  /// What the second handle is called.
+  final String endWord;
+
+  /// The category a handle sits on, as a screen reader hears it.
+  final String Function(int index) categoryText;
+
+  @override
+  State<_BrushStrip> createState() => _BrushStripState();
+}
+
+class _BrushStripState extends State<_BrushStrip> {
+  final FocusNode _startNode = FocusNode(debugLabel: 'NebaChart brush start');
+  final FocusNode _endNode = FocusNode(debugLabel: 'NebaChart brush end');
+
+  // The window as last reported rather than as last built: two moves of a
+  // drag can land before the window they asked for is drawn.
+  late (int, int) _reported = widget.range;
+
+  _Grip? _grip;
+  double _pressX = 0;
+  int _offset = 0;
+  double _width = 0;
+  bool _startFocused = false;
+  bool _endFocused = false;
+
+  int get _last => math.max(0, widget.count - 1);
+
+  // As a share of the strip. A series of one category has no width to
+  // divide by.
+  double _at(int index) => _last == 0 ? 0 : index / _last;
+
+  int _indexAt(double x) {
+    return _width <= 0 ? 0 : (x / _width * _last).round().clamp(0, _last);
+  }
+
+  @override
+  void didUpdateWidget(_BrushStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _reported = widget.range;
+  }
+
+  @override
+  void dispose() {
+    _startNode.dispose();
+    _endNode.dispose();
+    super.dispose();
+  }
+
+  /// Moves whichever part of the window [grip] has hold of to [index].
+  ///
+  /// The two ends stay at least one category apart and never cross: a window
+  /// of nothing is a plot of nothing, and a reader who dragged one handle
+  /// past the other would have to work out which end they now hold. A move
+  /// that changes nothing is not reported.
+  void _move(_Grip grip, int index, int offset) {
+    final (int from, int to) = _reported;
+    final (int, int) next = switch (grip) {
+      _Grip.start => (math.min(index, to - 1), to),
+      _Grip.end => (from, math.max(index, from + 1)),
+      _Grip.window => () {
+        final int span = to - from;
+        final int start = math.min(math.max(0, index - offset), _last - span);
+
+        return (start, start + span);
+      }(),
+    };
+    final int start = next.$1.clamp(0, _last);
+    final int end = math.max(start, next.$2).clamp(0, _last);
+
+    if (start == from && end == to) {
+      return;
+    }
+
+    _reported = (start, end);
+    widget.onRange(start, end);
+  }
+
+  bool _onPress(Offset position) {
+    final (int from, int to) = _reported;
+    final double x = position.dx;
+    final double startX = _at(from) * _width;
+    final double endX = _at(to) * _width;
+    final double toStart = (x - startX).abs();
+    final double toEnd = (x - endX).abs();
+
+    // A handle is drawn eight pixels wide and pressed across a finger's.
+    if (math.min(toStart, toEnd) <= nebaHitExtent / 2) {
+      _grip = toStart < toEnd || (toStart == toEnd && x < startX) ? _Grip.start : _Grip.end;
+    } else if (x > startX && x < endX) {
+      _grip = _Grip.window;
+    } else {
+      return false;
+    }
+
+    _pressX = x;
+    // Where inside the window the hand took hold, so panning does not jump
+    // the window's start to the pointer.
+    _offset = _grip == _Grip.window ? _indexAt(x) - from : 0;
+    setState(() {});
+
+    return true;
+  }
+
+  void _onDrag(Offset travel) {
+    final _Grip? grip = _grip;
+
+    if (grip != null) {
+      _move(grip, _indexAt(_pressX + travel.dx), _offset);
+    }
+  }
+
+  KeyEventResult _onKey(_Grip grip, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+
+    // A page is a tenth of the series: an arrow at a time, a window on a year
+    // of days is a few hundred presses from one end to the other.
+    final int page = math.max(1, (widget.count / 10).round());
+    final (int from, int to) = _reported;
+    final int at = grip == _Grip.end ? to : from;
+    final LogicalKeyboardKey key = event.logicalKey;
+    final int? by = key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.arrowDown
+        ? -1
+        : key == LogicalKeyboardKey.arrowRight || key == LogicalKeyboardKey.arrowUp
+        ? 1
+        : key == LogicalKeyboardKey.pageDown
+        ? -page
+        : key == LogicalKeyboardKey.pageUp
+        ? page
+        : null;
+
+    if (by != null) {
+      _move(grip, (at + by).clamp(0, _last), 0);
+    } else if (key == LogicalKeyboardKey.home) {
+      _move(grip, 0, 0);
+    } else if (key == LogicalKeyboardKey.end) {
+      _move(grip, _last, 0);
+    } else {
+      return KeyEventResult.ignored;
+    }
+
+    return KeyEventResult.handled;
+  }
+
+  Widget _handle(_Grip grip, double x) {
+    final (int from, int to) = widget.range;
+    final int index = grip == _Grip.start ? from : to;
+    final bool focused = grip == _Grip.start ? _startFocused : _endFocused;
+    final bool canLower = grip == _Grip.start ? index > 0 : index > from + 1;
+    final bool canRaise = grip == _Grip.start ? index < to - 1 : index < _last;
+    final BorderRadius round = BorderRadius.circular(4);
+
+    return Positioned(
+      left: x - 4,
+      top: 0,
+      bottom: 0,
+      width: 8,
+      child: Semantics(
+        container: true,
+        slider: true,
+        label: grip == _Grip.start ? widget.startWord : widget.endWord,
+        value: widget.categoryText(index),
+        increasedValue: canRaise ? widget.categoryText(index + 1) : null,
+        decreasedValue: canLower ? widget.categoryText(index - 1) : null,
+        onIncrease: canRaise ? () => _move(grip, index + 1, 0) : null,
+        onDecrease: canLower ? () => _move(grip, index - 1, 0) : null,
+        child: Focus(
+          focusNode: grip == _Grip.start ? _startNode : _endNode,
+          onKeyEvent: (FocusNode node, KeyEvent event) => _onKey(grip, event),
+          onFocusChange: (bool value) => setState(() {
+            if (grip == _Grip.start) {
+              _startFocused = value;
+            } else {
+              _endFocused = value;
+            }
+          }),
+          child: MouseRegion(
+            cursor: SystemMouseCursors.resizeLeftRight,
+            child: NebaFocusRing(
+              visible: focused,
+              color: widget.roles.ring,
+              borderRadius: round,
+              offset: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: widget.roles.accent, borderRadius: round),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        _width = constraints.maxWidth;
+
+        final (int from, int to) = widget.range;
+        final double left = _at(from) * _width;
+        final double right = _at(to) * _width;
+        final BorderRadius corner = BorderRadius.circular(3);
+
+        return Semantics(
+          container: true,
+          explicitChildNodes: true,
+          label: widget.label,
+          child: NebaDragRegion(
+            onStart: _onPress,
+            onMove: _onDrag,
+            onEnd: () => setState(() => _grip = null),
+            builder: (BuildContext context, bool dragging) {
+              return Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: _BrushPainter(
+                        outline: widget.outline,
+                        color: widget.color,
+                        track: widget.grid,
+                      ),
+                    ),
+                  ),
+                  // The window. Everything outside it is the flat track, which
+                  // is what says the rest of the series is still there.
+                  Positioned(
+                    left: left,
+                    width: math.max(0, right - left),
+                    top: 0,
+                    bottom: 0,
+                    child: MouseRegion(
+                      cursor: dragging && _grip == _Grip.window
+                          ? SystemMouseCursors.grabbing
+                          : SystemMouseCursors.grab,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: widget.roles.soft,
+                          borderRadius: corner,
+                          border: Border.all(color: widget.roles.accent),
+                        ),
+                      ),
+                    ),
+                  ),
+                  _handle(_Grip.start, left),
+                  _handle(_Grip.end, right),
+                ],
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The track under a brush, and the shape of the whole series on it.
+class _BrushPainter extends CustomPainter {
+  _BrushPainter({required this.outline, required this.color, required this.track});
+
+  final List<double?> outline;
+  final Color color;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(3)),
+      Paint()..color = track,
+    );
+
+    // A loop rather than a reduce over a spread: on the long series a window
+    // is for, every value at once is a lot of arguments.
+    double low = double.infinity;
+    double high = double.negativeInfinity;
+
+    for (final double? value in outline) {
+      if (value != null) {
+        low = math.min(low, value);
+        high = math.max(high, value);
+      }
+    }
+
+    if (size.width <= 0 || low > high) {
+      return;
+    }
+
+    final double span = high - low == 0 ? 1 : high - low;
+    const double inset = 2;
+    final double usable = math.max(1, size.height - inset * 2);
+    final int last = math.max(1, outline.length - 1);
+    final Path path = Path();
+    bool drawing = false;
+
+    for (int index = 0; index < outline.length; index++) {
+      final double? value = outline[index];
+
+      if (value == null) {
+        drawing = false;
+        continue;
+      }
+
+      final Offset point = Offset(
+        outline.length == 1 ? 0 : index / last * size.width,
+        inset + (1 - (value - low) / span) * usable,
+      );
+
+      if (drawing) {
+        path.lineTo(point.dx, point.dy);
+      } else {
+        path.moveTo(point.dx, point.dy);
+        drawing = true;
+      }
+    }
+
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = color.withValues(alpha: color.a * 0.6),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BrushPainter oldDelegate) {
+    return oldDelegate.color != color ||
+        oldDelegate.track != track ||
+        !listEquals(oldDelegate.outline, outline);
   }
 }
 

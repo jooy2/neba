@@ -14,7 +14,14 @@ export function cartesianRows(component: string): PropRow[] {
     from(component, 'xAxis', { type: 'NebaChartAxis?' }),
     from(component, 'yAxis', { type: 'NebaChartAxis?' }),
     from(component, 'secondaryAxis', { type: 'NebaChartAxis?' }),
-    from(component, 'references', { type: 'List<NebaChartReference>?' })
+    from(component, 'references', { type: 'List<NebaChartReference>?' }),
+    from(component, 'brush', {
+      type: 'Object?',
+      description: {
+        ko: 'true, false, 또는 NebaChartBrush. plot 아래에 series 전체를 담은 띠를 놓고, 그 위의 창을 끌어 어느 구간을 그릴지 고르게 합니다. 띠는 차트의 height 안쪽에 그려집니다',
+        en: "true, false or a NebaChartBrush. Puts a strip of the whole series under the plot with a window on it that the reader drags to choose which part is drawn. The strip is drawn inside the chart's own height"
+      }
+    })
   ];
 }
 
@@ -182,6 +189,13 @@ export default {
       }
     }),
     from('NebaChartReference', 'solid', { type: 'bool' })
+  ],
+
+  NebaChartBrush: [
+    from('NebaChartBrush', 'defaultRange', { type: '(int, int)?' }),
+    from('NebaChartBrush', 'range', { type: '(int, int)?' }),
+    from('NebaChartBrush', 'onRangeChange', { type: 'ValueChanged<(int, int)>?' }),
+    from('NebaChartBrush', 'height', { type: 'double', default: '32' })
   ],
 
   NebaChartLegend: [

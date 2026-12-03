@@ -60,8 +60,10 @@ class NebaAreaChart extends StatelessWidget {
     this.transition,
     this.exportable = false,
     this.onExport,
+    this.brush,
     super.key,
   }) : assert(legend == null || legend is bool || legend is NebaChartLegend),
+       assert(brush == null || brush is bool || brush is NebaChartBrush),
        assert(tooltip == null || tooltip is bool || tooltip is NebaChartTooltip);
 
   /// The series, in the order their colours are handed out.
@@ -159,6 +161,12 @@ class NebaAreaChart extends StatelessWidget {
   /// Takes the CSV the export button writes.
   final ValueChanged<String>? onExport;
 
+  /// `true`, `false` or a [NebaChartBrush]: a strip of the whole series
+  /// under the plot with a window on it the reader drags, the plot drawing
+  /// what is inside the window. The table and the export still hold every
+  /// category.
+  final Object? brush;
+
   @override
   Widget build(BuildContext context) {
     final bool full = stacked == NebaChartStacking.full;
@@ -198,6 +206,7 @@ class NebaAreaChart extends StatelessWidget {
       transition: transition,
       exportable: exportable,
       onExport: onExport,
+      brush: brush,
       trace: (NebaChartLayout layout) => chartTraceLines(
         layout,
         curve: curve,

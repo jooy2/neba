@@ -98,6 +98,244 @@ void main() {
     return box.topLeft + Offset(layout.plot.left + layout.categoryPx(index), layout.plot.center.dy);
   }
 
+  group('brush', () {
+    const List<Object> year = <Object>[
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', //
+    ];
+    final List<NebaChartSeries> readings = <NebaChartSeries>[
+      NebaChartSeries(
+        name: 'Signups',
+        data: <num>[for (int month = 0; month < 12; month++) 100 + month * 10],
+      ),
+    ];
+
+    Finder strip() =>
+        find.byWidgetPredicate((Widget widget) => widget.runtimeType.toString() == '_BrushStrip');
+
+    FocusNode handle(WidgetTester tester, String word) {
+      return tester
+          .widget<Focus>(
+            find.descendant(of: find.bySemanticsLabel(word), matching: find.byType(Focus)).first,
+          )
+          .focusNode!;
+    }
+
+    Offset along(WidgetTester tester, double index) {
+      final Rect box = tester.getRect(strip());
+
+      return Offset(box.left + index / 11 * box.width, box.center.dy);
+    }
+
+    Widget chart({Object? brush, List<NebaChartSeries>? series, ValueChanged<String>? onExport}) {
+      return NebaLineChart(
+        label: 'Signups by month',
+        categories: year,
+        series: series ?? readings,
+        brush: brush,
+        exportable: onExport != null,
+        onExport: onExport,
+      );
+    }
+
+    testWidgets('draws the window, and leaves the table and the export every category', (
+      WidgetTester tester,
+    ) async {
+      final List<String> sent = <String>[];
+
+      await pump(
+        tester,
+        chart(
+          brush: const NebaChartBrush(defaultRange: (3, 6)),
+          onExport: sent.add,
+        ),
+      );
+
+      expect(_layoutOf(tester).values.single, hasLength(4));
+      expect(
+        tester.widget<NebaChartDataTable>(find.byType(NebaChartDataTable)).rows,
+        hasLength(12),
+      );
+
+      await tester.tap(find.byType(NebaChartExport));
+      expect(sent.single.split('\r\n'), hasLength(13));
+    });
+
+    testWidgets('draws every category under a brush that has not narrowed yet', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, chart(brush: true));
+
+      expect(strip(), findsOneWidget);
+      expect(_layoutOf(tester).values.single, hasLength(12));
+    });
+
+    testWidgets('keeps the strip\'s height and a gap at the foot of the drawing', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, chart());
+      final double bottom = _layoutOf(tester).plot.bottom;
+
+      await pump(tester, chart(brush: const NebaChartBrush(height: 40)));
+
+      expect(_layoutOf(tester).plot.bottom, bottom - 50);
+      expect(tester.getSize(strip()).height, 40);
+      expect(tester.getBottomLeft(strip()).dy, tester.getBottomLeft(find.byType(NebaChartBox)).dy);
+    });
+
+    testWidgets('moves an end by the keys, never onto or past the other', (
+      WidgetTester tester,
+    ) async {
+      final List<(int, int)> moved = <(int, int)>[];
+
+      await pump(
+        tester,
+        chart(
+          brush: NebaChartBrush(defaultRange: const (3, 6), onRangeChange: moved.add),
+        ),
+      );
+
+      handle(tester, 'Start').requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.end);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.home);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+      await tester.pump();
+
+      expect(moved, <(int, int)>[(4, 6), (5, 6), (0, 6), (1, 6)]);
+      expect(_layoutOf(tester).values.single, hasLength(6));
+    });
+
+    testWidgets('pans the whole window, and stops it at the end of the series', (
+      WidgetTester tester,
+    ) async {
+      final List<(int, int)> moved = <(int, int)>[];
+
+      await pump(
+        tester,
+        chart(
+          brush: NebaChartBrush(defaultRange: const (3, 6), onRangeChange: moved.add),
+        ),
+      );
+
+      final TestGesture gesture = await tester.startGesture(along(tester, 4.5));
+      await gesture.moveTo(along(tester, 6.5));
+      await tester.pump();
+      await gesture.moveTo(along(tester, 11));
+      await tester.pump();
+      await gesture.up();
+
+      expect(moved, <(int, int)>[(5, 8), (8, 11)]);
+    });
+
+    testWidgets('drags an end by its handle, and leaves a press beside the window alone', (
+      WidgetTester tester,
+    ) async {
+      final List<(int, int)> moved = <(int, int)>[];
+
+      await pump(
+        tester,
+        chart(
+          brush: NebaChartBrush(defaultRange: const (3, 6), onRangeChange: moved.add),
+        ),
+      );
+
+      TestGesture gesture = await tester.startGesture(along(tester, 6));
+      await gesture.moveTo(along(tester, 9));
+      await tester.pump();
+      await gesture.up();
+      expect(moved, <(int, int)>[(3, 9)]);
+
+      gesture = await tester.startGesture(along(tester, 0.5));
+      await gesture.moveTo(along(tester, 2));
+      await tester.pump();
+      await gesture.up();
+      expect(moved, <(int, int)>[(3, 9)]);
+    });
+
+    testWidgets('follows a range the caller holds', (WidgetTester tester) async {
+      final List<(int, int)> moved = <(int, int)>[];
+
+      await pump(
+        tester,
+        chart(
+          brush: NebaChartBrush(range: const (2, 4), onRangeChange: moved.add),
+        ),
+      );
+      handle(tester, 'End').requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+
+      expect(moved, <(int, int)>[(2, 5)]);
+      expect(_layoutOf(tester).values.single, hasLength(3));
+    });
+
+    testWidgets('names its handles as sliders on their categories, under the chart\'s name', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      await pump(tester, chart(brush: const NebaChartBrush(defaultRange: (3, 6))));
+
+      final SemanticsData start = tester
+          .getSemantics(find.bySemanticsLabel('Start'))
+          .getSemanticsData();
+      expect(start.flagsCollection.isSlider, isTrue);
+      expect(start.value, 'Apr');
+      expect(start.increasedValue, 'May');
+      expect(tester.getSemantics(find.bySemanticsLabel('End')).getSemanticsData().value, 'Jul');
+      expect(find.bySemanticsLabel('Signups by month'), findsWidgets);
+
+      semantics.dispose();
+    });
+
+    testWidgets('keeps the strip over an empty window, the way back out', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        chart(
+          brush: const NebaChartBrush(defaultRange: (4, 6)),
+          series: <NebaChartSeries>[
+            NebaChartSeries(
+              name: 'Signups',
+              data: <num?>[1, 2, 3, 4, null, null, null, 8, 9, 10, 11, 12],
+            ),
+          ],
+        ),
+      );
+
+      expect(find.byType(NebaChartEmpty), findsOneWidget);
+      expect(strip(), findsOneWidget);
+      expect(find.byType(NebaChartDataTable), findsOneWidget);
+    });
+
+    testWidgets('keeps a reference on its column under a window', (WidgetTester tester) async {
+      await pump(
+        tester,
+        NebaLineChart(
+          categories: year,
+          series: readings,
+          references: const <NebaChartReference>[
+            NebaChartReference(value: 4, axis: NebaChartReferenceAxis.category, label: 'Launch'),
+          ],
+          brush: const NebaChartBrush(defaultRange: (3, 6)),
+        ),
+      );
+
+      final NebaChartLayout layout = _layoutOf(tester);
+      final NebaChartLabel launch = _chromeLabels(
+        tester,
+      ).firstWhere((NebaChartLabel label) => label.painter.plainText == 'Launch');
+
+      expect(launch.at.dx, layout.categoryAt(1) + 4);
+    });
+  });
+
   group('export', () {
     Widget chart({bool exportable = false, ValueChanged<String>? onExport}) {
       return NebaLineChart(

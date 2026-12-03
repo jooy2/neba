@@ -58,7 +58,7 @@ const NebaBarChart(
 
 ::: fw flutter
 
-차트는 [LineChart](./line-chart#props)처럼 [Box](../surfaces/box) 위에 놓입니다. `xAxis`·`yAxis`·`legend`·`tooltip`은 그곳과 같은 형태를 받고, [`references`](./line-chart#references)·[`secondaryAxis`](./line-chart#secondaryaxis)도 똑같이 동작합니다. `exportable`과 `onExport`는 LineChart와 같이 동작하고, `brush`는 Flutter 패키지에 아직 없습니다. `orientation`은 `NebaOrientation`이고, Dart에는 `bool`이나 단어를 함께 받는 타입이 없으므로 `stacked`는 `NebaChartStacking`의 `off`·`on`·`full`입니다. 공용 축은 [prop 규약](../../design/prop-conventions)을 참고하세요.
+차트는 [LineChart](./line-chart#props)처럼 [Box](../surfaces/box) 위에 놓입니다. `xAxis`·`yAxis`·`legend`·`tooltip`은 그곳과 같은 형태를 받고, [`references`](./line-chart#references)·[`secondaryAxis`](./line-chart#secondaryaxis)도 똑같이 동작합니다. `brush`, `exportable`, `onExport`는 LineChart와 같이 동작합니다. `orientation`은 `NebaOrientation`이고, Dart에는 `bool`이나 단어를 함께 받는 타입이 없으므로 `stacked`는 `NebaChartStacking`의 `off`·`on`·`full`입니다. 공용 축은 [prop 규약](../../design/prop-conventions)을 참고하세요.
 
 :::
 

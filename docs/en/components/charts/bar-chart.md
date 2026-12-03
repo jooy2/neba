@@ -58,7 +58,7 @@ Every native `<div>` attribute passes through, along with every [Box](../surface
 
 ::: fw flutter
 
-The chart sits on a [Box](../surfaces/box), as a [LineChart](./line-chart#props) does. `xAxis`, `yAxis`, `legend` and `tooltip` take the same shapes they take there, and [`references`](./line-chart#references) and [`secondaryAxis`](./line-chart#secondaryaxis) work as they do there; `exportable` and `onExport` work as they do on a LineChart; `brush` is not in the Flutter package yet. `orientation` is a `NebaOrientation`, and `stacked` is a `NebaChartStacking`, since Dart has no type for a `bool` or a word: `off`, `on` and `full`. See [prop conventions](../../design/prop-conventions) for the shared axes.
+The chart sits on a [Box](../surfaces/box), as a [LineChart](./line-chart#props) does. `xAxis`, `yAxis`, `legend` and `tooltip` take the same shapes they take there, and [`references`](./line-chart#references) and [`secondaryAxis`](./line-chart#secondaryaxis) work as they do there; `brush`, `exportable` and `onExport` work as they do on a LineChart. `orientation` is a `NebaOrientation`, and `stacked` is a `NebaChartStacking`, since Dart has no type for a `bool` or a word: `off`, `on` and `full`. See [prop conventions](../../design/prop-conventions) for the shared axes.
 
 :::
 

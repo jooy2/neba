@@ -280,13 +280,7 @@ Flutter 패키지에는 `connectNulls`가 없습니다. 패키지가 생기기 �
 
 ### brush
 
-::: fw flutter
-
-Flutter 패키지에는 아직 없습니다. Flutter 차트는 받은 category를 모두 그립니다.
-
-:::
-
-:::: fw react
+::: fw react
 
 plot 아래에 series 전체를 담은 띠를 놓고, 그 위의 창을 끌어 어느 구간을 그릴지 고르게 합니다.
 
@@ -296,13 +290,35 @@ plot 너비로는 읽을 수 없을 만큼 긴 series에 씁니다. 1년 치 시
 
 창이 좁히는 것은 그림뿐입니다. 숨은 표와 내보낸 파일에는 모든 점이 그대로 있습니다.
 
+:::
+
+::: fw flutter
+
+plot 아래에 series 전체를 담은 띠를 놓고, 그 위의 창을 끌어 어느 구간을 그릴지 고르게 합니다. `brush`에는 `true`나 `NebaChartBrush`를 줍니다.
+
+plot 너비로는 읽을 수 없을 만큼 긴 series에 씁니다. 1년 치 시간별 측정값 같은 것입니다. `NebaLineChart`, `NebaAreaChart`, `NebaBarChart`가 받고, `NebaScatterChart`와 `NebaTimelineChart`는 받지 않습니다. index로 자른 창은 점 구름의 x 범위도, 타임라인의 행 범위도 아니기 때문입니다.
+
+창을 끌면 이동하고 양끝 손잡이를 끌면 크기가 바뀝니다. 손잡이는 각각 놓인 category를 화면 낭독기에 읽어 주는 slider라서, 방향키로 한 칸씩, `Page Up`·`Page Down`으로 series의 10분의 1씩 움직이고 `Home`·`End`로 양 끝까지 갑니다. 띠는 차트 이름을 단 group입니다. `defaultRange`가 시작 위치를, `range`와 `onRangeChange`가 호출하는 쪽이 들고 있는 창을 category index 한 쌍으로, `height`가 띠의 높이를 정합니다. 띠는 축 라벨과 마찬가지로 차트의 height **안쪽에** 그려집니다.
+
+창이 좁히는 것은 그림뿐입니다. 숨은 표와 내보낸 CSV에는 모든 점이 그대로 있습니다.
+
+:::
+
 <Demo src="line-chart/brush">
+
+::: fw react
 
 <<< @/.vitepress/demos/line-chart/brush.tsx
 
-</Demo>
+:::
 
-::::
+::: fw flutter
+
+<<< @/../packages/flutter/example/lib/demos/line_chart/brush.dart
+
+:::
+
+</Demo>
 
 ### secondaryAxis
 

@@ -280,13 +280,7 @@ The Flutter package has no `connectNulls`: it was deprecated before the package 
 
 ### brush
 
-::: fw flutter
-
-Not in the Flutter package yet. A Flutter chart draws every category it is given.
-
-:::
-
-:::: fw react
+::: fw react
 
 A strip under the plot with the whole series on it, and a window the reader drags to choose which part the chart draws.
 
@@ -296,13 +290,35 @@ Drag the window to pan and either handle to resize; both handles are `role="slid
 
 The window narrows the picture and nothing else: the hidden table and the exported file still hold every point.
 
+:::
+
+::: fw flutter
+
+A strip under the plot with the whole series on it, and a window the reader drags to choose which part the chart draws. `brush` takes `true` or a `NebaChartBrush`.
+
+It is for a series too long to read at the width of the plot, such as a year of hourly readings. `NebaLineChart`, `NebaAreaChart` and `NebaBarChart` take it; a `NebaScatterChart` and a `NebaTimelineChart` do not, since a window cut by index is not a range of a cloud's x or of a timeline's rows.
+
+Drag the window to pan and either handle to resize. Each handle is a slider a screen reader names after the category it sits on, so the arrow keys move it one category at a time, `Page Up` and `Page Down` a tenth of the series, and `Home` and `End` take it to the ends. The strip is a group named after the chart. `defaultRange` sets where the window starts, `range` and `onRangeChange` hand it to the caller as a pair of category indexes, and `height` sizes the strip, which is drawn **inside** the chart's own height, like the axis labels.
+
+The window narrows the picture and nothing else: the hidden table and the export still hold every point.
+
+:::
+
 <Demo src="line-chart/brush">
+
+::: fw react
 
 <<< @/.vitepress/demos/line-chart/brush.tsx
 
-</Demo>
+:::
 
-::::
+::: fw flutter
+
+<<< @/../packages/flutter/example/lib/demos/line_chart/brush.dart
+
+:::
+
+</Demo>
 
 ### secondaryAxis
 

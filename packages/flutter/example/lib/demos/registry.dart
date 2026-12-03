@@ -358,6 +358,7 @@ import 'package:neba_example/demos/inline_citation/color.dart';
 import 'package:neba_example/demos/inline_citation/hero.dart';
 import 'package:neba_example/demos/inline_citation/preview.dart';
 import 'package:neba_example/demos/line_chart/axes.dart';
+import 'package:neba_example/demos/line_chart/brush.dart';
 import 'package:neba_example/demos/line_chart/curve.dart';
 import 'package:neba_example/demos/line_chart/data.dart';
 import 'package:neba_example/demos/line_chart/export.dart';
@@ -986,6 +987,7 @@ const Map<String, Widget Function()> demos = <String, Widget Function()>{
   'inline-citation/hero': InlineCitationHero.new,
   'inline-citation/preview': InlineCitationPreview.new,
   'line-chart/axes': LineChartAxes.new,
+  'line-chart/brush': LineChartBrush.new,
   'line-chart/curve': LineChartCurve.new,
   'line-chart/data': LineChartData.new,
   'line-chart/export': LineChartExport.new,

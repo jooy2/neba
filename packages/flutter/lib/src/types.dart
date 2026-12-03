@@ -1183,6 +1183,44 @@ class NebaChartLegend {
   int get hashCode => Object.hash(side, align, interactive, showValue);
 }
 
+/// A window on a long series, the React package's `NebaChartBrush`: a strip
+/// of the whole series under the plot, with a window on it the reader drags
+/// and two handles the keys move, and the plot drawing only what is inside.
+///
+/// A window is a pair of category indexes, the first and the last drawn.
+@immutable
+class NebaChartBrush {
+  /// A window.
+  const NebaChartBrush({this.defaultRange, this.range, this.onRangeChange, this.height = 32});
+
+  /// Which categories the window covers to begin with. All of them when left
+  /// out.
+  final (int, int)? defaultRange;
+
+  /// The window, for a chart whose range the caller holds.
+  final (int, int)? range;
+
+  /// Called with the new window whenever the reader moves it.
+  final ValueChanged<(int, int)>? onRangeChange;
+
+  /// How tall the strip is, in logical pixels. Drawn inside the chart's own
+  /// height, as the axis labels are, so a card sized to the chart still holds
+  /// it.
+  final double height;
+
+  @override
+  bool operator ==(Object other) {
+    return other is NebaChartBrush &&
+        other.defaultRange == defaultRange &&
+        other.range == range &&
+        other.onRangeChange == onRangeChange &&
+        other.height == height;
+  }
+
+  @override
+  int get hashCode => Object.hash(defaultRange, range, onRangeChange, height);
+}
+
 /// What the pointer uncovers on a chart.
 enum NebaChartTooltipMode {
   /// Every series at the category under the pointer, with a crosshair: the
