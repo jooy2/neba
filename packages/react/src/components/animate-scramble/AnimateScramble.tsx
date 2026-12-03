@@ -198,7 +198,9 @@ export const AnimateScramble = React.forwardRef<HTMLElement, AnimateScrambleProp
         progress.current = 0;
       }
 
-      if (paused) {
+      // An endless one off the screen is held where it is, as the CSS effects
+      // are, rather than redrawing noise nobody can see.
+      if (paused || run.offscreen) {
         return;
       }
 
@@ -241,9 +243,15 @@ export const AnimateScramble = React.forwardRef<HTMLElement, AnimateScrambleProp
         clearTimeout(settle);
         clearInterval(noise);
       };
-    }, [run.started, run.run, paused, reduced, total, settleDelay, tick, delay]);
+    }, [run.started, run.run, run.offscreen, paused, reduced, total, settleDelay, tick, delay]);
 
-    const pool = characters.length > 0 ? characters : DEFAULT_POOL;
+    // By character rather than by UTF-16 unit, so a pool with an emoji in it
+    // draws the emoji and not half of it. Cut the portable way on every engine,
+    // since the server picks the opening frame from it too.
+    const pool = React.useMemo(
+      () => portableGraphemesOf(characters.length > 0 ? characters : DEFAULT_POOL),
+      [characters]
+    );
 
     /*
      * The line as words, each with what it shows on this tick and the

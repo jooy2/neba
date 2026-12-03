@@ -2920,6 +2920,21 @@
   --n-sweep-dir: 1;
 }
 
+/* And a marquee, by the same three rules, with its own attribute on itself as
+   well: the strip is often the element a caller puts `dir` on. */
+[dir='rtl'] .neba-marquee,
+.neba-marquee[dir='rtl'] {
+  --n-marquee-dir: -1;
+}
+
+.neba-marquee:dir(rtl) {
+  --n-marquee-dir: -1;
+}
+
+.neba-marquee:dir(ltr) {
+  --n-marquee-dir: 1;
+}
+
 /* The reduced-motion stand-in: the highlight stops travelling and the whole
    placeholder breathes instead. Colour, which is the axis every other state in
    the library already uses — drawn as the opacity of a layer that is already
@@ -3325,13 +3340,19 @@
  * and no frame where the strip is empty. A percentage `translate` resolves
  * against the element's own box, so neither copy has to be measured for this
  * to hold; measuring only ever decides how *fast* it goes.
+ *
+ * A horizontal strip travels towards the start of the line, which is on the
+ * right under RTL: the row lays the second copy out to the left of the first
+ * there, so a strip moving leftwards carried the second copy away from where
+ * the first began and left the right of the box empty. `--n-marquee-dir` turns
+ * it around, set under RTL as the sweeps' direction is.
  */
 @keyframes neba-anim-marquee-x {
   from {
     translate: 0 0;
   }
   to {
-    translate: calc(-100% - var(--n-anim-gap, 0px)) 0;
+    translate: calc(var(--n-marquee-dir, 1) * (-100% - var(--n-anim-gap, 0px))) 0;
   }
 }
 
@@ -3653,6 +3674,13 @@
   .neba-marquee {
     overflow: visible;
     flex-wrap: wrap;
+  }
+
+  /* A column in a box of a fixed height scrolls inside it. Unclipped, it ran on
+     past the box's foot and over whatever was below; with no height given it is
+     as tall as its content and there is nothing to scroll. */
+  .neba-marquee-vertical {
+    overflow: auto;
   }
 
   .neba-marquee-track {

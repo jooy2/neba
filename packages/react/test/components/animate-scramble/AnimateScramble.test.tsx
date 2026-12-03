@@ -231,6 +231,37 @@ describe('AnimateScramble', () => {
     }
   });
 
+  // An endless one kept its timers going while it was scrolled out of view.
+  it('holds an endless one where it is while it is off the screen', async () => {
+    const step = 60_000;
+    const screen = await render(
+      <div>
+        <div style={{ height: 4000 }} />
+        <AnimateScramble
+          text="ABCD"
+          characters="#"
+          repeat="infinite"
+          duration={step * 4}
+          tick={step * 100}
+          data-testid="s"
+        />
+      </div>
+    );
+    const scramble = screen.getByTestId('s');
+    const root = scramble.element();
+
+    await expect.element(scramble).toHaveAttribute('data-state', 'paused');
+    await vi.advanceTimersByTimeAsync(step * 2);
+    expect(shown(root)).toBe('####');
+
+    root.scrollIntoView();
+    await expect.element(scramble).toHaveAttribute('data-state', 'running');
+    await vi.advanceTimersByTimeAsync(step);
+    await expect.poll(() => shown(root)).toBe('A###');
+
+    window.scrollTo(0, 0);
+  });
+
   // Pausing tore the settling down, and resuming started it again from the
   // first letter, so a paused heading went back to noise.
   it('picks up where it was paused rather than starting over', async () => {
@@ -264,6 +295,15 @@ describe('AnimateScramble', () => {
     const screen = await render(<AnimateScramble text="AB CD" duration={4000} data-testid="s" />);
 
     expect(shown(screen.getByTestId('s').element())[2]).toBe(' ');
+  });
+
+  // The pool was indexed by UTF-16 unit, so an emoji drew as half of itself.
+  it('draws a pool by character, emoji and all', async () => {
+    const screen = await render(
+      <AnimateScramble text="ABCDEFGH" characters="😀🎉" duration={4000} data-testid="s" />
+    );
+
+    expect(shown(screen.getByTestId('s').element())).toMatch(/^(?:😀|🎉){8}$/u);
   });
 
   it('draws the noise from the pool it was given', async () => {

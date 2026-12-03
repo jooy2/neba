@@ -25,7 +25,7 @@
     },
     {
       "feature": "css.selectors.dir",
-      "reason": "Swaps ScrollArea's left and right edge fades in a right-to-left layout, and turns the Skeleton and indeterminate ProgressLinear sweeps around in one. Without it the fades are not swapped, and a sweep runs leftwards only inside an element with dir=\"rtl\" — inside an LTR island in such an element as well."
+      "reason": "Swaps ScrollArea's left and right edge fades in a right-to-left layout, and turns the Skeleton and indeterminate ProgressLinear sweeps and an AnimateMarquee around in one. Without it the fades are not swapped, and a sweep or a marquee is turned around only inside an element with dir=\"rtl\" or on a marquee that carries it — inside an LTR island in such an element as well."
     },
     {
       "feature": "css.at-rules.media.prefers-reduced-transparency",

@@ -60,7 +60,7 @@ Each copy builds `children` again, so none of them may carry a `GlobalKey` or a 
 
 ### speed and reverse
 
-Pixels per second, measured against the strip's own width, so four logos and forty move at the same pace instead of the long one becoming a blur. `duration` is still accepted and overrides the measurement. `reverse` runs it the other way.
+Pixels per second, measured against the strip's own width, so four logos and forty move at the same pace instead of the long one becoming a blur. `duration` is still accepted and overrides the measurement. `reverse` runs it the other way. A horizontal strip travels towards the start of the line, so in a right-to-left layout it runs rightwards, and `reverse` leftwards.
 
 <Demo src="animate-marquee/speed">
 
@@ -147,6 +147,6 @@ const NebaAnimateMarquee(
 ## Accessibility
 
 - Only the first copy is read out and reached; the rest <Fw react="carry `aria-hidden` and `inert`" flutter="are left out of the semantics tree, the focus order and the pointer" />, or a screen reader would announce the whole strip as many times as it was laid down and a keyboard would stop at each link as many times.
-- A reduced-motion preference stops the strip, draws its content once instead of `copies` times, and lets it wrap onto more lines rather than cutting it off at the edge.
+- A reduced-motion preference stops the strip, draws its content once instead of `copies` times, and lets it wrap onto more lines rather than cutting it off at the edge. A vertical strip in a box of a fixed height scrolls inside it rather than running past its foot.
 - `pauseOnHover` is what makes anything interactive inside it usable, and it covers both a pointer resting on the strip and the focus landing inside it. Do not turn it off for a strip with links or buttons in it.
 - A pointer resting on the strip is not something a touch screen can do, and the strip keeps moving past five seconds. Put a pause button beside it and bind its state to `paused`.

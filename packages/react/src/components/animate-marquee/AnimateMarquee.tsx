@@ -25,7 +25,8 @@ export interface AnimateMarqueeProps
    */
   orientation?: NebaOrientation;
   /**
-   * Runs it the other way — left to right, or bottom to top.
+   * Runs it the other way — towards the end of the line rather than its
+   * start (left to right in a left-to-right layout), or bottom to top.
    * @default false
    */
   reverse?: boolean;

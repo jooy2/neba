@@ -27,7 +27,7 @@ import 'package:neba/src/types.dart';
 /// standing still. Only the first copy is read out, reached by the keyboard
 /// and pressed; the others are drawn and nothing else. Under reduced motion
 /// the content is laid down once and wraps onto more lines rather than being
-/// cut off.
+/// cut off, and a vertical strip in a box too short for it scrolls inside it.
 ///
 /// ```dart
 /// NebaAnimateMarquee(
@@ -66,7 +66,8 @@ class NebaAnimateMarquee extends StatefulWidget {
   /// Which way the strip runs. A vertical one needs a height to run in.
   final NebaOrientation orientation;
 
-  /// Runs it the other way: left to right, or bottom to top.
+  /// Runs it the other way: towards the end of the line rather than its start
+  /// (left to right in a left-to-right layout), or bottom to top.
   final bool reverse;
 
   /// How fast the content travels, in logical pixels per second.
@@ -173,14 +174,11 @@ class _NebaAnimateMarqueeState extends State<NebaAnimateMarquee> {
 
     if (nebaReducedMotion(context)) {
       // A strip that cannot move is a row of content, so it is laid down
-      // once and wraps. A column in a box of a fixed height runs on past its
-      // foot rather than being cut off or overflowing, as the React package's
-      // strip stops clipping; with no height given, it is as tall as it is.
+      // once and wraps. A column in a box of a fixed height scrolls inside it,
+      // rather than running on past its foot and over whatever is below; with
+      // no height given, it is as tall as it is and there is nothing to scroll.
       return _vertical
-          ? OverflowBox(
-              alignment: Alignment.topCenter,
-              maxHeight: double.infinity,
-              fit: OverflowBoxFit.deferToChild,
+          ? SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,

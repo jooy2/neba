@@ -136,7 +136,8 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
     });
 
-    testWidgets('runs a vertical one past the foot of a box too short for it, under less motion', (
+    // It ran on past the box's foot, over whatever was laid out below.
+    testWidgets('scrolls a vertical one inside a box too short for it, under less motion', (
       WidgetTester tester,
     ) async {
       await _pump(
@@ -158,6 +159,15 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(tester.getSize(find.byType(NebaAnimateMarquee)).height, 30);
       expect(tester.getTopLeft(find.text('B')).dy, 30);
+      expect(
+        tester.hitTestOnBinding(const Offset(10, 40)).path.map((HitTestEntry e) => e.target),
+        isNot(contains(tester.renderObject(find.text('B')))),
+      );
+
+      await tester.drag(find.byType(NebaAnimateMarquee), const Offset(0, -20));
+      await tester.pump();
+
+      expect(tester.getTopLeft(find.text('B')).dy, 10);
     });
 
     testWidgets('is as tall as a vertical one laid down, with no height given', (
@@ -227,6 +237,35 @@ void main() {
 
       await tester.pump(const Duration(seconds: 2));
       expect(_shift(tester).dx, closeTo(-140 * 0.8, 1e-6));
+
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    // The React strip moved leftwards under RTL while its row laid the second
+    // copy out to the left of the first; this one already ran towards the start.
+    testWidgets('brings the second copy to where the first began, right to left', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          const Align(
+            alignment: Alignment.topRight,
+            child: SizedBox(
+              width: 300,
+              child: NebaAnimateMarquee(gap: 20, duration: Duration(seconds: 10), children: _items),
+            ),
+          ),
+          textDirection: TextDirection.rtl,
+        ),
+      );
+      await tester.pump();
+
+      final double start = tester.getTopLeft(find.text('A').first).dx;
+
+      await tester.pump(const Duration(milliseconds: 9999));
+
+      expect(_shift(tester).dx, greaterThan(0));
+      expect(tester.getTopLeft(find.text('A').at(1)).dx, closeTo(start, 0.2));
 
       await tester.pumpWidget(const SizedBox());
     });

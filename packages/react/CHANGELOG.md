@@ -118,6 +118,12 @@
 
 - **A `WindowPane` with `transparency` and a `Mockup`'s system bars turn opaque for a reader who asked for less transparency.** Their chrome was mixed into `transparent` rather than into the backing every other sheet is mixed into, so it stayed see-through with nothing behind it blurred.
 
+- **An `AnimateMarquee` runs without a gap in a right-to-left layout.** The row lays the second copy out to the left of the first there, and the strip still moved leftwards, so the second copy travelled away from where the first began and the right of the box emptied as each pass went on. A horizontal strip now travels towards the start of the line, rightwards under RTL, and `reverse` the other way. `:dir()` decides where it exists; in Chrome and Edge 111 to 119 the strip turns around inside an element with `dir="rtl"` or when it carries the attribute itself.
+
+- **A vertical `AnimateMarquee` in a box of a fixed height scrolls inside it under reduced motion.** The still strip stopped clipping so it could wrap, and a column longer than its box ran on past the box's foot and over whatever was laid out below.
+
+- **An `AnimateScramble` draws a `characters` pool by character.** It indexed the pool by UTF-16 unit, so a pool with an emoji in it drew half of one. An endless scramble is also held while it is off the screen, as the other endless effects are, rather than redrawing its noise out of view.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes
