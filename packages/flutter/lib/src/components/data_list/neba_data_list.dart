@@ -220,9 +220,10 @@ class NebaDataListItem extends StatelessWidget {
       return Align(alignment: AlignmentDirectional.topStart, heightFactor: 1, child: child);
     }
 
-    // A hairline and the space under it above a pair that is not the first.
-    // Built for every pair, a first one included, so a pair that moves to
-    // the top of the list keeps what is inside it.
+    // A hairline and the space under it above a stacked pair that is not the
+    // first. Built for every pair, a first one included, so a pair that moves
+    // to the top of the list keeps what is inside it. A horizontal pair draws
+    // its own, across the whole row.
     Widget rule(Widget child) {
       return Container(
         decoration: BoxDecoration(border: Border(top: ruled ? hairline : BorderSide.none)),
@@ -254,9 +255,11 @@ class NebaDataListItem extends StatelessWidget {
     if (horizontal) {
       return _DataPair(
         textDirection: Directionality.of(context),
+        rule: ruled ? tokens.border : null,
+        ruleGap: gap,
         children: <Widget>[
-          rule(Padding(padding: const EdgeInsets.symmetric(vertical: 1), child: label)),
-          rule(value),
+          Padding(padding: const EdgeInsets.symmetric(vertical: 1), child: label),
+          value,
         ],
       );
     }
@@ -525,20 +528,36 @@ class _RenderDataGrid extends RenderBox
 }
 
 /// A label and its value side by side on one baseline, the label in the
-/// list's column and the value in what is left.
+/// list's column and the value in what is left, with a hairline in [rule]
+/// across the whole row above them and [ruleGap] under it.
+///
+/// The pair draws the hairline rather than each of its parts: a rule above
+/// the label and another above the value broke at the column gap, and the
+/// two parts sit on one baseline rather than one top, so the halves were at
+/// different heights.
 class _DataPair extends MultiChildRenderObjectWidget {
-  const _DataPair({required this.textDirection, required super.children});
+  const _DataPair({
+    required this.textDirection,
+    required this.rule,
+    required this.ruleGap,
+    required super.children,
+  });
 
   final TextDirection textDirection;
+  final Color? rule;
+  final double ruleGap;
 
   @override
   _RenderDataPair createRenderObject(BuildContext context) {
-    return _RenderDataPair(textDirection: textDirection);
+    return _RenderDataPair(textDirection: textDirection, rule: rule, ruleGap: ruleGap);
   }
 
   @override
   void updateRenderObject(BuildContext context, _RenderDataPair renderObject) {
-    renderObject.textDirection = textDirection;
+    renderObject
+      ..textDirection = textDirection
+      ..rule = rule
+      ..ruleGap = ruleGap;
   }
 }
 
@@ -548,7 +567,13 @@ class _RenderDataPair extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _PairParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _PairParentData> {
-  _RenderDataPair({required TextDirection textDirection}) : _textDirection = textDirection;
+  _RenderDataPair({
+    required TextDirection textDirection,
+    required Color? rule,
+    required double ruleGap,
+  }) : _textDirection = textDirection,
+       _rule = rule,
+       _ruleGap = ruleGap;
 
   TextDirection _textDirection;
   set textDirection(TextDirection value) {
@@ -557,6 +582,26 @@ class _RenderDataPair extends RenderBox
       markNeedsLayout();
     }
   }
+
+  Color? _rule;
+  set rule(Color? value) {
+    if (value != _rule) {
+      final bool moves = (value == null) != (_rule == null);
+      _rule = value;
+      moves ? markNeedsLayout() : markNeedsPaint();
+    }
+  }
+
+  double _ruleGap;
+  set ruleGap(double value) {
+    if (value != _ruleGap) {
+      _ruleGap = value;
+      markNeedsLayout();
+    }
+  }
+
+  /// The hairline and the room under it, above the label and the value.
+  double get _inset => _rule == null ? 0 : 1 + _ruleGap;
 
   double? _baseline;
 
@@ -620,8 +665,8 @@ class _RenderDataPair extends RenderBox
     );
 
     return (
-      size: constraints.constrain(Size(column + gap + valueWidth, above + below)),
-      baseline: above,
+      size: constraints.constrain(Size(column + gap + valueWidth, _inset + above + below)),
+      baseline: _inset + above,
       valueWidth: valueWidth,
       column: column,
       gap: gap,
@@ -645,7 +690,8 @@ class _RenderDataPair extends RenderBox
   double _intrinsicHeight(double width, double Function(RenderBox child, double width) height) {
     final (double column, double gap) = _columns(BoxConstraints(maxWidth: width));
 
-    return math.max(height(_label, column), height(_value, math.max(0, width - column - gap)));
+    return _inset +
+        math.max(height(_label, column), height(_value, math.max(0, width - column - gap)));
   }
 
   @override
@@ -732,6 +778,12 @@ class _RenderDataPair extends RenderBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
+    final Color? rule = _rule;
+
+    if (rule != null) {
+      context.canvas.drawRect(offset & Size(size.width, 1), Paint()..color = rule);
+    }
+
     defaultPaint(context, offset);
   }
 }

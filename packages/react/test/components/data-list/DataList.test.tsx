@@ -82,9 +82,12 @@ describe('DataList', () => {
     it('keeps a stacked label nearer its own value than the pair before it', async () => {
       const screen = await render(<Details orientation="vertical" />);
       const list = screen.getByTestId('details').element();
+      const pair = list.firstElementChild!;
 
-      expect(list.className).not.toMatch(/(^| )gap-y-/);
-      expect(list).toHaveClass('[&>dt:nth-of-type(n+2)]:mt-3');
+      expect(list).toHaveClass('gap-y-3');
+      expect(pair.tagName).toBe('DIV');
+      expect(pair).toHaveClass('flex-col');
+      expect(pair.className).not.toMatch(/(^| )gap-y-/);
     });
 
     // The rule was drawn above every `<dd>` too, between a label and its value.
@@ -92,8 +95,11 @@ describe('DataList', () => {
       const screen = await render(<Details orientation="vertical" dividers />);
       const list = screen.getByTestId('details').element();
 
-      expect(list).toHaveClass('[&>dt:nth-of-type(n+2)]:border-t');
-      expect(list.className).not.toContain('[&>dd:nth-of-type(n+2)]:border-t');
+      for (const pair of list.children) {
+        expect(pair).toHaveClass('not-first:border-t');
+      }
+      expect(list.querySelector('dt')!.className).not.toContain('border-t');
+      expect(list.querySelector('dd')!.className).not.toContain('border-t');
     });
   });
 
@@ -115,13 +121,31 @@ describe('DataList', () => {
     it('draws no hairlines unless asked', async () => {
       const screen = await render(<Details />);
 
-      expect(screen.getByTestId('details').element().className).not.toContain('border-t');
+      expect(screen.getByTestId('details').element().innerHTML).not.toContain('border-t');
     });
 
-    it('draws them when it is', async () => {
+    // On the pair, which spans the row, rather than on its label and its value,
+    // whose rules broke at the column gap.
+    it('draws them across the whole row when it is', async () => {
       const screen = await render(<Details dividers />);
+      const list = screen.getByTestId('details').element();
 
-      expect(screen.getByTestId('details').element().className).toContain('border-t');
+      for (const pair of list.children) {
+        expect(pair.tagName).toBe('DIV');
+        expect(pair).toHaveClass(
+          'not-first:border-t',
+          'supports-[grid-template-columns:subgrid]:grid-cols-subgrid'
+        );
+      }
+      expect(list.querySelector('dt')!.className).not.toContain('border-t');
+    });
+
+    it('gives a label the line height of its value', async () => {
+      const screen = await render(<Details />);
+      const list = screen.getByTestId('details').element();
+
+      expect(list.querySelector('dt')).toHaveClass('leading-[1.25rem]');
+      expect(list.querySelector('dd')).toHaveClass('text-[0.8125rem]/[1.25rem]');
     });
   });
 });

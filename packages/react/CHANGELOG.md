@@ -26,6 +26,8 @@
 
 - **The small ×s no longer say they are under the pointer in `opacity`.** A `Chip`'s, an `Alert`'s, a `Toast`'s, a multiple `Combobox` chip's and a picker's clear button rested at seven tenths of their ink and came up to all of it, against the rule that a state is never opacity. They are drawn in the full ink of the words beside them now, and the pointer lays a wash of that ink behind them, as it does behind a `ChatBubble`'s actions. A `FilePicker` row's × keeps its muted colour at rest and turns to the text colour under the pointer or the focus, without the fade.
 
+- **A `DataList`'s hairline runs across the whole row, in one piece.** It was a border on the label and another on the value, which broke at the column gap and, since the two are lined up on their baselines, sat at two heights. Each pair is now a `<div>` around its `<dt>` and `<dd>`, the one wrapper a `<dl>` allows, laid on the list's columns with `subgrid` and drawing the rule itself. Chrome and Edge 111 to 116, which have no `subgrid`, lay the rows out as before with no hairline between them. A label also takes its value's line height, where it took the page's.
+
 ## 1.20.0 (2026-11-10)
 
 ### Breaking changes

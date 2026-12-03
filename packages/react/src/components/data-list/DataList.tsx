@@ -21,12 +21,14 @@ interface DataListContextValue {
   size: NebaSize;
   density: NebaDensity;
   orientation: NebaOrientation;
+  dividers: boolean;
 }
 
 const DataListContext = React.createContext<DataListContextValue>({
   size: 'md',
   density: 'default',
-  orientation: 'horizontal'
+  orientation: 'horizontal',
+  dividers: false
 });
 
 export interface DataListProps extends Omit<React.ComponentPropsWithoutRef<'dl'>, 'color'> {
@@ -70,108 +72,93 @@ const columnGapClasses: Record<NebaDensity, Record<NebaSize, string>> = {
   compact: { xs: 'gap-x-2', sm: 'gap-x-2.5', md: 'gap-x-3', lg: 'gap-x-4', xl: 'gap-x-5' }
 };
 
-/** And between one row and the next. */
+/**
+ * And between one pair and the next, in either orientation: across the rows of
+ * a horizontal list, and down the pairs of a stacked one.
+ */
 const rowGapClasses: Record<NebaDensity, Record<NebaSize, string>> = {
   default: { xs: 'gap-y-2', sm: 'gap-y-2.5', md: 'gap-y-3', lg: 'gap-y-3.5', xl: 'gap-y-4' },
   compact: { xs: 'gap-y-1', sm: 'gap-y-1.5', md: 'gap-y-2', lg: 'gap-y-2', xl: 'gap-y-2.5' }
 };
 
 /**
- * The hairline between rows.
+ * The hairline above every pair but the first, with as much room under it as
+ * the gap above it.
  *
- * `nth-of-type` rather than a wrapper element around each pair: a `<dl>` whose
- * rows are grid cells needs its `<dt>`s and `<dd>`s to be direct children, and
- * a `<div>` in between would take the grid with it. Counting per element type is
- * exactly what makes "every row but the first" expressible without one.
+ * It is drawn by the `<div>` a pair is wrapped in, which spans the whole row.
+ * It used to be a border on the `<dt>` and another on the `<dd>`, which broke
+ * at the column gap, and since the two are lined up on their baselines rather
+ * than their tops, the two halves sat at different heights.
  */
-const dividerClasses =
-  '[&>dt:nth-of-type(n+2)]:border-t [&>dd:nth-of-type(n+2)]:border-t ' +
-  '[&>dt]:[border-color:var(--neba-border)] [&>dd]:[border-color:var(--neba-border)]';
-
-/** The padding the hairline needs above the row it opens. */
-const dividerPadClasses: Record<NebaDensity, Record<NebaSize, string>> = {
+const ruleClasses: Record<NebaDensity, Record<NebaSize, string>> = {
   default: {
-    xs: '[&>dt:nth-of-type(n+2)]:pt-2 [&>dd:nth-of-type(n+2)]:pt-2',
-    sm: '[&>dt:nth-of-type(n+2)]:pt-2.5 [&>dd:nth-of-type(n+2)]:pt-2.5',
-    md: '[&>dt:nth-of-type(n+2)]:pt-3 [&>dd:nth-of-type(n+2)]:pt-3',
-    lg: '[&>dt:nth-of-type(n+2)]:pt-3.5 [&>dd:nth-of-type(n+2)]:pt-3.5',
-    xl: '[&>dt:nth-of-type(n+2)]:pt-4 [&>dd:nth-of-type(n+2)]:pt-4'
+    xs: 'not-first:border-t not-first:pt-2',
+    sm: 'not-first:border-t not-first:pt-2.5',
+    md: 'not-first:border-t not-first:pt-3',
+    lg: 'not-first:border-t not-first:pt-3.5',
+    xl: 'not-first:border-t not-first:pt-4'
   },
   compact: {
-    xs: '[&>dt:nth-of-type(n+2)]:pt-1 [&>dd:nth-of-type(n+2)]:pt-1',
-    sm: '[&>dt:nth-of-type(n+2)]:pt-1.5 [&>dd:nth-of-type(n+2)]:pt-1.5',
-    md: '[&>dt:nth-of-type(n+2)]:pt-2 [&>dd:nth-of-type(n+2)]:pt-2',
-    lg: '[&>dt:nth-of-type(n+2)]:pt-2 [&>dd:nth-of-type(n+2)]:pt-2',
-    xl: '[&>dt:nth-of-type(n+2)]:pt-2.5 [&>dd:nth-of-type(n+2)]:pt-2.5'
+    xs: 'not-first:border-t not-first:pt-1',
+    sm: 'not-first:border-t not-first:pt-1.5',
+    md: 'not-first:border-t not-first:pt-2',
+    lg: 'not-first:border-t not-first:pt-2',
+    xl: 'not-first:border-t not-first:pt-2.5'
   }
 };
 
 /**
- * Between one pair and the next when the labels sit above their values.
+ * A pair in a horizontal list: one row of the list's grid.
  *
- * A stacked list cannot use the row gap: its `<dt>` and `<dd>` are siblings in
- * one column, so a gap between every child put as much space between a label
- * and its own value as between that value and the next label, and the pairs
- * stopped reading as pairs. The space goes above each label after the first
- * instead, and inside a pair there is only the label's own small margin.
+ * A `<div>` around a `<dt>` and its `<dd>` is valid inside a `<dl>`, but it is a
+ * grid item of its own, and its two cells would no longer line up with every
+ * other pair's. `subgrid` hands it the list's two columns, so every label still
+ * lines up against every other and the row has a box to draw its hairline on.
+ * Where `subgrid` is missing the `<div>` takes no box at all, and the `<dt>` and
+ * the `<dd>` are the list's grid items as they always were — with no hairline,
+ * since `display: contents` draws no border.
  */
-const pairGapClasses: Record<NebaDensity, Record<NebaSize, string>> = {
-  default: {
-    xs: '[&>dt:nth-of-type(n+2)]:mt-2',
-    sm: '[&>dt:nth-of-type(n+2)]:mt-2.5',
-    md: '[&>dt:nth-of-type(n+2)]:mt-3',
-    lg: '[&>dt:nth-of-type(n+2)]:mt-3.5',
-    xl: '[&>dt:nth-of-type(n+2)]:mt-4'
-  },
-  compact: {
-    xs: '[&>dt:nth-of-type(n+2)]:mt-1',
-    sm: '[&>dt:nth-of-type(n+2)]:mt-1.5',
-    md: '[&>dt:nth-of-type(n+2)]:mt-2',
-    lg: '[&>dt:nth-of-type(n+2)]:mt-2',
-    xl: '[&>dt:nth-of-type(n+2)]:mt-2.5'
-  }
-};
+const horizontalPairClasses =
+  'contents supports-[grid-template-columns:subgrid]:col-span-2 ' +
+  'supports-[grid-template-columns:subgrid]:grid ' +
+  'supports-[grid-template-columns:subgrid]:grid-cols-subgrid ' +
+  'supports-[grid-template-columns:subgrid]:items-baseline';
 
 /**
- * The hairline of a stacked list, which goes between pairs: above each label
- * after the first, and never between a label and its value.
+ * The label's line, which is the value's: the label is a step smaller, and
+ * with the page's line height it was a line of its own height beside the
+ * value's.
  */
-const stackedDividerClasses =
-  '[&>dt:nth-of-type(n+2)]:border-t [&>dt]:[border-color:var(--neba-border)]';
-
-const stackedDividerPadClasses: Record<NebaDensity, Record<NebaSize, string>> = {
-  default: {
-    xs: '[&>dt:nth-of-type(n+2)]:pt-2',
-    sm: '[&>dt:nth-of-type(n+2)]:pt-2.5',
-    md: '[&>dt:nth-of-type(n+2)]:pt-3',
-    lg: '[&>dt:nth-of-type(n+2)]:pt-3.5',
-    xl: '[&>dt:nth-of-type(n+2)]:pt-4'
-  },
-  compact: {
-    xs: '[&>dt:nth-of-type(n+2)]:pt-1',
-    sm: '[&>dt:nth-of-type(n+2)]:pt-1.5',
-    md: '[&>dt:nth-of-type(n+2)]:pt-2',
-    lg: '[&>dt:nth-of-type(n+2)]:pt-2',
-    xl: '[&>dt:nth-of-type(n+2)]:pt-2.5'
-  }
+const labelLeadingClasses: Record<NebaSize, string> = {
+  xs: 'leading-[0.875rem]',
+  sm: 'leading-[1rem]',
+  md: 'leading-[1.25rem]',
+  lg: 'leading-[1.375rem]',
+  xl: 'leading-[1.625rem]'
 };
 
 /**
  * One pair: what it is called, and what it is.
  *
- * A fragment rather than an element, so the `<dt>` and the `<dd>` land as direct
- * children of the `<dl>` and the grid can line every label up against every
- * other. It has no `size` or `density` of its own — those belong to the list.
+ * A `<div>` around a `<dt>` and its `<dd>`, which is the one wrapper a `<dl>`
+ * allows. It has no `size` or `density` of its own — those belong to the list.
  */
 export function DataListItem({ label, children }: DataListItemProps) {
-  const { size, orientation } = React.useContext(DataListContext);
+  const { size, density, orientation, dividers } = React.useContext(DataListContext);
 
   return (
-    <>
+    <div
+      className={
+        (orientation === 'vertical' ? 'flex flex-col' : horizontalPairClasses) +
+        (dividers ? ` [border-color:var(--neba-border)] ${ruleClasses[density][size]}` : '')
+      }
+    >
       <dt
         className={
           'min-w-0 text-(--neba-muted-fg) ' +
           metaTextClasses[size] +
+          ' ' +
+          labelLeadingClasses[size] +
           ' ' +
           (orientation === 'vertical' ? 'mb-0.5' : 'py-px')
         }
@@ -182,7 +169,7 @@ export function DataListItem({ label, children }: DataListItemProps) {
       <dd className={`m-0 min-w-0 text-(--neba-fg) ${controlTextLeadingClasses[size]}`}>
         {hasContent(children) ? children : null}
       </dd>
-    </>
+    </div>
   );
 }
 
@@ -213,8 +200,8 @@ export const DataList = React.forwardRef<HTMLDListElement, DataListProps>(
     } = useStyleDefaults(rawProps, ['size', 'density']);
 
     const context = React.useMemo(
-      () => ({ size, density, orientation }),
-      [size, density, orientation]
+      () => ({ size, density, orientation, dividers }),
+      [size, density, orientation, dividers]
     );
 
     const width = toLength(labelWidth);
@@ -230,13 +217,8 @@ export const DataList = React.forwardRef<HTMLDListElement, DataListProps>(
               ? 'flex flex-col'
               : 'grid [grid-template-columns:var(--n-label)_minmax(0,1fr)] items-baseline',
             orientation === 'vertical'
-              ? pairGapClasses[density][size]
+              ? rowGapClasses[density][size]
               : `${columnGapClasses[density][size]} ${rowGapClasses[density][size]}`,
-            dividers
-              ? orientation === 'vertical'
-                ? `${stackedDividerClasses} ${stackedDividerPadClasses[density][size]}`
-                : `${dividerClasses} ${dividerPadClasses[density][size]}`
-              : '',
             className ?? ''
           ]
             .filter(Boolean)

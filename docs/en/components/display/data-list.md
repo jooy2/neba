@@ -6,7 +6,7 @@ flutter: true
 
 # DataList
 
-<p class="neba-lede">A list of things and what they are called: a details panel, a summary of a record, the metadata under a heading. Real <code>&lt;dt&gt;</code>/<code>&lt;dd&gt;</code> pairs, so each row is read as "label, value".</p>
+<p class="neba-lede">A list of things and what they are called: a details panel, a summary of a record, the metadata under a heading. Each row is read as a label and then its value.</p>
 
 <Demo src="data-list/hero" />
 
@@ -92,7 +92,7 @@ Left out, the label column is as wide as the widest label, which is what makes e
 
 ### dividers
 
-A hairline between the rows, for a long list where the pairs need separating. In a `vertical` list it runs between pairs, above each label, and never between a label and its value.
+A hairline across the whole row between one pair and the next, for a long list where the pairs need separating. In a `vertical` list it runs between pairs, above each label, and never between a label and its value.
 
 <Demo src="data-list/dividers">
 
@@ -114,7 +114,7 @@ A hairline between the rows, for a long list where the pairs need separating. In
 
 ::: fw react
 
-- Renders a real `<dl>` with each pair as a `<dt>` and a `<dd>`, so the label and the value are associated without any ARIA.
+- Renders a real `<dl>` with each pair as a `<dt>` and a `<dd>` in a `<div>`, so the label and the value are associated without any ARIA.
 - A value can be any node (a [Chip](./chip), a [TextLink](./text-link), an [Avatar](./avatar)), and keeps whatever semantics it brought.
 
 :::

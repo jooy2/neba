@@ -6,7 +6,7 @@ flutter: true
 
 # DataList
 
-<p class="neba-lede">상세 패널이나 레코드 요약, 제목 아래의 메타데이터처럼 항목과 그 이름을 나열합니다. 진짜 <code>&lt;dt&gt;</code>/<code>&lt;dd&gt;</code> 쌍이라 각 행이 "라벨, 값"으로 읽힙니다.</p>
+<p class="neba-lede">상세 패널이나 레코드 요약, 제목 아래의 메타데이터처럼 항목과 그 이름을 나열합니다. 각 행은 라벨, 값 순서로 읽힙니다.</p>
 
 <Demo src="data-list/hero" />
 
@@ -92,7 +92,7 @@ const NebaDataList(
 
 ### dividers
 
-행 사이의 하이라인입니다. 쌍이 많아 구분이 필요한 긴 목록에 씁니다. `vertical` 목록에서는 라벨 위, 즉 쌍과 쌍 사이에만 그어지고 라벨과 값 사이에는 그어지지 않습니다.
+쌍과 쌍 사이에 행 전체를 가로지르는 하이라인입니다. 쌍이 많아 구분이 필요한 긴 목록에 씁니다. `vertical` 목록에서는 라벨 위, 즉 쌍과 쌍 사이에만 그어지고 라벨과 값 사이에는 그어지지 않습니다.
 
 <Demo src="data-list/dividers">
 
@@ -114,7 +114,7 @@ const NebaDataList(
 
 ::: fw react
 
-- 각 쌍이 `<dt>`와 `<dd>`인 진짜 `<dl>`로 렌더링되므로, ARIA 없이도 라벨과 값이 연결됩니다.
+- 각 쌍을 `<div>` 안의 `<dt>`와 `<dd>`로 그리는 진짜 `<dl>`이라, ARIA 없이도 라벨과 값이 연결됩니다.
 - 값에는 [Chip](./chip), [TextLink](./text-link), [Avatar](./avatar)를 비롯한 어떤 노드든 올 수 있고, 각자 가져온 의미를 그대로 유지합니다.
 
 :::

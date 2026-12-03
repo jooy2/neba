@@ -324,16 +324,39 @@ void main() {
       expect(styleOf(tester, 'Team').fontSize, NebaScale.controlText[NebaSize.md]);
     });
 
-    testWidgets('draws no hairlines unless asked, and one over each cell of a later row', (
+    // One hairline across the whole row, drawn by the pair. A rule over each
+    // cell broke at the column gap, and the cells sit on one baseline rather
+    // than one top, so the two halves were at different heights.
+    testWidgets('draws no hairlines unless asked, and one across each later row', (
       WidgetTester tester,
     ) async {
+      final Finder pairs = find.byWidgetPredicate(
+        (Widget widget) => widget.runtimeType.toString() == '_DataPair',
+      );
+
       await pump(tester, const NebaDataList(children: plan));
       expect(rulesOf(tester), isEmpty);
+      for (final Element pair in pairs.evaluate()) {
+        expect(pair.renderObject, isNot(paints..rect()));
+      }
 
       await pump(tester, const NebaDataList(dividers: true, children: plan));
-      final List<Border> rules = rulesOf(tester);
-      expect(rules, hasLength(4));
-      expect(rules.every((Border rule) => rule.top.color == tokens.border), isTrue);
+      expect(rulesOf(tester), isEmpty);
+
+      final List<Element> rows = pairs.evaluate().toList();
+      final double width = tester.getSize(find.byType(NebaDataList)).width;
+      final double gap = NebaDataList.rowGap[NebaDensity.standard]![NebaSize.md]!;
+
+      expect(rows.first.renderObject, isNot(paints..rect()));
+      for (final Element row in rows.skip(1)) {
+        expect(
+          row.renderObject,
+          paints..rect(rect: Rect.fromLTWH(0, 0, width, 1), color: tokens.border),
+        );
+      }
+
+      final Rect seatsRow = tester.getRect(find.byElementPredicate((Element e) => e == rows[1]));
+      expect(rectOf(tester, '12 of 20').top - seatsRow.top, greaterThanOrEqualTo(1 + gap));
     });
 
     testWidgets('lays a pair out on its own, outside a list', (WidgetTester tester) async {
