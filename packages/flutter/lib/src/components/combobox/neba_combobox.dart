@@ -22,6 +22,7 @@ import 'package:neba/src/internal/messages.dart';
 import 'package:neba/src/internal/motion.dart';
 import 'package:neba/src/internal/notch.dart';
 import 'package:neba/src/internal/search.dart';
+import 'package:neba/src/internal/selection.dart';
 import 'package:neba/src/internal/sizer.dart';
 import 'package:neba/src/theme/scale.dart';
 import 'package:neba/src/theme/theme.dart';
@@ -1065,27 +1066,36 @@ class _NebaComboboxState<T> extends State<NebaCombobox<T>>
       (NebaScale.controlHeight[size]! - NebaScale.controlHeight[chipStep]!) / 2 - border,
     );
 
+    final ({TextSelectionControls? controls, EditableTextContextMenuBuilder? menu}) selection =
+        nebaSelectionOf(context, roles: roles);
+
     Widget input(bool focused) {
-      Widget editable = EditableText(
-        key: _editableKey,
-        controller: _controller,
-        focusNode: _node,
-        style: style,
-        cursorColor: roles.accent,
-        backgroundCursorColor: tokens.mutedFg,
-        selectionColor: roles.softPress,
-        readOnly: readOnly,
-        autofocus: widget.autofocus,
-        maxLines: 1,
-        // The browser's list of past entries would open over the combobox's.
-        autofillHints: null,
-        autocorrect: false,
-        enableSuggestions: false,
-        // Enter is the list's; the field keeps the focus after it.
-        onEditingComplete: () {},
-        rendererIgnoresPointer: true,
-        enableInteractiveSelection: selectionEnabled,
-        selectionControls: null,
+      Widget editable = NebaSelectionGate(
+        builder: (BuildContext context, bool handles, SelectionChangedCallback onSelection) =>
+            EditableText(
+              key: _editableKey,
+              controller: _controller,
+              focusNode: _node,
+              style: style,
+              cursorColor: roles.accent,
+              backgroundCursorColor: tokens.mutedFg,
+              selectionColor: roles.softPress,
+              readOnly: readOnly,
+              autofocus: widget.autofocus,
+              maxLines: 1,
+              // The browser's list of past entries would open over the combobox's.
+              autofillHints: null,
+              autocorrect: false,
+              enableSuggestions: false,
+              // Enter is the list's; the field keeps the focus after it.
+              onEditingComplete: () {},
+              rendererIgnoresPointer: true,
+              enableInteractiveSelection: selectionEnabled,
+              selectionControls: selection.controls,
+              contextMenuBuilder: selection.menu,
+              showSelectionHandles: handles,
+              onSelectionChanged: onSelection,
+            ),
       );
 
       final String? placeholder = widget.placeholder;

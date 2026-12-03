@@ -320,6 +320,6 @@ NebaTextField(
 - With `notch` and `float` the label is still the field's name. A resting `float` label stands in for the placeholder, which is hidden until the field takes the focus.
 - The focus ring belongs to the shell and traces its edge. It shows whenever the field holds a caret, and on a read-only field only for keyboard focus.
 - A tap on the label or on the shell's own padding puts the caret in the field.
-- There are no selection handles and no copy-and-paste toolbar on a touch screen, because those come from Material or Cupertino. The pointer and the keyboard still select, and the keyboard still copies and pastes.
+- On a touch screen a long press selects a word with a handle at each end and a toolbar of the platform's actions over it, cut, copy, paste and select all in the app's words; a secondary press on a desktop opens the same toolbar, and on the web the browser's own menu opens instead. Both are drawn in the root `Overlay`, so a field with none above it, under a bare `WidgetsApp` with no navigator, selects without them.
 
 :::

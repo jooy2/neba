@@ -42,6 +42,7 @@ import 'package:neba/src/internal/ink.dart';
 import 'package:neba/src/internal/interaction.dart';
 import 'package:neba/src/internal/motion.dart';
 import 'package:neba/src/internal/notch.dart';
+import 'package:neba/src/internal/selection.dart';
 import 'package:neba/src/internal/surface.dart';
 import 'package:neba/src/theme/scale.dart';
 import 'package:neba/src/theme/theme.dart';
@@ -1175,35 +1176,46 @@ class NebaFieldEditable extends StatelessWidget {
   Widget build(BuildContext context) {
     final NebaTokens tokens = NebaTheme.of(context);
     final bool suggestions = this.suggestions ?? !obscureText;
+    // Handles and a toolbar for a field whose text is drawn; a code field's
+    // cells draw theirs, and the editable behind them is never seen.
+    final ({TextSelectionControls? controls, EditableTextContextMenuBuilder? menu}) selection =
+        drawn ? nebaSelectionOf(context, roles: roles) : (controls: null, menu: null);
 
-    Widget editable = EditableText(
-      key: editableKey,
-      controller: controller,
-      focusNode: focusNode,
-      style: drawn ? style : style.copyWith(color: const Color(0x00000000)),
-      textAlign: textAlign,
-      showCursor: drawn,
-      cursorColor: roles.accent,
-      backgroundCursorColor: tokens.mutedFg,
-      selectionColor: drawn ? roles.softPress : null,
-      readOnly: readOnly,
-      obscureText: obscureText,
-      autocorrect: suggestions,
-      enableSuggestions: suggestions,
-      keyboardType: keyboardType ?? (multiline ? TextInputType.multiline : TextInputType.text),
-      textInputAction: textInputAction,
-      maxLines: multiline ? maxRows : 1,
-      minLines: multiline ? rows : null,
-      autofocus: autofocus,
-      autofillHints: autofillHints,
-      inputFormatters: inputFormatters,
-      onChanged: onChanged,
-      onSubmitted: onSubmitted,
-      onEditingComplete: onEditingComplete,
-      // The gestures are the field's, over its whole shell.
-      rendererIgnoresPointer: true,
-      enableInteractiveSelection: selectionEnabled,
-      selectionControls: null,
+    Widget editable = NebaSelectionGate(
+      builder: (BuildContext context, bool handles, SelectionChangedCallback onSelection) =>
+          EditableText(
+            key: editableKey,
+            controller: controller,
+            focusNode: focusNode,
+            style: drawn ? style : style.copyWith(color: const Color(0x00000000)),
+            textAlign: textAlign,
+            showCursor: drawn,
+            cursorColor: roles.accent,
+            backgroundCursorColor: tokens.mutedFg,
+            selectionColor: drawn ? roles.softPress : null,
+            readOnly: readOnly,
+            obscureText: obscureText,
+            autocorrect: suggestions,
+            enableSuggestions: suggestions,
+            keyboardType:
+                keyboardType ?? (multiline ? TextInputType.multiline : TextInputType.text),
+            textInputAction: textInputAction,
+            maxLines: multiline ? maxRows : 1,
+            minLines: multiline ? rows : null,
+            autofocus: autofocus,
+            autofillHints: autofillHints,
+            inputFormatters: inputFormatters,
+            onChanged: onChanged,
+            onSubmitted: onSubmitted,
+            onEditingComplete: onEditingComplete,
+            // The gestures are the field's, over its whole shell.
+            rendererIgnoresPointer: true,
+            enableInteractiveSelection: selectionEnabled,
+            selectionControls: selection.controls,
+            contextMenuBuilder: selection.menu,
+            showSelectionHandles: handles,
+            onSelectionChanged: onSelection,
+          ),
     );
 
     final String? placeholder = this.placeholder;
@@ -1268,14 +1280,14 @@ class NebaFieldEditable extends StatelessWidget {
 }
 
 /// The gestures of a field's [EditableText] in the widgets layer, over its
-/// whole shell, without the selection toolbar: a TextField's, a NumberField's
-/// and a Combobox's.
+/// whole shell: a TextField's, a NumberField's and a Combobox's.
 ///
-/// Two of the stock gestures show the toolbar, and an editable builds the
-/// overlay it would draw that toolbar in when a selection lands on it before
-/// it has the focus. An overlay needs an `Overlay` above it, which a bare
-/// `WidgetsApp` and a widget test do not have. So these gestures put the focus
-/// in the field before they move the selection, and never ask for a toolbar.
+/// They put the focus in the field before they move the selection: an
+/// editable builds the overlay its handles and toolbar are drawn in when a
+/// selection lands on it, and one that does so before it has the focus
+/// draws them for a field that is not being edited. The toolbar itself is
+/// the stock gestures' to show, and only where `nebaSelectionOf` handed the
+/// editable one, which is where an `Overlay` is above it.
 class NebaFieldGestures extends TextSelectionGestureDetectorBuilder {
   /// The gestures of the field [delegate] describes.
   NebaFieldGestures({required super.delegate, this.onTap});
@@ -1360,8 +1372,9 @@ class NebaFieldGestures extends TextSelectionGestureDetectorBuilder {
 
   @override
   void onSecondaryTap() {
-    // There is no context menu to open, so a secondary press only focuses.
+    // Focused first, so the menu a secondary press opens is the field's.
     _focus();
+    super.onSecondaryTap();
   }
 
   @override
