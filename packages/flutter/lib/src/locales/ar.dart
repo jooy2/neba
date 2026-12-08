@@ -285,8 +285,12 @@ const NebaLocale ar = NebaLocale(
     time: '{dialHour}:{minute} {dayPeriod}',
     timeWithSeconds: '{dialHour}:{minute}:{second} {dayPeriod}',
     dateTime: '{mediumDate}، {time}',
+    dateTimeWithSeconds:
+        '{paddedDay}\u200F/{paddedMonth}\u200F/{year}، {dialHour}:{minute}:{second} {dayPeriod}',
     timeOnOtherDial: '{paddedHour}:{minute}',
     timeWithSecondsOnOtherDial: '{paddedHour}:{minute}:{second}',
     dateTimeOnOtherDial: '{paddedDay}\u200F/{paddedMonth}\u200F/{year}، {paddedHour}:{minute}',
+    dateTimeWithSecondsOnOtherDial:
+        '{paddedDay}\u200F/{paddedMonth}\u200F/{year}، {paddedHour}:{minute}:{second}',
   ),
 );

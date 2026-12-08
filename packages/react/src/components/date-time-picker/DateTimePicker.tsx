@@ -65,7 +65,7 @@ export interface DateTimePickerProps extends PickerShellProps {
   weekStartsOn?: NebaWeekday;
   /**
    * How the trigger writes the chosen moment. Passed straight to `Intl`.
-   * @default { dateStyle: 'medium', timeStyle: 'short' }, with `hour12` when set
+   * @default { dateStyle: 'medium', timeStyle: 'short' }, `timeStyle: 'medium'` with `showSeconds`, and `hour12` when set
    */
   format?: Intl.DateTimeFormatOptions;
   /** A 12-hour dial with an AM/PM column. Defaults to whatever the locale does. */
@@ -152,15 +152,16 @@ export const DateTimePicker = React.forwardRef<HTMLButtonElement, DateTimePicker
     // the trigger saying "9:30 PM" over a 24-hour clock. Only when it was asked
     // for: left to the locale, `Intl` already writes the locale's own clock,
     // and naming it here would size a hydrated trigger's `en-US` samples on the
-    // reader's clock instead.
+    // reader's clock instead. `medium` is the same clock with its seconds,
+    // which `timeStyle` cannot be given as a field of its own.
     const format = React.useMemo<Intl.DateTimeFormatOptions>(
       () =>
         formatProp ?? {
           dateStyle: 'medium',
-          timeStyle: 'short',
+          timeStyle: showSeconds ? 'medium' : 'short',
           ...(hour12Prop === undefined ? {} : { hour12: hour12Prop })
         },
-      [formatProp, hour12Prop]
+      [formatProp, hour12Prop, showSeconds]
     );
 
     const [uncontrolledValue, setUncontrolledValue] = React.useState<Date | null>(

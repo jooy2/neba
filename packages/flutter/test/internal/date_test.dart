@@ -198,6 +198,61 @@ void main() {
     });
   });
 
+  group('nebaDateTimePattern', () {
+    // Names an app registers carry neither clock beside a date, so the date
+    // and time's `{time}` takes the clock, on the dial asked for.
+    const NebaDateNames registered = NebaDateNames(
+      months: <String>['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'],
+      shortMonths: <String>[
+        'm1',
+        'm2',
+        'm3',
+        'm4',
+        'm5',
+        'm6',
+        'm7',
+        'm8',
+        'm9',
+        'm10',
+        'm11',
+        'm12',
+      ],
+      weekdays: <String>['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7'],
+      shortWeekdays: <String>['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7'],
+      hour12: false,
+      time: '{paddedHour}:{minute}',
+      timeWithSeconds: '{paddedHour}:{minute}:{second}',
+      dateTime: '{mediumDate} {time}',
+    );
+
+    test('puts the clock with its seconds into a date and time that have none', () {
+      expect(
+        nebaDateTimePattern(registered, hour12: false, seconds: true),
+        '{mediumDate} {paddedHour}:{minute}:{second}',
+      );
+      expect(
+        nebaDateTimePattern(registered, hour12: true, seconds: true),
+        '{mediumDate} {dialHour}:{minute}:{second} {dayPeriod}',
+      );
+      expect(nebaDateTimePattern(registered, hour12: false), '{mediumDate} {time}');
+    });
+
+    test('reads a date and time with seconds on the other dial when only its own is given', () {
+      const NebaDateNames own = NebaDateNames(
+        months: <String>['M'],
+        shortMonths: <String>['m'],
+        weekdays: <String>['W'],
+        shortWeekdays: <String>['w'],
+        dateTimeWithSeconds: '{mediumDate}, {dialHour}:{minute}:{second} {dayPeriod}',
+      );
+
+      expect(
+        nebaDateTimePattern(own, hour12: false, seconds: true),
+        '{mediumDate}, {paddedHour}:{minute}:{second}',
+      );
+    });
+  });
+
   group('NebaDateNames', () {
     tearDown(() {
       resetNebaDateNames();
@@ -363,6 +418,7 @@ void main() {
           'time': names.time,
           'timeWithSeconds': names.timeWithSeconds,
           'dateTime': names.dateTime,
+          'dateTimeWithSeconds': nebaDateTimePattern(names, hour12: names.hour12, seconds: true),
           // What a picker given the other `hour12` writes, through the same
           // functions the pickers call.
           'timeOnOtherDial': nebaTimePattern(names, hour12: !names.hour12),
@@ -372,6 +428,11 @@ void main() {
             seconds: true,
           ),
           'dateTimeOnOtherDial': nebaDateTimePattern(names, hour12: !names.hour12),
+          'dateTimeWithSecondsOnOtherDial': nebaDateTimePattern(
+            names,
+            hour12: !names.hour12,
+            seconds: true,
+          ),
         };
 
         for (final String key in <String>['months', 'shortMonths', 'weekdays', 'shortWeekdays']) {
@@ -395,6 +456,8 @@ void main() {
             names.timeOnOtherDial,
             names.timeWithSecondsOnOtherDial,
             names.dateTimeOnOtherDial,
+            names.dateTimeWithSeconds,
+            names.dateTimeWithSecondsOnOtherDial,
           ],
           <Object?>[
             entry['am'],
@@ -405,6 +468,8 @@ void main() {
             entry['timeOnOtherDial'],
             entry['timeWithSecondsOnOtherDial'],
             entry['dateTimeOnOtherDial'],
+            entry['dateTimeWithSeconds'],
+            entry['dateTimeWithSecondsOnOtherDial'],
           ],
           reason: language.key,
         );
@@ -439,9 +504,11 @@ void main() {
                 'time',
                 'timeWithSeconds',
                 'dateTime',
+                'dateTimeWithSeconds',
                 'timeOnOtherDial',
                 'timeWithSecondsOnOtherDial',
                 'dateTimeOnOtherDial',
+                'dateTimeWithSecondsOnOtherDial',
               ])
                 key: names.write(patterns[key]!, at),
             },

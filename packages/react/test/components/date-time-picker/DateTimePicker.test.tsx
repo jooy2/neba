@@ -55,6 +55,21 @@ describe('DateTimePicker', () => {
 
       await expect.element(screen.getByText(/Jul 27, 2026.+14:30/)).toBeInTheDocument();
     });
+
+    // The default was a short clock whatever `showSeconds` said, so a moment
+    // chosen to the second was written to the minute.
+    it('writes the seconds when showSeconds is on', async () => {
+      const screen = await render(
+        <DateTimePicker
+          locale={LOCALE}
+          label="Runs at"
+          defaultValue={new Date(2026, 6, 27, 14, 30, 45)}
+          showSeconds
+        />
+      );
+
+      await expect.element(screen.getByText(/Jul 27, 2026.+2:30:45 PM/)).toBeInTheDocument();
+    });
   });
 
   describe('choosing', () => {

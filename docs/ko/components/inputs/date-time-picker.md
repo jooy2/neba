@@ -47,7 +47,7 @@ NebaDateTimePicker(
 
 ::: fw flutter
 
-`value`의 타입은 `DateTime?`입니다. `null`로 두면 picker가 `defaultValue`에서 시작해 상태를 스스로 관리하고, 순간을 갖고 있던 `value`가 `null`이 되면 비워집니다. `format`은 `DateTime`을 트리거에 보일 문자열로 바꾸는 함수이고, 기본값은 locale의 `NebaDateNames.dateTime`으로 중간 길이 날짜와 시각을 한 문자열로 씁니다. `shouldDisableTime`은 `NebaTimeUnit`을 받고, `showStartIcon: false`는 React의 `startIcon={false}`입니다. [DatePicker](./date-picker)처럼 `name`, `required`, `classNames`는 없습니다.
+`value`의 타입은 `DateTime?`입니다. `null`로 두면 picker가 `defaultValue`에서 시작해 상태를 스스로 관리하고, 순간을 갖고 있던 `value`가 `null`이 되면 비워집니다. `format`은 `DateTime`을 트리거에 보일 문자열로 바꾸는 함수이고, 기본값은 locale의 `NebaDateNames.dateTime`으로 중간 길이 날짜와 시각을 한 문자열로 쓰고, `showSeconds`면 `dateTimeWithSeconds`로 씁니다. `shouldDisableTime`은 `NebaTimeUnit`을 받고, `showStartIcon: false`는 React의 `startIcon={false}`입니다. [DatePicker](./date-picker)처럼 `name`, `required`, `classNames`는 없습니다.
 
 :::
 
@@ -103,7 +103,7 @@ NebaDateTimePicker(
 
 ### trigger 표시
 
-trigger는 달력 글리프만 표시하고 시계 글리프는 표시하지 않습니다. 값은 <Fw react="`Intl`로" flutter="locale의 `NebaDateNames`로" /> 날짜와 시각을 한 문자열로 합쳐 보여 줍니다.
+trigger는 달력 글리프만 표시하고 시계 글리프는 표시하지 않습니다. 값은 <Fw react="`Intl`로" flutter="locale의 `NebaDateNames`로" /> 날짜와 시각을 한 문자열로 합쳐 보여 줍니다. `showSeconds`를 켜면 시각에 초까지 씁니다.
 
 ## 접근성
 

@@ -81,9 +81,11 @@ class NebaDateNames {
     this.timeWithSeconds = '{dialHour}:{minute}:{second} {dayPeriod}',
     this.timeInDate,
     this.dateTime = '{mediumDate}, {time}',
+    this.dateTimeWithSeconds,
     this.timeOnOtherDial,
     this.timeWithSecondsOnOtherDial,
     this.dateTimeOnOtherDial,
+    this.dateTimeWithSecondsOnOtherDial,
     this.yearOffset = 0,
   });
 
@@ -178,6 +180,11 @@ class NebaDateNames {
   /// [timeInDate], or [time] where that is `null`.
   final String dateTime;
 
+  /// The same with the seconds, for a date and time picker that shows them,
+  /// written whole as `Intl` writes a medium date beside a medium time.
+  /// Worked out from [dateTime] and [timeWithSeconds] when `null`.
+  final String? dateTimeWithSeconds;
+
   /// [time] on the dial [hour12] does not name, for a time picker given the
   /// other `hour12`: `{dialHour}:{minute} {dayPeriod}` in German, and
   /// `{dayPeriod}{dialHour}:{minute}` in Japanese, which puts the half of the
@@ -194,6 +201,9 @@ class NebaDateNames {
   /// writes the date itself as `2026/7/27` there. Worked out from [dateTime]
   /// when `null`.
   final String? dateTimeOnOtherDial;
+
+  /// The same for [dateTimeWithSeconds]. Worked out from it when `null`.
+  final String? dateTimeWithSecondsOnOtherDial;
 
   /// What `{year}` adds to the year: 543 for Thai, whose dates are written in
   /// the Buddhist era, as `Intl` writes them. The calendar's year button, its
@@ -244,7 +254,9 @@ class NebaDateNames {
     shortWeekdays: <String>['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     timeOnOtherDial: '{paddedHour}:{minute}',
     timeWithSecondsOnOtherDial: '{paddedHour}:{minute}:{second}',
+    dateTimeWithSeconds: '{shortMonth} {day}, {year}, {dialHour}:{minute}:{second} {dayPeriod}',
     dateTimeOnOtherDial: '{shortMonth} {day}, {year}, {paddedHour}:{minute}',
+    dateTimeWithSecondsOnOtherDial: '{shortMonth} {day}, {year}, {paddedHour}:{minute}:{second}',
   );
 
   /// The names for a widget in [context]: those registered for its [locale],
@@ -354,9 +366,11 @@ class NebaDateNames {
         other.timeWithSeconds == timeWithSeconds &&
         other.timeInDate == timeInDate &&
         other.dateTime == dateTime &&
+        other.dateTimeWithSeconds == dateTimeWithSeconds &&
         other.timeOnOtherDial == timeOnOtherDial &&
         other.timeWithSecondsOnOtherDial == timeWithSecondsOnOtherDial &&
         other.dateTimeOnOtherDial == dateTimeOnOtherDial &&
+        other.dateTimeWithSecondsOnOtherDial == dateTimeWithSecondsOnOtherDial &&
         other.yearOffset == yearOffset;
   }
 
@@ -384,9 +398,11 @@ class NebaDateNames {
       timeWithSeconds,
       timeInDate,
       dateTime,
+      dateTimeWithSeconds,
       timeOnOtherDial,
       timeWithSecondsOnOtherDial,
       dateTimeOnOtherDial,
+      dateTimeWithSecondsOnOtherDial,
       yearOffset,
     ),
   );

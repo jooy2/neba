@@ -309,8 +309,11 @@ const NebaLocale vi = NebaLocale(
     timeWithSeconds: '{hour}:{minute}:{second}',
     timeInDate: '{paddedHour}:{minute}',
     dateTime: '{time} {mediumDate}',
+    dateTimeWithSeconds: '{paddedHour}:{minute}:{second} {day} {shortMonthInDate}, {year}',
     timeOnOtherDial: '{dialHour}:{minute} {dayPeriod}',
     timeWithSecondsOnOtherDial: '{dialHour}:{minute}:{second} {dayPeriod}',
     dateTimeOnOtherDial: '{paddedDialHour}:{minute} {dayPeriod} {day} {shortMonthInDate}, {year}',
+    dateTimeWithSecondsOnOtherDial:
+        '{paddedDialHour}:{minute}:{second} {dayPeriod} {day} {shortMonthInDate}, {year}',
   ),
 );

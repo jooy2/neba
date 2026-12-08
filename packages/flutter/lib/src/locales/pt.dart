@@ -290,8 +290,11 @@ const NebaLocale pt = NebaLocale(
     timeWithSeconds: '{hour}:{minute}:{second}',
     timeInDate: '{paddedHour}:{minute}',
     dateTime: '{mediumDate}, {time}',
+    dateTimeWithSeconds: '{day} de {shortMonth} de {year}, {paddedHour}:{minute}:{second}',
     timeOnOtherDial: '{dialHour}:{minute} {dayPeriod}',
     timeWithSecondsOnOtherDial: '{dialHour}:{minute}:{second} {dayPeriod}',
     dateTimeOnOtherDial: '{day} de {shortMonth} de {year}, {paddedDialHour}:{minute} {dayPeriod}',
+    dateTimeWithSecondsOnOtherDial:
+        '{day} de {shortMonth} de {year}, {paddedDialHour}:{minute}:{second} {dayPeriod}',
   ),
 );

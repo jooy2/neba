@@ -78,8 +78,8 @@ export default {
     from('DateTimePicker', 'format', {
       type: 'String Function(DateTime value)?',
       description: {
-        ko: '트리거가 순간을 쓰는 방식. 기본값은 locale의 NebaDateNames.dateTime으로, 중간 길이 날짜와 시각을 한 문자열로 씁니다',
-        en: "How the trigger writes the moment. Defaults to the locale's NebaDateNames.dateTime, a medium date and a time in one string"
+        ko: '트리거가 순간을 쓰는 방식. 기본값은 locale의 NebaDateNames.dateTime으로, 중간 길이 날짜와 시각을 한 문자열로 씁니다. showSeconds면 dateTimeWithSeconds입니다',
+        en: "How the trigger writes the moment. Defaults to the locale's NebaDateNames.dateTime, a medium date and a time in one string, or dateTimeWithSeconds with showSeconds"
       }
     }),
     from('DateTimePicker', 'placeholder', {

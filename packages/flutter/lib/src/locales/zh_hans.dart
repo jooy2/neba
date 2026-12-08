@@ -230,8 +230,11 @@ const NebaLocale zhHans = NebaLocale(
     timeWithSeconds: '{hour}:{minute}:{second}',
     timeInDate: '{paddedHour}:{minute}',
     dateTime: '{mediumDate} {time}',
+    dateTimeWithSeconds: '{year}年{monthNumber}月{day}日 {paddedHour}:{minute}:{second}',
     timeOnOtherDial: '{dayPeriod}{dialHour}:{minute}',
     timeWithSecondsOnOtherDial: '{dayPeriod}{dialHour}:{minute}:{second}',
     dateTimeOnOtherDial: '{year}/{monthNumber}/{day} {dayPeriod}{paddedDialHour}:{minute}',
+    dateTimeWithSecondsOnOtherDial:
+        '{year}/{monthNumber}/{day} {dayPeriod}{paddedDialHour}:{minute}:{second}',
   ),
 );

@@ -201,6 +201,36 @@ void main() {
       }
     });
 
+    // The trigger wrote the clock to the minute whatever `showSeconds` said,
+    // as the React picker did.
+    testWidgets('writes the seconds when showSeconds is on', (WidgetTester tester) async {
+      registerNebaMessages('zh-hant', zhHant);
+
+      final DateTime moment = DateTime(2026, 7, 27, 21, 5, 7);
+
+      for (final (Locale? locale, bool? hour12, String written) in <(Locale?, bool?, String)>[
+        (null, null, 'Jul 27, 2026, 9:05:07 PM'),
+        (null, false, 'Jul 27, 2026, 21:05:07'),
+        (
+          const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+          null,
+          '2026年7月27日 晚上9:05:07',
+        ),
+      ]) {
+        await pump(
+          tester,
+          NebaDateTimePicker(
+            key: ValueKey<String>('$locale $hour12'),
+            defaultValue: moment,
+            locale: locale,
+            hour12: hour12,
+            showSeconds: true,
+          ),
+        );
+        expect(find.text(written), findsOneWidget, reason: '$locale $hour12');
+      }
+    });
+
     testWidgets('writes the day and the time in one string, or by a format', (
       WidgetTester tester,
     ) async {

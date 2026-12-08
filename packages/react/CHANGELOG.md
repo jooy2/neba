@@ -119,6 +119,8 @@
 
 - **Now can be pressed when `minTime` or `minDate` is the moment the page drew.** With the seconds hidden, Now's seconds are 0, and it was checked against the bound to the second, so a bound of `new Date()` held it disabled for the rest of that minute. It is checked as the minute it stands for, or to the second with `showSeconds`. This was true of `TimePicker` and `DateTimePicker` alike.
 
+- **A `DateTimePicker` with `showSeconds` writes the seconds on its trigger.** The default `format` took `timeStyle: 'short'` whatever `showSeconds` said, so a moment chosen to the second was written to the minute. It takes `timeStyle: 'medium'` with `showSeconds`; a `format` of your own is used as it is.
+
 - **A `DateRangePicker`'s presets scroll after eight of the calendar's own cells.** The column read a cell size that is set on the calendar beside it, so it always took the 2rem fallback and was 256 pixels tall at every `size`.
 
 - **A `CodeBlock`'s `fontFamily`, `fontSize` and `lineHeight` reach the code.** They were set on the block's root, where the `<pre>`'s monospaced face and the size ladder's class on the box around the lines overrode all three, so the code kept the `size`'s type whatever was passed. Each is now set on the element it overrides, and `fontFamily` sets the title and the language in the bar as well. `letterSpacing` already worked.

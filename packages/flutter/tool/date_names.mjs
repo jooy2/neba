@@ -178,11 +178,19 @@ function pattern(tag, options, table, { at = sample, prefer = 'long' } = {}) {
     } else if (type === 'second') {
       out += '{second}';
     } else if (type === 'dayPeriod') {
-      if (value !== table.pm) {
-        throw new Error(`${tag}: a day period ${JSON.stringify(value)} that is not ${table.pm}`);
-      }
+      // Beside a date, in a language that names the half of the day there
+      // apart from the clock alone: Traditional Chinese's evening.
+      if (options.dateStyle && table.dayPeriodsInDate) {
+        if (value !== table.dayPeriodsInDate[hours]) {
+          throw new Error(`${tag}: a day period ${JSON.stringify(value)} beside a date`);
+        }
 
-      out += '{dayPeriod}';
+        out += '{dayPeriodInDate}';
+      } else if (value !== table.pm) {
+        throw new Error(`${tag}: a day period ${JSON.stringify(value)} that is not ${table.pm}`);
+      } else {
+        out += '{dayPeriod}';
+      }
     } else {
       throw new Error(`${tag}: a part of type ${type}`);
     }
@@ -341,7 +349,7 @@ function table(tag) {
   };
 
   for (const [key, options] of Object.entries(written)) {
-    if (key !== 'dateTime') {
+    if (!key.startsWith('dateTime')) {
       result[key] = pattern(icu, options, result, {
         prefer: options.month === 'long' || options.dateStyle === 'full' ? 'long' : 'short'
       });
@@ -350,8 +358,13 @@ function table(tag) {
 
   result.dayPeriodsInDate = dayPeriodsInDate(icu);
   result.dateTime = dateTimePattern(icu, result);
+  // Written whole rather than as `{mediumDate}` and a clock, as the other
+  // dial's is, so the table needs no second clock beside a date.
+  result.dateTimeWithSeconds = pattern(icu, written.dateTimeWithSeconds, result, {
+    prefer: 'short'
+  });
 
-  // The same three on the dial the language does not read, for a picker
+  // The same four on the dial the language does not read, for a picker
   // given the other `hour12`. `Intl` rewrites more than the hour there:
   // Japanese puts the half of the day first, a 12-hour clock beside a date
   // pads its hour in German, and Chinese writes the date itself as `2026/7/9`.
@@ -410,9 +423,11 @@ function table(tag) {
     'timeWithSeconds',
     'timeInDate',
     'dateTime',
+    'dateTimeWithSeconds',
     'timeOnOtherDial',
     'timeWithSecondsOnOtherDial',
     'dateTimeOnOtherDial',
+    'dateTimeWithSecondsOnOtherDial',
     'yearOffset'
   ]) {
     if (result[key] !== undefined) {
@@ -443,7 +458,7 @@ function table(tag) {
     const at = new Date(2026, 6, 9, hour, 5);
 
     return Object.fromEntries([
-      ...['time', 'timeWithSeconds', 'dateTime'].map((key) => [
+      ...['time', 'timeWithSeconds', 'dateTime', 'dateTimeWithSeconds'].map((key) => [
         key,
         new Intl.DateTimeFormat(icu, written[key]).format(at)
       ]),
@@ -468,14 +483,16 @@ const written = {
   monthDayYear: { year: 'numeric', month: 'short', day: 'numeric' },
   time: { hour: 'numeric', minute: '2-digit' },
   timeWithSeconds: { hour: 'numeric', minute: '2-digit', second: '2-digit' },
-  dateTime: { dateStyle: 'medium', timeStyle: 'short' }
+  dateTime: { dateStyle: 'medium', timeStyle: 'short' },
+  dateTimeWithSeconds: { dateStyle: 'medium', timeStyle: 'medium' }
 };
 
 /** The clocks a picker writes on the dial the language does not read, under the key each is kept as. */
 const otherDial = {
   timeOnOtherDial: written.time,
   timeWithSecondsOnOtherDial: written.timeWithSeconds,
-  dateTimeOnOtherDial: written.dateTime
+  dateTimeOnOtherDial: written.dateTime,
+  dateTimeWithSecondsOnOtherDial: written.dateTimeWithSeconds
 };
 
 const tags = [

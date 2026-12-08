@@ -376,7 +376,11 @@ class _NebaDateTimePickerState extends State<NebaDateTimePicker> {
     // On the dial the columns are drawn on, so `hour12: false` does not leave
     // the trigger saying "9:30 PM" over a 24-hour clock, and as the clock is
     // written beside a date.
-    final String moment = nebaDateTimePattern(names, hour12: widget.hour12 ?? names.hour12);
+    final String moment = nebaDateTimePattern(
+      names,
+      hour12: widget.hour12 ?? names.hour12,
+      seconds: widget.showSeconds,
+    );
     final String Function(DateTime value) format =
         widget.format ?? (DateTime value) => names.write(moment, value);
     final DateTime? value = _current;

@@ -317,17 +317,36 @@ String nebaTimePattern(NebaDateNames names, {required bool hour12, bool seconds 
 
 /// The same for a date and time picker: [NebaDateNames.dateTime], or the
 /// whole of [NebaDateNames.dateTimeOnOtherDial] on the other dial, since
-/// Chinese rewrites the date there too.
-String nebaDateTimePattern(NebaDateNames names, {required bool hour12}) {
-  if (hour12 == names.hour12) {
-    return names.dateTime;
+/// Chinese rewrites the date there too; and their `WithSeconds` pair with
+/// [seconds].
+String nebaDateTimePattern(NebaDateNames names, {required bool hour12, bool seconds = false}) {
+  final bool ownDial = hour12 == names.hour12;
+  final String? whole = seconds
+      ? ownDial
+            ? names.dateTimeWithSeconds
+            : names.dateTimeWithSecondsOnOtherDial
+      : ownDial
+      ? names.dateTime
+      : names.dateTimeOnOtherDial;
+
+  if (whole != null) {
+    return whole;
   }
 
-  return names.dateTimeOnOtherDial ??
-      names.dateTime.replaceAll(
-        '{time}',
-        nebaClockPattern(names.timeInDate ?? names.time, hour12: hour12, written12: names.hour12),
-      );
+  final String? ownWithSeconds = names.dateTimeWithSeconds;
+
+  if (seconds && ownWithSeconds != null) {
+    return nebaClockPattern(ownWithSeconds, hour12: hour12, written12: names.hour12);
+  }
+
+  // Names that carry no such clock beside a date: [NebaDateNames.dateTime]'s
+  // `{time}` with the clock put in, read on the dial asked for.
+  final String clock = seconds ? names.timeWithSeconds : names.timeInDate ?? names.time;
+
+  return names.dateTime.replaceAll(
+    '{time}',
+    nebaClockPattern(clock, hour12: hour12, written12: names.hour12),
+  );
 }
 
 /// A time pattern of [NebaDateNames] read on the dial a picker was asked for,

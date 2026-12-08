@@ -47,7 +47,7 @@ Native `<div>` attributes pass through to the root. Only `color`, `defaultValue`
 
 ::: fw flutter
 
-`value` is a `DateTime?`. Left `null`, the picker keeps its own state from `defaultValue`, and a `value` that goes from a moment to `null` empties it. `format` is a function from the `DateTime` to the words the trigger shows, and its default writes the locale's `NebaDateNames.dateTime`, the medium date and the time in one string. `shouldDisableTime` is handed a `NebaTimeUnit`, and `showStartIcon: false` is React's `startIcon={false}`. `name`, `required` and `classNames` are not there, as on [DatePicker](./date-picker).
+`value` is a `DateTime?`. Left `null`, the picker keeps its own state from `defaultValue`, and a `value` that goes from a moment to `null` empties it. `format` is a function from the `DateTime` to the words the trigger shows, and its default writes the locale's `NebaDateNames.dateTime`, the medium date and the time in one string, or `dateTimeWithSeconds` with `showSeconds`. `shouldDisableTime` is handed a `NebaTimeUnit`, and `showStartIcon: false` is React's `startIcon={false}`. `name`, `required` and `classNames` are not there, as on [DatePicker](./date-picker).
 
 :::
 
@@ -103,7 +103,7 @@ That is what a rule like "no earlier than now" needs.
 
 ### What the trigger shows
 
-The trigger wears the calendar glyph and not the clock. The value is written as one string, combining the date and the time, <Fw react="with `Intl`" flutter="in the locale's `NebaDateNames`" />.
+The trigger wears the calendar glyph and not the clock. The value is written as one string, combining the date and the time, <Fw react="with `Intl`" flutter="in the locale's `NebaDateNames`" />. With `showSeconds` the time carries its seconds.
 
 ## Accessibility
 

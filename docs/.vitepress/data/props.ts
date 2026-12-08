@@ -553,7 +553,10 @@ const clockProps: PropRow[] = [
     name: 'showSeconds',
     type: 'boolean',
     default: 'false',
-    description: { ko: '초 열을 추가합니다', en: 'Adds the seconds column' }
+    description: {
+      ko: '초 열을 추가합니다. 기본 format의 트리거도 초까지 씁니다',
+      en: 'Adds the seconds column, which the trigger writes too under the default format'
+    }
   },
   {
     name: 'hourStep',
