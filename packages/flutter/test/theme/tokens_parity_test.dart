@@ -14,7 +14,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:neba/neba.dart';
 import 'package:neba/src/internal/color.dart';
 
-final String _stylesheet = File('../react/src/styles.css').readAsStringSync();
+// Read with LF line endings, which the selectors below are written in, since a
+// Windows checkout writes the file with CRLF.
+final String _stylesheet = File(
+  '../react/src/styles.css',
+).readAsStringSync().replaceAll('\r\n', '\n');
 
 void main() {
   final Map<String, String> light = _block(':root,\n.light,');
