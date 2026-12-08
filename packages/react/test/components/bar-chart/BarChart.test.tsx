@@ -219,7 +219,10 @@ describe('BarChart', () => {
         await expect.poll(() => plot.element().querySelector('svg')).not.toBeNull();
 
         const texts = [...plot.element().querySelectorAll('text')];
-        const loss = texts.find((text) => text.textContent === 'Loss')!.getBoundingClientRect();
+        const lossText = texts.find((text) => text.textContent === 'Loss')!;
+        const loss = lossText.getBoundingClientRect();
+        const line = parseFloat(getComputedStyle(lossText).fontSize);
+        const middle = (rect: DOMRect) => rect.top + rect.height / 2;
         const names = texts
           .filter((text) => TEAMS.includes(text.textContent ?? ''))
           .map((text) => text.getBoundingClientRect());
@@ -227,11 +230,15 @@ describe('BarChart', () => {
         expect(names).toHaveLength(3);
 
         for (const name of names) {
+          // Above and below each other, two lines are apart when their middles
+          // are a line apart. Their boxes are not compared that way: a box is
+          // as tall as the font's ascent and descent rather than its letters,
+          // and in Firefox on Linux two of them overlapped with the letters
+          // well clear of each other.
           const apart =
             name.right <= loss.left ||
             name.left >= loss.right ||
-            name.bottom <= loss.top ||
-            name.top >= loss.bottom;
+            Math.abs(middle(name) - middle(loss)) >= line;
 
           expect(apart).toBe(true);
         }

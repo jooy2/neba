@@ -42,10 +42,11 @@ describe('NavigationMenu under the stylesheet', () => {
     }
 
     // The chevron is at the end of its row, and the words of both rows start
-    // at the same place.
-    expect(trigger.getBoundingClientRect().right - chevron.getBoundingClientRect().right).toBe(
-      parseFloat(getComputedStyle(trigger).paddingInlineEnd)
-    );
+    // at the same place. Within a twentieth of a pixel, since WebKit places an
+    // SVG a few thousandths of one off the grid it lays the row out on.
+    expect(
+      trigger.getBoundingClientRect().right - chevron.getBoundingClientRect().right
+    ).toBeCloseTo(parseFloat(getComputedStyle(trigger).paddingInlineEnd), 1);
 
     const start = (row: Element) => {
       const range = document.createRange();

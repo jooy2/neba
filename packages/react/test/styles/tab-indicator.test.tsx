@@ -98,7 +98,9 @@ describe('a server-rendered Tabs bar under the stylesheet', () => {
 
       // A line on the tab's own foot, not a border on a pill that curves up.
       expect(line.height).toBe('2px');
-      expect(line.width).toBe(`${box.width}px`);
+      // As numbers: a computed length is written to six figures, and the box
+      // is not, so a tab 73.171875px wide has a line of `73.1719px`.
+      expect(parseFloat(line.width)).toBeCloseTo(box.width, 3);
       expect(line.borderBottomWidth).toBe('0px');
       expect(line.backgroundColor).not.toBe(transparent);
     } finally {
