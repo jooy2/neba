@@ -42,8 +42,9 @@ describe('NavigationMenu under the stylesheet', () => {
     }
 
     // The chevron is at the end of its row, and the words of both rows start
-    // at the same place. Within a twentieth of a pixel, since WebKit places an
-    // SVG a few thousandths of one off the grid it lays the row out on.
+    // at the same place. Both within a twentieth of a pixel, since WebKit
+    // places what is inside a row a few thousandths of one off the grid it
+    // lays the row out on.
     expect(
       trigger.getBoundingClientRect().right - chevron.getBoundingClientRect().right
     ).toBeCloseTo(parseFloat(getComputedStyle(trigger).paddingInlineEnd), 1);
@@ -56,7 +57,7 @@ describe('NavigationMenu under the stylesheet', () => {
       return [...range.getClientRects()][0].left;
     };
 
-    expect(start(trigger)).toBe(start(link));
+    expect(start(trigger)).toBeCloseTo(start(link), 1);
   });
 
   // The glyph was 1.2em of the page's text, whatever `size` the menu was.
