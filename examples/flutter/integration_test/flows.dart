@@ -5,6 +5,8 @@
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neba/neba.dart';
@@ -60,12 +62,31 @@ void flows({Capture capture = _noCapture}) {
 
     Brightness brightness() => NebaTheme.of(tester.element(find.text('Neba UI'))).brightness;
 
+    // The system's bars follow the app's theme, whatever the phone's is: the
+    // icons are dark on a light page, and Android's navigation bar shows the
+    // page rather than a scrim in the phone's theme. iOS reads the status bar
+    // from the brightness of what is under it, and has no navigation bar an
+    // app can style, so Flutter sends it none.
+    void expectBars(Brightness page) {
+      final Brightness icons = page == Brightness.light ? Brightness.dark : Brightness.light;
+      final SystemUiOverlayStyle? style = SystemChrome.latestStyle;
+
+      expect(style?.statusBarIconBrightness, icons);
+      expect(style?.statusBarBrightness, page);
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        expect(style?.systemNavigationBarIconBrightness, icons);
+        expect(style?.systemNavigationBarContrastEnforced, isFalse);
+      }
+    }
+
     expect(brightness(), Brightness.light);
+    expectBars(Brightness.light);
 
     await tester.tap(find.byKey(const Key('scheme')));
     await tester.pump(const Duration(seconds: 1));
 
     expect(brightness(), Brightness.dark);
+    expectBars(Brightness.dark);
 
     await tester.pumpWidget(const SizedBox());
   });
