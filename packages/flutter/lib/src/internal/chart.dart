@@ -738,17 +738,17 @@ String _timeText(
     case NebaChartTimeUnit.minute || NebaChartTimeUnit.hour:
       return time;
     case NebaChartTimeUnit.year:
-      return '${at.year}';
+      return names.write(names.year, at);
     case NebaChartTimeUnit.month || NebaChartTimeUnit.quarter:
       final String month = withYear
-          ? names.write(names.monthYear.replaceAll('{month}', '{shortMonth}'), at)
+          ? names.write(names.shortMonthYear, at)
           : names.write('{shortMonth}', at);
 
       return clock ? '$month, $time' : month;
     case NebaChartTimeUnit.day || NebaChartTimeUnit.week:
       final String day = withYear
-          ? names.write(names.mediumDate, at)
-          : names.write('{shortMonth} {day}', at);
+          ? names.write(names.monthDayYear, at)
+          : names.write(names.monthDay, at);
 
       return clock ? '$day, $time' : day;
   }

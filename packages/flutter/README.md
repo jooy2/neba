@@ -58,7 +58,7 @@ void main() {
 }
 ```
 
-A widget then speaks its own `locale`, `NebaProvider`'s default, or the app's locale, in that order.
+A widget then speaks its own `locale`, `NebaProvider`'s default, or the app's locale, in that order. A registered language also names and writes dates in the calendar, the pickers and a chart's time axis, as the React package's `Intl` does.
 
 ## Documentation
 

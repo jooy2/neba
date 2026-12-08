@@ -8,9 +8,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:neba/locales.dart';
 import 'package:neba/neba.dart';
 import 'package:neba/src/internal/calendar.dart';
 import 'package:neba/src/internal/field.dart';
+import 'package:neba/src/internal/messages.dart';
 import 'package:neba/src/internal/notch.dart';
 import 'package:neba/src/internal/surface.dart';
 
@@ -140,6 +142,34 @@ void main() {
         ),
       );
       expect(find.text('27/7'), findsOneWidget);
+    });
+
+    testWidgets('writes the day, the month and the year as the language does', (
+      WidgetTester tester,
+    ) async {
+      registerNebaMessages('de', de);
+      registerNebaMessages('ko', ko);
+      addTearDown(resetNebaMessages);
+
+      await pump(tester, NebaDatePicker(defaultValue: day, locale: const Locale('de')));
+      expect(find.text('27.07.2026'), findsOneWidget);
+
+      for (final (NebaDateGranularity unit, String written) in <(NebaDateGranularity, String)>[
+        (NebaDateGranularity.day, '2026. 7. 27.'),
+        (NebaDateGranularity.month, '2026년 7월'),
+        (NebaDateGranularity.year, '2026년'),
+      ]) {
+        await pump(
+          tester,
+          NebaDatePicker(
+            key: ValueKey<NebaDateGranularity>(unit),
+            defaultValue: day,
+            granularity: unit,
+            locale: const Locale('ko'),
+          ),
+        );
+        expect(find.text(written), findsOneWidget, reason: '$unit');
+      }
     });
 
     testWidgets('reads the description after its name, and reflects a changed label', (

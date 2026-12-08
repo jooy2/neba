@@ -8,11 +8,13 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:neba/locales.dart';
 import 'package:neba/neba.dart';
 import 'package:neba/src/internal/calendar.dart';
 import 'package:neba/src/internal/date.dart';
 import 'package:neba/src/internal/field.dart';
 import 'package:neba/src/internal/interaction.dart';
+import 'package:neba/src/internal/messages.dart';
 import 'package:neba/src/internal/notch.dart';
 import 'package:neba/src/internal/surface.dart';
 
@@ -23,7 +25,10 @@ void main() {
   final NebaColorRoles danger = tokens.roles(NebaColor.danger);
   final DateTime halfTwo = DateTime(2026, 7, 27, 14, 30);
 
-  tearDown(resetNebaDateNames);
+  tearDown(() {
+    resetNebaDateNames();
+    resetNebaMessages();
+  });
 
   // At the top of a window tall enough for the clock under it.
   Future<void> pump(WidgetTester tester, Widget picker) {
@@ -199,6 +204,20 @@ void main() {
 
       await open(tester);
       expect(row('AM/PM', '오후'), findsOneWidget);
+    });
+
+    testWidgets('writes the time as the language it was given does', (WidgetTester tester) async {
+      registerNebaMessages('ko', ko);
+      registerNebaMessages('de', de);
+
+      await pump(tester, NebaTimePicker(defaultValue: halfTwo, locale: const Locale('ko')));
+      expect(find.text('오후 2:30'), findsOneWidget);
+
+      await pump(
+        tester,
+        NebaTimePicker(key: const Key('de'), defaultValue: halfTwo, locale: const Locale('de')),
+      );
+      expect(find.text('14:30'), findsOneWidget);
     });
 
     testWidgets('wears a clock glyph, or none', (WidgetTester tester) async {

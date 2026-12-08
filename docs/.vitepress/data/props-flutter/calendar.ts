@@ -54,8 +54,8 @@ export default {
     from('Calendar', 'locale', {
       type: 'Locale?',
       description: {
-        ko: '월·요일 이름과 헤더의 연/월 순서를 정하는 언어, 주의 시작을 정하는 지역. 이름은 registerNebaDateNames로 등록한 NebaDateNames에서 오고, 등록하지 않은 언어는 영어입니다. 기본값은 NebaProvider, 그다음 앱의 locale',
-        en: "The language of the month and weekday names and the header's order, and the region the week starts by. The names come from the NebaDateNames registered with registerNebaDateNames, English for a language with none. Defaults to NebaProvider's, then the app's"
+        ko: '월·요일 이름과 헤더의 연/월 순서를 정하는 언어, 주의 시작을 정하는 지역. 이름은 package:neba/locales.dart에서 등록한 언어나 registerNebaDateNames에 넘긴 NebaDateNames에서 오고, 둘 다 없는 언어는 영어입니다. 기본값은 NebaProvider, 그다음 앱의 locale',
+        en: "The language of the month and weekday names and the header's order, and the region the week starts by. The names come from the NebaDateNames of the language registered from package:neba/locales.dart, or given to registerNebaDateNames, and are English for a language with neither. Defaults to NebaProvider's, then the app's"
       }
     }),
     from('Calendar', 'showOutsideDays', { type: 'bool' }),

@@ -47,22 +47,15 @@ NebaCalendar(
 
 `mode`는 생성자로 정합니다. `NebaCalendar`는 하루, `NebaCalendar.multiple`은 날들의 리스트, `NebaCalendar.range`는 구간을 담고, 저마다 자기 타입으로 `value`, `defaultValue`, `onValueChange`를 받습니다. `value`를 `null`로 두면 calendar가 상태를 스스로 관리하고, 날을 갖고 있던 `value`가 `null`이 되면 비워집니다. 날짜는 모두 로컬 `DateTime`이며 연·월·일로만 비교합니다. `weekStartsOn`은 `DateTime.weekday`처럼 셉니다. `DateTime.monday`가 `1`, `DateTime.sunday`가 `7`이고, React는 일요일을 `0`으로 셉니다.
 
-월과 요일 이름은 `Intl`이 아니라 `NebaDateNames`에서 옵니다. Flutter의 widgets 레이어에는 날짜 이름이 없고(`WidgetsLocalizations`에는 텍스트 방향과 편집 라벨 몇 개뿐입니다) 이 패키지는 `intl`에 의존하지 않으므로, 영어는 내장돼 있고 다른 언어는 위젯이 스스로 쓰는 문자열처럼 태그로 한 번 등록합니다. 이 패턴이 칸을 어떻게 읽을지와 헤더의 두 버튼 순서도 정합니다. 주의 첫 요일은 등록하지 않아도 locale의 지역을 따르며, CLDR의 주 데이터에서 옵니다.
+월과 요일 이름은 `Intl`이 아니라 `NebaDateNames`에서 옵니다. Flutter의 widgets 레이어에는 날짜 이름이 없고(`WidgetsLocalizations`에는 텍스트 방향과 편집 라벨 몇 개뿐입니다) 이 패키지는 `intl`에 의존하지 않으므로, 영어는 내장돼 있고 `package:neba/locales.dart`의 언어는 저마다 `Intl`이 쓰는 CLDR 데이터에서 읽은 이름을 갖고 있습니다. 위젯이 스스로 쓰는 문자열을 위해 언어를 등록하면 날짜도 그 언어로 씁니다. 이 패턴이 칸을 어떻게 읽을지와 헤더의 두 버튼 순서도 정합니다. 주의 첫 요일은 등록하지 않아도 locale의 지역을 따르며, CLDR의 주 데이터에서 옵니다.
 
 ```dart
-registerNebaDateNames(
-  'ko',
-  const NebaDateNames(
-    months: <String>['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
-    shortMonths: <String>['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
-    weekdays: <String>['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'],
-    shortWeekdays: <String>['월', '화', '수', '목', '금', '토', '일'],
-    monthYear: '{year}년 {month}',
-    fullDate: '{year}년 {month} {day}일 {weekday}',
-    mediumDate: '{year}. {monthNumber}. {day}.',
-  ),
-);
+import 'package:neba/locales.dart';
+
+registerNebaMessages('ko', ko);
 ```
+
+패키지에 없는 언어나 앱이 직접 정한 이름은 `registerNebaDateNames`에 `NebaDateNames`로 넘기며, 이쪽이 패키지의 이름보다 우선합니다. 패턴에 넣을 수 있는 자리표시자는 그 doc comment에 있습니다.
 
 :::
 

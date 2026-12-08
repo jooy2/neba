@@ -373,43 +373,8 @@ void main() {
     });
 
     testWidgets('puts the year first where the language does', (WidgetTester tester) async {
-      registerNebaDateNames(
-        'ko',
-        const NebaDateNames(
-          months: <String>[
-            '1월',
-            '2월',
-            '3월',
-            '4월',
-            '5월',
-            '6월',
-            '7월',
-            '8월',
-            '9월',
-            '10월',
-            '11월',
-            '12월',
-          ],
-          shortMonths: <String>[
-            '1월',
-            '2월',
-            '3월',
-            '4월',
-            '5월',
-            '6월',
-            '7월',
-            '8월',
-            '9월',
-            '10월',
-            '11월',
-            '12월',
-          ],
-          weekdays: <String>['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'],
-          shortWeekdays: <String>['월', '화', '수', '목', '금', '토', '일'],
-          monthYear: '{year}년 {month}',
-          fullDate: '{year}년 {month} {day}일 {weekday}',
-        ),
-      );
+      registerNebaMessages('ko', ko);
+      registerNebaMessages('ja', ja);
 
       await pump(tester, NebaCalendar(defaultMonth: july, locale: const Locale('ko')));
 
@@ -420,6 +385,25 @@ void main() {
       expect(cell('2026년 7월 27일 월요일'), findsOneWidget);
       // Korea starts its week on Sunday.
       expect(tester.getTopLeft(find.text('일')).dx, lessThan(tester.getTopLeft(find.text('월')).dx));
+
+      // Japanese writes the month as a number before `月`, and still after the year.
+      await pump(tester, NebaCalendar(defaultMonth: july, locale: const Locale('ja')));
+
+      expect(
+        tester.getTopLeft(find.text('2026')).dx,
+        lessThan(tester.getTopLeft(find.text('7月')).dx),
+      );
+      expect(cell('2026年7月27日月曜日'), findsOneWidget);
+    });
+
+    testWidgets('names a day with the month as a date writes it', (WidgetTester tester) async {
+      registerNebaMessages('ru', ru);
+
+      await pump(tester, NebaCalendar(defaultMonth: july, locale: const Locale('ru')));
+
+      // The header's month stands alone, and a day's is the one after a number.
+      expect(find.text('июль'), findsOneWidget);
+      expect(cell('понедельник, 27 июля 2026 г.'), findsOneWidget);
     });
   });
 

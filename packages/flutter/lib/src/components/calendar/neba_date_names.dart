@@ -11,39 +11,45 @@ import 'package:neba/src/internal/messages.dart';
 import 'package:neba/src/theme/theme.dart';
 
 /// How dates are named and written in one language: what the calendar's
-/// header, its column heads, its cells and a picker's trigger say.
+/// header, its column heads, its cells, a picker's trigger and a chart's time
+/// axis say.
 ///
 /// The React package asks `Intl` for all of this. Flutter's widgets layer has
 /// no date names to ask (`WidgetsLocalizations` holds a text direction and a
 /// few editing labels, and `dart:ui` none), and the package takes no
-/// dependency on `intl`, so the names are a table. English is built in; any
-/// other language is registered once with [registerNebaDateNames] and found
-/// by the locale the widget is in, as the widgets' own words are.
+/// dependency on `intl`, so the names are a table. English is built in, and
+/// every language in `package:neba/locales.dart` carries its own as
+/// [NebaLocale.dates], read out of the same CLDR data `Intl` answers from, so
+/// `registerNebaMessages('ko', ko)` names the dates in Korean too. A language
+/// the package does not ship, or names of the app's own, are registered with
+/// [registerNebaDateNames], which wins over the shipped ones.
 ///
 /// A pattern is text with placeholders: `{year}`, `{month}` (the long name),
-/// `{shortMonth}`, `{monthNumber}`, `{day}`, `{weekday}` (the long name) and
-/// `{shortWeekday}` for the day; `{hour}` (0 to 23), `{paddedHour}` (00 to
-/// 23), `{dialHour}` (12, 1 to 11), `{minute}`, `{second}` (each two digits)
-/// and `{dayPeriod}` ([am] or [pm]) for the time of day; and, in [dateTime],
-/// `{mediumDate}` and `{time}` for those two patterns whole.
+/// `{shortMonth}`, `{monthInDate}` and `{shortMonthInDate}` (the same names
+/// as a date writes them), `{monthNumber}`, `{paddedMonth}` (two digits),
+/// `{day}`, `{paddedDay}`, `{weekday}` (the long name) and `{shortWeekday}`
+/// for the day; `{hour}` (0 to 23), `{paddedHour}` (00 to 23), `{dialHour}`
+/// (12, 1 to 11), `{minute}`, `{second}` (each two digits) and `{dayPeriod}`
+/// ([am] or [pm]) for the time of day; and, in [dateTime], `{mediumDate}` and
+/// `{time}` for those two patterns whole.
 ///
 /// ```dart
 /// registerNebaDateNames(
-///   'ko',
+///   'sv',
 ///   const NebaDateNames(
-///     months: <String>['1월', '2월', '3월', '4월', '5월', '6월',
-///         '7월', '8월', '9월', '10월', '11월', '12월'],
-///     shortMonths: <String>['1월', '2월', '3월', '4월', '5월', '6월',
-///         '7월', '8월', '9월', '10월', '11월', '12월'],
-///     weekdays: <String>['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'],
-///     shortWeekdays: <String>['월', '화', '수', '목', '금', '토', '일'],
-///     monthYear: '{year}년 {month}',
-///     fullDate: '{year}년 {month} {day}일 {weekday}',
-///     mediumDate: '{year}. {monthNumber}. {day}.',
-///     am: '오전',
-///     pm: '오후',
-///     time: '{dayPeriod} {dialHour}:{minute}',
-///     timeWithSeconds: '{dayPeriod} {dialHour}:{minute}:{second}',
+///     months: <String>['januari', 'februari', 'mars', 'april', 'maj', 'juni',
+///         'juli', 'augusti', 'september', 'oktober', 'november', 'december'],
+///     shortMonths: <String>['jan.', 'feb.', 'mars', 'apr.', 'maj', 'juni',
+///         'juli', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'],
+///     weekdays: <String>['måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag', 'söndag'],
+///     shortWeekdays: <String>['mån', 'tis', 'ons', 'tors', 'fre', 'lör', 'sön'],
+///     fullDate: '{weekday} {day} {month} {year}',
+///     mediumDate: '{day} {shortMonth} {year}',
+///     monthDay: '{day} {shortMonth}',
+///     monthDayYear: '{day} {shortMonth} {year}',
+///     hour12: false,
+///     time: '{hour}:{minute}',
+///     timeWithSeconds: '{hour}:{minute}:{second}',
 ///     dateTime: '{mediumDate} {time}',
 ///   ),
 /// );
@@ -54,17 +60,24 @@ class NebaDateNames {
   const NebaDateNames({
     required this.months,
     required this.shortMonths,
+    this.monthsInDate,
+    this.shortMonthsInDate,
     required this.weekdays,
     required this.shortWeekdays,
+    this.year = '{year}',
     this.monthYear = '{month} {year}',
     this.fullDate = '{weekday}, {month} {day}, {year}',
     this.mediumDate = '{shortMonth} {day}, {year}',
+    this.shortMonthYear = '{shortMonth} {year}',
+    this.monthDay = '{shortMonth} {day}',
+    this.monthDayYear = '{shortMonth} {day}, {year}',
     this.am = 'AM',
     this.pm = 'PM',
     this.hour12 = true,
     this.time = '{dialHour}:{minute} {dayPeriod}',
     this.timeWithSeconds = '{dialHour}:{minute}:{second} {dayPeriod}',
     this.dateTime = '{mediumDate}, {time}',
+    this.yearOffset = 0,
   });
 
   /// The twelve months' names, January first: the header's month button, a
@@ -75,6 +88,15 @@ class NebaDateNames {
   /// and `{shortMonth}`.
   final List<String> shortMonths;
 
+  /// The twelve months' names as a date writes them, where that is not how
+  /// they stand alone: Russian's `июля` after a day, against the header's
+  /// `июль`. `{monthInDate}`; [months] when `null`.
+  final List<String>? monthsInDate;
+
+  /// The same for the short names: `{shortMonthInDate}`, and [shortMonths]
+  /// when `null`.
+  final List<String>? shortMonthsInDate;
+
   /// The seven weekdays' names, Monday first, as [DateTime.weekday] counts
   /// them: what a column head is read as and `{weekday}`.
   final List<String> weekdays;
@@ -83,6 +105,10 @@ class NebaDateNames {
   /// and `{shortWeekday}`. Short rather than a single letter, which leaves two
   /// pairs of columns that cannot be told apart in English.
   final List<String> shortWeekdays;
+
+  /// A year on its own: the default format of a year picker, `2026년` in
+  /// Korean.
+  final String year;
 
   /// A month of a year: the name a screen reader hears for the grid on
   /// screen and for a month cell, and the default format of a month picker.
@@ -96,6 +122,18 @@ class NebaDateNames {
 
   /// A date written short: the default format of a date picker.
   final String mediumDate;
+
+  /// A month of a year with the month's short name: a chart's time axis at a
+  /// month, where the year changes.
+  final String shortMonthYear;
+
+  /// A day of a month, with the month's short name and no year: a chart's
+  /// time axis at a day.
+  final String monthDay;
+
+  /// The same with the year: a chart's time axis at a day, where the year
+  /// changes, and its tooltip.
+  final String monthDayYear;
 
   /// What the first half of the day is called: a time picker's meridiem
   /// column and `{dayPeriod}` before noon.
@@ -119,6 +157,12 @@ class NebaDateNames {
   /// A day and a time in one string: the default format of a date and time
   /// picker. `{mediumDate}` and `{time}` stand for those two patterns.
   final String dateTime;
+
+  /// What `{year}` adds to the year: 543 for Thai, whose dates are written in
+  /// the Buddhist era, as `Intl` writes them. The calendar's year buttons and
+  /// its grid of years count Gregorian years whatever this is, as the React
+  /// package's do.
+  final int yearOffset;
 
   /// The names English is written with, which every language falls back to.
   static const NebaDateNames english = NebaDateNames(
@@ -171,15 +215,20 @@ class NebaDateNames {
     );
   }
 
-  /// The names registered for [locale], matched by script, then region, then
-  /// language, or English.
+  /// The names for [locale], matched by script, then region, then language:
+  /// those [registerNebaDateNames] was given, then those of the language
+  /// `registerNebaMessages` was given, then English.
   static NebaDateNames resolve(Locale? locale) {
     if (locale == null) {
       return english;
     }
 
     for (final String candidate in nebaLocaleCandidates(locale.toLanguageTag())) {
-      final NebaDateNames? names = nebaRegisteredDateNames[candidate];
+      final String? alias = nebaLocaleAlias(candidate);
+      final NebaDateNames? names =
+          nebaRegisteredDateNames[candidate] ??
+          (alias == null ? null : nebaRegisteredDateNames[alias]) ??
+          nebaRegisteredLocale(candidate)?.dates;
 
       if (names != null) {
         return names;
@@ -190,9 +239,11 @@ class NebaDateNames {
   }
 
   /// Whether a month is written before its year here: `July 2026`, against
-  /// `2026년 7월`.
+  /// `2026년 7월` and `2026年7月`, whichever way the month is written.
   bool get monthBeforeYear {
-    final int month = monthYear.indexOf('{month}');
+    final int month = monthYear.indexOf(
+      RegExp(r'\{(month|shortMonth|monthInDate|shortMonthInDate|monthNumber|paddedMonth)\}'),
+    );
     final int year = monthYear.indexOf('{year}');
 
     return month < 0 || year < 0 || month < year;
@@ -208,11 +259,15 @@ class NebaDateNames {
 
     return pattern.replaceAllMapped(RegExp(r'\{(\w+)\}'), (Match match) {
       return switch (match.group(1)) {
-        'year' => '${date.year}',
+        'year' => '${date.year + yearOffset}',
         'month' => months[date.month - 1],
         'shortMonth' => shortMonths[date.month - 1],
+        'monthInDate' => (monthsInDate ?? months)[date.month - 1],
+        'shortMonthInDate' => (shortMonthsInDate ?? shortMonths)[date.month - 1],
         'monthNumber' => '${date.month}',
+        'paddedMonth' => two(date.month),
         'day' => '${date.day}',
+        'paddedDay' => two(date.day),
         'weekday' => weekdays[date.weekday - 1],
         'shortWeekday' => shortWeekdays[date.weekday - 1],
         'hour' => '${date.hour}',
@@ -233,41 +288,51 @@ class NebaDateNames {
     return other is NebaDateNames &&
         listEquals(other.months, months) &&
         listEquals(other.shortMonths, shortMonths) &&
+        listEquals(other.monthsInDate, monthsInDate) &&
+        listEquals(other.shortMonthsInDate, shortMonthsInDate) &&
         listEquals(other.weekdays, weekdays) &&
         listEquals(other.shortWeekdays, shortWeekdays) &&
+        other.year == year &&
         other.monthYear == monthYear &&
         other.fullDate == fullDate &&
         other.mediumDate == mediumDate &&
+        other.shortMonthYear == shortMonthYear &&
+        other.monthDay == monthDay &&
+        other.monthDayYear == monthDayYear &&
         other.am == am &&
         other.pm == pm &&
         other.hour12 == hour12 &&
         other.time == time &&
         other.timeWithSeconds == timeWithSeconds &&
-        other.dateTime == dateTime;
+        other.dateTime == dateTime &&
+        other.yearOffset == yearOffset;
   }
 
   @override
   int get hashCode => Object.hash(
     Object.hashAll(months),
     Object.hashAll(shortMonths),
+    monthsInDate == null ? null : Object.hashAll(monthsInDate!),
+    shortMonthsInDate == null ? null : Object.hashAll(shortMonthsInDate!),
     Object.hashAll(weekdays),
     Object.hashAll(shortWeekdays),
+    year,
     monthYear,
     fullDate,
     mediumDate,
-    am,
-    pm,
-    hour12,
-    time,
-    timeWithSeconds,
-    dateTime,
+    shortMonthYear,
+    monthDay,
+    monthDayYear,
+    Object.hash(am, pm, hour12, time, timeWithSeconds, dateTime, yearOffset),
   );
 }
 
 /// Makes [names] the way dates are named for [tag], matched as the widgets'
 /// own words are: by script, then by region, then by language, so
 /// registering `pt` answers `pt-BR`. A second call for a tag replaces the
-/// first. Register before the widgets that need it are built.
+/// first, and either wins over the names of a language registered with
+/// `registerNebaMessages`. Register before the widgets that need it are
+/// built.
 void registerNebaDateNames(String tag, NebaDateNames names) {
   nebaRegisteredDateNames[tag.trim().toLowerCase()] = names;
 }

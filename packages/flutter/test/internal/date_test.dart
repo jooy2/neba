@@ -1,10 +1,16 @@
 // The calendar's arithmetic, checked directly: the React package's
 // `test/internal/date.test.ts`, on Dart's own `DateTime`.
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:neba/locales.dart';
 import 'package:neba/neba.dart';
 import 'package:neba/src/internal/date.dart';
+import 'package:neba/src/internal/messages.dart';
+import 'package:neba/src/locales/all.dart';
 
 void main() {
   group('NebaDate', () {
@@ -188,7 +194,10 @@ void main() {
   });
 
   group('NebaDateNames', () {
-    tearDown(resetNebaDateNames);
+    tearDown(() {
+      resetNebaDateNames();
+      resetNebaMessages();
+    });
 
     test('writes a pattern and says which comes first, the month or the year', () {
       const NebaDateNames english = NebaDateNames.english;
@@ -278,6 +287,111 @@ void main() {
       expect(NebaDateNames.resolve(const Locale('pt', 'BR')), portuguese);
       expect(NebaDateNames.resolve(const Locale('en')), NebaDateNames.english);
       expect(NebaDateNames.resolve(null), NebaDateNames.english);
+    });
+
+    test('writes a day and a month padded, a month as a date writes it, and an era', () {
+      final NebaDateNames names = NebaDateNames(
+        months: List<String>.generate(12, (int index) => 'own${index + 1}'),
+        shortMonths: List<String>.generate(12, (int index) => 'o${index + 1}'),
+        monthsInDate: List<String>.generate(12, (int index) => 'of${index + 1}'),
+        weekdays: NebaDateNames.english.weekdays,
+        shortWeekdays: NebaDateNames.english.shortWeekdays,
+        yearOffset: 543,
+      );
+      final DateTime date = DateTime(2026, 7, 9);
+
+      expect(names.write('{paddedDay}.{paddedMonth}.{year}', date), '09.07.2569');
+      expect(names.write('{month} {monthInDate}', date), 'own7 of7');
+      // With no names of their own in a date, the short ones stand alone.
+      expect(names.write('{shortMonth} {shortMonthInDate}', date), 'o7 o7');
+      expect(names.write(names.year, date), '2569');
+    });
+
+    test('finds the month before or after the year however it is written', () {
+      expect(ko.dates!.monthBeforeYear, isFalse);
+      expect(ja.dates!.monthBeforeYear, isFalse);
+      expect(vi.dates!.monthBeforeYear, isTrue);
+      expect(de.dates!.monthBeforeYear, isTrue);
+    });
+
+    test('names the dates of a language registered for its words, under its aliases too', () {
+      registerNebaMessages('ko', ko);
+      registerNebaMessages('zh-hant', zhHant);
+
+      expect(NebaDateNames.resolve(const Locale('ko', 'KR')), ko.dates);
+      expect(NebaDateNames.resolve(const Locale('zh', 'TW')), zhHant.dates);
+      expect(NebaDateNames.resolve(const Locale('ja')), NebaDateNames.english);
+
+      // Names registered on their own win over the language's.
+      registerNebaDateNames('ko', NebaDateNames.english);
+      registerNebaDateNames('zh-hant', NebaDateNames.english);
+
+      expect(NebaDateNames.resolve(const Locale('ko')), NebaDateNames.english);
+      expect(NebaDateNames.resolve(const Locale('zh', 'HK')), NebaDateNames.english);
+    });
+
+    // `tool/date_names.json` holds what `Intl` writes at one instant in every
+    // language, beside the names and patterns read out of it, so a pattern
+    // that does not write what the React package would fails here.
+    test('writes every language as Intl does, English included', () {
+      final Map<String, Object?> table =
+          jsonDecode(File('tool/date_names.json').readAsStringSync()) as Map<String, Object?>;
+      final DateTime sample = DateTime.parse(table['sample']! as String);
+      final Map<String, Object?> languages = table['languages']! as Map<String, Object?>;
+
+      expect(languages.keys.toSet(), <String>{'en', ...nebaAllLocales.keys});
+
+      for (final MapEntry<String, Object?> language in languages.entries) {
+        final Map<String, Object?> entry = language.value! as Map<String, Object?>;
+        final NebaDateNames names = language.key == 'en'
+            ? NebaDateNames.english
+            : nebaAllLocales[language.key]!.dates!;
+        final List<Object?> notes = entry['notes'] as List<Object?>? ?? const <Object?>[];
+        final Map<String, String> patterns = <String, String>{
+          'year': names.year,
+          'monthYear': names.monthYear,
+          'fullDate': names.fullDate,
+          'mediumDate': names.mediumDate,
+          'shortMonthYear': names.shortMonthYear,
+          'monthDay': names.monthDay,
+          'monthDayYear': names.monthDayYear,
+          'time': names.time,
+          'timeWithSeconds': names.timeWithSeconds,
+          'dateTime': names.dateTime,
+        };
+
+        for (final String key in <String>['months', 'shortMonths', 'weekdays', 'shortWeekdays']) {
+          final List<String> listed = switch (key) {
+            'months' => names.months,
+            'shortMonths' => names.shortMonths,
+            'weekdays' => names.weekdays,
+            _ => names.shortWeekdays,
+          };
+
+          expect(listed, entry[key], reason: '${language.key} $key');
+        }
+
+        expect(
+          <Object>[names.am, names.pm, names.hour12],
+          <Object?>[entry['am'], entry['pm'], entry['hour12']],
+          reason: language.key,
+        );
+
+        for (final MapEntry<String, Object?> written
+            in (entry['written']! as Map<String, Object?>).entries) {
+          // A pattern the table notes a difference for, such as Traditional
+          // Chinese naming the evening beside a date, writes what the note says.
+          if (notes.any((Object? note) => '$note'.startsWith('${written.key}:'))) {
+            continue;
+          }
+
+          expect(
+            names.write(patterns[written.key]!, sample),
+            written.value,
+            reason: '${language.key} ${written.key}',
+          );
+        }
+      }
     });
   });
 }

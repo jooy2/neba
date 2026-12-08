@@ -47,22 +47,15 @@ Native `<div>` attributes pass through to the root. The shared axes are describe
 
 `mode` is the constructor: `NebaCalendar` holds one day, `NebaCalendar.multiple` a list and `NebaCalendar.range` a span, and each takes `value`, `defaultValue` and `onValueChange` in its own type. A `value` left `null` keeps the calendar's own state, and one that goes from a day to `null` empties it. Every date is a local `DateTime` compared on its year, month and day. `weekStartsOn` counts as `DateTime.weekday` does, `DateTime.monday` being `1` and `DateTime.sunday` `7`, where React counts Sunday as `0`.
 
-The month and weekday names are a `NebaDateNames`, not `Intl`. Flutter's widgets layer has no date names (`WidgetsLocalizations` holds a text direction and a few editing labels) and the package takes no dependency on `intl`, so English is built in and any other language is registered once, by its tag, as the widgets' own words are. Its patterns also decide how a cell is read and in which order the header's two buttons stand. The week's first day still follows the locale's region without any registration, from the week data CLDR keeps.
+The month and weekday names are a `NebaDateNames`, not `Intl`. Flutter's widgets layer has no date names (`WidgetsLocalizations` holds a text direction and a few editing labels) and the package takes no dependency on `intl`, so English is built in and every language in `package:neba/locales.dart` carries its own, read from the CLDR data `Intl` answers from. Registering a language for the widgets' own words names the dates in it too. Its patterns also decide how a cell is read and in which order the header's two buttons stand. The week's first day follows the locale's region without any registration, from the week data CLDR keeps.
 
 ```dart
-registerNebaDateNames(
-  'ko',
-  const NebaDateNames(
-    months: <String>['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
-    shortMonths: <String>['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
-    weekdays: <String>['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'],
-    shortWeekdays: <String>['월', '화', '수', '목', '금', '토', '일'],
-    monthYear: '{year}년 {month}',
-    fullDate: '{year}년 {month} {day}일 {weekday}',
-    mediumDate: '{year}. {monthNumber}. {day}.',
-  ),
-);
+import 'package:neba/locales.dart';
+
+registerNebaMessages('ko', ko);
 ```
+
+`registerNebaDateNames` takes a `NebaDateNames` for a language the package does not ship, or names of the app's own, and wins over the shipped ones. Its doc comment lists the placeholders a pattern can hold.
 
 :::
 

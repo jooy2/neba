@@ -53,23 +53,7 @@ NebaTimePicker(
 
 `shouldDisableTime`은 React처럼 문자열이 아니라 `NebaTimeUnit`(`hour`, `minute`, `second`, `meridiem`)을 받습니다. `format`은 `DateTime`을 트리거에 보일 문자열로 바꾸는 함수이고, `showStartIcon: false`는 React의 `startIcon={false}`입니다. [DatePicker](./date-picker)처럼 `name`, `required`, `classNames`는 없습니다.
 
-오전과 오후의 이름, 시각을 쓰는 방식, 그 언어가 12시간 다이얼을 쓰는지는 [Calendar](./calendar)가 월 이름을 가져오는 locale의 `NebaDateNames`에서 옵니다. 영어는 들어 있고, 다른 언어는 `{dialHour}`, `{hour}`, `{paddedHour}`, `{minute}`, `{second}`, `{dayPeriod}`를 넣은 패턴으로 직접 등록합니다.
-
-```dart
-registerNebaDateNames(
-  'ko',
-  const NebaDateNames(
-    months: <String>['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
-    shortMonths: <String>['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
-    weekdays: <String>['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'],
-    shortWeekdays: <String>['월', '화', '수', '목', '금', '토', '일'],
-    am: '오전',
-    pm: '오후',
-    time: '{dayPeriod} {dialHour}:{minute}',
-    timeWithSeconds: '{dayPeriod} {dialHour}:{minute}:{second}',
-  ),
-);
-```
+오전과 오후의 이름, 시각을 쓰는 방식, 그 언어가 12시간 다이얼을 쓰는지는 [Calendar](./calendar)가 월 이름을 가져오는 locale의 `NebaDateNames`에서 옵니다. 영어는 들어 있고, `package:neba/locales.dart`에서 등록한 언어는 자기 이름과 패턴을 함께 가져옵니다. 앱이 직접 정한 이름은 `{dialHour}`, `{hour}`, `{paddedHour}`, `{minute}`, `{second}`, `{dayPeriod}`를 넣은 패턴으로 `registerNebaDateNames`에 등록합니다.
 
 트리거는 `hour12`와 상관없이 locale의 패턴으로 시각을 씁니다. React도 같습니다. 12시간 언어에서 24시간 다이얼 옆에 24시간 표기를 쓰려면 `format`을 넘깁니다.
 

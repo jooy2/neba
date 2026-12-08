@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:neba/locales.dart';
 import 'package:neba/src/components/calendar/neba_date_names.dart';
 import 'package:neba/src/internal/chart.dart';
 import 'package:neba/src/internal/color.dart';
@@ -744,6 +745,32 @@ void main() {
       expect(
         chartTimeTicks(<double>[at(DateTime(2026, 3, 2))], NebaChartTimeUnit.day, names),
         <String>['Mar 2, 2026'],
+      );
+    });
+
+    test('writes its ticks as the language does', () {
+      final NebaDateNames names = ko.dates!;
+
+      expect(
+        chartTimeTicks(
+          <double>[at(DateTime(2026, 3, 2)), at(DateTime(2026, 3, 3))],
+          NebaChartTimeUnit.day,
+          names,
+        ),
+        <String>['2026년 3월 2일', '3월 3일'],
+      );
+      expect(
+        chartTimeTicks(
+          <double>[at(DateTime(2025, 12)), at(DateTime(2026))],
+          NebaChartTimeUnit.month,
+          names,
+        ),
+        <String>['2025년 12월', '2026년 1월'],
+      );
+      expect(chartTimeValue(at(DateTime(2026, 3, 3)), NebaChartTimeUnit.year, names), '2026년');
+      expect(
+        chartTimeValue(at(DateTime(2026, 3, 3)), NebaChartTimeUnit.day, de.dates!),
+        '3. März 2026',
       );
     });
 

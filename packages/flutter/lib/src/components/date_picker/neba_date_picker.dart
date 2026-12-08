@@ -338,7 +338,7 @@ class _NebaDatePickerState extends State<NebaDatePicker> {
         switch (granularity) {
           NebaDateGranularity.day => (DateTime date) => names.write(names.mediumDate, date),
           NebaDateGranularity.month => (DateTime date) => names.write(names.monthYear, date),
-          NebaDateGranularity.year => (DateTime date) => '${date.year}',
+          NebaDateGranularity.year => (DateTime date) => names.write(names.year, date),
         };
     final DateTime? value = _current;
     final DateTime now = NebaDate.today();

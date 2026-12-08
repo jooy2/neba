@@ -94,7 +94,7 @@ NebaTimelinePoint(start: DateTime(2026, 3, 2), end: DateTime(2026, 3, 16), label
 
 차트는 [LineChart](./line-chart#props)처럼 [Box](../surfaces/box) 위에 놓입니다. `legend`는 없습니다. Gantt의 행은 그 자체가 축이고 이미 왼쪽에 이름이 쓰여 있습니다. [`references`](./line-chart#references)는 LineChart와 같이 동작하며, span 바깥의 reference가 있으면 시간 축이 그것까지 넓어집니다. `value`는 밀리초 단위의 timestamp입니다. `exportable`과 `onExport`는 LineChart와 같이 동작합니다. `brush`는 없습니다. 행 단위로 자르는데 그 행의 span은 plot 밖까지 그려지기 때문입니다. `secondaryAxis`도 없습니다. Dart에는 union 타입이 없으므로 `min`과 `max`는 `DateTime`이나 `num`을 담는 `Object?`입니다.
 
-축과 tooltip과 표는 날짜를 차트의 `locale`에 맞는 `NebaDateNames`의 달 이름으로 씁니다. widgets 계층에는 `Intl`이 없으므로, 앱이 `registerNebaDateNames`로 다른 언어의 이름을 주지 않았다면 영어입니다. 연월일을 다 쓰는 날짜와 연도가 붙은 달은 그 언어의 순서를 따르고, 눈금을 다르게 쓰려면 `yAxis.tickFormat`을 쓰세요. 공용 축은 [prop 규약](../../design/prop-conventions)을 참고하세요.
+widgets 계층에는 `Intl`이 없으므로, 축과 tooltip과 표는 날짜를 차트의 `locale`에 맞는 `NebaDateNames`로 씁니다. 영어가 기본이고, `package:neba/locales.dart`에서 등록한 언어나 `registerNebaDateNames`에 넘긴 이름이 있으면 그것을 씁니다. 날, 달, 연도는 그 언어의 패턴을 따르고, 눈금을 다르게 쓰려면 `yAxis.tickFormat`을 쓰세요. 공용 축은 [prop 규약](../../design/prop-conventions)을 참고하세요.
 
 :::
 

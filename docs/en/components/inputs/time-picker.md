@@ -53,23 +53,7 @@ Native `<div>` attributes pass through to the root. Only `color`, `defaultValue`
 
 `shouldDisableTime` is handed a `NebaTimeUnit`, `hour`, `minute`, `second` or `meridiem`, where React passes a string. `format` is a function from the `DateTime` to the words the trigger shows, and `showStartIcon: false` is React's `startIcon={false}`. `name`, `required` and `classNames` are not there, as on [DatePicker](./date-picker).
 
-AM, PM, how a time is written and whether the locale reads a 12-hour dial come from the locale's `NebaDateNames`, the table [Calendar](./calendar) names its months from. English is built in; another language registers its own, with `{dialHour}`, `{hour}`, `{paddedHour}`, `{minute}`, `{second}` and `{dayPeriod}` in its patterns:
-
-```dart
-registerNebaDateNames(
-  'ko',
-  const NebaDateNames(
-    months: <String>['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
-    shortMonths: <String>['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
-    weekdays: <String>['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'],
-    shortWeekdays: <String>['월', '화', '수', '목', '금', '토', '일'],
-    am: '오전',
-    pm: '오후',
-    time: '{dayPeriod} {dialHour}:{minute}',
-    timeWithSeconds: '{dayPeriod} {dialHour}:{minute}:{second}',
-  ),
-);
-```
+AM, PM, how a time is written and whether the locale reads a 12-hour dial come from the locale's `NebaDateNames`, the table [Calendar](./calendar) names its months from: English is built in, and a language registered from `package:neba/locales.dart` brings its own. Names of the app's own go to `registerNebaDateNames`, with `{dialHour}`, `{hour}`, `{paddedHour}`, `{minute}`, `{second}` and `{dayPeriod}` in their patterns.
 
 The trigger writes the time in the locale's pattern whatever `hour12` says, as it does in React. Pass a `format` to write a 24-hour time beside a 24-hour dial in a 12-hour language.
 

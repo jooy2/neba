@@ -18,11 +18,13 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import 'package:neba/src/components/calendar/neba_date_names.dart';
 import 'package:neba/src/internal/messages_en.dart';
 import 'package:neba/src/theme/theme.dart';
 
 /// A language, as `package:neba/locales.dart` hands it over: namespace, then
-/// key, then the string, with `{placeholders}` where a value goes.
+/// key, then the string, with `{placeholders}` where a value goes, and how the
+/// language names and writes dates.
 ///
 /// Every namespace is optional and so is every string in one: a language fills
 /// in what it has and English answers for the rest, so a translation that has
@@ -30,11 +32,16 @@ import 'package:neba/src/theme/theme.dart';
 /// a screen of blanks.
 @immutable
 class NebaLocale {
-  /// A language's strings, by namespace and key.
-  const NebaLocale(this.messages);
+  /// A language's strings, by namespace and key, and its [dates].
+  const NebaLocale(this.messages, {this.dates});
 
   /// The strings, by namespace and then by key.
   final Map<String, Map<String, String>> messages;
+
+  /// How the language names and writes dates, for the calendar, the pickers
+  /// and a chart's time axis, which the React package asks `Intl` for. `null`
+  /// leaves them in English, unless `registerNebaDateNames` was given some.
+  final NebaDateNames? dates;
 }
 
 final Map<String, NebaLocale> _registered = <String, NebaLocale>{};
@@ -82,6 +89,16 @@ const Map<String, String> _aliases = <String, String>{
   'zh-tw': 'zh-hant',
 };
 
+/// The registered tag [candidate] is another spelling of, if it is one:
+/// `zh-hant` for `zh-tw`.
+String? nebaLocaleAlias(String candidate) => _aliases[candidate];
+
+/// The language registered for [candidate], one of [nebaLocaleCandidates],
+/// under its own tag or the one it is another spelling of.
+NebaLocale? nebaRegisteredLocale(String candidate) {
+  return _registered[candidate] ?? _registered[_aliases[candidate]];
+}
+
 /// A BCP 47 tag's candidates, broadest last: `zh-Hant-TW` asks for
 /// `zh-hant`, then `zh-tw`, then `zh`. Subtags are found by shape rather than
 /// by position, because an extension or a variant can sit between them.
@@ -123,7 +140,7 @@ Map<String, String> resolveNebaMessages(String namespace, String? tag) {
 
   return _resolved.putIfAbsent('$namespace|$key', () {
     for (final String candidate in nebaLocaleCandidates(key)) {
-      final NebaLocale? locale = _registered[candidate] ?? _registered[_aliases[candidate]];
+      final NebaLocale? locale = nebaRegisteredLocale(candidate);
       final Map<String, String>? found = locale?.messages[namespace];
 
       if (found != null) {

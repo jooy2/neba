@@ -64,8 +64,8 @@ export default {
     from('DateTimePicker', 'locale', {
       type: 'Locale?',
       description: {
-        ko: '날짜와 시각을 쓰고 이름 붙이는 언어와 주의 시작을 정하는 지역. 이름과 표기는 registerNebaDateNames로 등록한 NebaDateNames에서 오고, 등록하지 않은 언어는 영어입니다. 기본값은 NebaProvider, 그다음 앱의 locale',
-        en: "The language the day and the time are written and named in, and the region the week starts by. The names and the patterns come from the NebaDateNames registered with registerNebaDateNames, English for a language with none. Defaults to NebaProvider's, then the app's"
+        ko: '날짜와 시각을 쓰고 이름 붙이는 언어와 주의 시작을 정하는 지역. 이름과 표기는 package:neba/locales.dart에서 등록한 언어나 registerNebaDateNames에 넘긴 NebaDateNames에서 오고, 둘 다 없는 언어는 영어입니다. 기본값은 NebaProvider, 그다음 앱의 locale',
+        en: "The language the day and the time are written and named in, and the region the week starts by. The names and the patterns come from the NebaDateNames of the language registered from package:neba/locales.dart, or given to registerNebaDateNames, and are English for a language with neither. Defaults to NebaProvider's, then the app's"
       }
     }),
     from('DateTimePicker', 'weekStartsOn', {
