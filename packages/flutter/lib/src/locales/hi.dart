@@ -277,5 +277,8 @@ const NebaLocale hi = NebaLocale(
     time: '{dialHour}:{minute} {dayPeriod}',
     timeWithSeconds: '{dialHour}:{minute}:{second} {dayPeriod}',
     dateTime: '{mediumDate}, {time}',
+    timeOnOtherDial: '{paddedHour}:{minute}',
+    timeWithSecondsOnOtherDial: '{paddedHour}:{minute}:{second}',
+    dateTimeOnOtherDial: '{day} {shortMonth} {year}, {paddedHour}:{minute}',
   ),
 );

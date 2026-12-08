@@ -363,6 +363,15 @@ void main() {
           'time': names.time,
           'timeWithSeconds': names.timeWithSeconds,
           'dateTime': names.dateTime,
+          // What a picker given the other `hour12` writes, through the same
+          // functions the pickers call.
+          'timeOnOtherDial': nebaTimePattern(names, hour12: !names.hour12),
+          'timeWithSecondsOnOtherDial': nebaTimePattern(
+            names,
+            hour12: !names.hour12,
+            seconds: true,
+          ),
+          'dateTimeOnOtherDial': nebaDateTimePattern(names, hour12: !names.hour12),
         };
 
         for (final String key in <String>['months', 'shortMonths', 'weekdays', 'shortWeekdays']) {
@@ -377,13 +386,25 @@ void main() {
         }
 
         expect(
-          <Object?>[names.am, names.pm, names.dayPeriodsInDate, names.hour12, names.timeInDate],
+          <Object?>[
+            names.am,
+            names.pm,
+            names.dayPeriodsInDate,
+            names.hour12,
+            names.timeInDate,
+            names.timeOnOtherDial,
+            names.timeWithSecondsOnOtherDial,
+            names.dateTimeOnOtherDial,
+          ],
           <Object?>[
             entry['am'],
             entry['pm'],
             entry['dayPeriodsInDate'],
             entry['hour12'],
             entry['timeInDate'],
+            entry['timeOnOtherDial'],
+            entry['timeWithSecondsOnOtherDial'],
+            entry['dateTimeOnOtherDial'],
           ],
           reason: language.key,
         );
@@ -403,8 +424,9 @@ void main() {
           );
         }
 
-        // Five past every hour: a padded hour shows only before ten, and
-        // Traditional Chinese names five parts of the day beside a date.
+        // Five past every hour, on both dials: a padded hour shows only
+        // before ten, and Traditional Chinese names five parts of the day
+        // beside a date.
         final List<Object?> byHour = entry['writtenByHour']! as List<Object?>;
 
         for (int hour = 0; hour < 24; hour++) {
@@ -412,8 +434,18 @@ void main() {
           final DateTime at = DateTime(sample.year, sample.month, sample.day, hour, 5);
 
           expect(
-            <String>[names.write(names.time, at), names.write(names.dateTime, at)],
-            <Object?>[written['time'], written['dateTime']],
+            <String, String>{
+              for (final String key in <String>[
+                'time',
+                'timeWithSeconds',
+                'dateTime',
+                'timeOnOtherDial',
+                'timeWithSecondsOnOtherDial',
+                'dateTimeOnOtherDial',
+              ])
+                key: names.write(patterns[key]!, at),
+            },
+            written,
             reason: '${language.key} at $hour:05',
           );
         }

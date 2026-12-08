@@ -62,6 +62,9 @@
       "time": "{dialHour}:{minute} {dayPeriod}",
       "timeWithSeconds": "{dialHour}:{minute}:{second} {dayPeriod}",
       "dateTime": "{mediumDate}, {time}",
+      "timeOnOtherDial": "{paddedHour}:{minute}",
+      "timeWithSecondsOnOtherDial": "{paddedHour}:{minute}:{second}",
+      "dateTimeOnOtherDial": "{shortMonth} {day}, {year}, {paddedHour}:{minute}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -73,104 +76,203 @@
         "monthDayYear": "Jul 9, 2026",
         "time": "9:05 PM",
         "timeWithSeconds": "9:05:07 PM",
-        "dateTime": "Jul 9, 2026, 9:05 PM"
+        "dateTime": "Jul 9, 2026, 9:05 PM",
+        "timeOnOtherDial": "21:05",
+        "timeWithSecondsOnOtherDial": "21:05:07",
+        "dateTimeOnOtherDial": "Jul 9, 2026, 21:05"
       },
       "writtenByHour": [
         {
           "time": "12:05 AM",
-          "dateTime": "Jul 9, 2026, 12:05 AM"
+          "timeWithSeconds": "12:05:00 AM",
+          "dateTime": "Jul 9, 2026, 12:05 AM",
+          "timeOnOtherDial": "00:05",
+          "timeWithSecondsOnOtherDial": "00:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 00:05"
         },
         {
           "time": "1:05 AM",
-          "dateTime": "Jul 9, 2026, 1:05 AM"
+          "timeWithSeconds": "1:05:00 AM",
+          "dateTime": "Jul 9, 2026, 1:05 AM",
+          "timeOnOtherDial": "01:05",
+          "timeWithSecondsOnOtherDial": "01:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 01:05"
         },
         {
           "time": "2:05 AM",
-          "dateTime": "Jul 9, 2026, 2:05 AM"
+          "timeWithSeconds": "2:05:00 AM",
+          "dateTime": "Jul 9, 2026, 2:05 AM",
+          "timeOnOtherDial": "02:05",
+          "timeWithSecondsOnOtherDial": "02:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 02:05"
         },
         {
           "time": "3:05 AM",
-          "dateTime": "Jul 9, 2026, 3:05 AM"
+          "timeWithSeconds": "3:05:00 AM",
+          "dateTime": "Jul 9, 2026, 3:05 AM",
+          "timeOnOtherDial": "03:05",
+          "timeWithSecondsOnOtherDial": "03:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 03:05"
         },
         {
           "time": "4:05 AM",
-          "dateTime": "Jul 9, 2026, 4:05 AM"
+          "timeWithSeconds": "4:05:00 AM",
+          "dateTime": "Jul 9, 2026, 4:05 AM",
+          "timeOnOtherDial": "04:05",
+          "timeWithSecondsOnOtherDial": "04:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 04:05"
         },
         {
           "time": "5:05 AM",
-          "dateTime": "Jul 9, 2026, 5:05 AM"
+          "timeWithSeconds": "5:05:00 AM",
+          "dateTime": "Jul 9, 2026, 5:05 AM",
+          "timeOnOtherDial": "05:05",
+          "timeWithSecondsOnOtherDial": "05:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 05:05"
         },
         {
           "time": "6:05 AM",
-          "dateTime": "Jul 9, 2026, 6:05 AM"
+          "timeWithSeconds": "6:05:00 AM",
+          "dateTime": "Jul 9, 2026, 6:05 AM",
+          "timeOnOtherDial": "06:05",
+          "timeWithSecondsOnOtherDial": "06:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 06:05"
         },
         {
           "time": "7:05 AM",
-          "dateTime": "Jul 9, 2026, 7:05 AM"
+          "timeWithSeconds": "7:05:00 AM",
+          "dateTime": "Jul 9, 2026, 7:05 AM",
+          "timeOnOtherDial": "07:05",
+          "timeWithSecondsOnOtherDial": "07:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 07:05"
         },
         {
           "time": "8:05 AM",
-          "dateTime": "Jul 9, 2026, 8:05 AM"
+          "timeWithSeconds": "8:05:00 AM",
+          "dateTime": "Jul 9, 2026, 8:05 AM",
+          "timeOnOtherDial": "08:05",
+          "timeWithSecondsOnOtherDial": "08:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 08:05"
         },
         {
           "time": "9:05 AM",
-          "dateTime": "Jul 9, 2026, 9:05 AM"
+          "timeWithSeconds": "9:05:00 AM",
+          "dateTime": "Jul 9, 2026, 9:05 AM",
+          "timeOnOtherDial": "09:05",
+          "timeWithSecondsOnOtherDial": "09:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 09:05"
         },
         {
           "time": "10:05 AM",
-          "dateTime": "Jul 9, 2026, 10:05 AM"
+          "timeWithSeconds": "10:05:00 AM",
+          "dateTime": "Jul 9, 2026, 10:05 AM",
+          "timeOnOtherDial": "10:05",
+          "timeWithSecondsOnOtherDial": "10:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 10:05"
         },
         {
           "time": "11:05 AM",
-          "dateTime": "Jul 9, 2026, 11:05 AM"
+          "timeWithSeconds": "11:05:00 AM",
+          "dateTime": "Jul 9, 2026, 11:05 AM",
+          "timeOnOtherDial": "11:05",
+          "timeWithSecondsOnOtherDial": "11:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 11:05"
         },
         {
           "time": "12:05 PM",
-          "dateTime": "Jul 9, 2026, 12:05 PM"
+          "timeWithSeconds": "12:05:00 PM",
+          "dateTime": "Jul 9, 2026, 12:05 PM",
+          "timeOnOtherDial": "12:05",
+          "timeWithSecondsOnOtherDial": "12:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 12:05"
         },
         {
           "time": "1:05 PM",
-          "dateTime": "Jul 9, 2026, 1:05 PM"
+          "timeWithSeconds": "1:05:00 PM",
+          "dateTime": "Jul 9, 2026, 1:05 PM",
+          "timeOnOtherDial": "13:05",
+          "timeWithSecondsOnOtherDial": "13:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 13:05"
         },
         {
           "time": "2:05 PM",
-          "dateTime": "Jul 9, 2026, 2:05 PM"
+          "timeWithSeconds": "2:05:00 PM",
+          "dateTime": "Jul 9, 2026, 2:05 PM",
+          "timeOnOtherDial": "14:05",
+          "timeWithSecondsOnOtherDial": "14:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 14:05"
         },
         {
           "time": "3:05 PM",
-          "dateTime": "Jul 9, 2026, 3:05 PM"
+          "timeWithSeconds": "3:05:00 PM",
+          "dateTime": "Jul 9, 2026, 3:05 PM",
+          "timeOnOtherDial": "15:05",
+          "timeWithSecondsOnOtherDial": "15:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 15:05"
         },
         {
           "time": "4:05 PM",
-          "dateTime": "Jul 9, 2026, 4:05 PM"
+          "timeWithSeconds": "4:05:00 PM",
+          "dateTime": "Jul 9, 2026, 4:05 PM",
+          "timeOnOtherDial": "16:05",
+          "timeWithSecondsOnOtherDial": "16:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 16:05"
         },
         {
           "time": "5:05 PM",
-          "dateTime": "Jul 9, 2026, 5:05 PM"
+          "timeWithSeconds": "5:05:00 PM",
+          "dateTime": "Jul 9, 2026, 5:05 PM",
+          "timeOnOtherDial": "17:05",
+          "timeWithSecondsOnOtherDial": "17:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 17:05"
         },
         {
           "time": "6:05 PM",
-          "dateTime": "Jul 9, 2026, 6:05 PM"
+          "timeWithSeconds": "6:05:00 PM",
+          "dateTime": "Jul 9, 2026, 6:05 PM",
+          "timeOnOtherDial": "18:05",
+          "timeWithSecondsOnOtherDial": "18:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 18:05"
         },
         {
           "time": "7:05 PM",
-          "dateTime": "Jul 9, 2026, 7:05 PM"
+          "timeWithSeconds": "7:05:00 PM",
+          "dateTime": "Jul 9, 2026, 7:05 PM",
+          "timeOnOtherDial": "19:05",
+          "timeWithSecondsOnOtherDial": "19:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 19:05"
         },
         {
           "time": "8:05 PM",
-          "dateTime": "Jul 9, 2026, 8:05 PM"
+          "timeWithSeconds": "8:05:00 PM",
+          "dateTime": "Jul 9, 2026, 8:05 PM",
+          "timeOnOtherDial": "20:05",
+          "timeWithSecondsOnOtherDial": "20:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 20:05"
         },
         {
           "time": "9:05 PM",
-          "dateTime": "Jul 9, 2026, 9:05 PM"
+          "timeWithSeconds": "9:05:00 PM",
+          "dateTime": "Jul 9, 2026, 9:05 PM",
+          "timeOnOtherDial": "21:05",
+          "timeWithSecondsOnOtherDial": "21:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 21:05"
         },
         {
           "time": "10:05 PM",
-          "dateTime": "Jul 9, 2026, 10:05 PM"
+          "timeWithSeconds": "10:05:00 PM",
+          "dateTime": "Jul 9, 2026, 10:05 PM",
+          "timeOnOtherDial": "22:05",
+          "timeWithSecondsOnOtherDial": "22:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 22:05"
         },
         {
           "time": "11:05 PM",
-          "dateTime": "Jul 9, 2026, 11:05 PM"
+          "timeWithSeconds": "11:05:00 PM",
+          "dateTime": "Jul 9, 2026, 11:05 PM",
+          "timeOnOtherDial": "23:05",
+          "timeWithSecondsOnOtherDial": "23:05:00",
+          "dateTimeOnOtherDial": "Jul 9, 2026, 23:05"
         }
       ]
     },
@@ -234,6 +336,9 @@
       "time": "{dialHour}:{minute} {dayPeriod}",
       "timeWithSeconds": "{dialHour}:{minute}:{second} {dayPeriod}",
       "dateTime": "{mediumDate}، {time}",
+      "timeOnOtherDial": "{paddedHour}:{minute}",
+      "timeWithSecondsOnOtherDial": "{paddedHour}:{minute}:{second}",
+      "dateTimeOnOtherDial": "{paddedDay}‏/{paddedMonth}‏/{year}، {paddedHour}:{minute}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -245,104 +350,203 @@
         "monthDayYear": "9 يوليو 2026",
         "time": "9:05 م",
         "timeWithSeconds": "9:05:07 م",
-        "dateTime": "09‏/07‏/2026، 9:05 م"
+        "dateTime": "09‏/07‏/2026، 9:05 م",
+        "timeOnOtherDial": "21:05",
+        "timeWithSecondsOnOtherDial": "21:05:07",
+        "dateTimeOnOtherDial": "09‏/07‏/2026، 21:05"
       },
       "writtenByHour": [
         {
           "time": "12:05 ص",
-          "dateTime": "09‏/07‏/2026، 12:05 ص"
+          "timeWithSeconds": "12:05:00 ص",
+          "dateTime": "09‏/07‏/2026، 12:05 ص",
+          "timeOnOtherDial": "00:05",
+          "timeWithSecondsOnOtherDial": "00:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 00:05"
         },
         {
           "time": "1:05 ص",
-          "dateTime": "09‏/07‏/2026، 1:05 ص"
+          "timeWithSeconds": "1:05:00 ص",
+          "dateTime": "09‏/07‏/2026، 1:05 ص",
+          "timeOnOtherDial": "01:05",
+          "timeWithSecondsOnOtherDial": "01:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 01:05"
         },
         {
           "time": "2:05 ص",
-          "dateTime": "09‏/07‏/2026، 2:05 ص"
+          "timeWithSeconds": "2:05:00 ص",
+          "dateTime": "09‏/07‏/2026، 2:05 ص",
+          "timeOnOtherDial": "02:05",
+          "timeWithSecondsOnOtherDial": "02:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 02:05"
         },
         {
           "time": "3:05 ص",
-          "dateTime": "09‏/07‏/2026، 3:05 ص"
+          "timeWithSeconds": "3:05:00 ص",
+          "dateTime": "09‏/07‏/2026، 3:05 ص",
+          "timeOnOtherDial": "03:05",
+          "timeWithSecondsOnOtherDial": "03:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 03:05"
         },
         {
           "time": "4:05 ص",
-          "dateTime": "09‏/07‏/2026، 4:05 ص"
+          "timeWithSeconds": "4:05:00 ص",
+          "dateTime": "09‏/07‏/2026، 4:05 ص",
+          "timeOnOtherDial": "04:05",
+          "timeWithSecondsOnOtherDial": "04:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 04:05"
         },
         {
           "time": "5:05 ص",
-          "dateTime": "09‏/07‏/2026، 5:05 ص"
+          "timeWithSeconds": "5:05:00 ص",
+          "dateTime": "09‏/07‏/2026، 5:05 ص",
+          "timeOnOtherDial": "05:05",
+          "timeWithSecondsOnOtherDial": "05:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 05:05"
         },
         {
           "time": "6:05 ص",
-          "dateTime": "09‏/07‏/2026، 6:05 ص"
+          "timeWithSeconds": "6:05:00 ص",
+          "dateTime": "09‏/07‏/2026، 6:05 ص",
+          "timeOnOtherDial": "06:05",
+          "timeWithSecondsOnOtherDial": "06:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 06:05"
         },
         {
           "time": "7:05 ص",
-          "dateTime": "09‏/07‏/2026، 7:05 ص"
+          "timeWithSeconds": "7:05:00 ص",
+          "dateTime": "09‏/07‏/2026، 7:05 ص",
+          "timeOnOtherDial": "07:05",
+          "timeWithSecondsOnOtherDial": "07:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 07:05"
         },
         {
           "time": "8:05 ص",
-          "dateTime": "09‏/07‏/2026، 8:05 ص"
+          "timeWithSeconds": "8:05:00 ص",
+          "dateTime": "09‏/07‏/2026، 8:05 ص",
+          "timeOnOtherDial": "08:05",
+          "timeWithSecondsOnOtherDial": "08:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 08:05"
         },
         {
           "time": "9:05 ص",
-          "dateTime": "09‏/07‏/2026، 9:05 ص"
+          "timeWithSeconds": "9:05:00 ص",
+          "dateTime": "09‏/07‏/2026، 9:05 ص",
+          "timeOnOtherDial": "09:05",
+          "timeWithSecondsOnOtherDial": "09:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 09:05"
         },
         {
           "time": "10:05 ص",
-          "dateTime": "09‏/07‏/2026، 10:05 ص"
+          "timeWithSeconds": "10:05:00 ص",
+          "dateTime": "09‏/07‏/2026، 10:05 ص",
+          "timeOnOtherDial": "10:05",
+          "timeWithSecondsOnOtherDial": "10:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 10:05"
         },
         {
           "time": "11:05 ص",
-          "dateTime": "09‏/07‏/2026، 11:05 ص"
+          "timeWithSeconds": "11:05:00 ص",
+          "dateTime": "09‏/07‏/2026، 11:05 ص",
+          "timeOnOtherDial": "11:05",
+          "timeWithSecondsOnOtherDial": "11:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 11:05"
         },
         {
           "time": "12:05 م",
-          "dateTime": "09‏/07‏/2026، 12:05 م"
+          "timeWithSeconds": "12:05:00 م",
+          "dateTime": "09‏/07‏/2026، 12:05 م",
+          "timeOnOtherDial": "12:05",
+          "timeWithSecondsOnOtherDial": "12:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 12:05"
         },
         {
           "time": "1:05 م",
-          "dateTime": "09‏/07‏/2026، 1:05 م"
+          "timeWithSeconds": "1:05:00 م",
+          "dateTime": "09‏/07‏/2026، 1:05 م",
+          "timeOnOtherDial": "13:05",
+          "timeWithSecondsOnOtherDial": "13:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 13:05"
         },
         {
           "time": "2:05 م",
-          "dateTime": "09‏/07‏/2026، 2:05 م"
+          "timeWithSeconds": "2:05:00 م",
+          "dateTime": "09‏/07‏/2026، 2:05 م",
+          "timeOnOtherDial": "14:05",
+          "timeWithSecondsOnOtherDial": "14:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 14:05"
         },
         {
           "time": "3:05 م",
-          "dateTime": "09‏/07‏/2026، 3:05 م"
+          "timeWithSeconds": "3:05:00 م",
+          "dateTime": "09‏/07‏/2026، 3:05 م",
+          "timeOnOtherDial": "15:05",
+          "timeWithSecondsOnOtherDial": "15:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 15:05"
         },
         {
           "time": "4:05 م",
-          "dateTime": "09‏/07‏/2026، 4:05 م"
+          "timeWithSeconds": "4:05:00 م",
+          "dateTime": "09‏/07‏/2026، 4:05 م",
+          "timeOnOtherDial": "16:05",
+          "timeWithSecondsOnOtherDial": "16:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 16:05"
         },
         {
           "time": "5:05 م",
-          "dateTime": "09‏/07‏/2026، 5:05 م"
+          "timeWithSeconds": "5:05:00 م",
+          "dateTime": "09‏/07‏/2026، 5:05 م",
+          "timeOnOtherDial": "17:05",
+          "timeWithSecondsOnOtherDial": "17:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 17:05"
         },
         {
           "time": "6:05 م",
-          "dateTime": "09‏/07‏/2026، 6:05 م"
+          "timeWithSeconds": "6:05:00 م",
+          "dateTime": "09‏/07‏/2026، 6:05 م",
+          "timeOnOtherDial": "18:05",
+          "timeWithSecondsOnOtherDial": "18:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 18:05"
         },
         {
           "time": "7:05 م",
-          "dateTime": "09‏/07‏/2026، 7:05 م"
+          "timeWithSeconds": "7:05:00 م",
+          "dateTime": "09‏/07‏/2026، 7:05 م",
+          "timeOnOtherDial": "19:05",
+          "timeWithSecondsOnOtherDial": "19:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 19:05"
         },
         {
           "time": "8:05 م",
-          "dateTime": "09‏/07‏/2026، 8:05 م"
+          "timeWithSeconds": "8:05:00 م",
+          "dateTime": "09‏/07‏/2026، 8:05 م",
+          "timeOnOtherDial": "20:05",
+          "timeWithSecondsOnOtherDial": "20:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 20:05"
         },
         {
           "time": "9:05 م",
-          "dateTime": "09‏/07‏/2026، 9:05 م"
+          "timeWithSeconds": "9:05:00 م",
+          "dateTime": "09‏/07‏/2026، 9:05 م",
+          "timeOnOtherDial": "21:05",
+          "timeWithSecondsOnOtherDial": "21:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 21:05"
         },
         {
           "time": "10:05 م",
-          "dateTime": "09‏/07‏/2026، 10:05 م"
+          "timeWithSeconds": "10:05:00 م",
+          "dateTime": "09‏/07‏/2026، 10:05 م",
+          "timeOnOtherDial": "22:05",
+          "timeWithSecondsOnOtherDial": "22:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 22:05"
         },
         {
           "time": "11:05 م",
-          "dateTime": "09‏/07‏/2026، 11:05 م"
+          "timeWithSeconds": "11:05:00 م",
+          "dateTime": "09‏/07‏/2026، 11:05 م",
+          "timeOnOtherDial": "23:05",
+          "timeWithSecondsOnOtherDial": "23:05:00",
+          "dateTimeOnOtherDial": "09‏/07‏/2026، 23:05"
         }
       ]
     },
@@ -421,6 +625,9 @@
       "timeWithSeconds": "{hour}:{minute}:{second}",
       "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
+      "timeOnOtherDial": "{dialHour}:{minute} {dayPeriod}",
+      "timeWithSecondsOnOtherDial": "{dialHour}:{minute}:{second} {dayPeriod}",
+      "dateTimeOnOtherDial": "{paddedDay}.{paddedMonth}.{year}, {paddedDialHour}:{minute} {dayPeriod}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -432,104 +639,203 @@
         "monthDayYear": "9. Juli 2026",
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
-        "dateTime": "09.07.2026, 21:05"
+        "dateTime": "09.07.2026, 21:05",
+        "timeOnOtherDial": "9:05 PM",
+        "timeWithSecondsOnOtherDial": "9:05:07 PM",
+        "dateTimeOnOtherDial": "09.07.2026, 09:05 PM"
       },
       "writtenByHour": [
         {
           "time": "0:05",
-          "dateTime": "09.07.2026, 00:05"
+          "timeWithSeconds": "0:05:00",
+          "dateTime": "09.07.2026, 00:05",
+          "timeOnOtherDial": "12:05 AM",
+          "timeWithSecondsOnOtherDial": "12:05:00 AM",
+          "dateTimeOnOtherDial": "09.07.2026, 12:05 AM"
         },
         {
           "time": "1:05",
-          "dateTime": "09.07.2026, 01:05"
+          "timeWithSeconds": "1:05:00",
+          "dateTime": "09.07.2026, 01:05",
+          "timeOnOtherDial": "1:05 AM",
+          "timeWithSecondsOnOtherDial": "1:05:00 AM",
+          "dateTimeOnOtherDial": "09.07.2026, 01:05 AM"
         },
         {
           "time": "2:05",
-          "dateTime": "09.07.2026, 02:05"
+          "timeWithSeconds": "2:05:00",
+          "dateTime": "09.07.2026, 02:05",
+          "timeOnOtherDial": "2:05 AM",
+          "timeWithSecondsOnOtherDial": "2:05:00 AM",
+          "dateTimeOnOtherDial": "09.07.2026, 02:05 AM"
         },
         {
           "time": "3:05",
-          "dateTime": "09.07.2026, 03:05"
+          "timeWithSeconds": "3:05:00",
+          "dateTime": "09.07.2026, 03:05",
+          "timeOnOtherDial": "3:05 AM",
+          "timeWithSecondsOnOtherDial": "3:05:00 AM",
+          "dateTimeOnOtherDial": "09.07.2026, 03:05 AM"
         },
         {
           "time": "4:05",
-          "dateTime": "09.07.2026, 04:05"
+          "timeWithSeconds": "4:05:00",
+          "dateTime": "09.07.2026, 04:05",
+          "timeOnOtherDial": "4:05 AM",
+          "timeWithSecondsOnOtherDial": "4:05:00 AM",
+          "dateTimeOnOtherDial": "09.07.2026, 04:05 AM"
         },
         {
           "time": "5:05",
-          "dateTime": "09.07.2026, 05:05"
+          "timeWithSeconds": "5:05:00",
+          "dateTime": "09.07.2026, 05:05",
+          "timeOnOtherDial": "5:05 AM",
+          "timeWithSecondsOnOtherDial": "5:05:00 AM",
+          "dateTimeOnOtherDial": "09.07.2026, 05:05 AM"
         },
         {
           "time": "6:05",
-          "dateTime": "09.07.2026, 06:05"
+          "timeWithSeconds": "6:05:00",
+          "dateTime": "09.07.2026, 06:05",
+          "timeOnOtherDial": "6:05 AM",
+          "timeWithSecondsOnOtherDial": "6:05:00 AM",
+          "dateTimeOnOtherDial": "09.07.2026, 06:05 AM"
         },
         {
           "time": "7:05",
-          "dateTime": "09.07.2026, 07:05"
+          "timeWithSeconds": "7:05:00",
+          "dateTime": "09.07.2026, 07:05",
+          "timeOnOtherDial": "7:05 AM",
+          "timeWithSecondsOnOtherDial": "7:05:00 AM",
+          "dateTimeOnOtherDial": "09.07.2026, 07:05 AM"
         },
         {
           "time": "8:05",
-          "dateTime": "09.07.2026, 08:05"
+          "timeWithSeconds": "8:05:00",
+          "dateTime": "09.07.2026, 08:05",
+          "timeOnOtherDial": "8:05 AM",
+          "timeWithSecondsOnOtherDial": "8:05:00 AM",
+          "dateTimeOnOtherDial": "09.07.2026, 08:05 AM"
         },
         {
           "time": "9:05",
-          "dateTime": "09.07.2026, 09:05"
+          "timeWithSeconds": "9:05:00",
+          "dateTime": "09.07.2026, 09:05",
+          "timeOnOtherDial": "9:05 AM",
+          "timeWithSecondsOnOtherDial": "9:05:00 AM",
+          "dateTimeOnOtherDial": "09.07.2026, 09:05 AM"
         },
         {
           "time": "10:05",
-          "dateTime": "09.07.2026, 10:05"
+          "timeWithSeconds": "10:05:00",
+          "dateTime": "09.07.2026, 10:05",
+          "timeOnOtherDial": "10:05 AM",
+          "timeWithSecondsOnOtherDial": "10:05:00 AM",
+          "dateTimeOnOtherDial": "09.07.2026, 10:05 AM"
         },
         {
           "time": "11:05",
-          "dateTime": "09.07.2026, 11:05"
+          "timeWithSeconds": "11:05:00",
+          "dateTime": "09.07.2026, 11:05",
+          "timeOnOtherDial": "11:05 AM",
+          "timeWithSecondsOnOtherDial": "11:05:00 AM",
+          "dateTimeOnOtherDial": "09.07.2026, 11:05 AM"
         },
         {
           "time": "12:05",
-          "dateTime": "09.07.2026, 12:05"
+          "timeWithSeconds": "12:05:00",
+          "dateTime": "09.07.2026, 12:05",
+          "timeOnOtherDial": "12:05 PM",
+          "timeWithSecondsOnOtherDial": "12:05:00 PM",
+          "dateTimeOnOtherDial": "09.07.2026, 12:05 PM"
         },
         {
           "time": "13:05",
-          "dateTime": "09.07.2026, 13:05"
+          "timeWithSeconds": "13:05:00",
+          "dateTime": "09.07.2026, 13:05",
+          "timeOnOtherDial": "1:05 PM",
+          "timeWithSecondsOnOtherDial": "1:05:00 PM",
+          "dateTimeOnOtherDial": "09.07.2026, 01:05 PM"
         },
         {
           "time": "14:05",
-          "dateTime": "09.07.2026, 14:05"
+          "timeWithSeconds": "14:05:00",
+          "dateTime": "09.07.2026, 14:05",
+          "timeOnOtherDial": "2:05 PM",
+          "timeWithSecondsOnOtherDial": "2:05:00 PM",
+          "dateTimeOnOtherDial": "09.07.2026, 02:05 PM"
         },
         {
           "time": "15:05",
-          "dateTime": "09.07.2026, 15:05"
+          "timeWithSeconds": "15:05:00",
+          "dateTime": "09.07.2026, 15:05",
+          "timeOnOtherDial": "3:05 PM",
+          "timeWithSecondsOnOtherDial": "3:05:00 PM",
+          "dateTimeOnOtherDial": "09.07.2026, 03:05 PM"
         },
         {
           "time": "16:05",
-          "dateTime": "09.07.2026, 16:05"
+          "timeWithSeconds": "16:05:00",
+          "dateTime": "09.07.2026, 16:05",
+          "timeOnOtherDial": "4:05 PM",
+          "timeWithSecondsOnOtherDial": "4:05:00 PM",
+          "dateTimeOnOtherDial": "09.07.2026, 04:05 PM"
         },
         {
           "time": "17:05",
-          "dateTime": "09.07.2026, 17:05"
+          "timeWithSeconds": "17:05:00",
+          "dateTime": "09.07.2026, 17:05",
+          "timeOnOtherDial": "5:05 PM",
+          "timeWithSecondsOnOtherDial": "5:05:00 PM",
+          "dateTimeOnOtherDial": "09.07.2026, 05:05 PM"
         },
         {
           "time": "18:05",
-          "dateTime": "09.07.2026, 18:05"
+          "timeWithSeconds": "18:05:00",
+          "dateTime": "09.07.2026, 18:05",
+          "timeOnOtherDial": "6:05 PM",
+          "timeWithSecondsOnOtherDial": "6:05:00 PM",
+          "dateTimeOnOtherDial": "09.07.2026, 06:05 PM"
         },
         {
           "time": "19:05",
-          "dateTime": "09.07.2026, 19:05"
+          "timeWithSeconds": "19:05:00",
+          "dateTime": "09.07.2026, 19:05",
+          "timeOnOtherDial": "7:05 PM",
+          "timeWithSecondsOnOtherDial": "7:05:00 PM",
+          "dateTimeOnOtherDial": "09.07.2026, 07:05 PM"
         },
         {
           "time": "20:05",
-          "dateTime": "09.07.2026, 20:05"
+          "timeWithSeconds": "20:05:00",
+          "dateTime": "09.07.2026, 20:05",
+          "timeOnOtherDial": "8:05 PM",
+          "timeWithSecondsOnOtherDial": "8:05:00 PM",
+          "dateTimeOnOtherDial": "09.07.2026, 08:05 PM"
         },
         {
           "time": "21:05",
-          "dateTime": "09.07.2026, 21:05"
+          "timeWithSeconds": "21:05:00",
+          "dateTime": "09.07.2026, 21:05",
+          "timeOnOtherDial": "9:05 PM",
+          "timeWithSecondsOnOtherDial": "9:05:00 PM",
+          "dateTimeOnOtherDial": "09.07.2026, 09:05 PM"
         },
         {
           "time": "22:05",
-          "dateTime": "09.07.2026, 22:05"
+          "timeWithSeconds": "22:05:00",
+          "dateTime": "09.07.2026, 22:05",
+          "timeOnOtherDial": "10:05 PM",
+          "timeWithSecondsOnOtherDial": "10:05:00 PM",
+          "dateTimeOnOtherDial": "09.07.2026, 10:05 PM"
         },
         {
           "time": "23:05",
-          "dateTime": "09.07.2026, 23:05"
+          "timeWithSeconds": "23:05:00",
+          "dateTime": "09.07.2026, 23:05",
+          "timeOnOtherDial": "11:05 PM",
+          "timeWithSecondsOnOtherDial": "11:05:00 PM",
+          "dateTimeOnOtherDial": "09.07.2026, 11:05 PM"
         }
       ]
     },
@@ -593,6 +899,9 @@
       "time": "{hour}:{minute}",
       "timeWithSeconds": "{hour}:{minute}:{second}",
       "dateTime": "{mediumDate}, {time}",
+      "timeOnOtherDial": "{dialHour}:{minute} {dayPeriod}",
+      "timeWithSecondsOnOtherDial": "{dialHour}:{minute}:{second} {dayPeriod}",
+      "dateTimeOnOtherDial": "{day} {shortMonth} {year}, {dialHour}:{minute} {dayPeriod}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -604,104 +913,203 @@
         "monthDayYear": "9 jul 2026",
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
-        "dateTime": "9 jul 2026, 21:05"
+        "dateTime": "9 jul 2026, 21:05",
+        "timeOnOtherDial": "9:05 p. m.",
+        "timeWithSecondsOnOtherDial": "9:05:07 p. m.",
+        "dateTimeOnOtherDial": "9 jul 2026, 9:05 p. m."
       },
       "writtenByHour": [
         {
           "time": "0:05",
-          "dateTime": "9 jul 2026, 0:05"
+          "timeWithSeconds": "0:05:00",
+          "dateTime": "9 jul 2026, 0:05",
+          "timeOnOtherDial": "12:05 a. m.",
+          "timeWithSecondsOnOtherDial": "12:05:00 a. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 12:05 a. m."
         },
         {
           "time": "1:05",
-          "dateTime": "9 jul 2026, 1:05"
+          "timeWithSeconds": "1:05:00",
+          "dateTime": "9 jul 2026, 1:05",
+          "timeOnOtherDial": "1:05 a. m.",
+          "timeWithSecondsOnOtherDial": "1:05:00 a. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 1:05 a. m."
         },
         {
           "time": "2:05",
-          "dateTime": "9 jul 2026, 2:05"
+          "timeWithSeconds": "2:05:00",
+          "dateTime": "9 jul 2026, 2:05",
+          "timeOnOtherDial": "2:05 a. m.",
+          "timeWithSecondsOnOtherDial": "2:05:00 a. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 2:05 a. m."
         },
         {
           "time": "3:05",
-          "dateTime": "9 jul 2026, 3:05"
+          "timeWithSeconds": "3:05:00",
+          "dateTime": "9 jul 2026, 3:05",
+          "timeOnOtherDial": "3:05 a. m.",
+          "timeWithSecondsOnOtherDial": "3:05:00 a. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 3:05 a. m."
         },
         {
           "time": "4:05",
-          "dateTime": "9 jul 2026, 4:05"
+          "timeWithSeconds": "4:05:00",
+          "dateTime": "9 jul 2026, 4:05",
+          "timeOnOtherDial": "4:05 a. m.",
+          "timeWithSecondsOnOtherDial": "4:05:00 a. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 4:05 a. m."
         },
         {
           "time": "5:05",
-          "dateTime": "9 jul 2026, 5:05"
+          "timeWithSeconds": "5:05:00",
+          "dateTime": "9 jul 2026, 5:05",
+          "timeOnOtherDial": "5:05 a. m.",
+          "timeWithSecondsOnOtherDial": "5:05:00 a. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 5:05 a. m."
         },
         {
           "time": "6:05",
-          "dateTime": "9 jul 2026, 6:05"
+          "timeWithSeconds": "6:05:00",
+          "dateTime": "9 jul 2026, 6:05",
+          "timeOnOtherDial": "6:05 a. m.",
+          "timeWithSecondsOnOtherDial": "6:05:00 a. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 6:05 a. m."
         },
         {
           "time": "7:05",
-          "dateTime": "9 jul 2026, 7:05"
+          "timeWithSeconds": "7:05:00",
+          "dateTime": "9 jul 2026, 7:05",
+          "timeOnOtherDial": "7:05 a. m.",
+          "timeWithSecondsOnOtherDial": "7:05:00 a. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 7:05 a. m."
         },
         {
           "time": "8:05",
-          "dateTime": "9 jul 2026, 8:05"
+          "timeWithSeconds": "8:05:00",
+          "dateTime": "9 jul 2026, 8:05",
+          "timeOnOtherDial": "8:05 a. m.",
+          "timeWithSecondsOnOtherDial": "8:05:00 a. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 8:05 a. m."
         },
         {
           "time": "9:05",
-          "dateTime": "9 jul 2026, 9:05"
+          "timeWithSeconds": "9:05:00",
+          "dateTime": "9 jul 2026, 9:05",
+          "timeOnOtherDial": "9:05 a. m.",
+          "timeWithSecondsOnOtherDial": "9:05:00 a. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 9:05 a. m."
         },
         {
           "time": "10:05",
-          "dateTime": "9 jul 2026, 10:05"
+          "timeWithSeconds": "10:05:00",
+          "dateTime": "9 jul 2026, 10:05",
+          "timeOnOtherDial": "10:05 a. m.",
+          "timeWithSecondsOnOtherDial": "10:05:00 a. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 10:05 a. m."
         },
         {
           "time": "11:05",
-          "dateTime": "9 jul 2026, 11:05"
+          "timeWithSeconds": "11:05:00",
+          "dateTime": "9 jul 2026, 11:05",
+          "timeOnOtherDial": "11:05 a. m.",
+          "timeWithSecondsOnOtherDial": "11:05:00 a. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 11:05 a. m."
         },
         {
           "time": "12:05",
-          "dateTime": "9 jul 2026, 12:05"
+          "timeWithSeconds": "12:05:00",
+          "dateTime": "9 jul 2026, 12:05",
+          "timeOnOtherDial": "12:05 p. m.",
+          "timeWithSecondsOnOtherDial": "12:05:00 p. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 12:05 p. m."
         },
         {
           "time": "13:05",
-          "dateTime": "9 jul 2026, 13:05"
+          "timeWithSeconds": "13:05:00",
+          "dateTime": "9 jul 2026, 13:05",
+          "timeOnOtherDial": "1:05 p. m.",
+          "timeWithSecondsOnOtherDial": "1:05:00 p. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 1:05 p. m."
         },
         {
           "time": "14:05",
-          "dateTime": "9 jul 2026, 14:05"
+          "timeWithSeconds": "14:05:00",
+          "dateTime": "9 jul 2026, 14:05",
+          "timeOnOtherDial": "2:05 p. m.",
+          "timeWithSecondsOnOtherDial": "2:05:00 p. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 2:05 p. m."
         },
         {
           "time": "15:05",
-          "dateTime": "9 jul 2026, 15:05"
+          "timeWithSeconds": "15:05:00",
+          "dateTime": "9 jul 2026, 15:05",
+          "timeOnOtherDial": "3:05 p. m.",
+          "timeWithSecondsOnOtherDial": "3:05:00 p. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 3:05 p. m."
         },
         {
           "time": "16:05",
-          "dateTime": "9 jul 2026, 16:05"
+          "timeWithSeconds": "16:05:00",
+          "dateTime": "9 jul 2026, 16:05",
+          "timeOnOtherDial": "4:05 p. m.",
+          "timeWithSecondsOnOtherDial": "4:05:00 p. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 4:05 p. m."
         },
         {
           "time": "17:05",
-          "dateTime": "9 jul 2026, 17:05"
+          "timeWithSeconds": "17:05:00",
+          "dateTime": "9 jul 2026, 17:05",
+          "timeOnOtherDial": "5:05 p. m.",
+          "timeWithSecondsOnOtherDial": "5:05:00 p. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 5:05 p. m."
         },
         {
           "time": "18:05",
-          "dateTime": "9 jul 2026, 18:05"
+          "timeWithSeconds": "18:05:00",
+          "dateTime": "9 jul 2026, 18:05",
+          "timeOnOtherDial": "6:05 p. m.",
+          "timeWithSecondsOnOtherDial": "6:05:00 p. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 6:05 p. m."
         },
         {
           "time": "19:05",
-          "dateTime": "9 jul 2026, 19:05"
+          "timeWithSeconds": "19:05:00",
+          "dateTime": "9 jul 2026, 19:05",
+          "timeOnOtherDial": "7:05 p. m.",
+          "timeWithSecondsOnOtherDial": "7:05:00 p. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 7:05 p. m."
         },
         {
           "time": "20:05",
-          "dateTime": "9 jul 2026, 20:05"
+          "timeWithSeconds": "20:05:00",
+          "dateTime": "9 jul 2026, 20:05",
+          "timeOnOtherDial": "8:05 p. m.",
+          "timeWithSecondsOnOtherDial": "8:05:00 p. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 8:05 p. m."
         },
         {
           "time": "21:05",
-          "dateTime": "9 jul 2026, 21:05"
+          "timeWithSeconds": "21:05:00",
+          "dateTime": "9 jul 2026, 21:05",
+          "timeOnOtherDial": "9:05 p. m.",
+          "timeWithSecondsOnOtherDial": "9:05:00 p. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 9:05 p. m."
         },
         {
           "time": "22:05",
-          "dateTime": "9 jul 2026, 22:05"
+          "timeWithSeconds": "22:05:00",
+          "dateTime": "9 jul 2026, 22:05",
+          "timeOnOtherDial": "10:05 p. m.",
+          "timeWithSecondsOnOtherDial": "10:05:00 p. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 10:05 p. m."
         },
         {
           "time": "23:05",
-          "dateTime": "9 jul 2026, 23:05"
+          "timeWithSeconds": "23:05:00",
+          "dateTime": "9 jul 2026, 23:05",
+          "timeOnOtherDial": "11:05 p. m.",
+          "timeWithSecondsOnOtherDial": "11:05:00 p. m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 11:05 p. m."
         }
       ]
     },
@@ -766,6 +1174,9 @@
       "timeWithSeconds": "{hour}:{minute}:{second}",
       "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
+      "timeOnOtherDial": "{dialHour}:{minute} {dayPeriod}",
+      "timeWithSecondsOnOtherDial": "{dialHour}:{minute}:{second} {dayPeriod}",
+      "dateTimeOnOtherDial": "{day} {shortMonth} {year}, {paddedDialHour}:{minute} {dayPeriod}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -777,104 +1188,203 @@
         "monthDayYear": "9 juil. 2026",
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
-        "dateTime": "9 juil. 2026, 21:05"
+        "dateTime": "9 juil. 2026, 21:05",
+        "timeOnOtherDial": "9:05 PM",
+        "timeWithSecondsOnOtherDial": "9:05:07 PM",
+        "dateTimeOnOtherDial": "9 juil. 2026, 09:05 PM"
       },
       "writtenByHour": [
         {
           "time": "0:05",
-          "dateTime": "9 juil. 2026, 00:05"
+          "timeWithSeconds": "0:05:00",
+          "dateTime": "9 juil. 2026, 00:05",
+          "timeOnOtherDial": "12:05 AM",
+          "timeWithSecondsOnOtherDial": "12:05:00 AM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 12:05 AM"
         },
         {
           "time": "1:05",
-          "dateTime": "9 juil. 2026, 01:05"
+          "timeWithSeconds": "1:05:00",
+          "dateTime": "9 juil. 2026, 01:05",
+          "timeOnOtherDial": "1:05 AM",
+          "timeWithSecondsOnOtherDial": "1:05:00 AM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 01:05 AM"
         },
         {
           "time": "2:05",
-          "dateTime": "9 juil. 2026, 02:05"
+          "timeWithSeconds": "2:05:00",
+          "dateTime": "9 juil. 2026, 02:05",
+          "timeOnOtherDial": "2:05 AM",
+          "timeWithSecondsOnOtherDial": "2:05:00 AM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 02:05 AM"
         },
         {
           "time": "3:05",
-          "dateTime": "9 juil. 2026, 03:05"
+          "timeWithSeconds": "3:05:00",
+          "dateTime": "9 juil. 2026, 03:05",
+          "timeOnOtherDial": "3:05 AM",
+          "timeWithSecondsOnOtherDial": "3:05:00 AM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 03:05 AM"
         },
         {
           "time": "4:05",
-          "dateTime": "9 juil. 2026, 04:05"
+          "timeWithSeconds": "4:05:00",
+          "dateTime": "9 juil. 2026, 04:05",
+          "timeOnOtherDial": "4:05 AM",
+          "timeWithSecondsOnOtherDial": "4:05:00 AM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 04:05 AM"
         },
         {
           "time": "5:05",
-          "dateTime": "9 juil. 2026, 05:05"
+          "timeWithSeconds": "5:05:00",
+          "dateTime": "9 juil. 2026, 05:05",
+          "timeOnOtherDial": "5:05 AM",
+          "timeWithSecondsOnOtherDial": "5:05:00 AM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 05:05 AM"
         },
         {
           "time": "6:05",
-          "dateTime": "9 juil. 2026, 06:05"
+          "timeWithSeconds": "6:05:00",
+          "dateTime": "9 juil. 2026, 06:05",
+          "timeOnOtherDial": "6:05 AM",
+          "timeWithSecondsOnOtherDial": "6:05:00 AM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 06:05 AM"
         },
         {
           "time": "7:05",
-          "dateTime": "9 juil. 2026, 07:05"
+          "timeWithSeconds": "7:05:00",
+          "dateTime": "9 juil. 2026, 07:05",
+          "timeOnOtherDial": "7:05 AM",
+          "timeWithSecondsOnOtherDial": "7:05:00 AM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 07:05 AM"
         },
         {
           "time": "8:05",
-          "dateTime": "9 juil. 2026, 08:05"
+          "timeWithSeconds": "8:05:00",
+          "dateTime": "9 juil. 2026, 08:05",
+          "timeOnOtherDial": "8:05 AM",
+          "timeWithSecondsOnOtherDial": "8:05:00 AM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 08:05 AM"
         },
         {
           "time": "9:05",
-          "dateTime": "9 juil. 2026, 09:05"
+          "timeWithSeconds": "9:05:00",
+          "dateTime": "9 juil. 2026, 09:05",
+          "timeOnOtherDial": "9:05 AM",
+          "timeWithSecondsOnOtherDial": "9:05:00 AM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 09:05 AM"
         },
         {
           "time": "10:05",
-          "dateTime": "9 juil. 2026, 10:05"
+          "timeWithSeconds": "10:05:00",
+          "dateTime": "9 juil. 2026, 10:05",
+          "timeOnOtherDial": "10:05 AM",
+          "timeWithSecondsOnOtherDial": "10:05:00 AM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 10:05 AM"
         },
         {
           "time": "11:05",
-          "dateTime": "9 juil. 2026, 11:05"
+          "timeWithSeconds": "11:05:00",
+          "dateTime": "9 juil. 2026, 11:05",
+          "timeOnOtherDial": "11:05 AM",
+          "timeWithSecondsOnOtherDial": "11:05:00 AM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 11:05 AM"
         },
         {
           "time": "12:05",
-          "dateTime": "9 juil. 2026, 12:05"
+          "timeWithSeconds": "12:05:00",
+          "dateTime": "9 juil. 2026, 12:05",
+          "timeOnOtherDial": "12:05 PM",
+          "timeWithSecondsOnOtherDial": "12:05:00 PM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 12:05 PM"
         },
         {
           "time": "13:05",
-          "dateTime": "9 juil. 2026, 13:05"
+          "timeWithSeconds": "13:05:00",
+          "dateTime": "9 juil. 2026, 13:05",
+          "timeOnOtherDial": "1:05 PM",
+          "timeWithSecondsOnOtherDial": "1:05:00 PM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 01:05 PM"
         },
         {
           "time": "14:05",
-          "dateTime": "9 juil. 2026, 14:05"
+          "timeWithSeconds": "14:05:00",
+          "dateTime": "9 juil. 2026, 14:05",
+          "timeOnOtherDial": "2:05 PM",
+          "timeWithSecondsOnOtherDial": "2:05:00 PM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 02:05 PM"
         },
         {
           "time": "15:05",
-          "dateTime": "9 juil. 2026, 15:05"
+          "timeWithSeconds": "15:05:00",
+          "dateTime": "9 juil. 2026, 15:05",
+          "timeOnOtherDial": "3:05 PM",
+          "timeWithSecondsOnOtherDial": "3:05:00 PM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 03:05 PM"
         },
         {
           "time": "16:05",
-          "dateTime": "9 juil. 2026, 16:05"
+          "timeWithSeconds": "16:05:00",
+          "dateTime": "9 juil. 2026, 16:05",
+          "timeOnOtherDial": "4:05 PM",
+          "timeWithSecondsOnOtherDial": "4:05:00 PM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 04:05 PM"
         },
         {
           "time": "17:05",
-          "dateTime": "9 juil. 2026, 17:05"
+          "timeWithSeconds": "17:05:00",
+          "dateTime": "9 juil. 2026, 17:05",
+          "timeOnOtherDial": "5:05 PM",
+          "timeWithSecondsOnOtherDial": "5:05:00 PM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 05:05 PM"
         },
         {
           "time": "18:05",
-          "dateTime": "9 juil. 2026, 18:05"
+          "timeWithSeconds": "18:05:00",
+          "dateTime": "9 juil. 2026, 18:05",
+          "timeOnOtherDial": "6:05 PM",
+          "timeWithSecondsOnOtherDial": "6:05:00 PM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 06:05 PM"
         },
         {
           "time": "19:05",
-          "dateTime": "9 juil. 2026, 19:05"
+          "timeWithSeconds": "19:05:00",
+          "dateTime": "9 juil. 2026, 19:05",
+          "timeOnOtherDial": "7:05 PM",
+          "timeWithSecondsOnOtherDial": "7:05:00 PM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 07:05 PM"
         },
         {
           "time": "20:05",
-          "dateTime": "9 juil. 2026, 20:05"
+          "timeWithSeconds": "20:05:00",
+          "dateTime": "9 juil. 2026, 20:05",
+          "timeOnOtherDial": "8:05 PM",
+          "timeWithSecondsOnOtherDial": "8:05:00 PM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 08:05 PM"
         },
         {
           "time": "21:05",
-          "dateTime": "9 juil. 2026, 21:05"
+          "timeWithSeconds": "21:05:00",
+          "dateTime": "9 juil. 2026, 21:05",
+          "timeOnOtherDial": "9:05 PM",
+          "timeWithSecondsOnOtherDial": "9:05:00 PM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 09:05 PM"
         },
         {
           "time": "22:05",
-          "dateTime": "9 juil. 2026, 22:05"
+          "timeWithSeconds": "22:05:00",
+          "dateTime": "9 juil. 2026, 22:05",
+          "timeOnOtherDial": "10:05 PM",
+          "timeWithSecondsOnOtherDial": "10:05:00 PM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 10:05 PM"
         },
         {
           "time": "23:05",
-          "dateTime": "9 juil. 2026, 23:05"
+          "timeWithSeconds": "23:05:00",
+          "dateTime": "9 juil. 2026, 23:05",
+          "timeOnOtherDial": "11:05 PM",
+          "timeWithSecondsOnOtherDial": "11:05:00 PM",
+          "dateTimeOnOtherDial": "9 juil. 2026, 11:05 PM"
         }
       ]
     },
@@ -938,6 +1448,9 @@
       "time": "{dialHour}:{minute} {dayPeriod}",
       "timeWithSeconds": "{dialHour}:{minute}:{second} {dayPeriod}",
       "dateTime": "{mediumDate}, {time}",
+      "timeOnOtherDial": "{paddedHour}:{minute}",
+      "timeWithSecondsOnOtherDial": "{paddedHour}:{minute}:{second}",
+      "dateTimeOnOtherDial": "{day} {shortMonth} {year}, {paddedHour}:{minute}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -949,104 +1462,203 @@
         "monthDayYear": "9 जुल॰ 2026",
         "time": "9:05 pm",
         "timeWithSeconds": "9:05:07 pm",
-        "dateTime": "9 जुल॰ 2026, 9:05 pm"
+        "dateTime": "9 जुल॰ 2026, 9:05 pm",
+        "timeOnOtherDial": "21:05",
+        "timeWithSecondsOnOtherDial": "21:05:07",
+        "dateTimeOnOtherDial": "9 जुल॰ 2026, 21:05"
       },
       "writtenByHour": [
         {
           "time": "12:05 am",
-          "dateTime": "9 जुल॰ 2026, 12:05 am"
+          "timeWithSeconds": "12:05:00 am",
+          "dateTime": "9 जुल॰ 2026, 12:05 am",
+          "timeOnOtherDial": "00:05",
+          "timeWithSecondsOnOtherDial": "00:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 00:05"
         },
         {
           "time": "1:05 am",
-          "dateTime": "9 जुल॰ 2026, 1:05 am"
+          "timeWithSeconds": "1:05:00 am",
+          "dateTime": "9 जुल॰ 2026, 1:05 am",
+          "timeOnOtherDial": "01:05",
+          "timeWithSecondsOnOtherDial": "01:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 01:05"
         },
         {
           "time": "2:05 am",
-          "dateTime": "9 जुल॰ 2026, 2:05 am"
+          "timeWithSeconds": "2:05:00 am",
+          "dateTime": "9 जुल॰ 2026, 2:05 am",
+          "timeOnOtherDial": "02:05",
+          "timeWithSecondsOnOtherDial": "02:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 02:05"
         },
         {
           "time": "3:05 am",
-          "dateTime": "9 जुल॰ 2026, 3:05 am"
+          "timeWithSeconds": "3:05:00 am",
+          "dateTime": "9 जुल॰ 2026, 3:05 am",
+          "timeOnOtherDial": "03:05",
+          "timeWithSecondsOnOtherDial": "03:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 03:05"
         },
         {
           "time": "4:05 am",
-          "dateTime": "9 जुल॰ 2026, 4:05 am"
+          "timeWithSeconds": "4:05:00 am",
+          "dateTime": "9 जुल॰ 2026, 4:05 am",
+          "timeOnOtherDial": "04:05",
+          "timeWithSecondsOnOtherDial": "04:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 04:05"
         },
         {
           "time": "5:05 am",
-          "dateTime": "9 जुल॰ 2026, 5:05 am"
+          "timeWithSeconds": "5:05:00 am",
+          "dateTime": "9 जुल॰ 2026, 5:05 am",
+          "timeOnOtherDial": "05:05",
+          "timeWithSecondsOnOtherDial": "05:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 05:05"
         },
         {
           "time": "6:05 am",
-          "dateTime": "9 जुल॰ 2026, 6:05 am"
+          "timeWithSeconds": "6:05:00 am",
+          "dateTime": "9 जुल॰ 2026, 6:05 am",
+          "timeOnOtherDial": "06:05",
+          "timeWithSecondsOnOtherDial": "06:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 06:05"
         },
         {
           "time": "7:05 am",
-          "dateTime": "9 जुल॰ 2026, 7:05 am"
+          "timeWithSeconds": "7:05:00 am",
+          "dateTime": "9 जुल॰ 2026, 7:05 am",
+          "timeOnOtherDial": "07:05",
+          "timeWithSecondsOnOtherDial": "07:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 07:05"
         },
         {
           "time": "8:05 am",
-          "dateTime": "9 जुल॰ 2026, 8:05 am"
+          "timeWithSeconds": "8:05:00 am",
+          "dateTime": "9 जुल॰ 2026, 8:05 am",
+          "timeOnOtherDial": "08:05",
+          "timeWithSecondsOnOtherDial": "08:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 08:05"
         },
         {
           "time": "9:05 am",
-          "dateTime": "9 जुल॰ 2026, 9:05 am"
+          "timeWithSeconds": "9:05:00 am",
+          "dateTime": "9 जुल॰ 2026, 9:05 am",
+          "timeOnOtherDial": "09:05",
+          "timeWithSecondsOnOtherDial": "09:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 09:05"
         },
         {
           "time": "10:05 am",
-          "dateTime": "9 जुल॰ 2026, 10:05 am"
+          "timeWithSeconds": "10:05:00 am",
+          "dateTime": "9 जुल॰ 2026, 10:05 am",
+          "timeOnOtherDial": "10:05",
+          "timeWithSecondsOnOtherDial": "10:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 10:05"
         },
         {
           "time": "11:05 am",
-          "dateTime": "9 जुल॰ 2026, 11:05 am"
+          "timeWithSeconds": "11:05:00 am",
+          "dateTime": "9 जुल॰ 2026, 11:05 am",
+          "timeOnOtherDial": "11:05",
+          "timeWithSecondsOnOtherDial": "11:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 11:05"
         },
         {
           "time": "12:05 pm",
-          "dateTime": "9 जुल॰ 2026, 12:05 pm"
+          "timeWithSeconds": "12:05:00 pm",
+          "dateTime": "9 जुल॰ 2026, 12:05 pm",
+          "timeOnOtherDial": "12:05",
+          "timeWithSecondsOnOtherDial": "12:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 12:05"
         },
         {
           "time": "1:05 pm",
-          "dateTime": "9 जुल॰ 2026, 1:05 pm"
+          "timeWithSeconds": "1:05:00 pm",
+          "dateTime": "9 जुल॰ 2026, 1:05 pm",
+          "timeOnOtherDial": "13:05",
+          "timeWithSecondsOnOtherDial": "13:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 13:05"
         },
         {
           "time": "2:05 pm",
-          "dateTime": "9 जुल॰ 2026, 2:05 pm"
+          "timeWithSeconds": "2:05:00 pm",
+          "dateTime": "9 जुल॰ 2026, 2:05 pm",
+          "timeOnOtherDial": "14:05",
+          "timeWithSecondsOnOtherDial": "14:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 14:05"
         },
         {
           "time": "3:05 pm",
-          "dateTime": "9 जुल॰ 2026, 3:05 pm"
+          "timeWithSeconds": "3:05:00 pm",
+          "dateTime": "9 जुल॰ 2026, 3:05 pm",
+          "timeOnOtherDial": "15:05",
+          "timeWithSecondsOnOtherDial": "15:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 15:05"
         },
         {
           "time": "4:05 pm",
-          "dateTime": "9 जुल॰ 2026, 4:05 pm"
+          "timeWithSeconds": "4:05:00 pm",
+          "dateTime": "9 जुल॰ 2026, 4:05 pm",
+          "timeOnOtherDial": "16:05",
+          "timeWithSecondsOnOtherDial": "16:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 16:05"
         },
         {
           "time": "5:05 pm",
-          "dateTime": "9 जुल॰ 2026, 5:05 pm"
+          "timeWithSeconds": "5:05:00 pm",
+          "dateTime": "9 जुल॰ 2026, 5:05 pm",
+          "timeOnOtherDial": "17:05",
+          "timeWithSecondsOnOtherDial": "17:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 17:05"
         },
         {
           "time": "6:05 pm",
-          "dateTime": "9 जुल॰ 2026, 6:05 pm"
+          "timeWithSeconds": "6:05:00 pm",
+          "dateTime": "9 जुल॰ 2026, 6:05 pm",
+          "timeOnOtherDial": "18:05",
+          "timeWithSecondsOnOtherDial": "18:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 18:05"
         },
         {
           "time": "7:05 pm",
-          "dateTime": "9 जुल॰ 2026, 7:05 pm"
+          "timeWithSeconds": "7:05:00 pm",
+          "dateTime": "9 जुल॰ 2026, 7:05 pm",
+          "timeOnOtherDial": "19:05",
+          "timeWithSecondsOnOtherDial": "19:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 19:05"
         },
         {
           "time": "8:05 pm",
-          "dateTime": "9 जुल॰ 2026, 8:05 pm"
+          "timeWithSeconds": "8:05:00 pm",
+          "dateTime": "9 जुल॰ 2026, 8:05 pm",
+          "timeOnOtherDial": "20:05",
+          "timeWithSecondsOnOtherDial": "20:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 20:05"
         },
         {
           "time": "9:05 pm",
-          "dateTime": "9 जुल॰ 2026, 9:05 pm"
+          "timeWithSeconds": "9:05:00 pm",
+          "dateTime": "9 जुल॰ 2026, 9:05 pm",
+          "timeOnOtherDial": "21:05",
+          "timeWithSecondsOnOtherDial": "21:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 21:05"
         },
         {
           "time": "10:05 pm",
-          "dateTime": "9 जुल॰ 2026, 10:05 pm"
+          "timeWithSeconds": "10:05:00 pm",
+          "dateTime": "9 जुल॰ 2026, 10:05 pm",
+          "timeOnOtherDial": "22:05",
+          "timeWithSecondsOnOtherDial": "22:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 22:05"
         },
         {
           "time": "11:05 pm",
-          "dateTime": "9 जुल॰ 2026, 11:05 pm"
+          "timeWithSeconds": "11:05:00 pm",
+          "dateTime": "9 जुल॰ 2026, 11:05 pm",
+          "timeOnOtherDial": "23:05",
+          "timeWithSecondsOnOtherDial": "23:05:00",
+          "dateTimeOnOtherDial": "9 जुल॰ 2026, 23:05"
         }
       ]
     },
@@ -1111,6 +1723,9 @@
       "timeWithSeconds": "{hour}.{minute}.{second}",
       "timeInDate": "{paddedHour}.{minute}",
       "dateTime": "{mediumDate}, {time}",
+      "timeOnOtherDial": "{dialHour}.{minute} {dayPeriod}",
+      "timeWithSecondsOnOtherDial": "{dialHour}.{minute}.{second} {dayPeriod}",
+      "dateTimeOnOtherDial": "{day} {shortMonth} {year}, {paddedDialHour}.{minute} {dayPeriod}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -1122,104 +1737,203 @@
         "monthDayYear": "9 Jul 2026",
         "time": "21.05",
         "timeWithSeconds": "21.05.07",
-        "dateTime": "9 Jul 2026, 21.05"
+        "dateTime": "9 Jul 2026, 21.05",
+        "timeOnOtherDial": "9.05 PM",
+        "timeWithSecondsOnOtherDial": "9.05.07 PM",
+        "dateTimeOnOtherDial": "9 Jul 2026, 09.05 PM"
       },
       "writtenByHour": [
         {
           "time": "0.05",
-          "dateTime": "9 Jul 2026, 00.05"
+          "timeWithSeconds": "0.05.00",
+          "dateTime": "9 Jul 2026, 00.05",
+          "timeOnOtherDial": "12.05 AM",
+          "timeWithSecondsOnOtherDial": "12.05.00 AM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 12.05 AM"
         },
         {
           "time": "1.05",
-          "dateTime": "9 Jul 2026, 01.05"
+          "timeWithSeconds": "1.05.00",
+          "dateTime": "9 Jul 2026, 01.05",
+          "timeOnOtherDial": "1.05 AM",
+          "timeWithSecondsOnOtherDial": "1.05.00 AM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 01.05 AM"
         },
         {
           "time": "2.05",
-          "dateTime": "9 Jul 2026, 02.05"
+          "timeWithSeconds": "2.05.00",
+          "dateTime": "9 Jul 2026, 02.05",
+          "timeOnOtherDial": "2.05 AM",
+          "timeWithSecondsOnOtherDial": "2.05.00 AM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 02.05 AM"
         },
         {
           "time": "3.05",
-          "dateTime": "9 Jul 2026, 03.05"
+          "timeWithSeconds": "3.05.00",
+          "dateTime": "9 Jul 2026, 03.05",
+          "timeOnOtherDial": "3.05 AM",
+          "timeWithSecondsOnOtherDial": "3.05.00 AM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 03.05 AM"
         },
         {
           "time": "4.05",
-          "dateTime": "9 Jul 2026, 04.05"
+          "timeWithSeconds": "4.05.00",
+          "dateTime": "9 Jul 2026, 04.05",
+          "timeOnOtherDial": "4.05 AM",
+          "timeWithSecondsOnOtherDial": "4.05.00 AM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 04.05 AM"
         },
         {
           "time": "5.05",
-          "dateTime": "9 Jul 2026, 05.05"
+          "timeWithSeconds": "5.05.00",
+          "dateTime": "9 Jul 2026, 05.05",
+          "timeOnOtherDial": "5.05 AM",
+          "timeWithSecondsOnOtherDial": "5.05.00 AM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 05.05 AM"
         },
         {
           "time": "6.05",
-          "dateTime": "9 Jul 2026, 06.05"
+          "timeWithSeconds": "6.05.00",
+          "dateTime": "9 Jul 2026, 06.05",
+          "timeOnOtherDial": "6.05 AM",
+          "timeWithSecondsOnOtherDial": "6.05.00 AM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 06.05 AM"
         },
         {
           "time": "7.05",
-          "dateTime": "9 Jul 2026, 07.05"
+          "timeWithSeconds": "7.05.00",
+          "dateTime": "9 Jul 2026, 07.05",
+          "timeOnOtherDial": "7.05 AM",
+          "timeWithSecondsOnOtherDial": "7.05.00 AM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 07.05 AM"
         },
         {
           "time": "8.05",
-          "dateTime": "9 Jul 2026, 08.05"
+          "timeWithSeconds": "8.05.00",
+          "dateTime": "9 Jul 2026, 08.05",
+          "timeOnOtherDial": "8.05 AM",
+          "timeWithSecondsOnOtherDial": "8.05.00 AM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 08.05 AM"
         },
         {
           "time": "9.05",
-          "dateTime": "9 Jul 2026, 09.05"
+          "timeWithSeconds": "9.05.00",
+          "dateTime": "9 Jul 2026, 09.05",
+          "timeOnOtherDial": "9.05 AM",
+          "timeWithSecondsOnOtherDial": "9.05.00 AM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 09.05 AM"
         },
         {
           "time": "10.05",
-          "dateTime": "9 Jul 2026, 10.05"
+          "timeWithSeconds": "10.05.00",
+          "dateTime": "9 Jul 2026, 10.05",
+          "timeOnOtherDial": "10.05 AM",
+          "timeWithSecondsOnOtherDial": "10.05.00 AM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 10.05 AM"
         },
         {
           "time": "11.05",
-          "dateTime": "9 Jul 2026, 11.05"
+          "timeWithSeconds": "11.05.00",
+          "dateTime": "9 Jul 2026, 11.05",
+          "timeOnOtherDial": "11.05 AM",
+          "timeWithSecondsOnOtherDial": "11.05.00 AM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 11.05 AM"
         },
         {
           "time": "12.05",
-          "dateTime": "9 Jul 2026, 12.05"
+          "timeWithSeconds": "12.05.00",
+          "dateTime": "9 Jul 2026, 12.05",
+          "timeOnOtherDial": "12.05 PM",
+          "timeWithSecondsOnOtherDial": "12.05.00 PM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 12.05 PM"
         },
         {
           "time": "13.05",
-          "dateTime": "9 Jul 2026, 13.05"
+          "timeWithSeconds": "13.05.00",
+          "dateTime": "9 Jul 2026, 13.05",
+          "timeOnOtherDial": "1.05 PM",
+          "timeWithSecondsOnOtherDial": "1.05.00 PM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 01.05 PM"
         },
         {
           "time": "14.05",
-          "dateTime": "9 Jul 2026, 14.05"
+          "timeWithSeconds": "14.05.00",
+          "dateTime": "9 Jul 2026, 14.05",
+          "timeOnOtherDial": "2.05 PM",
+          "timeWithSecondsOnOtherDial": "2.05.00 PM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 02.05 PM"
         },
         {
           "time": "15.05",
-          "dateTime": "9 Jul 2026, 15.05"
+          "timeWithSeconds": "15.05.00",
+          "dateTime": "9 Jul 2026, 15.05",
+          "timeOnOtherDial": "3.05 PM",
+          "timeWithSecondsOnOtherDial": "3.05.00 PM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 03.05 PM"
         },
         {
           "time": "16.05",
-          "dateTime": "9 Jul 2026, 16.05"
+          "timeWithSeconds": "16.05.00",
+          "dateTime": "9 Jul 2026, 16.05",
+          "timeOnOtherDial": "4.05 PM",
+          "timeWithSecondsOnOtherDial": "4.05.00 PM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 04.05 PM"
         },
         {
           "time": "17.05",
-          "dateTime": "9 Jul 2026, 17.05"
+          "timeWithSeconds": "17.05.00",
+          "dateTime": "9 Jul 2026, 17.05",
+          "timeOnOtherDial": "5.05 PM",
+          "timeWithSecondsOnOtherDial": "5.05.00 PM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 05.05 PM"
         },
         {
           "time": "18.05",
-          "dateTime": "9 Jul 2026, 18.05"
+          "timeWithSeconds": "18.05.00",
+          "dateTime": "9 Jul 2026, 18.05",
+          "timeOnOtherDial": "6.05 PM",
+          "timeWithSecondsOnOtherDial": "6.05.00 PM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 06.05 PM"
         },
         {
           "time": "19.05",
-          "dateTime": "9 Jul 2026, 19.05"
+          "timeWithSeconds": "19.05.00",
+          "dateTime": "9 Jul 2026, 19.05",
+          "timeOnOtherDial": "7.05 PM",
+          "timeWithSecondsOnOtherDial": "7.05.00 PM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 07.05 PM"
         },
         {
           "time": "20.05",
-          "dateTime": "9 Jul 2026, 20.05"
+          "timeWithSeconds": "20.05.00",
+          "dateTime": "9 Jul 2026, 20.05",
+          "timeOnOtherDial": "8.05 PM",
+          "timeWithSecondsOnOtherDial": "8.05.00 PM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 08.05 PM"
         },
         {
           "time": "21.05",
-          "dateTime": "9 Jul 2026, 21.05"
+          "timeWithSeconds": "21.05.00",
+          "dateTime": "9 Jul 2026, 21.05",
+          "timeOnOtherDial": "9.05 PM",
+          "timeWithSecondsOnOtherDial": "9.05.00 PM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 09.05 PM"
         },
         {
           "time": "22.05",
-          "dateTime": "9 Jul 2026, 22.05"
+          "timeWithSeconds": "22.05.00",
+          "dateTime": "9 Jul 2026, 22.05",
+          "timeOnOtherDial": "10.05 PM",
+          "timeWithSecondsOnOtherDial": "10.05.00 PM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 10.05 PM"
         },
         {
           "time": "23.05",
-          "dateTime": "9 Jul 2026, 23.05"
+          "timeWithSeconds": "23.05.00",
+          "dateTime": "9 Jul 2026, 23.05",
+          "timeOnOtherDial": "11.05 PM",
+          "timeWithSecondsOnOtherDial": "11.05.00 PM",
+          "dateTimeOnOtherDial": "9 Jul 2026, 11.05 PM"
         }
       ]
     },
@@ -1284,6 +1998,9 @@
       "timeWithSeconds": "{hour}:{minute}:{second}",
       "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
+      "timeOnOtherDial": "{dialHour}:{minute} {dayPeriod}",
+      "timeWithSecondsOnOtherDial": "{dialHour}:{minute}:{second} {dayPeriod}",
+      "dateTimeOnOtherDial": "{day} {shortMonth} {year}, {paddedDialHour}:{minute} {dayPeriod}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -1295,104 +2012,203 @@
         "monthDayYear": "9 lug 2026",
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
-        "dateTime": "9 lug 2026, 21:05"
+        "dateTime": "9 lug 2026, 21:05",
+        "timeOnOtherDial": "9:05 PM",
+        "timeWithSecondsOnOtherDial": "9:05:07 PM",
+        "dateTimeOnOtherDial": "9 lug 2026, 09:05 PM"
       },
       "writtenByHour": [
         {
           "time": "0:05",
-          "dateTime": "9 lug 2026, 00:05"
+          "timeWithSeconds": "0:05:00",
+          "dateTime": "9 lug 2026, 00:05",
+          "timeOnOtherDial": "12:05 AM",
+          "timeWithSecondsOnOtherDial": "12:05:00 AM",
+          "dateTimeOnOtherDial": "9 lug 2026, 12:05 AM"
         },
         {
           "time": "1:05",
-          "dateTime": "9 lug 2026, 01:05"
+          "timeWithSeconds": "1:05:00",
+          "dateTime": "9 lug 2026, 01:05",
+          "timeOnOtherDial": "1:05 AM",
+          "timeWithSecondsOnOtherDial": "1:05:00 AM",
+          "dateTimeOnOtherDial": "9 lug 2026, 01:05 AM"
         },
         {
           "time": "2:05",
-          "dateTime": "9 lug 2026, 02:05"
+          "timeWithSeconds": "2:05:00",
+          "dateTime": "9 lug 2026, 02:05",
+          "timeOnOtherDial": "2:05 AM",
+          "timeWithSecondsOnOtherDial": "2:05:00 AM",
+          "dateTimeOnOtherDial": "9 lug 2026, 02:05 AM"
         },
         {
           "time": "3:05",
-          "dateTime": "9 lug 2026, 03:05"
+          "timeWithSeconds": "3:05:00",
+          "dateTime": "9 lug 2026, 03:05",
+          "timeOnOtherDial": "3:05 AM",
+          "timeWithSecondsOnOtherDial": "3:05:00 AM",
+          "dateTimeOnOtherDial": "9 lug 2026, 03:05 AM"
         },
         {
           "time": "4:05",
-          "dateTime": "9 lug 2026, 04:05"
+          "timeWithSeconds": "4:05:00",
+          "dateTime": "9 lug 2026, 04:05",
+          "timeOnOtherDial": "4:05 AM",
+          "timeWithSecondsOnOtherDial": "4:05:00 AM",
+          "dateTimeOnOtherDial": "9 lug 2026, 04:05 AM"
         },
         {
           "time": "5:05",
-          "dateTime": "9 lug 2026, 05:05"
+          "timeWithSeconds": "5:05:00",
+          "dateTime": "9 lug 2026, 05:05",
+          "timeOnOtherDial": "5:05 AM",
+          "timeWithSecondsOnOtherDial": "5:05:00 AM",
+          "dateTimeOnOtherDial": "9 lug 2026, 05:05 AM"
         },
         {
           "time": "6:05",
-          "dateTime": "9 lug 2026, 06:05"
+          "timeWithSeconds": "6:05:00",
+          "dateTime": "9 lug 2026, 06:05",
+          "timeOnOtherDial": "6:05 AM",
+          "timeWithSecondsOnOtherDial": "6:05:00 AM",
+          "dateTimeOnOtherDial": "9 lug 2026, 06:05 AM"
         },
         {
           "time": "7:05",
-          "dateTime": "9 lug 2026, 07:05"
+          "timeWithSeconds": "7:05:00",
+          "dateTime": "9 lug 2026, 07:05",
+          "timeOnOtherDial": "7:05 AM",
+          "timeWithSecondsOnOtherDial": "7:05:00 AM",
+          "dateTimeOnOtherDial": "9 lug 2026, 07:05 AM"
         },
         {
           "time": "8:05",
-          "dateTime": "9 lug 2026, 08:05"
+          "timeWithSeconds": "8:05:00",
+          "dateTime": "9 lug 2026, 08:05",
+          "timeOnOtherDial": "8:05 AM",
+          "timeWithSecondsOnOtherDial": "8:05:00 AM",
+          "dateTimeOnOtherDial": "9 lug 2026, 08:05 AM"
         },
         {
           "time": "9:05",
-          "dateTime": "9 lug 2026, 09:05"
+          "timeWithSeconds": "9:05:00",
+          "dateTime": "9 lug 2026, 09:05",
+          "timeOnOtherDial": "9:05 AM",
+          "timeWithSecondsOnOtherDial": "9:05:00 AM",
+          "dateTimeOnOtherDial": "9 lug 2026, 09:05 AM"
         },
         {
           "time": "10:05",
-          "dateTime": "9 lug 2026, 10:05"
+          "timeWithSeconds": "10:05:00",
+          "dateTime": "9 lug 2026, 10:05",
+          "timeOnOtherDial": "10:05 AM",
+          "timeWithSecondsOnOtherDial": "10:05:00 AM",
+          "dateTimeOnOtherDial": "9 lug 2026, 10:05 AM"
         },
         {
           "time": "11:05",
-          "dateTime": "9 lug 2026, 11:05"
+          "timeWithSeconds": "11:05:00",
+          "dateTime": "9 lug 2026, 11:05",
+          "timeOnOtherDial": "11:05 AM",
+          "timeWithSecondsOnOtherDial": "11:05:00 AM",
+          "dateTimeOnOtherDial": "9 lug 2026, 11:05 AM"
         },
         {
           "time": "12:05",
-          "dateTime": "9 lug 2026, 12:05"
+          "timeWithSeconds": "12:05:00",
+          "dateTime": "9 lug 2026, 12:05",
+          "timeOnOtherDial": "12:05 PM",
+          "timeWithSecondsOnOtherDial": "12:05:00 PM",
+          "dateTimeOnOtherDial": "9 lug 2026, 12:05 PM"
         },
         {
           "time": "13:05",
-          "dateTime": "9 lug 2026, 13:05"
+          "timeWithSeconds": "13:05:00",
+          "dateTime": "9 lug 2026, 13:05",
+          "timeOnOtherDial": "1:05 PM",
+          "timeWithSecondsOnOtherDial": "1:05:00 PM",
+          "dateTimeOnOtherDial": "9 lug 2026, 01:05 PM"
         },
         {
           "time": "14:05",
-          "dateTime": "9 lug 2026, 14:05"
+          "timeWithSeconds": "14:05:00",
+          "dateTime": "9 lug 2026, 14:05",
+          "timeOnOtherDial": "2:05 PM",
+          "timeWithSecondsOnOtherDial": "2:05:00 PM",
+          "dateTimeOnOtherDial": "9 lug 2026, 02:05 PM"
         },
         {
           "time": "15:05",
-          "dateTime": "9 lug 2026, 15:05"
+          "timeWithSeconds": "15:05:00",
+          "dateTime": "9 lug 2026, 15:05",
+          "timeOnOtherDial": "3:05 PM",
+          "timeWithSecondsOnOtherDial": "3:05:00 PM",
+          "dateTimeOnOtherDial": "9 lug 2026, 03:05 PM"
         },
         {
           "time": "16:05",
-          "dateTime": "9 lug 2026, 16:05"
+          "timeWithSeconds": "16:05:00",
+          "dateTime": "9 lug 2026, 16:05",
+          "timeOnOtherDial": "4:05 PM",
+          "timeWithSecondsOnOtherDial": "4:05:00 PM",
+          "dateTimeOnOtherDial": "9 lug 2026, 04:05 PM"
         },
         {
           "time": "17:05",
-          "dateTime": "9 lug 2026, 17:05"
+          "timeWithSeconds": "17:05:00",
+          "dateTime": "9 lug 2026, 17:05",
+          "timeOnOtherDial": "5:05 PM",
+          "timeWithSecondsOnOtherDial": "5:05:00 PM",
+          "dateTimeOnOtherDial": "9 lug 2026, 05:05 PM"
         },
         {
           "time": "18:05",
-          "dateTime": "9 lug 2026, 18:05"
+          "timeWithSeconds": "18:05:00",
+          "dateTime": "9 lug 2026, 18:05",
+          "timeOnOtherDial": "6:05 PM",
+          "timeWithSecondsOnOtherDial": "6:05:00 PM",
+          "dateTimeOnOtherDial": "9 lug 2026, 06:05 PM"
         },
         {
           "time": "19:05",
-          "dateTime": "9 lug 2026, 19:05"
+          "timeWithSeconds": "19:05:00",
+          "dateTime": "9 lug 2026, 19:05",
+          "timeOnOtherDial": "7:05 PM",
+          "timeWithSecondsOnOtherDial": "7:05:00 PM",
+          "dateTimeOnOtherDial": "9 lug 2026, 07:05 PM"
         },
         {
           "time": "20:05",
-          "dateTime": "9 lug 2026, 20:05"
+          "timeWithSeconds": "20:05:00",
+          "dateTime": "9 lug 2026, 20:05",
+          "timeOnOtherDial": "8:05 PM",
+          "timeWithSecondsOnOtherDial": "8:05:00 PM",
+          "dateTimeOnOtherDial": "9 lug 2026, 08:05 PM"
         },
         {
           "time": "21:05",
-          "dateTime": "9 lug 2026, 21:05"
+          "timeWithSeconds": "21:05:00",
+          "dateTime": "9 lug 2026, 21:05",
+          "timeOnOtherDial": "9:05 PM",
+          "timeWithSecondsOnOtherDial": "9:05:00 PM",
+          "dateTimeOnOtherDial": "9 lug 2026, 09:05 PM"
         },
         {
           "time": "22:05",
-          "dateTime": "9 lug 2026, 22:05"
+          "timeWithSeconds": "22:05:00",
+          "dateTime": "9 lug 2026, 22:05",
+          "timeOnOtherDial": "10:05 PM",
+          "timeWithSecondsOnOtherDial": "10:05:00 PM",
+          "dateTimeOnOtherDial": "9 lug 2026, 10:05 PM"
         },
         {
           "time": "23:05",
-          "dateTime": "9 lug 2026, 23:05"
+          "timeWithSeconds": "23:05:00",
+          "dateTime": "9 lug 2026, 23:05",
+          "timeOnOtherDial": "11:05 PM",
+          "timeWithSecondsOnOtherDial": "11:05:00 PM",
+          "dateTimeOnOtherDial": "9 lug 2026, 11:05 PM"
         }
       ]
     },
@@ -1456,6 +2272,9 @@
       "time": "{hour}:{minute}",
       "timeWithSeconds": "{hour}:{minute}:{second}",
       "dateTime": "{mediumDate} {time}",
+      "timeOnOtherDial": "{dayPeriod}{dialHour}:{minute}",
+      "timeWithSecondsOnOtherDial": "{dayPeriod}{dialHour}:{minute}:{second}",
+      "dateTimeOnOtherDial": "{year}/{paddedMonth}/{paddedDay} {dayPeriod}{dialHour}:{minute}",
       "yearOffset": 0,
       "written": {
         "year": "2026年",
@@ -1467,104 +2286,203 @@
         "monthDayYear": "2026年7月9日",
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
-        "dateTime": "2026/07/09 21:05"
+        "dateTime": "2026/07/09 21:05",
+        "timeOnOtherDial": "午後9:05",
+        "timeWithSecondsOnOtherDial": "午後9:05:07",
+        "dateTimeOnOtherDial": "2026/07/09 午後9:05"
       },
       "writtenByHour": [
         {
           "time": "0:05",
-          "dateTime": "2026/07/09 0:05"
+          "timeWithSeconds": "0:05:00",
+          "dateTime": "2026/07/09 0:05",
+          "timeOnOtherDial": "午前12:05",
+          "timeWithSecondsOnOtherDial": "午前12:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午前12:05"
         },
         {
           "time": "1:05",
-          "dateTime": "2026/07/09 1:05"
+          "timeWithSeconds": "1:05:00",
+          "dateTime": "2026/07/09 1:05",
+          "timeOnOtherDial": "午前1:05",
+          "timeWithSecondsOnOtherDial": "午前1:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午前1:05"
         },
         {
           "time": "2:05",
-          "dateTime": "2026/07/09 2:05"
+          "timeWithSeconds": "2:05:00",
+          "dateTime": "2026/07/09 2:05",
+          "timeOnOtherDial": "午前2:05",
+          "timeWithSecondsOnOtherDial": "午前2:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午前2:05"
         },
         {
           "time": "3:05",
-          "dateTime": "2026/07/09 3:05"
+          "timeWithSeconds": "3:05:00",
+          "dateTime": "2026/07/09 3:05",
+          "timeOnOtherDial": "午前3:05",
+          "timeWithSecondsOnOtherDial": "午前3:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午前3:05"
         },
         {
           "time": "4:05",
-          "dateTime": "2026/07/09 4:05"
+          "timeWithSeconds": "4:05:00",
+          "dateTime": "2026/07/09 4:05",
+          "timeOnOtherDial": "午前4:05",
+          "timeWithSecondsOnOtherDial": "午前4:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午前4:05"
         },
         {
           "time": "5:05",
-          "dateTime": "2026/07/09 5:05"
+          "timeWithSeconds": "5:05:00",
+          "dateTime": "2026/07/09 5:05",
+          "timeOnOtherDial": "午前5:05",
+          "timeWithSecondsOnOtherDial": "午前5:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午前5:05"
         },
         {
           "time": "6:05",
-          "dateTime": "2026/07/09 6:05"
+          "timeWithSeconds": "6:05:00",
+          "dateTime": "2026/07/09 6:05",
+          "timeOnOtherDial": "午前6:05",
+          "timeWithSecondsOnOtherDial": "午前6:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午前6:05"
         },
         {
           "time": "7:05",
-          "dateTime": "2026/07/09 7:05"
+          "timeWithSeconds": "7:05:00",
+          "dateTime": "2026/07/09 7:05",
+          "timeOnOtherDial": "午前7:05",
+          "timeWithSecondsOnOtherDial": "午前7:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午前7:05"
         },
         {
           "time": "8:05",
-          "dateTime": "2026/07/09 8:05"
+          "timeWithSeconds": "8:05:00",
+          "dateTime": "2026/07/09 8:05",
+          "timeOnOtherDial": "午前8:05",
+          "timeWithSecondsOnOtherDial": "午前8:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午前8:05"
         },
         {
           "time": "9:05",
-          "dateTime": "2026/07/09 9:05"
+          "timeWithSeconds": "9:05:00",
+          "dateTime": "2026/07/09 9:05",
+          "timeOnOtherDial": "午前9:05",
+          "timeWithSecondsOnOtherDial": "午前9:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午前9:05"
         },
         {
           "time": "10:05",
-          "dateTime": "2026/07/09 10:05"
+          "timeWithSeconds": "10:05:00",
+          "dateTime": "2026/07/09 10:05",
+          "timeOnOtherDial": "午前10:05",
+          "timeWithSecondsOnOtherDial": "午前10:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午前10:05"
         },
         {
           "time": "11:05",
-          "dateTime": "2026/07/09 11:05"
+          "timeWithSeconds": "11:05:00",
+          "dateTime": "2026/07/09 11:05",
+          "timeOnOtherDial": "午前11:05",
+          "timeWithSecondsOnOtherDial": "午前11:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午前11:05"
         },
         {
           "time": "12:05",
-          "dateTime": "2026/07/09 12:05"
+          "timeWithSeconds": "12:05:00",
+          "dateTime": "2026/07/09 12:05",
+          "timeOnOtherDial": "午後12:05",
+          "timeWithSecondsOnOtherDial": "午後12:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午後12:05"
         },
         {
           "time": "13:05",
-          "dateTime": "2026/07/09 13:05"
+          "timeWithSeconds": "13:05:00",
+          "dateTime": "2026/07/09 13:05",
+          "timeOnOtherDial": "午後1:05",
+          "timeWithSecondsOnOtherDial": "午後1:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午後1:05"
         },
         {
           "time": "14:05",
-          "dateTime": "2026/07/09 14:05"
+          "timeWithSeconds": "14:05:00",
+          "dateTime": "2026/07/09 14:05",
+          "timeOnOtherDial": "午後2:05",
+          "timeWithSecondsOnOtherDial": "午後2:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午後2:05"
         },
         {
           "time": "15:05",
-          "dateTime": "2026/07/09 15:05"
+          "timeWithSeconds": "15:05:00",
+          "dateTime": "2026/07/09 15:05",
+          "timeOnOtherDial": "午後3:05",
+          "timeWithSecondsOnOtherDial": "午後3:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午後3:05"
         },
         {
           "time": "16:05",
-          "dateTime": "2026/07/09 16:05"
+          "timeWithSeconds": "16:05:00",
+          "dateTime": "2026/07/09 16:05",
+          "timeOnOtherDial": "午後4:05",
+          "timeWithSecondsOnOtherDial": "午後4:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午後4:05"
         },
         {
           "time": "17:05",
-          "dateTime": "2026/07/09 17:05"
+          "timeWithSeconds": "17:05:00",
+          "dateTime": "2026/07/09 17:05",
+          "timeOnOtherDial": "午後5:05",
+          "timeWithSecondsOnOtherDial": "午後5:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午後5:05"
         },
         {
           "time": "18:05",
-          "dateTime": "2026/07/09 18:05"
+          "timeWithSeconds": "18:05:00",
+          "dateTime": "2026/07/09 18:05",
+          "timeOnOtherDial": "午後6:05",
+          "timeWithSecondsOnOtherDial": "午後6:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午後6:05"
         },
         {
           "time": "19:05",
-          "dateTime": "2026/07/09 19:05"
+          "timeWithSeconds": "19:05:00",
+          "dateTime": "2026/07/09 19:05",
+          "timeOnOtherDial": "午後7:05",
+          "timeWithSecondsOnOtherDial": "午後7:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午後7:05"
         },
         {
           "time": "20:05",
-          "dateTime": "2026/07/09 20:05"
+          "timeWithSeconds": "20:05:00",
+          "dateTime": "2026/07/09 20:05",
+          "timeOnOtherDial": "午後8:05",
+          "timeWithSecondsOnOtherDial": "午後8:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午後8:05"
         },
         {
           "time": "21:05",
-          "dateTime": "2026/07/09 21:05"
+          "timeWithSeconds": "21:05:00",
+          "dateTime": "2026/07/09 21:05",
+          "timeOnOtherDial": "午後9:05",
+          "timeWithSecondsOnOtherDial": "午後9:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午後9:05"
         },
         {
           "time": "22:05",
-          "dateTime": "2026/07/09 22:05"
+          "timeWithSeconds": "22:05:00",
+          "dateTime": "2026/07/09 22:05",
+          "timeOnOtherDial": "午後10:05",
+          "timeWithSecondsOnOtherDial": "午後10:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午後10:05"
         },
         {
           "time": "23:05",
-          "dateTime": "2026/07/09 23:05"
+          "timeWithSeconds": "23:05:00",
+          "dateTime": "2026/07/09 23:05",
+          "timeOnOtherDial": "午後11:05",
+          "timeWithSecondsOnOtherDial": "午後11:05:00",
+          "dateTimeOnOtherDial": "2026/07/09 午後11:05"
         }
       ]
     },
@@ -1628,6 +2546,9 @@
       "time": "{dayPeriod} {dialHour}:{minute}",
       "timeWithSeconds": "{dayPeriod} {dialHour}:{minute}:{second}",
       "dateTime": "{mediumDate} {time}",
+      "timeOnOtherDial": "{paddedHour}:{minute}",
+      "timeWithSecondsOnOtherDial": "{hour}:{minute}:{second}",
+      "dateTimeOnOtherDial": "{year}. {monthNumber}. {day}. {paddedHour}:{minute}",
       "yearOffset": 0,
       "written": {
         "year": "2026년",
@@ -1639,104 +2560,203 @@
         "monthDayYear": "2026년 7월 9일",
         "time": "오후 9:05",
         "timeWithSeconds": "오후 9:05:07",
-        "dateTime": "2026. 7. 9. 오후 9:05"
+        "dateTime": "2026. 7. 9. 오후 9:05",
+        "timeOnOtherDial": "21:05",
+        "timeWithSecondsOnOtherDial": "21:05:07",
+        "dateTimeOnOtherDial": "2026. 7. 9. 21:05"
       },
       "writtenByHour": [
         {
           "time": "오전 12:05",
-          "dateTime": "2026. 7. 9. 오전 12:05"
+          "timeWithSeconds": "오전 12:05:00",
+          "dateTime": "2026. 7. 9. 오전 12:05",
+          "timeOnOtherDial": "00:05",
+          "timeWithSecondsOnOtherDial": "0:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 00:05"
         },
         {
           "time": "오전 1:05",
-          "dateTime": "2026. 7. 9. 오전 1:05"
+          "timeWithSeconds": "오전 1:05:00",
+          "dateTime": "2026. 7. 9. 오전 1:05",
+          "timeOnOtherDial": "01:05",
+          "timeWithSecondsOnOtherDial": "1:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 01:05"
         },
         {
           "time": "오전 2:05",
-          "dateTime": "2026. 7. 9. 오전 2:05"
+          "timeWithSeconds": "오전 2:05:00",
+          "dateTime": "2026. 7. 9. 오전 2:05",
+          "timeOnOtherDial": "02:05",
+          "timeWithSecondsOnOtherDial": "2:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 02:05"
         },
         {
           "time": "오전 3:05",
-          "dateTime": "2026. 7. 9. 오전 3:05"
+          "timeWithSeconds": "오전 3:05:00",
+          "dateTime": "2026. 7. 9. 오전 3:05",
+          "timeOnOtherDial": "03:05",
+          "timeWithSecondsOnOtherDial": "3:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 03:05"
         },
         {
           "time": "오전 4:05",
-          "dateTime": "2026. 7. 9. 오전 4:05"
+          "timeWithSeconds": "오전 4:05:00",
+          "dateTime": "2026. 7. 9. 오전 4:05",
+          "timeOnOtherDial": "04:05",
+          "timeWithSecondsOnOtherDial": "4:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 04:05"
         },
         {
           "time": "오전 5:05",
-          "dateTime": "2026. 7. 9. 오전 5:05"
+          "timeWithSeconds": "오전 5:05:00",
+          "dateTime": "2026. 7. 9. 오전 5:05",
+          "timeOnOtherDial": "05:05",
+          "timeWithSecondsOnOtherDial": "5:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 05:05"
         },
         {
           "time": "오전 6:05",
-          "dateTime": "2026. 7. 9. 오전 6:05"
+          "timeWithSeconds": "오전 6:05:00",
+          "dateTime": "2026. 7. 9. 오전 6:05",
+          "timeOnOtherDial": "06:05",
+          "timeWithSecondsOnOtherDial": "6:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 06:05"
         },
         {
           "time": "오전 7:05",
-          "dateTime": "2026. 7. 9. 오전 7:05"
+          "timeWithSeconds": "오전 7:05:00",
+          "dateTime": "2026. 7. 9. 오전 7:05",
+          "timeOnOtherDial": "07:05",
+          "timeWithSecondsOnOtherDial": "7:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 07:05"
         },
         {
           "time": "오전 8:05",
-          "dateTime": "2026. 7. 9. 오전 8:05"
+          "timeWithSeconds": "오전 8:05:00",
+          "dateTime": "2026. 7. 9. 오전 8:05",
+          "timeOnOtherDial": "08:05",
+          "timeWithSecondsOnOtherDial": "8:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 08:05"
         },
         {
           "time": "오전 9:05",
-          "dateTime": "2026. 7. 9. 오전 9:05"
+          "timeWithSeconds": "오전 9:05:00",
+          "dateTime": "2026. 7. 9. 오전 9:05",
+          "timeOnOtherDial": "09:05",
+          "timeWithSecondsOnOtherDial": "9:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 09:05"
         },
         {
           "time": "오전 10:05",
-          "dateTime": "2026. 7. 9. 오전 10:05"
+          "timeWithSeconds": "오전 10:05:00",
+          "dateTime": "2026. 7. 9. 오전 10:05",
+          "timeOnOtherDial": "10:05",
+          "timeWithSecondsOnOtherDial": "10:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 10:05"
         },
         {
           "time": "오전 11:05",
-          "dateTime": "2026. 7. 9. 오전 11:05"
+          "timeWithSeconds": "오전 11:05:00",
+          "dateTime": "2026. 7. 9. 오전 11:05",
+          "timeOnOtherDial": "11:05",
+          "timeWithSecondsOnOtherDial": "11:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 11:05"
         },
         {
           "time": "오후 12:05",
-          "dateTime": "2026. 7. 9. 오후 12:05"
+          "timeWithSeconds": "오후 12:05:00",
+          "dateTime": "2026. 7. 9. 오후 12:05",
+          "timeOnOtherDial": "12:05",
+          "timeWithSecondsOnOtherDial": "12:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 12:05"
         },
         {
           "time": "오후 1:05",
-          "dateTime": "2026. 7. 9. 오후 1:05"
+          "timeWithSeconds": "오후 1:05:00",
+          "dateTime": "2026. 7. 9. 오후 1:05",
+          "timeOnOtherDial": "13:05",
+          "timeWithSecondsOnOtherDial": "13:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 13:05"
         },
         {
           "time": "오후 2:05",
-          "dateTime": "2026. 7. 9. 오후 2:05"
+          "timeWithSeconds": "오후 2:05:00",
+          "dateTime": "2026. 7. 9. 오후 2:05",
+          "timeOnOtherDial": "14:05",
+          "timeWithSecondsOnOtherDial": "14:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 14:05"
         },
         {
           "time": "오후 3:05",
-          "dateTime": "2026. 7. 9. 오후 3:05"
+          "timeWithSeconds": "오후 3:05:00",
+          "dateTime": "2026. 7. 9. 오후 3:05",
+          "timeOnOtherDial": "15:05",
+          "timeWithSecondsOnOtherDial": "15:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 15:05"
         },
         {
           "time": "오후 4:05",
-          "dateTime": "2026. 7. 9. 오후 4:05"
+          "timeWithSeconds": "오후 4:05:00",
+          "dateTime": "2026. 7. 9. 오후 4:05",
+          "timeOnOtherDial": "16:05",
+          "timeWithSecondsOnOtherDial": "16:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 16:05"
         },
         {
           "time": "오후 5:05",
-          "dateTime": "2026. 7. 9. 오후 5:05"
+          "timeWithSeconds": "오후 5:05:00",
+          "dateTime": "2026. 7. 9. 오후 5:05",
+          "timeOnOtherDial": "17:05",
+          "timeWithSecondsOnOtherDial": "17:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 17:05"
         },
         {
           "time": "오후 6:05",
-          "dateTime": "2026. 7. 9. 오후 6:05"
+          "timeWithSeconds": "오후 6:05:00",
+          "dateTime": "2026. 7. 9. 오후 6:05",
+          "timeOnOtherDial": "18:05",
+          "timeWithSecondsOnOtherDial": "18:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 18:05"
         },
         {
           "time": "오후 7:05",
-          "dateTime": "2026. 7. 9. 오후 7:05"
+          "timeWithSeconds": "오후 7:05:00",
+          "dateTime": "2026. 7. 9. 오후 7:05",
+          "timeOnOtherDial": "19:05",
+          "timeWithSecondsOnOtherDial": "19:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 19:05"
         },
         {
           "time": "오후 8:05",
-          "dateTime": "2026. 7. 9. 오후 8:05"
+          "timeWithSeconds": "오후 8:05:00",
+          "dateTime": "2026. 7. 9. 오후 8:05",
+          "timeOnOtherDial": "20:05",
+          "timeWithSecondsOnOtherDial": "20:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 20:05"
         },
         {
           "time": "오후 9:05",
-          "dateTime": "2026. 7. 9. 오후 9:05"
+          "timeWithSeconds": "오후 9:05:00",
+          "dateTime": "2026. 7. 9. 오후 9:05",
+          "timeOnOtherDial": "21:05",
+          "timeWithSecondsOnOtherDial": "21:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 21:05"
         },
         {
           "time": "오후 10:05",
-          "dateTime": "2026. 7. 9. 오후 10:05"
+          "timeWithSeconds": "오후 10:05:00",
+          "dateTime": "2026. 7. 9. 오후 10:05",
+          "timeOnOtherDial": "22:05",
+          "timeWithSecondsOnOtherDial": "22:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 22:05"
         },
         {
           "time": "오후 11:05",
-          "dateTime": "2026. 7. 9. 오후 11:05"
+          "timeWithSeconds": "오후 11:05:00",
+          "dateTime": "2026. 7. 9. 오후 11:05",
+          "timeOnOtherDial": "23:05",
+          "timeWithSecondsOnOtherDial": "23:05:00",
+          "dateTimeOnOtherDial": "2026. 7. 9. 23:05"
         }
       ]
     },
@@ -1801,6 +2821,9 @@
       "timeWithSeconds": "{hour}:{minute}:{second}",
       "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
+      "timeOnOtherDial": "{dialHour}:{minute} {dayPeriod}",
+      "timeWithSecondsOnOtherDial": "{dialHour}:{minute}:{second} {dayPeriod}",
+      "dateTimeOnOtherDial": "{day} {shortMonth} {year}, {paddedDialHour}:{minute} {dayPeriod}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -1812,104 +2835,203 @@
         "monthDayYear": "9 jul 2026",
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
-        "dateTime": "9 jul 2026, 21:05"
+        "dateTime": "9 jul 2026, 21:05",
+        "timeOnOtherDial": "9:05 p.m.",
+        "timeWithSecondsOnOtherDial": "9:05:07 p.m.",
+        "dateTimeOnOtherDial": "9 jul 2026, 09:05 p.m."
       },
       "writtenByHour": [
         {
           "time": "0:05",
-          "dateTime": "9 jul 2026, 00:05"
+          "timeWithSeconds": "0:05:00",
+          "dateTime": "9 jul 2026, 00:05",
+          "timeOnOtherDial": "12:05 a.m.",
+          "timeWithSecondsOnOtherDial": "12:05:00 a.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 12:05 a.m."
         },
         {
           "time": "1:05",
-          "dateTime": "9 jul 2026, 01:05"
+          "timeWithSeconds": "1:05:00",
+          "dateTime": "9 jul 2026, 01:05",
+          "timeOnOtherDial": "1:05 a.m.",
+          "timeWithSecondsOnOtherDial": "1:05:00 a.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 01:05 a.m."
         },
         {
           "time": "2:05",
-          "dateTime": "9 jul 2026, 02:05"
+          "timeWithSeconds": "2:05:00",
+          "dateTime": "9 jul 2026, 02:05",
+          "timeOnOtherDial": "2:05 a.m.",
+          "timeWithSecondsOnOtherDial": "2:05:00 a.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 02:05 a.m."
         },
         {
           "time": "3:05",
-          "dateTime": "9 jul 2026, 03:05"
+          "timeWithSeconds": "3:05:00",
+          "dateTime": "9 jul 2026, 03:05",
+          "timeOnOtherDial": "3:05 a.m.",
+          "timeWithSecondsOnOtherDial": "3:05:00 a.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 03:05 a.m."
         },
         {
           "time": "4:05",
-          "dateTime": "9 jul 2026, 04:05"
+          "timeWithSeconds": "4:05:00",
+          "dateTime": "9 jul 2026, 04:05",
+          "timeOnOtherDial": "4:05 a.m.",
+          "timeWithSecondsOnOtherDial": "4:05:00 a.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 04:05 a.m."
         },
         {
           "time": "5:05",
-          "dateTime": "9 jul 2026, 05:05"
+          "timeWithSeconds": "5:05:00",
+          "dateTime": "9 jul 2026, 05:05",
+          "timeOnOtherDial": "5:05 a.m.",
+          "timeWithSecondsOnOtherDial": "5:05:00 a.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 05:05 a.m."
         },
         {
           "time": "6:05",
-          "dateTime": "9 jul 2026, 06:05"
+          "timeWithSeconds": "6:05:00",
+          "dateTime": "9 jul 2026, 06:05",
+          "timeOnOtherDial": "6:05 a.m.",
+          "timeWithSecondsOnOtherDial": "6:05:00 a.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 06:05 a.m."
         },
         {
           "time": "7:05",
-          "dateTime": "9 jul 2026, 07:05"
+          "timeWithSeconds": "7:05:00",
+          "dateTime": "9 jul 2026, 07:05",
+          "timeOnOtherDial": "7:05 a.m.",
+          "timeWithSecondsOnOtherDial": "7:05:00 a.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 07:05 a.m."
         },
         {
           "time": "8:05",
-          "dateTime": "9 jul 2026, 08:05"
+          "timeWithSeconds": "8:05:00",
+          "dateTime": "9 jul 2026, 08:05",
+          "timeOnOtherDial": "8:05 a.m.",
+          "timeWithSecondsOnOtherDial": "8:05:00 a.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 08:05 a.m."
         },
         {
           "time": "9:05",
-          "dateTime": "9 jul 2026, 09:05"
+          "timeWithSeconds": "9:05:00",
+          "dateTime": "9 jul 2026, 09:05",
+          "timeOnOtherDial": "9:05 a.m.",
+          "timeWithSecondsOnOtherDial": "9:05:00 a.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 09:05 a.m."
         },
         {
           "time": "10:05",
-          "dateTime": "9 jul 2026, 10:05"
+          "timeWithSeconds": "10:05:00",
+          "dateTime": "9 jul 2026, 10:05",
+          "timeOnOtherDial": "10:05 a.m.",
+          "timeWithSecondsOnOtherDial": "10:05:00 a.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 10:05 a.m."
         },
         {
           "time": "11:05",
-          "dateTime": "9 jul 2026, 11:05"
+          "timeWithSeconds": "11:05:00",
+          "dateTime": "9 jul 2026, 11:05",
+          "timeOnOtherDial": "11:05 a.m.",
+          "timeWithSecondsOnOtherDial": "11:05:00 a.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 11:05 a.m."
         },
         {
           "time": "12:05",
-          "dateTime": "9 jul 2026, 12:05"
+          "timeWithSeconds": "12:05:00",
+          "dateTime": "9 jul 2026, 12:05",
+          "timeOnOtherDial": "12:05 p.m.",
+          "timeWithSecondsOnOtherDial": "12:05:00 p.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 12:05 p.m."
         },
         {
           "time": "13:05",
-          "dateTime": "9 jul 2026, 13:05"
+          "timeWithSeconds": "13:05:00",
+          "dateTime": "9 jul 2026, 13:05",
+          "timeOnOtherDial": "1:05 p.m.",
+          "timeWithSecondsOnOtherDial": "1:05:00 p.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 01:05 p.m."
         },
         {
           "time": "14:05",
-          "dateTime": "9 jul 2026, 14:05"
+          "timeWithSeconds": "14:05:00",
+          "dateTime": "9 jul 2026, 14:05",
+          "timeOnOtherDial": "2:05 p.m.",
+          "timeWithSecondsOnOtherDial": "2:05:00 p.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 02:05 p.m."
         },
         {
           "time": "15:05",
-          "dateTime": "9 jul 2026, 15:05"
+          "timeWithSeconds": "15:05:00",
+          "dateTime": "9 jul 2026, 15:05",
+          "timeOnOtherDial": "3:05 p.m.",
+          "timeWithSecondsOnOtherDial": "3:05:00 p.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 03:05 p.m."
         },
         {
           "time": "16:05",
-          "dateTime": "9 jul 2026, 16:05"
+          "timeWithSeconds": "16:05:00",
+          "dateTime": "9 jul 2026, 16:05",
+          "timeOnOtherDial": "4:05 p.m.",
+          "timeWithSecondsOnOtherDial": "4:05:00 p.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 04:05 p.m."
         },
         {
           "time": "17:05",
-          "dateTime": "9 jul 2026, 17:05"
+          "timeWithSeconds": "17:05:00",
+          "dateTime": "9 jul 2026, 17:05",
+          "timeOnOtherDial": "5:05 p.m.",
+          "timeWithSecondsOnOtherDial": "5:05:00 p.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 05:05 p.m."
         },
         {
           "time": "18:05",
-          "dateTime": "9 jul 2026, 18:05"
+          "timeWithSeconds": "18:05:00",
+          "dateTime": "9 jul 2026, 18:05",
+          "timeOnOtherDial": "6:05 p.m.",
+          "timeWithSecondsOnOtherDial": "6:05:00 p.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 06:05 p.m."
         },
         {
           "time": "19:05",
-          "dateTime": "9 jul 2026, 19:05"
+          "timeWithSeconds": "19:05:00",
+          "dateTime": "9 jul 2026, 19:05",
+          "timeOnOtherDial": "7:05 p.m.",
+          "timeWithSecondsOnOtherDial": "7:05:00 p.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 07:05 p.m."
         },
         {
           "time": "20:05",
-          "dateTime": "9 jul 2026, 20:05"
+          "timeWithSeconds": "20:05:00",
+          "dateTime": "9 jul 2026, 20:05",
+          "timeOnOtherDial": "8:05 p.m.",
+          "timeWithSecondsOnOtherDial": "8:05:00 p.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 08:05 p.m."
         },
         {
           "time": "21:05",
-          "dateTime": "9 jul 2026, 21:05"
+          "timeWithSeconds": "21:05:00",
+          "dateTime": "9 jul 2026, 21:05",
+          "timeOnOtherDial": "9:05 p.m.",
+          "timeWithSecondsOnOtherDial": "9:05:00 p.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 09:05 p.m."
         },
         {
           "time": "22:05",
-          "dateTime": "9 jul 2026, 22:05"
+          "timeWithSeconds": "22:05:00",
+          "dateTime": "9 jul 2026, 22:05",
+          "timeOnOtherDial": "10:05 p.m.",
+          "timeWithSecondsOnOtherDial": "10:05:00 p.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 10:05 p.m."
         },
         {
           "time": "23:05",
-          "dateTime": "9 jul 2026, 23:05"
+          "timeWithSeconds": "23:05:00",
+          "dateTime": "9 jul 2026, 23:05",
+          "timeOnOtherDial": "11:05 p.m.",
+          "timeWithSecondsOnOtherDial": "11:05:00 p.m.",
+          "dateTimeOnOtherDial": "9 jul 2026, 11:05 p.m."
         }
       ]
     },
@@ -1988,6 +3110,9 @@
       "timeWithSeconds": "{hour}:{minute}:{second}",
       "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
+      "timeOnOtherDial": "{dialHour}:{minute} {dayPeriod}",
+      "timeWithSecondsOnOtherDial": "{dialHour}:{minute}:{second} {dayPeriod}",
+      "dateTimeOnOtherDial": "{day} {shortMonth} {year}, {paddedDialHour}:{minute} {dayPeriod}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -1999,104 +3124,203 @@
         "monthDayYear": "9 lip 2026",
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
-        "dateTime": "9 lip 2026, 21:05"
+        "dateTime": "9 lip 2026, 21:05",
+        "timeOnOtherDial": "9:05 PM",
+        "timeWithSecondsOnOtherDial": "9:05:07 PM",
+        "dateTimeOnOtherDial": "9 lip 2026, 09:05 PM"
       },
       "writtenByHour": [
         {
           "time": "0:05",
-          "dateTime": "9 lip 2026, 00:05"
+          "timeWithSeconds": "0:05:00",
+          "dateTime": "9 lip 2026, 00:05",
+          "timeOnOtherDial": "12:05 AM",
+          "timeWithSecondsOnOtherDial": "12:05:00 AM",
+          "dateTimeOnOtherDial": "9 lip 2026, 12:05 AM"
         },
         {
           "time": "1:05",
-          "dateTime": "9 lip 2026, 01:05"
+          "timeWithSeconds": "1:05:00",
+          "dateTime": "9 lip 2026, 01:05",
+          "timeOnOtherDial": "1:05 AM",
+          "timeWithSecondsOnOtherDial": "1:05:00 AM",
+          "dateTimeOnOtherDial": "9 lip 2026, 01:05 AM"
         },
         {
           "time": "2:05",
-          "dateTime": "9 lip 2026, 02:05"
+          "timeWithSeconds": "2:05:00",
+          "dateTime": "9 lip 2026, 02:05",
+          "timeOnOtherDial": "2:05 AM",
+          "timeWithSecondsOnOtherDial": "2:05:00 AM",
+          "dateTimeOnOtherDial": "9 lip 2026, 02:05 AM"
         },
         {
           "time": "3:05",
-          "dateTime": "9 lip 2026, 03:05"
+          "timeWithSeconds": "3:05:00",
+          "dateTime": "9 lip 2026, 03:05",
+          "timeOnOtherDial": "3:05 AM",
+          "timeWithSecondsOnOtherDial": "3:05:00 AM",
+          "dateTimeOnOtherDial": "9 lip 2026, 03:05 AM"
         },
         {
           "time": "4:05",
-          "dateTime": "9 lip 2026, 04:05"
+          "timeWithSeconds": "4:05:00",
+          "dateTime": "9 lip 2026, 04:05",
+          "timeOnOtherDial": "4:05 AM",
+          "timeWithSecondsOnOtherDial": "4:05:00 AM",
+          "dateTimeOnOtherDial": "9 lip 2026, 04:05 AM"
         },
         {
           "time": "5:05",
-          "dateTime": "9 lip 2026, 05:05"
+          "timeWithSeconds": "5:05:00",
+          "dateTime": "9 lip 2026, 05:05",
+          "timeOnOtherDial": "5:05 AM",
+          "timeWithSecondsOnOtherDial": "5:05:00 AM",
+          "dateTimeOnOtherDial": "9 lip 2026, 05:05 AM"
         },
         {
           "time": "6:05",
-          "dateTime": "9 lip 2026, 06:05"
+          "timeWithSeconds": "6:05:00",
+          "dateTime": "9 lip 2026, 06:05",
+          "timeOnOtherDial": "6:05 AM",
+          "timeWithSecondsOnOtherDial": "6:05:00 AM",
+          "dateTimeOnOtherDial": "9 lip 2026, 06:05 AM"
         },
         {
           "time": "7:05",
-          "dateTime": "9 lip 2026, 07:05"
+          "timeWithSeconds": "7:05:00",
+          "dateTime": "9 lip 2026, 07:05",
+          "timeOnOtherDial": "7:05 AM",
+          "timeWithSecondsOnOtherDial": "7:05:00 AM",
+          "dateTimeOnOtherDial": "9 lip 2026, 07:05 AM"
         },
         {
           "time": "8:05",
-          "dateTime": "9 lip 2026, 08:05"
+          "timeWithSeconds": "8:05:00",
+          "dateTime": "9 lip 2026, 08:05",
+          "timeOnOtherDial": "8:05 AM",
+          "timeWithSecondsOnOtherDial": "8:05:00 AM",
+          "dateTimeOnOtherDial": "9 lip 2026, 08:05 AM"
         },
         {
           "time": "9:05",
-          "dateTime": "9 lip 2026, 09:05"
+          "timeWithSeconds": "9:05:00",
+          "dateTime": "9 lip 2026, 09:05",
+          "timeOnOtherDial": "9:05 AM",
+          "timeWithSecondsOnOtherDial": "9:05:00 AM",
+          "dateTimeOnOtherDial": "9 lip 2026, 09:05 AM"
         },
         {
           "time": "10:05",
-          "dateTime": "9 lip 2026, 10:05"
+          "timeWithSeconds": "10:05:00",
+          "dateTime": "9 lip 2026, 10:05",
+          "timeOnOtherDial": "10:05 AM",
+          "timeWithSecondsOnOtherDial": "10:05:00 AM",
+          "dateTimeOnOtherDial": "9 lip 2026, 10:05 AM"
         },
         {
           "time": "11:05",
-          "dateTime": "9 lip 2026, 11:05"
+          "timeWithSeconds": "11:05:00",
+          "dateTime": "9 lip 2026, 11:05",
+          "timeOnOtherDial": "11:05 AM",
+          "timeWithSecondsOnOtherDial": "11:05:00 AM",
+          "dateTimeOnOtherDial": "9 lip 2026, 11:05 AM"
         },
         {
           "time": "12:05",
-          "dateTime": "9 lip 2026, 12:05"
+          "timeWithSeconds": "12:05:00",
+          "dateTime": "9 lip 2026, 12:05",
+          "timeOnOtherDial": "12:05 PM",
+          "timeWithSecondsOnOtherDial": "12:05:00 PM",
+          "dateTimeOnOtherDial": "9 lip 2026, 12:05 PM"
         },
         {
           "time": "13:05",
-          "dateTime": "9 lip 2026, 13:05"
+          "timeWithSeconds": "13:05:00",
+          "dateTime": "9 lip 2026, 13:05",
+          "timeOnOtherDial": "1:05 PM",
+          "timeWithSecondsOnOtherDial": "1:05:00 PM",
+          "dateTimeOnOtherDial": "9 lip 2026, 01:05 PM"
         },
         {
           "time": "14:05",
-          "dateTime": "9 lip 2026, 14:05"
+          "timeWithSeconds": "14:05:00",
+          "dateTime": "9 lip 2026, 14:05",
+          "timeOnOtherDial": "2:05 PM",
+          "timeWithSecondsOnOtherDial": "2:05:00 PM",
+          "dateTimeOnOtherDial": "9 lip 2026, 02:05 PM"
         },
         {
           "time": "15:05",
-          "dateTime": "9 lip 2026, 15:05"
+          "timeWithSeconds": "15:05:00",
+          "dateTime": "9 lip 2026, 15:05",
+          "timeOnOtherDial": "3:05 PM",
+          "timeWithSecondsOnOtherDial": "3:05:00 PM",
+          "dateTimeOnOtherDial": "9 lip 2026, 03:05 PM"
         },
         {
           "time": "16:05",
-          "dateTime": "9 lip 2026, 16:05"
+          "timeWithSeconds": "16:05:00",
+          "dateTime": "9 lip 2026, 16:05",
+          "timeOnOtherDial": "4:05 PM",
+          "timeWithSecondsOnOtherDial": "4:05:00 PM",
+          "dateTimeOnOtherDial": "9 lip 2026, 04:05 PM"
         },
         {
           "time": "17:05",
-          "dateTime": "9 lip 2026, 17:05"
+          "timeWithSeconds": "17:05:00",
+          "dateTime": "9 lip 2026, 17:05",
+          "timeOnOtherDial": "5:05 PM",
+          "timeWithSecondsOnOtherDial": "5:05:00 PM",
+          "dateTimeOnOtherDial": "9 lip 2026, 05:05 PM"
         },
         {
           "time": "18:05",
-          "dateTime": "9 lip 2026, 18:05"
+          "timeWithSeconds": "18:05:00",
+          "dateTime": "9 lip 2026, 18:05",
+          "timeOnOtherDial": "6:05 PM",
+          "timeWithSecondsOnOtherDial": "6:05:00 PM",
+          "dateTimeOnOtherDial": "9 lip 2026, 06:05 PM"
         },
         {
           "time": "19:05",
-          "dateTime": "9 lip 2026, 19:05"
+          "timeWithSeconds": "19:05:00",
+          "dateTime": "9 lip 2026, 19:05",
+          "timeOnOtherDial": "7:05 PM",
+          "timeWithSecondsOnOtherDial": "7:05:00 PM",
+          "dateTimeOnOtherDial": "9 lip 2026, 07:05 PM"
         },
         {
           "time": "20:05",
-          "dateTime": "9 lip 2026, 20:05"
+          "timeWithSeconds": "20:05:00",
+          "dateTime": "9 lip 2026, 20:05",
+          "timeOnOtherDial": "8:05 PM",
+          "timeWithSecondsOnOtherDial": "8:05:00 PM",
+          "dateTimeOnOtherDial": "9 lip 2026, 08:05 PM"
         },
         {
           "time": "21:05",
-          "dateTime": "9 lip 2026, 21:05"
+          "timeWithSeconds": "21:05:00",
+          "dateTime": "9 lip 2026, 21:05",
+          "timeOnOtherDial": "9:05 PM",
+          "timeWithSecondsOnOtherDial": "9:05:00 PM",
+          "dateTimeOnOtherDial": "9 lip 2026, 09:05 PM"
         },
         {
           "time": "22:05",
-          "dateTime": "9 lip 2026, 22:05"
+          "timeWithSeconds": "22:05:00",
+          "dateTime": "9 lip 2026, 22:05",
+          "timeOnOtherDial": "10:05 PM",
+          "timeWithSecondsOnOtherDial": "10:05:00 PM",
+          "dateTimeOnOtherDial": "9 lip 2026, 10:05 PM"
         },
         {
           "time": "23:05",
-          "dateTime": "9 lip 2026, 23:05"
+          "timeWithSeconds": "23:05:00",
+          "dateTime": "9 lip 2026, 23:05",
+          "timeOnOtherDial": "11:05 PM",
+          "timeWithSecondsOnOtherDial": "11:05:00 PM",
+          "dateTimeOnOtherDial": "9 lip 2026, 11:05 PM"
         }
       ]
     },
@@ -2161,6 +3385,9 @@
       "timeWithSeconds": "{hour}:{minute}:{second}",
       "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
+      "timeOnOtherDial": "{dialHour}:{minute} {dayPeriod}",
+      "timeWithSecondsOnOtherDial": "{dialHour}:{minute}:{second} {dayPeriod}",
+      "dateTimeOnOtherDial": "{day} de {shortMonth} de {year}, {paddedDialHour}:{minute} {dayPeriod}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -2172,104 +3399,203 @@
         "monthDayYear": "9 de jul. de 2026",
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
-        "dateTime": "9 de jul. de 2026, 21:05"
+        "dateTime": "9 de jul. de 2026, 21:05",
+        "timeOnOtherDial": "9:05 PM",
+        "timeWithSecondsOnOtherDial": "9:05:07 PM",
+        "dateTimeOnOtherDial": "9 de jul. de 2026, 09:05 PM"
       },
       "writtenByHour": [
         {
           "time": "0:05",
-          "dateTime": "9 de jul. de 2026, 00:05"
+          "timeWithSeconds": "0:05:00",
+          "dateTime": "9 de jul. de 2026, 00:05",
+          "timeOnOtherDial": "12:05 AM",
+          "timeWithSecondsOnOtherDial": "12:05:00 AM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 12:05 AM"
         },
         {
           "time": "1:05",
-          "dateTime": "9 de jul. de 2026, 01:05"
+          "timeWithSeconds": "1:05:00",
+          "dateTime": "9 de jul. de 2026, 01:05",
+          "timeOnOtherDial": "1:05 AM",
+          "timeWithSecondsOnOtherDial": "1:05:00 AM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 01:05 AM"
         },
         {
           "time": "2:05",
-          "dateTime": "9 de jul. de 2026, 02:05"
+          "timeWithSeconds": "2:05:00",
+          "dateTime": "9 de jul. de 2026, 02:05",
+          "timeOnOtherDial": "2:05 AM",
+          "timeWithSecondsOnOtherDial": "2:05:00 AM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 02:05 AM"
         },
         {
           "time": "3:05",
-          "dateTime": "9 de jul. de 2026, 03:05"
+          "timeWithSeconds": "3:05:00",
+          "dateTime": "9 de jul. de 2026, 03:05",
+          "timeOnOtherDial": "3:05 AM",
+          "timeWithSecondsOnOtherDial": "3:05:00 AM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 03:05 AM"
         },
         {
           "time": "4:05",
-          "dateTime": "9 de jul. de 2026, 04:05"
+          "timeWithSeconds": "4:05:00",
+          "dateTime": "9 de jul. de 2026, 04:05",
+          "timeOnOtherDial": "4:05 AM",
+          "timeWithSecondsOnOtherDial": "4:05:00 AM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 04:05 AM"
         },
         {
           "time": "5:05",
-          "dateTime": "9 de jul. de 2026, 05:05"
+          "timeWithSeconds": "5:05:00",
+          "dateTime": "9 de jul. de 2026, 05:05",
+          "timeOnOtherDial": "5:05 AM",
+          "timeWithSecondsOnOtherDial": "5:05:00 AM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 05:05 AM"
         },
         {
           "time": "6:05",
-          "dateTime": "9 de jul. de 2026, 06:05"
+          "timeWithSeconds": "6:05:00",
+          "dateTime": "9 de jul. de 2026, 06:05",
+          "timeOnOtherDial": "6:05 AM",
+          "timeWithSecondsOnOtherDial": "6:05:00 AM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 06:05 AM"
         },
         {
           "time": "7:05",
-          "dateTime": "9 de jul. de 2026, 07:05"
+          "timeWithSeconds": "7:05:00",
+          "dateTime": "9 de jul. de 2026, 07:05",
+          "timeOnOtherDial": "7:05 AM",
+          "timeWithSecondsOnOtherDial": "7:05:00 AM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 07:05 AM"
         },
         {
           "time": "8:05",
-          "dateTime": "9 de jul. de 2026, 08:05"
+          "timeWithSeconds": "8:05:00",
+          "dateTime": "9 de jul. de 2026, 08:05",
+          "timeOnOtherDial": "8:05 AM",
+          "timeWithSecondsOnOtherDial": "8:05:00 AM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 08:05 AM"
         },
         {
           "time": "9:05",
-          "dateTime": "9 de jul. de 2026, 09:05"
+          "timeWithSeconds": "9:05:00",
+          "dateTime": "9 de jul. de 2026, 09:05",
+          "timeOnOtherDial": "9:05 AM",
+          "timeWithSecondsOnOtherDial": "9:05:00 AM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 09:05 AM"
         },
         {
           "time": "10:05",
-          "dateTime": "9 de jul. de 2026, 10:05"
+          "timeWithSeconds": "10:05:00",
+          "dateTime": "9 de jul. de 2026, 10:05",
+          "timeOnOtherDial": "10:05 AM",
+          "timeWithSecondsOnOtherDial": "10:05:00 AM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 10:05 AM"
         },
         {
           "time": "11:05",
-          "dateTime": "9 de jul. de 2026, 11:05"
+          "timeWithSeconds": "11:05:00",
+          "dateTime": "9 de jul. de 2026, 11:05",
+          "timeOnOtherDial": "11:05 AM",
+          "timeWithSecondsOnOtherDial": "11:05:00 AM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 11:05 AM"
         },
         {
           "time": "12:05",
-          "dateTime": "9 de jul. de 2026, 12:05"
+          "timeWithSeconds": "12:05:00",
+          "dateTime": "9 de jul. de 2026, 12:05",
+          "timeOnOtherDial": "12:05 PM",
+          "timeWithSecondsOnOtherDial": "12:05:00 PM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 12:05 PM"
         },
         {
           "time": "13:05",
-          "dateTime": "9 de jul. de 2026, 13:05"
+          "timeWithSeconds": "13:05:00",
+          "dateTime": "9 de jul. de 2026, 13:05",
+          "timeOnOtherDial": "1:05 PM",
+          "timeWithSecondsOnOtherDial": "1:05:00 PM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 01:05 PM"
         },
         {
           "time": "14:05",
-          "dateTime": "9 de jul. de 2026, 14:05"
+          "timeWithSeconds": "14:05:00",
+          "dateTime": "9 de jul. de 2026, 14:05",
+          "timeOnOtherDial": "2:05 PM",
+          "timeWithSecondsOnOtherDial": "2:05:00 PM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 02:05 PM"
         },
         {
           "time": "15:05",
-          "dateTime": "9 de jul. de 2026, 15:05"
+          "timeWithSeconds": "15:05:00",
+          "dateTime": "9 de jul. de 2026, 15:05",
+          "timeOnOtherDial": "3:05 PM",
+          "timeWithSecondsOnOtherDial": "3:05:00 PM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 03:05 PM"
         },
         {
           "time": "16:05",
-          "dateTime": "9 de jul. de 2026, 16:05"
+          "timeWithSeconds": "16:05:00",
+          "dateTime": "9 de jul. de 2026, 16:05",
+          "timeOnOtherDial": "4:05 PM",
+          "timeWithSecondsOnOtherDial": "4:05:00 PM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 04:05 PM"
         },
         {
           "time": "17:05",
-          "dateTime": "9 de jul. de 2026, 17:05"
+          "timeWithSeconds": "17:05:00",
+          "dateTime": "9 de jul. de 2026, 17:05",
+          "timeOnOtherDial": "5:05 PM",
+          "timeWithSecondsOnOtherDial": "5:05:00 PM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 05:05 PM"
         },
         {
           "time": "18:05",
-          "dateTime": "9 de jul. de 2026, 18:05"
+          "timeWithSeconds": "18:05:00",
+          "dateTime": "9 de jul. de 2026, 18:05",
+          "timeOnOtherDial": "6:05 PM",
+          "timeWithSecondsOnOtherDial": "6:05:00 PM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 06:05 PM"
         },
         {
           "time": "19:05",
-          "dateTime": "9 de jul. de 2026, 19:05"
+          "timeWithSeconds": "19:05:00",
+          "dateTime": "9 de jul. de 2026, 19:05",
+          "timeOnOtherDial": "7:05 PM",
+          "timeWithSecondsOnOtherDial": "7:05:00 PM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 07:05 PM"
         },
         {
           "time": "20:05",
-          "dateTime": "9 de jul. de 2026, 20:05"
+          "timeWithSeconds": "20:05:00",
+          "dateTime": "9 de jul. de 2026, 20:05",
+          "timeOnOtherDial": "8:05 PM",
+          "timeWithSecondsOnOtherDial": "8:05:00 PM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 08:05 PM"
         },
         {
           "time": "21:05",
-          "dateTime": "9 de jul. de 2026, 21:05"
+          "timeWithSeconds": "21:05:00",
+          "dateTime": "9 de jul. de 2026, 21:05",
+          "timeOnOtherDial": "9:05 PM",
+          "timeWithSecondsOnOtherDial": "9:05:00 PM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 09:05 PM"
         },
         {
           "time": "22:05",
-          "dateTime": "9 de jul. de 2026, 22:05"
+          "timeWithSeconds": "22:05:00",
+          "dateTime": "9 de jul. de 2026, 22:05",
+          "timeOnOtherDial": "10:05 PM",
+          "timeWithSecondsOnOtherDial": "10:05:00 PM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 10:05 PM"
         },
         {
           "time": "23:05",
-          "dateTime": "9 de jul. de 2026, 23:05"
+          "timeWithSeconds": "23:05:00",
+          "dateTime": "9 de jul. de 2026, 23:05",
+          "timeOnOtherDial": "11:05 PM",
+          "timeWithSecondsOnOtherDial": "11:05:00 PM",
+          "dateTimeOnOtherDial": "9 de jul. de 2026, 11:05 PM"
         }
       ]
     },
@@ -2362,6 +3688,9 @@
       "timeWithSeconds": "{hour}:{minute}:{second}",
       "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
+      "timeOnOtherDial": "{dialHour}:{minute} {dayPeriod}",
+      "timeWithSecondsOnOtherDial": "{dialHour}:{minute}:{second} {dayPeriod}",
+      "dateTimeOnOtherDial": "{day} {shortMonthInDate} {year} г., {paddedDialHour}:{minute} {dayPeriod}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -2373,104 +3702,203 @@
         "monthDayYear": "9 июл. 2026 г.",
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
-        "dateTime": "9 июл. 2026 г., 21:05"
+        "dateTime": "9 июл. 2026 г., 21:05",
+        "timeOnOtherDial": "9:05 PM",
+        "timeWithSecondsOnOtherDial": "9:05:07 PM",
+        "dateTimeOnOtherDial": "9 июл. 2026 г., 09:05 PM"
       },
       "writtenByHour": [
         {
           "time": "0:05",
-          "dateTime": "9 июл. 2026 г., 00:05"
+          "timeWithSeconds": "0:05:00",
+          "dateTime": "9 июл. 2026 г., 00:05",
+          "timeOnOtherDial": "12:05 AM",
+          "timeWithSecondsOnOtherDial": "12:05:00 AM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 12:05 AM"
         },
         {
           "time": "1:05",
-          "dateTime": "9 июл. 2026 г., 01:05"
+          "timeWithSeconds": "1:05:00",
+          "dateTime": "9 июл. 2026 г., 01:05",
+          "timeOnOtherDial": "1:05 AM",
+          "timeWithSecondsOnOtherDial": "1:05:00 AM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 01:05 AM"
         },
         {
           "time": "2:05",
-          "dateTime": "9 июл. 2026 г., 02:05"
+          "timeWithSeconds": "2:05:00",
+          "dateTime": "9 июл. 2026 г., 02:05",
+          "timeOnOtherDial": "2:05 AM",
+          "timeWithSecondsOnOtherDial": "2:05:00 AM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 02:05 AM"
         },
         {
           "time": "3:05",
-          "dateTime": "9 июл. 2026 г., 03:05"
+          "timeWithSeconds": "3:05:00",
+          "dateTime": "9 июл. 2026 г., 03:05",
+          "timeOnOtherDial": "3:05 AM",
+          "timeWithSecondsOnOtherDial": "3:05:00 AM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 03:05 AM"
         },
         {
           "time": "4:05",
-          "dateTime": "9 июл. 2026 г., 04:05"
+          "timeWithSeconds": "4:05:00",
+          "dateTime": "9 июл. 2026 г., 04:05",
+          "timeOnOtherDial": "4:05 AM",
+          "timeWithSecondsOnOtherDial": "4:05:00 AM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 04:05 AM"
         },
         {
           "time": "5:05",
-          "dateTime": "9 июл. 2026 г., 05:05"
+          "timeWithSeconds": "5:05:00",
+          "dateTime": "9 июл. 2026 г., 05:05",
+          "timeOnOtherDial": "5:05 AM",
+          "timeWithSecondsOnOtherDial": "5:05:00 AM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 05:05 AM"
         },
         {
           "time": "6:05",
-          "dateTime": "9 июл. 2026 г., 06:05"
+          "timeWithSeconds": "6:05:00",
+          "dateTime": "9 июл. 2026 г., 06:05",
+          "timeOnOtherDial": "6:05 AM",
+          "timeWithSecondsOnOtherDial": "6:05:00 AM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 06:05 AM"
         },
         {
           "time": "7:05",
-          "dateTime": "9 июл. 2026 г., 07:05"
+          "timeWithSeconds": "7:05:00",
+          "dateTime": "9 июл. 2026 г., 07:05",
+          "timeOnOtherDial": "7:05 AM",
+          "timeWithSecondsOnOtherDial": "7:05:00 AM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 07:05 AM"
         },
         {
           "time": "8:05",
-          "dateTime": "9 июл. 2026 г., 08:05"
+          "timeWithSeconds": "8:05:00",
+          "dateTime": "9 июл. 2026 г., 08:05",
+          "timeOnOtherDial": "8:05 AM",
+          "timeWithSecondsOnOtherDial": "8:05:00 AM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 08:05 AM"
         },
         {
           "time": "9:05",
-          "dateTime": "9 июл. 2026 г., 09:05"
+          "timeWithSeconds": "9:05:00",
+          "dateTime": "9 июл. 2026 г., 09:05",
+          "timeOnOtherDial": "9:05 AM",
+          "timeWithSecondsOnOtherDial": "9:05:00 AM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 09:05 AM"
         },
         {
           "time": "10:05",
-          "dateTime": "9 июл. 2026 г., 10:05"
+          "timeWithSeconds": "10:05:00",
+          "dateTime": "9 июл. 2026 г., 10:05",
+          "timeOnOtherDial": "10:05 AM",
+          "timeWithSecondsOnOtherDial": "10:05:00 AM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 10:05 AM"
         },
         {
           "time": "11:05",
-          "dateTime": "9 июл. 2026 г., 11:05"
+          "timeWithSeconds": "11:05:00",
+          "dateTime": "9 июл. 2026 г., 11:05",
+          "timeOnOtherDial": "11:05 AM",
+          "timeWithSecondsOnOtherDial": "11:05:00 AM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 11:05 AM"
         },
         {
           "time": "12:05",
-          "dateTime": "9 июл. 2026 г., 12:05"
+          "timeWithSeconds": "12:05:00",
+          "dateTime": "9 июл. 2026 г., 12:05",
+          "timeOnOtherDial": "12:05 PM",
+          "timeWithSecondsOnOtherDial": "12:05:00 PM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 12:05 PM"
         },
         {
           "time": "13:05",
-          "dateTime": "9 июл. 2026 г., 13:05"
+          "timeWithSeconds": "13:05:00",
+          "dateTime": "9 июл. 2026 г., 13:05",
+          "timeOnOtherDial": "1:05 PM",
+          "timeWithSecondsOnOtherDial": "1:05:00 PM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 01:05 PM"
         },
         {
           "time": "14:05",
-          "dateTime": "9 июл. 2026 г., 14:05"
+          "timeWithSeconds": "14:05:00",
+          "dateTime": "9 июл. 2026 г., 14:05",
+          "timeOnOtherDial": "2:05 PM",
+          "timeWithSecondsOnOtherDial": "2:05:00 PM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 02:05 PM"
         },
         {
           "time": "15:05",
-          "dateTime": "9 июл. 2026 г., 15:05"
+          "timeWithSeconds": "15:05:00",
+          "dateTime": "9 июл. 2026 г., 15:05",
+          "timeOnOtherDial": "3:05 PM",
+          "timeWithSecondsOnOtherDial": "3:05:00 PM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 03:05 PM"
         },
         {
           "time": "16:05",
-          "dateTime": "9 июл. 2026 г., 16:05"
+          "timeWithSeconds": "16:05:00",
+          "dateTime": "9 июл. 2026 г., 16:05",
+          "timeOnOtherDial": "4:05 PM",
+          "timeWithSecondsOnOtherDial": "4:05:00 PM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 04:05 PM"
         },
         {
           "time": "17:05",
-          "dateTime": "9 июл. 2026 г., 17:05"
+          "timeWithSeconds": "17:05:00",
+          "dateTime": "9 июл. 2026 г., 17:05",
+          "timeOnOtherDial": "5:05 PM",
+          "timeWithSecondsOnOtherDial": "5:05:00 PM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 05:05 PM"
         },
         {
           "time": "18:05",
-          "dateTime": "9 июл. 2026 г., 18:05"
+          "timeWithSeconds": "18:05:00",
+          "dateTime": "9 июл. 2026 г., 18:05",
+          "timeOnOtherDial": "6:05 PM",
+          "timeWithSecondsOnOtherDial": "6:05:00 PM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 06:05 PM"
         },
         {
           "time": "19:05",
-          "dateTime": "9 июл. 2026 г., 19:05"
+          "timeWithSeconds": "19:05:00",
+          "dateTime": "9 июл. 2026 г., 19:05",
+          "timeOnOtherDial": "7:05 PM",
+          "timeWithSecondsOnOtherDial": "7:05:00 PM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 07:05 PM"
         },
         {
           "time": "20:05",
-          "dateTime": "9 июл. 2026 г., 20:05"
+          "timeWithSeconds": "20:05:00",
+          "dateTime": "9 июл. 2026 г., 20:05",
+          "timeOnOtherDial": "8:05 PM",
+          "timeWithSecondsOnOtherDial": "8:05:00 PM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 08:05 PM"
         },
         {
           "time": "21:05",
-          "dateTime": "9 июл. 2026 г., 21:05"
+          "timeWithSeconds": "21:05:00",
+          "dateTime": "9 июл. 2026 г., 21:05",
+          "timeOnOtherDial": "9:05 PM",
+          "timeWithSecondsOnOtherDial": "9:05:00 PM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 09:05 PM"
         },
         {
           "time": "22:05",
-          "dateTime": "9 июл. 2026 г., 22:05"
+          "timeWithSeconds": "22:05:00",
+          "dateTime": "9 июл. 2026 г., 22:05",
+          "timeOnOtherDial": "10:05 PM",
+          "timeWithSecondsOnOtherDial": "10:05:00 PM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 10:05 PM"
         },
         {
           "time": "23:05",
-          "dateTime": "9 июл. 2026 г., 23:05"
+          "timeWithSeconds": "23:05:00",
+          "dateTime": "9 июл. 2026 г., 23:05",
+          "timeOnOtherDial": "11:05 PM",
+          "timeWithSecondsOnOtherDial": "11:05:00 PM",
+          "dateTimeOnOtherDial": "9 июл. 2026 г., 11:05 PM"
         }
       ]
     },
@@ -2535,6 +3963,9 @@
       "timeWithSeconds": "{hour}:{minute}:{second}",
       "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate} {time}",
+      "timeOnOtherDial": "{dialHour}:{minute} {dayPeriod}",
+      "timeWithSecondsOnOtherDial": "{dialHour}:{minute}:{second} {dayPeriod}",
+      "dateTimeOnOtherDial": "{day} {shortMonth} {year} {paddedDialHour}:{minute} {dayPeriod}",
       "yearOffset": 543,
       "notes": [
         "yearOffset: ICU writes these dates in an era 543 years on from the Gregorian, as React's Intl does. The calendar's year button and its grid of years write the same era in both packages."
@@ -2549,104 +3980,203 @@
         "monthDayYear": "9 ก.ค. 2569",
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
-        "dateTime": "9 ก.ค. 2569 21:05"
+        "dateTime": "9 ก.ค. 2569 21:05",
+        "timeOnOtherDial": "9:05 PM",
+        "timeWithSecondsOnOtherDial": "9:05:07 PM",
+        "dateTimeOnOtherDial": "9 ก.ค. 2569 09:05 PM"
       },
       "writtenByHour": [
         {
           "time": "0:05",
-          "dateTime": "9 ก.ค. 2569 00:05"
+          "timeWithSeconds": "0:05:00",
+          "dateTime": "9 ก.ค. 2569 00:05",
+          "timeOnOtherDial": "12:05 AM",
+          "timeWithSecondsOnOtherDial": "12:05:00 AM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 12:05 AM"
         },
         {
           "time": "1:05",
-          "dateTime": "9 ก.ค. 2569 01:05"
+          "timeWithSeconds": "1:05:00",
+          "dateTime": "9 ก.ค. 2569 01:05",
+          "timeOnOtherDial": "1:05 AM",
+          "timeWithSecondsOnOtherDial": "1:05:00 AM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 01:05 AM"
         },
         {
           "time": "2:05",
-          "dateTime": "9 ก.ค. 2569 02:05"
+          "timeWithSeconds": "2:05:00",
+          "dateTime": "9 ก.ค. 2569 02:05",
+          "timeOnOtherDial": "2:05 AM",
+          "timeWithSecondsOnOtherDial": "2:05:00 AM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 02:05 AM"
         },
         {
           "time": "3:05",
-          "dateTime": "9 ก.ค. 2569 03:05"
+          "timeWithSeconds": "3:05:00",
+          "dateTime": "9 ก.ค. 2569 03:05",
+          "timeOnOtherDial": "3:05 AM",
+          "timeWithSecondsOnOtherDial": "3:05:00 AM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 03:05 AM"
         },
         {
           "time": "4:05",
-          "dateTime": "9 ก.ค. 2569 04:05"
+          "timeWithSeconds": "4:05:00",
+          "dateTime": "9 ก.ค. 2569 04:05",
+          "timeOnOtherDial": "4:05 AM",
+          "timeWithSecondsOnOtherDial": "4:05:00 AM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 04:05 AM"
         },
         {
           "time": "5:05",
-          "dateTime": "9 ก.ค. 2569 05:05"
+          "timeWithSeconds": "5:05:00",
+          "dateTime": "9 ก.ค. 2569 05:05",
+          "timeOnOtherDial": "5:05 AM",
+          "timeWithSecondsOnOtherDial": "5:05:00 AM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 05:05 AM"
         },
         {
           "time": "6:05",
-          "dateTime": "9 ก.ค. 2569 06:05"
+          "timeWithSeconds": "6:05:00",
+          "dateTime": "9 ก.ค. 2569 06:05",
+          "timeOnOtherDial": "6:05 AM",
+          "timeWithSecondsOnOtherDial": "6:05:00 AM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 06:05 AM"
         },
         {
           "time": "7:05",
-          "dateTime": "9 ก.ค. 2569 07:05"
+          "timeWithSeconds": "7:05:00",
+          "dateTime": "9 ก.ค. 2569 07:05",
+          "timeOnOtherDial": "7:05 AM",
+          "timeWithSecondsOnOtherDial": "7:05:00 AM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 07:05 AM"
         },
         {
           "time": "8:05",
-          "dateTime": "9 ก.ค. 2569 08:05"
+          "timeWithSeconds": "8:05:00",
+          "dateTime": "9 ก.ค. 2569 08:05",
+          "timeOnOtherDial": "8:05 AM",
+          "timeWithSecondsOnOtherDial": "8:05:00 AM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 08:05 AM"
         },
         {
           "time": "9:05",
-          "dateTime": "9 ก.ค. 2569 09:05"
+          "timeWithSeconds": "9:05:00",
+          "dateTime": "9 ก.ค. 2569 09:05",
+          "timeOnOtherDial": "9:05 AM",
+          "timeWithSecondsOnOtherDial": "9:05:00 AM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 09:05 AM"
         },
         {
           "time": "10:05",
-          "dateTime": "9 ก.ค. 2569 10:05"
+          "timeWithSeconds": "10:05:00",
+          "dateTime": "9 ก.ค. 2569 10:05",
+          "timeOnOtherDial": "10:05 AM",
+          "timeWithSecondsOnOtherDial": "10:05:00 AM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 10:05 AM"
         },
         {
           "time": "11:05",
-          "dateTime": "9 ก.ค. 2569 11:05"
+          "timeWithSeconds": "11:05:00",
+          "dateTime": "9 ก.ค. 2569 11:05",
+          "timeOnOtherDial": "11:05 AM",
+          "timeWithSecondsOnOtherDial": "11:05:00 AM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 11:05 AM"
         },
         {
           "time": "12:05",
-          "dateTime": "9 ก.ค. 2569 12:05"
+          "timeWithSeconds": "12:05:00",
+          "dateTime": "9 ก.ค. 2569 12:05",
+          "timeOnOtherDial": "12:05 PM",
+          "timeWithSecondsOnOtherDial": "12:05:00 PM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 12:05 PM"
         },
         {
           "time": "13:05",
-          "dateTime": "9 ก.ค. 2569 13:05"
+          "timeWithSeconds": "13:05:00",
+          "dateTime": "9 ก.ค. 2569 13:05",
+          "timeOnOtherDial": "1:05 PM",
+          "timeWithSecondsOnOtherDial": "1:05:00 PM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 01:05 PM"
         },
         {
           "time": "14:05",
-          "dateTime": "9 ก.ค. 2569 14:05"
+          "timeWithSeconds": "14:05:00",
+          "dateTime": "9 ก.ค. 2569 14:05",
+          "timeOnOtherDial": "2:05 PM",
+          "timeWithSecondsOnOtherDial": "2:05:00 PM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 02:05 PM"
         },
         {
           "time": "15:05",
-          "dateTime": "9 ก.ค. 2569 15:05"
+          "timeWithSeconds": "15:05:00",
+          "dateTime": "9 ก.ค. 2569 15:05",
+          "timeOnOtherDial": "3:05 PM",
+          "timeWithSecondsOnOtherDial": "3:05:00 PM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 03:05 PM"
         },
         {
           "time": "16:05",
-          "dateTime": "9 ก.ค. 2569 16:05"
+          "timeWithSeconds": "16:05:00",
+          "dateTime": "9 ก.ค. 2569 16:05",
+          "timeOnOtherDial": "4:05 PM",
+          "timeWithSecondsOnOtherDial": "4:05:00 PM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 04:05 PM"
         },
         {
           "time": "17:05",
-          "dateTime": "9 ก.ค. 2569 17:05"
+          "timeWithSeconds": "17:05:00",
+          "dateTime": "9 ก.ค. 2569 17:05",
+          "timeOnOtherDial": "5:05 PM",
+          "timeWithSecondsOnOtherDial": "5:05:00 PM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 05:05 PM"
         },
         {
           "time": "18:05",
-          "dateTime": "9 ก.ค. 2569 18:05"
+          "timeWithSeconds": "18:05:00",
+          "dateTime": "9 ก.ค. 2569 18:05",
+          "timeOnOtherDial": "6:05 PM",
+          "timeWithSecondsOnOtherDial": "6:05:00 PM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 06:05 PM"
         },
         {
           "time": "19:05",
-          "dateTime": "9 ก.ค. 2569 19:05"
+          "timeWithSeconds": "19:05:00",
+          "dateTime": "9 ก.ค. 2569 19:05",
+          "timeOnOtherDial": "7:05 PM",
+          "timeWithSecondsOnOtherDial": "7:05:00 PM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 07:05 PM"
         },
         {
           "time": "20:05",
-          "dateTime": "9 ก.ค. 2569 20:05"
+          "timeWithSeconds": "20:05:00",
+          "dateTime": "9 ก.ค. 2569 20:05",
+          "timeOnOtherDial": "8:05 PM",
+          "timeWithSecondsOnOtherDial": "8:05:00 PM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 08:05 PM"
         },
         {
           "time": "21:05",
-          "dateTime": "9 ก.ค. 2569 21:05"
+          "timeWithSeconds": "21:05:00",
+          "dateTime": "9 ก.ค. 2569 21:05",
+          "timeOnOtherDial": "9:05 PM",
+          "timeWithSecondsOnOtherDial": "9:05:00 PM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 09:05 PM"
         },
         {
           "time": "22:05",
-          "dateTime": "9 ก.ค. 2569 22:05"
+          "timeWithSeconds": "22:05:00",
+          "dateTime": "9 ก.ค. 2569 22:05",
+          "timeOnOtherDial": "10:05 PM",
+          "timeWithSecondsOnOtherDial": "10:05:00 PM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 10:05 PM"
         },
         {
           "time": "23:05",
-          "dateTime": "9 ก.ค. 2569 23:05"
+          "timeWithSeconds": "23:05:00",
+          "dateTime": "9 ก.ค. 2569 23:05",
+          "timeOnOtherDial": "11:05 PM",
+          "timeWithSecondsOnOtherDial": "11:05:00 PM",
+          "dateTimeOnOtherDial": "9 ก.ค. 2569 11:05 PM"
         }
       ]
     },
@@ -2711,6 +4241,9 @@
       "timeWithSeconds": "{hour}:{minute}:{second}",
       "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate} {time}",
+      "timeOnOtherDial": "{dayPeriod} {dialHour}:{minute}",
+      "timeWithSecondsOnOtherDial": "{dayPeriod} {dialHour}:{minute}:{second}",
+      "dateTimeOnOtherDial": "{day} {shortMonth} {year} {dayPeriod} {paddedDialHour}:{minute}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -2722,104 +4255,203 @@
         "monthDayYear": "9 Tem 2026",
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
-        "dateTime": "9 Tem 2026 21:05"
+        "dateTime": "9 Tem 2026 21:05",
+        "timeOnOtherDial": "ÖS 9:05",
+        "timeWithSecondsOnOtherDial": "ÖS 9:05:07",
+        "dateTimeOnOtherDial": "9 Tem 2026 ÖS 09:05"
       },
       "writtenByHour": [
         {
           "time": "0:05",
-          "dateTime": "9 Tem 2026 00:05"
+          "timeWithSeconds": "0:05:00",
+          "dateTime": "9 Tem 2026 00:05",
+          "timeOnOtherDial": "ÖÖ 12:05",
+          "timeWithSecondsOnOtherDial": "ÖÖ 12:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖÖ 12:05"
         },
         {
           "time": "1:05",
-          "dateTime": "9 Tem 2026 01:05"
+          "timeWithSeconds": "1:05:00",
+          "dateTime": "9 Tem 2026 01:05",
+          "timeOnOtherDial": "ÖÖ 1:05",
+          "timeWithSecondsOnOtherDial": "ÖÖ 1:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖÖ 01:05"
         },
         {
           "time": "2:05",
-          "dateTime": "9 Tem 2026 02:05"
+          "timeWithSeconds": "2:05:00",
+          "dateTime": "9 Tem 2026 02:05",
+          "timeOnOtherDial": "ÖÖ 2:05",
+          "timeWithSecondsOnOtherDial": "ÖÖ 2:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖÖ 02:05"
         },
         {
           "time": "3:05",
-          "dateTime": "9 Tem 2026 03:05"
+          "timeWithSeconds": "3:05:00",
+          "dateTime": "9 Tem 2026 03:05",
+          "timeOnOtherDial": "ÖÖ 3:05",
+          "timeWithSecondsOnOtherDial": "ÖÖ 3:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖÖ 03:05"
         },
         {
           "time": "4:05",
-          "dateTime": "9 Tem 2026 04:05"
+          "timeWithSeconds": "4:05:00",
+          "dateTime": "9 Tem 2026 04:05",
+          "timeOnOtherDial": "ÖÖ 4:05",
+          "timeWithSecondsOnOtherDial": "ÖÖ 4:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖÖ 04:05"
         },
         {
           "time": "5:05",
-          "dateTime": "9 Tem 2026 05:05"
+          "timeWithSeconds": "5:05:00",
+          "dateTime": "9 Tem 2026 05:05",
+          "timeOnOtherDial": "ÖÖ 5:05",
+          "timeWithSecondsOnOtherDial": "ÖÖ 5:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖÖ 05:05"
         },
         {
           "time": "6:05",
-          "dateTime": "9 Tem 2026 06:05"
+          "timeWithSeconds": "6:05:00",
+          "dateTime": "9 Tem 2026 06:05",
+          "timeOnOtherDial": "ÖÖ 6:05",
+          "timeWithSecondsOnOtherDial": "ÖÖ 6:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖÖ 06:05"
         },
         {
           "time": "7:05",
-          "dateTime": "9 Tem 2026 07:05"
+          "timeWithSeconds": "7:05:00",
+          "dateTime": "9 Tem 2026 07:05",
+          "timeOnOtherDial": "ÖÖ 7:05",
+          "timeWithSecondsOnOtherDial": "ÖÖ 7:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖÖ 07:05"
         },
         {
           "time": "8:05",
-          "dateTime": "9 Tem 2026 08:05"
+          "timeWithSeconds": "8:05:00",
+          "dateTime": "9 Tem 2026 08:05",
+          "timeOnOtherDial": "ÖÖ 8:05",
+          "timeWithSecondsOnOtherDial": "ÖÖ 8:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖÖ 08:05"
         },
         {
           "time": "9:05",
-          "dateTime": "9 Tem 2026 09:05"
+          "timeWithSeconds": "9:05:00",
+          "dateTime": "9 Tem 2026 09:05",
+          "timeOnOtherDial": "ÖÖ 9:05",
+          "timeWithSecondsOnOtherDial": "ÖÖ 9:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖÖ 09:05"
         },
         {
           "time": "10:05",
-          "dateTime": "9 Tem 2026 10:05"
+          "timeWithSeconds": "10:05:00",
+          "dateTime": "9 Tem 2026 10:05",
+          "timeOnOtherDial": "ÖÖ 10:05",
+          "timeWithSecondsOnOtherDial": "ÖÖ 10:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖÖ 10:05"
         },
         {
           "time": "11:05",
-          "dateTime": "9 Tem 2026 11:05"
+          "timeWithSeconds": "11:05:00",
+          "dateTime": "9 Tem 2026 11:05",
+          "timeOnOtherDial": "ÖÖ 11:05",
+          "timeWithSecondsOnOtherDial": "ÖÖ 11:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖÖ 11:05"
         },
         {
           "time": "12:05",
-          "dateTime": "9 Tem 2026 12:05"
+          "timeWithSeconds": "12:05:00",
+          "dateTime": "9 Tem 2026 12:05",
+          "timeOnOtherDial": "ÖS 12:05",
+          "timeWithSecondsOnOtherDial": "ÖS 12:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖS 12:05"
         },
         {
           "time": "13:05",
-          "dateTime": "9 Tem 2026 13:05"
+          "timeWithSeconds": "13:05:00",
+          "dateTime": "9 Tem 2026 13:05",
+          "timeOnOtherDial": "ÖS 1:05",
+          "timeWithSecondsOnOtherDial": "ÖS 1:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖS 01:05"
         },
         {
           "time": "14:05",
-          "dateTime": "9 Tem 2026 14:05"
+          "timeWithSeconds": "14:05:00",
+          "dateTime": "9 Tem 2026 14:05",
+          "timeOnOtherDial": "ÖS 2:05",
+          "timeWithSecondsOnOtherDial": "ÖS 2:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖS 02:05"
         },
         {
           "time": "15:05",
-          "dateTime": "9 Tem 2026 15:05"
+          "timeWithSeconds": "15:05:00",
+          "dateTime": "9 Tem 2026 15:05",
+          "timeOnOtherDial": "ÖS 3:05",
+          "timeWithSecondsOnOtherDial": "ÖS 3:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖS 03:05"
         },
         {
           "time": "16:05",
-          "dateTime": "9 Tem 2026 16:05"
+          "timeWithSeconds": "16:05:00",
+          "dateTime": "9 Tem 2026 16:05",
+          "timeOnOtherDial": "ÖS 4:05",
+          "timeWithSecondsOnOtherDial": "ÖS 4:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖS 04:05"
         },
         {
           "time": "17:05",
-          "dateTime": "9 Tem 2026 17:05"
+          "timeWithSeconds": "17:05:00",
+          "dateTime": "9 Tem 2026 17:05",
+          "timeOnOtherDial": "ÖS 5:05",
+          "timeWithSecondsOnOtherDial": "ÖS 5:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖS 05:05"
         },
         {
           "time": "18:05",
-          "dateTime": "9 Tem 2026 18:05"
+          "timeWithSeconds": "18:05:00",
+          "dateTime": "9 Tem 2026 18:05",
+          "timeOnOtherDial": "ÖS 6:05",
+          "timeWithSecondsOnOtherDial": "ÖS 6:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖS 06:05"
         },
         {
           "time": "19:05",
-          "dateTime": "9 Tem 2026 19:05"
+          "timeWithSeconds": "19:05:00",
+          "dateTime": "9 Tem 2026 19:05",
+          "timeOnOtherDial": "ÖS 7:05",
+          "timeWithSecondsOnOtherDial": "ÖS 7:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖS 07:05"
         },
         {
           "time": "20:05",
-          "dateTime": "9 Tem 2026 20:05"
+          "timeWithSeconds": "20:05:00",
+          "dateTime": "9 Tem 2026 20:05",
+          "timeOnOtherDial": "ÖS 8:05",
+          "timeWithSecondsOnOtherDial": "ÖS 8:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖS 08:05"
         },
         {
           "time": "21:05",
-          "dateTime": "9 Tem 2026 21:05"
+          "timeWithSeconds": "21:05:00",
+          "dateTime": "9 Tem 2026 21:05",
+          "timeOnOtherDial": "ÖS 9:05",
+          "timeWithSecondsOnOtherDial": "ÖS 9:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖS 09:05"
         },
         {
           "time": "22:05",
-          "dateTime": "9 Tem 2026 22:05"
+          "timeWithSeconds": "22:05:00",
+          "dateTime": "9 Tem 2026 22:05",
+          "timeOnOtherDial": "ÖS 10:05",
+          "timeWithSecondsOnOtherDial": "ÖS 10:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖS 10:05"
         },
         {
           "time": "23:05",
-          "dateTime": "9 Tem 2026 23:05"
+          "timeWithSeconds": "23:05:00",
+          "dateTime": "9 Tem 2026 23:05",
+          "timeOnOtherDial": "ÖS 11:05",
+          "timeWithSecondsOnOtherDial": "ÖS 11:05:00",
+          "dateTimeOnOtherDial": "9 Tem 2026 ÖS 11:05"
         }
       ]
     },
@@ -2912,6 +4544,9 @@
       "timeWithSeconds": "{hour}:{minute}:{second}",
       "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{time} {mediumDate}",
+      "timeOnOtherDial": "{dialHour}:{minute} {dayPeriod}",
+      "timeWithSecondsOnOtherDial": "{dialHour}:{minute}:{second} {dayPeriod}",
+      "dateTimeOnOtherDial": "{paddedDialHour}:{minute} {dayPeriod} {day} {shortMonthInDate}, {year}",
       "yearOffset": 0,
       "written": {
         "year": "2026",
@@ -2923,104 +4558,203 @@
         "monthDayYear": "9 thg 7, 2026",
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
-        "dateTime": "21:05 9 thg 7, 2026"
+        "dateTime": "21:05 9 thg 7, 2026",
+        "timeOnOtherDial": "9:05 CH",
+        "timeWithSecondsOnOtherDial": "9:05:07 CH",
+        "dateTimeOnOtherDial": "09:05 CH 9 thg 7, 2026"
       },
       "writtenByHour": [
         {
           "time": "0:05",
-          "dateTime": "00:05 9 thg 7, 2026"
+          "timeWithSeconds": "0:05:00",
+          "dateTime": "00:05 9 thg 7, 2026",
+          "timeOnOtherDial": "12:05 SA",
+          "timeWithSecondsOnOtherDial": "12:05:00 SA",
+          "dateTimeOnOtherDial": "12:05 SA 9 thg 7, 2026"
         },
         {
           "time": "1:05",
-          "dateTime": "01:05 9 thg 7, 2026"
+          "timeWithSeconds": "1:05:00",
+          "dateTime": "01:05 9 thg 7, 2026",
+          "timeOnOtherDial": "1:05 SA",
+          "timeWithSecondsOnOtherDial": "1:05:00 SA",
+          "dateTimeOnOtherDial": "01:05 SA 9 thg 7, 2026"
         },
         {
           "time": "2:05",
-          "dateTime": "02:05 9 thg 7, 2026"
+          "timeWithSeconds": "2:05:00",
+          "dateTime": "02:05 9 thg 7, 2026",
+          "timeOnOtherDial": "2:05 SA",
+          "timeWithSecondsOnOtherDial": "2:05:00 SA",
+          "dateTimeOnOtherDial": "02:05 SA 9 thg 7, 2026"
         },
         {
           "time": "3:05",
-          "dateTime": "03:05 9 thg 7, 2026"
+          "timeWithSeconds": "3:05:00",
+          "dateTime": "03:05 9 thg 7, 2026",
+          "timeOnOtherDial": "3:05 SA",
+          "timeWithSecondsOnOtherDial": "3:05:00 SA",
+          "dateTimeOnOtherDial": "03:05 SA 9 thg 7, 2026"
         },
         {
           "time": "4:05",
-          "dateTime": "04:05 9 thg 7, 2026"
+          "timeWithSeconds": "4:05:00",
+          "dateTime": "04:05 9 thg 7, 2026",
+          "timeOnOtherDial": "4:05 SA",
+          "timeWithSecondsOnOtherDial": "4:05:00 SA",
+          "dateTimeOnOtherDial": "04:05 SA 9 thg 7, 2026"
         },
         {
           "time": "5:05",
-          "dateTime": "05:05 9 thg 7, 2026"
+          "timeWithSeconds": "5:05:00",
+          "dateTime": "05:05 9 thg 7, 2026",
+          "timeOnOtherDial": "5:05 SA",
+          "timeWithSecondsOnOtherDial": "5:05:00 SA",
+          "dateTimeOnOtherDial": "05:05 SA 9 thg 7, 2026"
         },
         {
           "time": "6:05",
-          "dateTime": "06:05 9 thg 7, 2026"
+          "timeWithSeconds": "6:05:00",
+          "dateTime": "06:05 9 thg 7, 2026",
+          "timeOnOtherDial": "6:05 SA",
+          "timeWithSecondsOnOtherDial": "6:05:00 SA",
+          "dateTimeOnOtherDial": "06:05 SA 9 thg 7, 2026"
         },
         {
           "time": "7:05",
-          "dateTime": "07:05 9 thg 7, 2026"
+          "timeWithSeconds": "7:05:00",
+          "dateTime": "07:05 9 thg 7, 2026",
+          "timeOnOtherDial": "7:05 SA",
+          "timeWithSecondsOnOtherDial": "7:05:00 SA",
+          "dateTimeOnOtherDial": "07:05 SA 9 thg 7, 2026"
         },
         {
           "time": "8:05",
-          "dateTime": "08:05 9 thg 7, 2026"
+          "timeWithSeconds": "8:05:00",
+          "dateTime": "08:05 9 thg 7, 2026",
+          "timeOnOtherDial": "8:05 SA",
+          "timeWithSecondsOnOtherDial": "8:05:00 SA",
+          "dateTimeOnOtherDial": "08:05 SA 9 thg 7, 2026"
         },
         {
           "time": "9:05",
-          "dateTime": "09:05 9 thg 7, 2026"
+          "timeWithSeconds": "9:05:00",
+          "dateTime": "09:05 9 thg 7, 2026",
+          "timeOnOtherDial": "9:05 SA",
+          "timeWithSecondsOnOtherDial": "9:05:00 SA",
+          "dateTimeOnOtherDial": "09:05 SA 9 thg 7, 2026"
         },
         {
           "time": "10:05",
-          "dateTime": "10:05 9 thg 7, 2026"
+          "timeWithSeconds": "10:05:00",
+          "dateTime": "10:05 9 thg 7, 2026",
+          "timeOnOtherDial": "10:05 SA",
+          "timeWithSecondsOnOtherDial": "10:05:00 SA",
+          "dateTimeOnOtherDial": "10:05 SA 9 thg 7, 2026"
         },
         {
           "time": "11:05",
-          "dateTime": "11:05 9 thg 7, 2026"
+          "timeWithSeconds": "11:05:00",
+          "dateTime": "11:05 9 thg 7, 2026",
+          "timeOnOtherDial": "11:05 SA",
+          "timeWithSecondsOnOtherDial": "11:05:00 SA",
+          "dateTimeOnOtherDial": "11:05 SA 9 thg 7, 2026"
         },
         {
           "time": "12:05",
-          "dateTime": "12:05 9 thg 7, 2026"
+          "timeWithSeconds": "12:05:00",
+          "dateTime": "12:05 9 thg 7, 2026",
+          "timeOnOtherDial": "12:05 CH",
+          "timeWithSecondsOnOtherDial": "12:05:00 CH",
+          "dateTimeOnOtherDial": "12:05 CH 9 thg 7, 2026"
         },
         {
           "time": "13:05",
-          "dateTime": "13:05 9 thg 7, 2026"
+          "timeWithSeconds": "13:05:00",
+          "dateTime": "13:05 9 thg 7, 2026",
+          "timeOnOtherDial": "1:05 CH",
+          "timeWithSecondsOnOtherDial": "1:05:00 CH",
+          "dateTimeOnOtherDial": "01:05 CH 9 thg 7, 2026"
         },
         {
           "time": "14:05",
-          "dateTime": "14:05 9 thg 7, 2026"
+          "timeWithSeconds": "14:05:00",
+          "dateTime": "14:05 9 thg 7, 2026",
+          "timeOnOtherDial": "2:05 CH",
+          "timeWithSecondsOnOtherDial": "2:05:00 CH",
+          "dateTimeOnOtherDial": "02:05 CH 9 thg 7, 2026"
         },
         {
           "time": "15:05",
-          "dateTime": "15:05 9 thg 7, 2026"
+          "timeWithSeconds": "15:05:00",
+          "dateTime": "15:05 9 thg 7, 2026",
+          "timeOnOtherDial": "3:05 CH",
+          "timeWithSecondsOnOtherDial": "3:05:00 CH",
+          "dateTimeOnOtherDial": "03:05 CH 9 thg 7, 2026"
         },
         {
           "time": "16:05",
-          "dateTime": "16:05 9 thg 7, 2026"
+          "timeWithSeconds": "16:05:00",
+          "dateTime": "16:05 9 thg 7, 2026",
+          "timeOnOtherDial": "4:05 CH",
+          "timeWithSecondsOnOtherDial": "4:05:00 CH",
+          "dateTimeOnOtherDial": "04:05 CH 9 thg 7, 2026"
         },
         {
           "time": "17:05",
-          "dateTime": "17:05 9 thg 7, 2026"
+          "timeWithSeconds": "17:05:00",
+          "dateTime": "17:05 9 thg 7, 2026",
+          "timeOnOtherDial": "5:05 CH",
+          "timeWithSecondsOnOtherDial": "5:05:00 CH",
+          "dateTimeOnOtherDial": "05:05 CH 9 thg 7, 2026"
         },
         {
           "time": "18:05",
-          "dateTime": "18:05 9 thg 7, 2026"
+          "timeWithSeconds": "18:05:00",
+          "dateTime": "18:05 9 thg 7, 2026",
+          "timeOnOtherDial": "6:05 CH",
+          "timeWithSecondsOnOtherDial": "6:05:00 CH",
+          "dateTimeOnOtherDial": "06:05 CH 9 thg 7, 2026"
         },
         {
           "time": "19:05",
-          "dateTime": "19:05 9 thg 7, 2026"
+          "timeWithSeconds": "19:05:00",
+          "dateTime": "19:05 9 thg 7, 2026",
+          "timeOnOtherDial": "7:05 CH",
+          "timeWithSecondsOnOtherDial": "7:05:00 CH",
+          "dateTimeOnOtherDial": "07:05 CH 9 thg 7, 2026"
         },
         {
           "time": "20:05",
-          "dateTime": "20:05 9 thg 7, 2026"
+          "timeWithSeconds": "20:05:00",
+          "dateTime": "20:05 9 thg 7, 2026",
+          "timeOnOtherDial": "8:05 CH",
+          "timeWithSecondsOnOtherDial": "8:05:00 CH",
+          "dateTimeOnOtherDial": "08:05 CH 9 thg 7, 2026"
         },
         {
           "time": "21:05",
-          "dateTime": "21:05 9 thg 7, 2026"
+          "timeWithSeconds": "21:05:00",
+          "dateTime": "21:05 9 thg 7, 2026",
+          "timeOnOtherDial": "9:05 CH",
+          "timeWithSecondsOnOtherDial": "9:05:00 CH",
+          "dateTimeOnOtherDial": "09:05 CH 9 thg 7, 2026"
         },
         {
           "time": "22:05",
-          "dateTime": "22:05 9 thg 7, 2026"
+          "timeWithSeconds": "22:05:00",
+          "dateTime": "22:05 9 thg 7, 2026",
+          "timeOnOtherDial": "10:05 CH",
+          "timeWithSecondsOnOtherDial": "10:05:00 CH",
+          "dateTimeOnOtherDial": "10:05 CH 9 thg 7, 2026"
         },
         {
           "time": "23:05",
-          "dateTime": "23:05 9 thg 7, 2026"
+          "timeWithSeconds": "23:05:00",
+          "dateTime": "23:05 9 thg 7, 2026",
+          "timeOnOtherDial": "11:05 CH",
+          "timeWithSecondsOnOtherDial": "11:05:00 CH",
+          "dateTimeOnOtherDial": "11:05 CH 9 thg 7, 2026"
         }
       ]
     },
@@ -3085,6 +4819,9 @@
       "timeWithSeconds": "{hour}:{minute}:{second}",
       "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate} {time}",
+      "timeOnOtherDial": "{dayPeriod}{dialHour}:{minute}",
+      "timeWithSecondsOnOtherDial": "{dayPeriod}{dialHour}:{minute}:{second}",
+      "dateTimeOnOtherDial": "{year}/{monthNumber}/{day} {dayPeriod}{paddedDialHour}:{minute}",
       "yearOffset": 0,
       "written": {
         "year": "2026年",
@@ -3096,104 +4833,203 @@
         "monthDayYear": "2026年7月9日",
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
-        "dateTime": "2026年7月9日 21:05"
+        "dateTime": "2026年7月9日 21:05",
+        "timeOnOtherDial": "下午9:05",
+        "timeWithSecondsOnOtherDial": "下午9:05:07",
+        "dateTimeOnOtherDial": "2026/7/9 下午09:05"
       },
       "writtenByHour": [
         {
           "time": "0:05",
-          "dateTime": "2026年7月9日 00:05"
+          "timeWithSeconds": "0:05:00",
+          "dateTime": "2026年7月9日 00:05",
+          "timeOnOtherDial": "上午12:05",
+          "timeWithSecondsOnOtherDial": "上午12:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 上午12:05"
         },
         {
           "time": "1:05",
-          "dateTime": "2026年7月9日 01:05"
+          "timeWithSeconds": "1:05:00",
+          "dateTime": "2026年7月9日 01:05",
+          "timeOnOtherDial": "上午1:05",
+          "timeWithSecondsOnOtherDial": "上午1:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 上午01:05"
         },
         {
           "time": "2:05",
-          "dateTime": "2026年7月9日 02:05"
+          "timeWithSeconds": "2:05:00",
+          "dateTime": "2026年7月9日 02:05",
+          "timeOnOtherDial": "上午2:05",
+          "timeWithSecondsOnOtherDial": "上午2:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 上午02:05"
         },
         {
           "time": "3:05",
-          "dateTime": "2026年7月9日 03:05"
+          "timeWithSeconds": "3:05:00",
+          "dateTime": "2026年7月9日 03:05",
+          "timeOnOtherDial": "上午3:05",
+          "timeWithSecondsOnOtherDial": "上午3:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 上午03:05"
         },
         {
           "time": "4:05",
-          "dateTime": "2026年7月9日 04:05"
+          "timeWithSeconds": "4:05:00",
+          "dateTime": "2026年7月9日 04:05",
+          "timeOnOtherDial": "上午4:05",
+          "timeWithSecondsOnOtherDial": "上午4:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 上午04:05"
         },
         {
           "time": "5:05",
-          "dateTime": "2026年7月9日 05:05"
+          "timeWithSeconds": "5:05:00",
+          "dateTime": "2026年7月9日 05:05",
+          "timeOnOtherDial": "上午5:05",
+          "timeWithSecondsOnOtherDial": "上午5:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 上午05:05"
         },
         {
           "time": "6:05",
-          "dateTime": "2026年7月9日 06:05"
+          "timeWithSeconds": "6:05:00",
+          "dateTime": "2026年7月9日 06:05",
+          "timeOnOtherDial": "上午6:05",
+          "timeWithSecondsOnOtherDial": "上午6:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 上午06:05"
         },
         {
           "time": "7:05",
-          "dateTime": "2026年7月9日 07:05"
+          "timeWithSeconds": "7:05:00",
+          "dateTime": "2026年7月9日 07:05",
+          "timeOnOtherDial": "上午7:05",
+          "timeWithSecondsOnOtherDial": "上午7:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 上午07:05"
         },
         {
           "time": "8:05",
-          "dateTime": "2026年7月9日 08:05"
+          "timeWithSeconds": "8:05:00",
+          "dateTime": "2026年7月9日 08:05",
+          "timeOnOtherDial": "上午8:05",
+          "timeWithSecondsOnOtherDial": "上午8:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 上午08:05"
         },
         {
           "time": "9:05",
-          "dateTime": "2026年7月9日 09:05"
+          "timeWithSeconds": "9:05:00",
+          "dateTime": "2026年7月9日 09:05",
+          "timeOnOtherDial": "上午9:05",
+          "timeWithSecondsOnOtherDial": "上午9:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 上午09:05"
         },
         {
           "time": "10:05",
-          "dateTime": "2026年7月9日 10:05"
+          "timeWithSeconds": "10:05:00",
+          "dateTime": "2026年7月9日 10:05",
+          "timeOnOtherDial": "上午10:05",
+          "timeWithSecondsOnOtherDial": "上午10:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 上午10:05"
         },
         {
           "time": "11:05",
-          "dateTime": "2026年7月9日 11:05"
+          "timeWithSeconds": "11:05:00",
+          "dateTime": "2026年7月9日 11:05",
+          "timeOnOtherDial": "上午11:05",
+          "timeWithSecondsOnOtherDial": "上午11:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 上午11:05"
         },
         {
           "time": "12:05",
-          "dateTime": "2026年7月9日 12:05"
+          "timeWithSeconds": "12:05:00",
+          "dateTime": "2026年7月9日 12:05",
+          "timeOnOtherDial": "下午12:05",
+          "timeWithSecondsOnOtherDial": "下午12:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 下午12:05"
         },
         {
           "time": "13:05",
-          "dateTime": "2026年7月9日 13:05"
+          "timeWithSeconds": "13:05:00",
+          "dateTime": "2026年7月9日 13:05",
+          "timeOnOtherDial": "下午1:05",
+          "timeWithSecondsOnOtherDial": "下午1:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 下午01:05"
         },
         {
           "time": "14:05",
-          "dateTime": "2026年7月9日 14:05"
+          "timeWithSeconds": "14:05:00",
+          "dateTime": "2026年7月9日 14:05",
+          "timeOnOtherDial": "下午2:05",
+          "timeWithSecondsOnOtherDial": "下午2:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 下午02:05"
         },
         {
           "time": "15:05",
-          "dateTime": "2026年7月9日 15:05"
+          "timeWithSeconds": "15:05:00",
+          "dateTime": "2026年7月9日 15:05",
+          "timeOnOtherDial": "下午3:05",
+          "timeWithSecondsOnOtherDial": "下午3:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 下午03:05"
         },
         {
           "time": "16:05",
-          "dateTime": "2026年7月9日 16:05"
+          "timeWithSeconds": "16:05:00",
+          "dateTime": "2026年7月9日 16:05",
+          "timeOnOtherDial": "下午4:05",
+          "timeWithSecondsOnOtherDial": "下午4:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 下午04:05"
         },
         {
           "time": "17:05",
-          "dateTime": "2026年7月9日 17:05"
+          "timeWithSeconds": "17:05:00",
+          "dateTime": "2026年7月9日 17:05",
+          "timeOnOtherDial": "下午5:05",
+          "timeWithSecondsOnOtherDial": "下午5:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 下午05:05"
         },
         {
           "time": "18:05",
-          "dateTime": "2026年7月9日 18:05"
+          "timeWithSeconds": "18:05:00",
+          "dateTime": "2026年7月9日 18:05",
+          "timeOnOtherDial": "下午6:05",
+          "timeWithSecondsOnOtherDial": "下午6:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 下午06:05"
         },
         {
           "time": "19:05",
-          "dateTime": "2026年7月9日 19:05"
+          "timeWithSeconds": "19:05:00",
+          "dateTime": "2026年7月9日 19:05",
+          "timeOnOtherDial": "下午7:05",
+          "timeWithSecondsOnOtherDial": "下午7:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 下午07:05"
         },
         {
           "time": "20:05",
-          "dateTime": "2026年7月9日 20:05"
+          "timeWithSeconds": "20:05:00",
+          "dateTime": "2026年7月9日 20:05",
+          "timeOnOtherDial": "下午8:05",
+          "timeWithSecondsOnOtherDial": "下午8:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 下午08:05"
         },
         {
           "time": "21:05",
-          "dateTime": "2026年7月9日 21:05"
+          "timeWithSeconds": "21:05:00",
+          "dateTime": "2026年7月9日 21:05",
+          "timeOnOtherDial": "下午9:05",
+          "timeWithSecondsOnOtherDial": "下午9:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 下午09:05"
         },
         {
           "time": "22:05",
-          "dateTime": "2026年7月9日 22:05"
+          "timeWithSeconds": "22:05:00",
+          "dateTime": "2026年7月9日 22:05",
+          "timeOnOtherDial": "下午10:05",
+          "timeWithSecondsOnOtherDial": "下午10:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 下午10:05"
         },
         {
           "time": "23:05",
-          "dateTime": "2026年7月9日 23:05"
+          "timeWithSeconds": "23:05:00",
+          "dateTime": "2026年7月9日 23:05",
+          "timeOnOtherDial": "下午11:05",
+          "timeWithSecondsOnOtherDial": "下午11:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 下午11:05"
         }
       ]
     },
@@ -3284,6 +5120,9 @@
       "timeWithSeconds": "{dayPeriod}{dialHour}:{minute}:{second}",
       "timeInDate": "{dayPeriodInDate}{dialHour}:{minute}",
       "dateTime": "{mediumDate} {time}",
+      "timeOnOtherDial": "{paddedHour}:{minute}",
+      "timeWithSecondsOnOtherDial": "{paddedHour}:{minute}:{second}",
+      "dateTimeOnOtherDial": "{year}/{monthNumber}/{day} {paddedHour}:{minute}",
       "yearOffset": 0,
       "written": {
         "year": "2026年",
@@ -3295,104 +5134,203 @@
         "monthDayYear": "2026年7月9日",
         "time": "下午9:05",
         "timeWithSeconds": "下午9:05:07",
-        "dateTime": "2026年7月9日 晚上9:05"
+        "dateTime": "2026年7月9日 晚上9:05",
+        "timeOnOtherDial": "21:05",
+        "timeWithSecondsOnOtherDial": "21:05:07",
+        "dateTimeOnOtherDial": "2026/7/9 21:05"
       },
       "writtenByHour": [
         {
           "time": "上午12:05",
-          "dateTime": "2026年7月9日 凌晨12:05"
+          "timeWithSeconds": "上午12:05:00",
+          "dateTime": "2026年7月9日 凌晨12:05",
+          "timeOnOtherDial": "00:05",
+          "timeWithSecondsOnOtherDial": "00:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 00:05"
         },
         {
           "time": "上午1:05",
-          "dateTime": "2026年7月9日 凌晨1:05"
+          "timeWithSeconds": "上午1:05:00",
+          "dateTime": "2026年7月9日 凌晨1:05",
+          "timeOnOtherDial": "01:05",
+          "timeWithSecondsOnOtherDial": "01:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 01:05"
         },
         {
           "time": "上午2:05",
-          "dateTime": "2026年7月9日 凌晨2:05"
+          "timeWithSeconds": "上午2:05:00",
+          "dateTime": "2026年7月9日 凌晨2:05",
+          "timeOnOtherDial": "02:05",
+          "timeWithSecondsOnOtherDial": "02:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 02:05"
         },
         {
           "time": "上午3:05",
-          "dateTime": "2026年7月9日 凌晨3:05"
+          "timeWithSeconds": "上午3:05:00",
+          "dateTime": "2026年7月9日 凌晨3:05",
+          "timeOnOtherDial": "03:05",
+          "timeWithSecondsOnOtherDial": "03:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 03:05"
         },
         {
           "time": "上午4:05",
-          "dateTime": "2026年7月9日 凌晨4:05"
+          "timeWithSeconds": "上午4:05:00",
+          "dateTime": "2026年7月9日 凌晨4:05",
+          "timeOnOtherDial": "04:05",
+          "timeWithSecondsOnOtherDial": "04:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 04:05"
         },
         {
           "time": "上午5:05",
-          "dateTime": "2026年7月9日 清晨5:05"
+          "timeWithSeconds": "上午5:05:00",
+          "dateTime": "2026年7月9日 清晨5:05",
+          "timeOnOtherDial": "05:05",
+          "timeWithSecondsOnOtherDial": "05:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 05:05"
         },
         {
           "time": "上午6:05",
-          "dateTime": "2026年7月9日 清晨6:05"
+          "timeWithSeconds": "上午6:05:00",
+          "dateTime": "2026年7月9日 清晨6:05",
+          "timeOnOtherDial": "06:05",
+          "timeWithSecondsOnOtherDial": "06:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 06:05"
         },
         {
           "time": "上午7:05",
-          "dateTime": "2026年7月9日 清晨7:05"
+          "timeWithSeconds": "上午7:05:00",
+          "dateTime": "2026年7月9日 清晨7:05",
+          "timeOnOtherDial": "07:05",
+          "timeWithSecondsOnOtherDial": "07:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 07:05"
         },
         {
           "time": "上午8:05",
-          "dateTime": "2026年7月9日 上午8:05"
+          "timeWithSeconds": "上午8:05:00",
+          "dateTime": "2026年7月9日 上午8:05",
+          "timeOnOtherDial": "08:05",
+          "timeWithSecondsOnOtherDial": "08:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 08:05"
         },
         {
           "time": "上午9:05",
-          "dateTime": "2026年7月9日 上午9:05"
+          "timeWithSeconds": "上午9:05:00",
+          "dateTime": "2026年7月9日 上午9:05",
+          "timeOnOtherDial": "09:05",
+          "timeWithSecondsOnOtherDial": "09:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 09:05"
         },
         {
           "time": "上午10:05",
-          "dateTime": "2026年7月9日 上午10:05"
+          "timeWithSeconds": "上午10:05:00",
+          "dateTime": "2026年7月9日 上午10:05",
+          "timeOnOtherDial": "10:05",
+          "timeWithSecondsOnOtherDial": "10:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 10:05"
         },
         {
           "time": "上午11:05",
-          "dateTime": "2026年7月9日 上午11:05"
+          "timeWithSeconds": "上午11:05:00",
+          "dateTime": "2026年7月9日 上午11:05",
+          "timeOnOtherDial": "11:05",
+          "timeWithSecondsOnOtherDial": "11:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 11:05"
         },
         {
           "time": "下午12:05",
-          "dateTime": "2026年7月9日 中午12:05"
+          "timeWithSeconds": "下午12:05:00",
+          "dateTime": "2026年7月9日 中午12:05",
+          "timeOnOtherDial": "12:05",
+          "timeWithSecondsOnOtherDial": "12:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 12:05"
         },
         {
           "time": "下午1:05",
-          "dateTime": "2026年7月9日 下午1:05"
+          "timeWithSeconds": "下午1:05:00",
+          "dateTime": "2026年7月9日 下午1:05",
+          "timeOnOtherDial": "13:05",
+          "timeWithSecondsOnOtherDial": "13:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 13:05"
         },
         {
           "time": "下午2:05",
-          "dateTime": "2026年7月9日 下午2:05"
+          "timeWithSeconds": "下午2:05:00",
+          "dateTime": "2026年7月9日 下午2:05",
+          "timeOnOtherDial": "14:05",
+          "timeWithSecondsOnOtherDial": "14:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 14:05"
         },
         {
           "time": "下午3:05",
-          "dateTime": "2026年7月9日 下午3:05"
+          "timeWithSeconds": "下午3:05:00",
+          "dateTime": "2026年7月9日 下午3:05",
+          "timeOnOtherDial": "15:05",
+          "timeWithSecondsOnOtherDial": "15:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 15:05"
         },
         {
           "time": "下午4:05",
-          "dateTime": "2026年7月9日 下午4:05"
+          "timeWithSeconds": "下午4:05:00",
+          "dateTime": "2026年7月9日 下午4:05",
+          "timeOnOtherDial": "16:05",
+          "timeWithSecondsOnOtherDial": "16:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 16:05"
         },
         {
           "time": "下午5:05",
-          "dateTime": "2026年7月9日 下午5:05"
+          "timeWithSeconds": "下午5:05:00",
+          "dateTime": "2026年7月9日 下午5:05",
+          "timeOnOtherDial": "17:05",
+          "timeWithSecondsOnOtherDial": "17:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 17:05"
         },
         {
           "time": "下午6:05",
-          "dateTime": "2026年7月9日 下午6:05"
+          "timeWithSeconds": "下午6:05:00",
+          "dateTime": "2026年7月9日 下午6:05",
+          "timeOnOtherDial": "18:05",
+          "timeWithSecondsOnOtherDial": "18:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 18:05"
         },
         {
           "time": "下午7:05",
-          "dateTime": "2026年7月9日 晚上7:05"
+          "timeWithSeconds": "下午7:05:00",
+          "dateTime": "2026年7月9日 晚上7:05",
+          "timeOnOtherDial": "19:05",
+          "timeWithSecondsOnOtherDial": "19:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 19:05"
         },
         {
           "time": "下午8:05",
-          "dateTime": "2026年7月9日 晚上8:05"
+          "timeWithSeconds": "下午8:05:00",
+          "dateTime": "2026年7月9日 晚上8:05",
+          "timeOnOtherDial": "20:05",
+          "timeWithSecondsOnOtherDial": "20:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 20:05"
         },
         {
           "time": "下午9:05",
-          "dateTime": "2026年7月9日 晚上9:05"
+          "timeWithSeconds": "下午9:05:00",
+          "dateTime": "2026年7月9日 晚上9:05",
+          "timeOnOtherDial": "21:05",
+          "timeWithSecondsOnOtherDial": "21:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 21:05"
         },
         {
           "time": "下午10:05",
-          "dateTime": "2026年7月9日 晚上10:05"
+          "timeWithSeconds": "下午10:05:00",
+          "dateTime": "2026年7月9日 晚上10:05",
+          "timeOnOtherDial": "22:05",
+          "timeWithSecondsOnOtherDial": "22:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 22:05"
         },
         {
           "time": "下午11:05",
-          "dateTime": "2026年7月9日 晚上11:05"
+          "timeWithSeconds": "下午11:05:00",
+          "dateTime": "2026年7月9日 晚上11:05",
+          "timeOnOtherDial": "23:05",
+          "timeWithSecondsOnOtherDial": "23:05:00",
+          "dateTimeOnOtherDial": "2026/7/9 23:05"
         }
       ]
     }

@@ -168,6 +168,8 @@ function pattern(tag, options, table, { at = sample, prefer = 'long' } = {}) {
         out += '{paddedHour}';
       } else if (value === String(hours % 12) && early === '9') {
         out += '{dialHour}';
+      } else if (value === String(hours % 12).padStart(2, '0') && early === '09') {
+        out += '{paddedDialHour}';
       } else {
         throw new Error(`${tag}: an hour written ${JSON.stringify(value)}`);
       }
@@ -349,6 +351,16 @@ function table(tag) {
   result.dayPeriodsInDate = dayPeriodsInDate(icu);
   result.dateTime = dateTimePattern(icu, result);
 
+  // The same three on the dial the language does not read, for a picker
+  // given the other `hour12`. `Intl` rewrites more than the hour there:
+  // Japanese puts the half of the day first, a 12-hour clock beside a date
+  // pads its hour in German, and Chinese writes the date itself as `2026/7/9`.
+  for (const [key, options] of Object.entries(otherDial)) {
+    result[key] = pattern(icu, { ...options, hour12: !result.hour12 }, result, {
+      prefer: 'short'
+    });
+  }
+
   // The names a month takes inside a date are kept only where a pattern writes
   // them: Russian's `июля` after a day, where `июль` stands alone. Where no
   // pattern does, they are the same names or the number Japanese writes
@@ -398,6 +410,9 @@ function table(tag) {
     'timeWithSeconds',
     'timeInDate',
     'dateTime',
+    'timeOnOtherDial',
+    'timeWithSecondsOnOtherDial',
+    'dateTimeOnOtherDial',
     'yearOffset'
   ]) {
     if (result[key] !== undefined) {
@@ -411,22 +426,32 @@ function table(tag) {
 
   // What `Intl` writes for each pattern at the sample instant, so the Dart
   // suite can check that the names and placeholders write the same.
-  ordered.written = Object.fromEntries(
-    Object.entries(written).map(([key, options]) => [
+  ordered.written = Object.fromEntries([
+    ...Object.entries(written).map(([key, options]) => [
       key,
       new Intl.DateTimeFormat(icu, options).format(sample)
+    ]),
+    ...Object.entries(otherDial).map(([key, options]) => [
+      key,
+      new Intl.DateTimeFormat(icu, { ...options, hour12: !result.hour12 }).format(sample)
     ])
-  );
-  // And what the two clocks write at five past every hour, since one instant
-  // cannot tell a padded hour from a plain one past ten, nor the evening from
-  // the small hours.
+  ]);
+  // And what every clock writes at five past every hour, on both dials, since
+  // one instant cannot tell a padded hour from a plain one past ten, nor the
+  // evening from the small hours.
   ordered.writtenByHour = Array.from({ length: 24 }, (_, hour) => {
     const at = new Date(2026, 6, 9, hour, 5);
 
-    return {
-      time: new Intl.DateTimeFormat(icu, written.time).format(at),
-      dateTime: new Intl.DateTimeFormat(icu, written.dateTime).format(at)
-    };
+    return Object.fromEntries([
+      ...['time', 'timeWithSeconds', 'dateTime'].map((key) => [
+        key,
+        new Intl.DateTimeFormat(icu, written[key]).format(at)
+      ]),
+      ...Object.entries(otherDial).map(([key, options]) => [
+        key,
+        new Intl.DateTimeFormat(icu, { ...options, hour12: !result.hour12 }).format(at)
+      ])
+    ]);
   });
 
   return ordered;
@@ -444,6 +469,13 @@ const written = {
   time: { hour: 'numeric', minute: '2-digit' },
   timeWithSeconds: { hour: 'numeric', minute: '2-digit', second: '2-digit' },
   dateTime: { dateStyle: 'medium', timeStyle: 'short' }
+};
+
+/** The clocks a picker writes on the dial the language does not read, under the key each is kept as. */
+const otherDial = {
+  timeOnOtherDial: written.time,
+  timeWithSecondsOnOtherDial: written.timeWithSeconds,
+  dateTimeOnOtherDial: written.dateTime
 };
 
 const tags = [

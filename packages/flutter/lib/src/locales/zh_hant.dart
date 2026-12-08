@@ -256,5 +256,8 @@ const NebaLocale zhHant = NebaLocale(
     timeWithSeconds: '{dayPeriod}{dialHour}:{minute}:{second}',
     timeInDate: '{dayPeriodInDate}{dialHour}:{minute}',
     dateTime: '{mediumDate} {time}',
+    timeOnOtherDial: '{paddedHour}:{minute}',
+    timeWithSecondsOnOtherDial: '{paddedHour}:{minute}:{second}',
+    dateTimeOnOtherDial: '{year}/{monthNumber}/{day}\u2009{paddedHour}:{minute}',
   ),
 );

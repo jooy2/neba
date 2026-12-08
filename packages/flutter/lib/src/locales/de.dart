@@ -303,5 +303,8 @@ const NebaLocale de = NebaLocale(
     timeWithSeconds: '{hour}:{minute}:{second}',
     timeInDate: '{paddedHour}:{minute}',
     dateTime: '{mediumDate}, {time}',
+    timeOnOtherDial: '{dialHour}:{minute} {dayPeriod}',
+    timeWithSecondsOnOtherDial: '{dialHour}:{minute}:{second} {dayPeriod}',
+    dateTimeOnOtherDial: '{paddedDay}.{paddedMonth}.{year}, {paddedDialHour}:{minute} {dayPeriod}',
   ),
 );

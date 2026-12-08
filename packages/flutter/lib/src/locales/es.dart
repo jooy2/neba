@@ -281,5 +281,8 @@ const NebaLocale es = NebaLocale(
     time: '{hour}:{minute}',
     timeWithSeconds: '{hour}:{minute}:{second}',
     dateTime: '{mediumDate}, {time}',
+    timeOnOtherDial: '{dialHour}:{minute} {dayPeriod}',
+    timeWithSecondsOnOtherDial: '{dialHour}:{minute}:{second} {dayPeriod}',
+    dateTimeOnOtherDial: '{day} {shortMonth} {year}, {dialHour}:{minute} {dayPeriod}',
   ),
 );

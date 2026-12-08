@@ -301,13 +301,44 @@ final List<DateTime> nebaDateSamples = List<DateTime>.unmodifiable(<DateTime>[
     }(),
 ]);
 
-/// A time pattern of [NebaDateNames] read on the dial a picker was asked for.
+/// What a time picker on the dial [hour12] writes in [names]: the language's
+/// own clock, or the one it writes on the other dial, so a `hour12: false`
+/// picker in English does not write "2:30 PM" over columns that run to 23.
+String nebaTimePattern(NebaDateNames names, {required bool hour12, bool seconds = false}) {
+  final String own = seconds ? names.timeWithSeconds : names.time;
+
+  if (hour12 == names.hour12) {
+    return own;
+  }
+
+  return (seconds ? names.timeWithSecondsOnOtherDial : names.timeOnOtherDial) ??
+      nebaClockPattern(own, hour12: hour12, written12: names.hour12);
+}
+
+/// The same for a date and time picker: [NebaDateNames.dateTime], or the
+/// whole of [NebaDateNames.dateTimeOnOtherDial] on the other dial, since
+/// Chinese rewrites the date there too.
+String nebaDateTimePattern(NebaDateNames names, {required bool hour12}) {
+  if (hour12 == names.hour12) {
+    return names.dateTime;
+  }
+
+  return names.dateTimeOnOtherDial ??
+      names.dateTime.replaceAll(
+        '{time}',
+        nebaClockPattern(names.timeInDate ?? names.time, hour12: hour12, written12: names.hour12),
+      );
+}
+
+/// A time pattern of [NebaDateNames] read on the dial a picker was asked for,
+/// for names that do not say how they are written there.
 ///
-/// A language's patterns are written for its own [NebaDateNames.hour12], so a
-/// `hour12: false` picker in English wrote "2:30 PM" over columns that ran to
-/// 23. On a 24-hour dial the hour is two digits and the day period goes, as
-/// `Intl` writes it with `hour12: false`; on a 12-hour dial in a language that
-/// reads 24 hours, the hour is the dial's and the day period follows it.
+/// On a 24-hour dial the hour is two digits and the day period goes, as
+/// `Intl` writes English with `hour12: false`; on a 12-hour dial in a
+/// language that reads 24 hours, the hour is the dial's and the day period
+/// follows it. That is English's other dial exactly and other languages'
+/// roughly: Japanese puts the half of the day first, which only the shipped
+/// [NebaDateNames.timeOnOtherDial] knows.
 String nebaClockPattern(String pattern, {required bool hour12, required bool written12}) {
   if (hour12 == written12) {
     return pattern;

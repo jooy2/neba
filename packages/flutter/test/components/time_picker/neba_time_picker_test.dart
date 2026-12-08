@@ -220,6 +220,35 @@ void main() {
       expect(find.text('14:30'), findsOneWidget);
     });
 
+    // A language's own pattern read on the other dial put Japanese's half of
+    // the day after the clock, where `Intl` puts it first.
+    testWidgets('writes the other dial as the language does', (WidgetTester tester) async {
+      registerNebaMessages('ja', ja);
+      registerNebaMessages('tr', tr);
+      registerNebaMessages('ko', ko);
+
+      final DateTime nineFive = DateTime(2026, 7, 27, 9, 5);
+
+      for (final (String tag, bool hour12, bool seconds, String written)
+          in <(String, bool, bool, String)>[
+            ('ja', true, false, '午前9:05'),
+            ('tr', true, true, 'ÖÖ 9:05:00'),
+            ('ko', false, true, '9:05:00'),
+          ]) {
+        await pump(
+          tester,
+          NebaTimePicker(
+            key: Key(tag),
+            defaultValue: nineFive,
+            locale: Locale(tag),
+            hour12: hour12,
+            showSeconds: seconds,
+          ),
+        );
+        expect(find.text(written), findsOneWidget, reason: tag);
+      }
+    });
+
     testWidgets('wears a clock glyph, or none', (WidgetTester tester) async {
       await pump(tester, const NebaTimePicker());
       expect(find.byType(NebaFieldAdornment), findsOneWidget);

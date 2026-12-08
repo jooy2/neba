@@ -320,5 +320,9 @@ const NebaLocale ru = NebaLocale(
     timeWithSeconds: '{hour}:{minute}:{second}',
     timeInDate: '{paddedHour}:{minute}',
     dateTime: '{mediumDate}, {time}',
+    timeOnOtherDial: '{dialHour}:{minute} {dayPeriod}',
+    timeWithSecondsOnOtherDial: '{dialHour}:{minute}:{second} {dayPeriod}',
+    dateTimeOnOtherDial:
+        '{day} {shortMonthInDate} {year} г., {paddedDialHour}:{minute} {dayPeriod}',
   ),
 );

@@ -163,6 +163,44 @@ void main() {
       }
     });
 
+    // Given the `hour12` its language does not read, `Intl` rewrites more
+    // than the hour: German pads a 12-hour clock beside a date, and Chinese
+    // writes the date itself another way.
+    testWidgets('writes the other dial as the language does, date and all', (
+      WidgetTester tester,
+    ) async {
+      registerNebaMessages('de', de);
+      registerNebaMessages('zh-hans', zhHans);
+      registerNebaMessages('zh-hant', zhHant);
+
+      // Traditional Chinese parts the date from the clock with a thin space
+      // there, as `Intl` does.
+      for (final (Locale locale, bool hour12, String written) in <(Locale, bool, String)>[
+        (const Locale('de'), true, '27.07.2026, 09:05 AM'),
+        (
+          const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+          true,
+          '2026/7/27 上午09:05',
+        ),
+        (
+          const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+          false,
+          '2026/7/27\u{2009}09:05',
+        ),
+      ]) {
+        await pump(
+          tester,
+          NebaDateTimePicker(
+            key: ValueKey<Locale>(locale),
+            defaultValue: DateTime(2026, 7, 27, 9, 5),
+            locale: locale,
+            hour12: hour12,
+          ),
+        );
+        expect(find.text(written), findsOneWidget, reason: '$locale');
+      }
+    });
+
     testWidgets('writes the day and the time in one string, or by a format', (
       WidgetTester tester,
     ) async {

@@ -29,7 +29,8 @@ import 'package:neba/src/theme/theme.dart';
 /// as a date writes them), `{monthNumber}`, `{paddedMonth}` (two digits),
 /// `{day}`, `{paddedDay}`, `{weekday}` (the long name) and `{shortWeekday}`
 /// for the day; `{hour}` (0 to 23), `{paddedHour}` (00 to 23), `{dialHour}`
-/// (12, 1 to 11), `{minute}`, `{second}` (each two digits), `{dayPeriod}`
+/// (12, 1 to 11), `{paddedDialHour}` (12, 01 to 11), `{minute}`, `{second}`
+/// (each two digits), `{dayPeriod}`
 /// ([am] or [pm]) and `{dayPeriodInDate}` (the same as a date and time names
 /// it) for the time of day; and, in [dateTime], `{mediumDate}` and `{time}`
 /// for the medium date whole and for the clock as a date and time write it.
@@ -80,6 +81,9 @@ class NebaDateNames {
     this.timeWithSeconds = '{dialHour}:{minute}:{second} {dayPeriod}',
     this.timeInDate,
     this.dateTime = '{mediumDate}, {time}',
+    this.timeOnOtherDial,
+    this.timeWithSecondsOnOtherDial,
+    this.dateTimeOnOtherDial,
     this.yearOffset = 0,
   });
 
@@ -174,6 +178,23 @@ class NebaDateNames {
   /// [timeInDate], or [time] where that is `null`.
   final String dateTime;
 
+  /// [time] on the dial [hour12] does not name, for a time picker given the
+  /// other `hour12`: `{dialHour}:{minute} {dayPeriod}` in German, and
+  /// `{dayPeriod}{dialHour}:{minute}` in Japanese, which puts the half of the
+  /// day first. Worked out from [time] when `null`, which is right for
+  /// English and close elsewhere.
+  final String? timeOnOtherDial;
+
+  /// The same for [timeWithSeconds].
+  final String? timeWithSecondsOnOtherDial;
+
+  /// [dateTime] on the other dial, for a date and time picker given the other
+  /// `hour12`. Written whole, since more than the clock can change: a 12-hour
+  /// clock beside a date pads its hour in German, `01:05 AM`, and Chinese
+  /// writes the date itself as `2026/7/27` there. Worked out from [dateTime]
+  /// when `null`.
+  final String? dateTimeOnOtherDial;
+
   /// What `{year}` adds to the year: 543 for Thai, whose dates are written in
   /// the Buddhist era, as `Intl` writes them. The calendar's year button, its
   /// grid of years and its page of years write the same number through
@@ -221,6 +242,9 @@ class NebaDateNames {
       'Sunday',
     ],
     shortWeekdays: <String>['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    timeOnOtherDial: '{paddedHour}:{minute}',
+    timeWithSecondsOnOtherDial: '{paddedHour}:{minute}:{second}',
+    dateTimeOnOtherDial: '{shortMonth} {day}, {year}, {paddedHour}:{minute}',
   );
 
   /// The names for a widget in [context]: those registered for its [locale],
@@ -294,6 +318,7 @@ class NebaDateNames {
         'hour' => '${date.hour}',
         'paddedHour' => two(date.hour),
         'dialHour' => '${date.hour % 12 == 0 ? 12 : date.hour % 12}',
+        'paddedDialHour' => two(date.hour % 12 == 0 ? 12 : date.hour % 12),
         'minute' => two(date.minute),
         'second' => two(date.second),
         'dayPeriod' => date.hour < 12 ? am : pm,
@@ -329,6 +354,9 @@ class NebaDateNames {
         other.timeWithSeconds == timeWithSeconds &&
         other.timeInDate == timeInDate &&
         other.dateTime == dateTime &&
+        other.timeOnOtherDial == timeOnOtherDial &&
+        other.timeWithSecondsOnOtherDial == timeWithSecondsOnOtherDial &&
+        other.dateTimeOnOtherDial == dateTimeOnOtherDial &&
         other.yearOffset == yearOffset;
   }
 
@@ -356,6 +384,9 @@ class NebaDateNames {
       timeWithSeconds,
       timeInDate,
       dateTime,
+      timeOnOtherDial,
+      timeWithSecondsOnOtherDial,
+      dateTimeOnOtherDial,
       yearOffset,
     ),
   );
