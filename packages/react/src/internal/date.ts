@@ -513,6 +513,25 @@ export function weekdayLabels(
   );
 }
 
+/**
+ * A year as the language writes it in a date.
+ *
+ * Thai counts its years from the Buddhist era, so Gregorian 2026 is 2569 there,
+ * and a calendar that wrote the year it computes with put 2026 on its year
+ * button over a trigger that said 2569. Every other language the library ships
+ * writes the year as it is. Read off `formatToParts` rather than kept as a
+ * table, so a locale that names a calendar of its own is written in it too, at
+ * the middle of the year, which is the year that calendar gives most of its
+ * days. The digits stay Latin, as the day cells' do.
+ */
+export function yearLabel(locale: string | undefined, year: number): string {
+  const part = dateFormatter(locale, { year: 'numeric', numberingSystem: 'latn' })
+    .formatToParts(makeDate(year, 6, 1))
+    .find((one) => one.type === 'year');
+
+  return part?.value ?? String(year);
+}
+
 /** The twelve month names, January first, in the locale's own words. */
 export function monthLabels(
   locale: string | undefined,

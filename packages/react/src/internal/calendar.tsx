@@ -38,6 +38,7 @@ import {
   weekdayLabels,
   withTime,
   YEAR_PAGE_SIZE,
+  yearLabel,
   yearPageStart,
   type CalendarView,
   type TimeUnit
@@ -410,10 +411,10 @@ const Header = React.memo(function Header({
   reserve
 }: HeaderProps) {
   const monthName = monthLabels(locale, 'long')[month.getMonth()];
-  const yearName = String(month.getFullYear());
+  const yearName = yearLabel(locale, month.getFullYear());
   const monthFirst = isMonthBeforeYear(locale);
   const pageStart = yearPageStart(month.getFullYear());
-  const pageName = `${pageStart}–${pageStart + YEAR_PAGE_SIZE - 1}`;
+  const pageName = `${yearLabel(locale, pageStart)}–${yearLabel(locale, pageStart + YEAR_PAGE_SIZE - 1)}`;
 
   const stepLabels =
     view === 'day'
@@ -931,6 +932,7 @@ export function Calendar({
             labelledBy={captionId}
             multiselectable={multiselectable && granularity === 'year'}
             size={size}
+            locale={locale}
             month={month}
             chosen={chosen}
             minDate={minDate}
@@ -1346,6 +1348,7 @@ interface YearGridProps {
   /** Set only on the grid a pick is made in. */
   multiselectable: boolean;
   size: NebaSize;
+  locale: string | undefined;
   month: Date;
   chosen: Date[];
   minDate?: Date | null;
@@ -1361,6 +1364,7 @@ function YearGrid({
   labelledBy,
   multiselectable,
   size,
+  locale,
   month,
   chosen,
   minDate,
@@ -1402,12 +1406,13 @@ function YearGrid({
           {[0, 1, 2, 3].map((column) => {
             const year = pageStart + row * 4 + column;
             const first = makeDate(year, 0, 1);
+            const name = yearLabel(locale, year);
 
             return (
               <Cell
                 key={year}
                 size={size}
-                label={String(year)}
+                label={name}
                 selected={chosen.some((entry) => entry.getFullYear() === year)}
                 current={year === now}
                 disabled={
@@ -1419,7 +1424,7 @@ function YearGrid({
                 onClick={() => onPick(year)}
                 onKeyDown={onKeyDown}
               >
-                {year}
+                {name}
               </Cell>
             );
           })}

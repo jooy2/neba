@@ -38,6 +38,7 @@ import {
   toISOMonth,
   toISOYear,
   toMonthOf,
+  yearLabel,
   yearPageStart
 } from '../../src/internal/date.js';
 
@@ -321,6 +322,20 @@ describe('yearPageStart', () => {
  * Sunday rather than throw, because a calendar that renders on the wrong day is
  * a small annoyance and one that renders nothing is not.
  */
+describe('yearLabel', () => {
+  it('writes the year in the era the language dates by', () => {
+    // Thai counts from the Buddhist era, 543 years on.
+    expect(yearLabel('th', 2026)).toBe('2569');
+    expect(yearLabel('th', 1999)).toBe('2542');
+  });
+
+  it('writes the year as it is in a Gregorian language, in Latin digits', () => {
+    expect(yearLabel('en-US', 2026)).toBe('2026');
+    expect(yearLabel('ko', 2026)).toBe('2026');
+    expect(yearLabel('ar-EG', 2026)).toBe('2026');
+  });
+});
+
 describe('displaySamples', () => {
   const year = (() => {
     const days: Date[] = [];

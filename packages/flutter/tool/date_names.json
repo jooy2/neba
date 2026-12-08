@@ -1156,7 +1156,7 @@
       "dateTime": "{mediumDate} {time}",
       "yearOffset": 543,
       "notes": [
-        "yearOffset: ICU writes these dates in an era 543 years on from the Gregorian, as React's Intl does. The calendar's year buttons count Gregorian years in both packages."
+        "yearOffset: ICU writes these dates in an era 543 years on from the Gregorian, as React's Intl does. The calendar's year button and its grid of years write the same era in both packages."
       ],
       "written": {
         "year": "พ.ศ. 2569",

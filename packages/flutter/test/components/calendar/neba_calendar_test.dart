@@ -396,6 +396,24 @@ void main() {
       expect(cell('2026年7月27日月曜日'), findsOneWidget);
     });
 
+    testWidgets('writes a year in the era the language dates by', (WidgetTester tester) async {
+      registerNebaMessages('th', th);
+
+      await pump(tester, NebaCalendar(defaultMonth: july, locale: const Locale('th')));
+
+      // The day cells are named in the Buddhist era through the date names, and
+      // the year button says the same year rather than the Gregorian one.
+      expect(find.text('2569'), findsOneWidget);
+      expect(find.text('2026'), findsNothing);
+
+      await tester.tap(find.text('2569'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('2559–2570'), findsOneWidget);
+      expect(cell('2569'), findsOneWidget);
+      expect(find.text('2026'), findsNothing);
+    });
+
     testWidgets('names a day with the month as a date writes it', (WidgetTester tester) async {
       registerNebaMessages('ru', ru);
 

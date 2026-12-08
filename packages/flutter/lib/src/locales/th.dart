@@ -230,8 +230,8 @@ const NebaLocale th = NebaLocale(
     'prompt': <String, String>{'send': 'ส่ง', 'stop': 'หยุด', 'drop': 'วางไฟล์ที่นี่เพื่อแนบ'},
   },
   // yearOffset: ICU writes these dates in an era 543 years on from the
-  // Gregorian, as React's Intl does. The calendar's year buttons count
-  // Gregorian years in both packages.
+  // Gregorian, as React's Intl does. The calendar's year button and its grid of
+  // years write the same era in both packages.
   dates: NebaDateNames(
     months: <String>[
       'มกราคม',

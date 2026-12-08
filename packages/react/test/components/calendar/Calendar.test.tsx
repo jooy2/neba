@@ -194,6 +194,20 @@ describe('Calendar', () => {
         .toBeInTheDocument();
     });
 
+    it('writes a year in the era the language dates by', async () => {
+      const screen = await render(<Calendar locale="th" defaultMonth={JULY} />);
+
+      // The month cell and the trigger say 2569 through Intl; the year button,
+      // the year cells and the page of years have to say it too.
+      await screen.getByRole('button', { name: '2569' }).click();
+
+      await expect
+        .element(screen.getByRole('gridcell', { name: '2569' }))
+        .toHaveTextContent('2569');
+      expect(screen.getByRole('gridcell', { name: '2026' }).query()).toBeNull();
+      await expect.element(screen.getByText('2559–2570').first()).toBeInTheDocument();
+    });
+
     it('says the grid takes more than one pick only where it does', async () => {
       const screen = await render(<Calendar locale={LOCALE} defaultMonth={JULY} />);
 

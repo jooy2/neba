@@ -159,9 +159,10 @@ class NebaDateNames {
   final String dateTime;
 
   /// What `{year}` adds to the year: 543 for Thai, whose dates are written in
-  /// the Buddhist era, as `Intl` writes them. The calendar's year buttons and
-  /// its grid of years count Gregorian years whatever this is, as the React
-  /// package's do.
+  /// the Buddhist era, as `Intl` writes them. The calendar's year button, its
+  /// grid of years and its page of years write the same number through
+  /// [yearNumber], as the React package's do, and count in Gregorian years
+  /// underneath.
   final int yearOffset;
 
   /// The names English is written with, which every language falls back to.
@@ -252,6 +253,10 @@ class NebaDateNames {
   /// [pattern] with its placeholders filled from [date].
   String write(String pattern, DateTime date) => _fill(pattern, date, whole: true);
 
+  /// A Gregorian [year] as this language writes it in a date: 2569 for 2026
+  /// in Thai, and the year as it is wherever [yearOffset] is 0.
+  String yearNumber(int year) => '${year + yearOffset}';
+
   // `{mediumDate}` and `{time}` are filled only one level down, so a pattern
   // that names itself is written once rather than without end.
   String _fill(String pattern, DateTime date, {required bool whole}) {
@@ -259,7 +264,7 @@ class NebaDateNames {
 
     return pattern.replaceAllMapped(RegExp(r'\{(\w+)\}'), (Match match) {
       return switch (match.group(1)) {
-        'year' => '${date.year + yearOffset}',
+        'year' => yearNumber(date.year),
         'month' => months[date.month - 1],
         'shortMonth' => shortMonths[date.month - 1],
         'monthInDate' => (monthsInDate ?? months)[date.month - 1],

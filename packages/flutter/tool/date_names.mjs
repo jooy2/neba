@@ -301,8 +301,8 @@ function table(tag) {
   if (result.yearOffset !== 0) {
     notes.push(
       `yearOffset: ICU writes these dates in an era ${result.yearOffset} years on from the ` +
-        `Gregorian, as React's Intl does. The calendar's year buttons count Gregorian years ` +
-        `in both packages.`
+        `Gregorian, as React's Intl does. The calendar's year button and its grid of years ` +
+        `write the same era in both packages.`
     );
   }
 

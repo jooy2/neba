@@ -531,8 +531,8 @@ class _NebaCalendarGridState extends State<NebaCalendarGrid> {
     final int pageStart = NebaDate.yearPageStart(month.year);
     final String caption = switch (view) {
       NebaCalendarView.day => names.write(names.monthYear, month),
-      NebaCalendarView.month => '${month.year}',
-      NebaCalendarView.year => '$pageStart–${pageStart + nebaYearPageSize - 1}',
+      NebaCalendarView.month => names.yearNumber(month.year),
+      NebaCalendarView.year => _pageName(names, pageStart),
     };
 
     final Widget grid = switch (view) {
@@ -648,7 +648,7 @@ class _NebaCalendarGridState extends State<NebaCalendarGrid> {
       hint: words['chooseMonth']!,
     );
     final Widget yearButton = disclosure(
-      label: '${month.year}',
+      label: names.yearNumber(month.year),
       opens: NebaCalendarView.year,
       hint: words['chooseYear']!,
       figures: true,
@@ -664,7 +664,7 @@ class _NebaCalendarGridState extends State<NebaCalendarGrid> {
           widthFactor: 1,
           child: ExcludeSemantics(
             child: Text(
-              '$pageStart–${pageStart + nebaYearPageSize - 1}',
+              _pageName(names, pageStart),
               style: TextStyle(
                 fontSize: text,
                 fontWeight: FontWeight.w500,
@@ -708,7 +708,7 @@ class _NebaCalendarGridState extends State<NebaCalendarGrid> {
             children: <Widget>[
               for (final Widget sample
                   in year
-                      ? <Widget>[Text('${month.year}')]
+                      ? <Widget>[Text(names.yearNumber(month.year))]
                       : nebaWidestSamples(<Widget>[
                           for (final String name in names.months) Text(name),
                         ]))
@@ -1000,10 +1000,11 @@ class _NebaCalendarGridState extends State<NebaCalendarGrid> {
       cellOf: (int index) {
         final int year = pageStart + index;
         final DateTime first = DateTime(year);
+        final String name = widget.names.yearNumber(year);
 
         return (
-          text: '$year',
-          label: '$year',
+          text: name,
+          label: name,
           hint: year == now ? widget.words['thisYear'] : null,
           selected: widget.selected.any((DateTime entry) => entry.year == year),
           current: year == now,
@@ -1724,4 +1725,9 @@ class _TimeColumnState extends State<_TimeColumn> {
       ),
     );
   }
+}
+
+/// A page of years, first to last, each written as [names] writes a year.
+String _pageName(NebaDateNames names, int pageStart) {
+  return '${names.yearNumber(pageStart)}–${names.yearNumber(pageStart + nebaYearPageSize - 1)}';
 }

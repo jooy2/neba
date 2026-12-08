@@ -18,6 +18,7 @@
 
 ### Fixed
 
+- **A `Calendar` writes its year in the era its language dates by.** In Thai the year button, the year cells and the page of years said 2026, while the month cells, a picker's trigger and the caption a screen reader hears said 2569, the Buddhist era `Intl` writes. All of them say 2569 now, in every picker's calendar too; the digits stay Latin, as the day cells' do.
 - **A `Switch`'s thumb rests as far from the end of the track when it is on as from the start when it is off.** Its travel was worked out against the track's outer box rather than the box inside its hairline, so at `md` an on thumb sat 5 pixels from the end and an off one 3 from the start.
 
 - **A disabled `Radio` that is chosen draws its dot in the disabled grey.** The dot takes the ring's text colour, and the disabled ring set none, so the dot was the page's text colour where a disabled `Checkbox`'s tick is grey.
