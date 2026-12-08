@@ -173,6 +173,6 @@ NebaMenuItem(
 
 ::: fw flutter
 
-- `⌘` 같은 기호는 screen reader가 키 이름으로 읽지 못합니다. Shortcut은 모든 키의 이름을 라벨로 가진 하나의 노드라서 "Command K"로 읽히고, 구분자는 읽지 않습니다.
+- `⌘` 같은 기호는 screen reader가 키 이름으로 읽지 못합니다. Shortcut은 모든 키의 이름을 라벨로 가져서 "Command K"로 읽히고, 구분자는 읽지 않습니다. 이 라벨은 Shortcut을 담은 쪽에 합쳐지므로, 메뉴 행이나 CommandPalette 행은 자기 이름 안에서 키를 함께 읽습니다.
 
 :::

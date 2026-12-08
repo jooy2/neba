@@ -134,6 +134,21 @@ void main() {
       expect(tester.widget<NebaShortcut>(find.byType(NebaShortcut)).keys, 'G H');
     });
 
+    // The React row is named by its whole text, the keys after the label. A
+    // shortcut that was a node of its own was a second stop inside the row.
+    testWidgets('says a row’s keys as part of its name', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      await pump(tester, const NebaCommandPalette(items: items, shortcut: null, defaultOpen: true));
+
+      final SemanticsNode row = tester.getSemantics(find.text('Go to overview'));
+
+      expect(row.label, 'Go to overview\nG H');
+      expect(row.childrenCount, 0);
+
+      semantics.dispose();
+    });
+
     testWidgets('takes a placeholder and an empty line of its own', (WidgetTester tester) async {
       await pump(
         tester,

@@ -198,8 +198,10 @@ class NebaShortcut extends StatelessWidget {
         separator ?? (platform == NebaShortcutOS.mac ? const SizedBox.shrink() : const Text('+'));
     final bool joined = separator != null || platform != NebaShortcutOS.mac;
 
+    // Not a node of its own: the words join whatever holds the keys, as the
+    // text of a `<kbd>` does, so a menu row or a palette row says its keys as
+    // part of its name rather than as a second stop inside it.
     return Semantics(
-      container: true,
       label: labels.map((({String symbol, String name}) label) => label.name).join(' '),
       child: ExcludeSemantics(
         child: DefaultTextStyle.merge(

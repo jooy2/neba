@@ -173,6 +173,6 @@ NebaMenuItem(
 
 ::: fw flutter
 
-- A screen reader cannot read a symbol like `⌘` as a key name. The shortcut is one node labelled with every key's name, so it is announced as "Command K", and the separators are left out.
+- A screen reader cannot read a symbol like `⌘` as a key name. The shortcut is labelled with every key's name, so it is announced as "Command K", and the separators are left out. The label joins whatever holds the shortcut, so a menu row or a CommandPalette row says its keys as part of its own name.
 
 :::
