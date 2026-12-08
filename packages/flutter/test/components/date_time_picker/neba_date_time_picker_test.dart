@@ -5,6 +5,7 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:neba/locales.dart';
 import 'package:neba/neba.dart';
 import 'package:neba/src/internal/calendar.dart';
 import 'package:neba/src/internal/field.dart';
@@ -129,6 +130,37 @@ void main() {
       await pump(tester, NebaDateTimePicker(defaultValue: julyHalfTwo, hour12: false));
 
       expect(find.text('Jul 27, 2026, 14:30'), findsOneWidget);
+    });
+
+    // The trigger wrote the clock as it is written alone: German's `9:05`
+    // where `Intl` pads the hour beside a date, and Traditional Chinese's
+    // `下午` where it names the evening and the small hours.
+    testWidgets('writes the clock as the language writes it beside a date', (
+      WidgetTester tester,
+    ) async {
+      registerNebaMessages('de', de);
+      registerNebaMessages('zh-hant', zhHant);
+
+      await pump(
+        tester,
+        NebaDateTimePicker(defaultValue: DateTime(2026, 7, 27, 9, 5), locale: const Locale('de')),
+      );
+      expect(find.text('27.07.2026, 09:05'), findsOneWidget);
+
+      for (final (int hour, String written) in <(int, String)>[
+        (21, '2026年7月27日 晚上9:05'),
+        (0, '2026年7月27日 凌晨12:05'),
+      ]) {
+        await pump(
+          tester,
+          NebaDateTimePicker(
+            key: ValueKey<int>(hour),
+            defaultValue: DateTime(2026, 7, 27, hour, 5),
+            locale: const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+          ),
+        );
+        expect(find.text(written), findsOneWidget);
+      }
     });
 
     testWidgets('writes the day and the time in one string, or by a format', (

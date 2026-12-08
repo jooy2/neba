@@ -183,6 +183,11 @@ void main() {
         nebaClockPattern('{dayPeriod} {dialHour}:{minute}', hour12: false, written12: true),
         '{paddedHour}:{minute}',
       );
+      // The half of the day a date and time name, as Traditional Chinese's.
+      expect(
+        nebaClockPattern('{dayPeriodInDate}{dialHour}:{minute}', hour12: false, written12: true),
+        '{paddedHour}:{minute}',
+      );
     });
 
     test('reads a 24-hour pattern on a 12-hour dial', () {
@@ -372,8 +377,14 @@ void main() {
         }
 
         expect(
-          <Object>[names.am, names.pm, names.hour12],
-          <Object?>[entry['am'], entry['pm'], entry['hour12']],
+          <Object?>[names.am, names.pm, names.dayPeriodsInDate, names.hour12, names.timeInDate],
+          <Object?>[
+            entry['am'],
+            entry['pm'],
+            entry['dayPeriodsInDate'],
+            entry['hour12'],
+            entry['timeInDate'],
+          ],
           reason: language.key,
         );
 
@@ -389,6 +400,21 @@ void main() {
             names.write(patterns[written.key]!, sample),
             written.value,
             reason: '${language.key} ${written.key}',
+          );
+        }
+
+        // Five past every hour: a padded hour shows only before ten, and
+        // Traditional Chinese names five parts of the day beside a date.
+        final List<Object?> byHour = entry['writtenByHour']! as List<Object?>;
+
+        for (int hour = 0; hour < 24; hour++) {
+          final Map<String, Object?> written = byHour[hour]! as Map<String, Object?>;
+          final DateTime at = DateTime(sample.year, sample.month, sample.day, hour, 5);
+
+          expect(
+            <String>[names.write(names.time, at), names.write(names.dateTime, at)],
+            <Object?>[written['time'], written['dateTime']],
+            reason: '${language.key} at $hour:05',
           );
         }
       }

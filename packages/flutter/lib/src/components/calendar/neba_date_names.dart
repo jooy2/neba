@@ -29,9 +29,10 @@ import 'package:neba/src/theme/theme.dart';
 /// as a date writes them), `{monthNumber}`, `{paddedMonth}` (two digits),
 /// `{day}`, `{paddedDay}`, `{weekday}` (the long name) and `{shortWeekday}`
 /// for the day; `{hour}` (0 to 23), `{paddedHour}` (00 to 23), `{dialHour}`
-/// (12, 1 to 11), `{minute}`, `{second}` (each two digits) and `{dayPeriod}`
-/// ([am] or [pm]) for the time of day; and, in [dateTime], `{mediumDate}` and
-/// `{time}` for those two patterns whole.
+/// (12, 1 to 11), `{minute}`, `{second}` (each two digits), `{dayPeriod}`
+/// ([am] or [pm]) and `{dayPeriodInDate}` (the same as a date and time names
+/// it) for the time of day; and, in [dateTime], `{mediumDate}` and `{time}`
+/// for the medium date whole and for the clock as a date and time write it.
 ///
 /// ```dart
 /// registerNebaDateNames(
@@ -73,9 +74,11 @@ class NebaDateNames {
     this.monthDayYear = '{shortMonth} {day}, {year}',
     this.am = 'AM',
     this.pm = 'PM',
+    this.dayPeriodsInDate,
     this.hour12 = true,
     this.time = '{dialHour}:{minute} {dayPeriod}',
     this.timeWithSeconds = '{dialHour}:{minute}:{second} {dayPeriod}',
+    this.timeInDate,
     this.dateTime = '{mediumDate}, {time}',
     this.yearOffset = 0,
   });
@@ -142,6 +145,13 @@ class NebaDateNames {
   /// What the second half of the day is called.
   final String pm;
 
+  /// What each hour's half of the day is called beside a date, midnight
+  /// first, where that is not [am] or [pm]: Traditional Chinese names the
+  /// small hours `凌晨`, the early morning `清晨`, noon `中午` and the evening
+  /// `晚上` there, where the clock alone says `上午` and `下午`.
+  /// `{dayPeriodInDate}`; [am] and [pm] when `null`.
+  final List<String>? dayPeriodsInDate;
+
   /// Whether a clock is read on a 12-hour dial here, which is what a time
   /// picker's columns default to: hours 12, 1 to 11 and a column of [am] and
   /// [pm], or hours 00 to 23.
@@ -154,8 +164,14 @@ class NebaDateNames {
   /// The same with the seconds, for a time picker that shows them.
   final String timeWithSeconds;
 
+  /// The clock as a date and time write it, where that is not [time]: a
+  /// 24-hour clock beside a date pads its hour in German, `09:05` where the
+  /// clock alone says `9:05`. What `{time}` writes inside [dateTime].
+  final String? timeInDate;
+
   /// A day and a time in one string: the default format of a date and time
-  /// picker. `{mediumDate}` and `{time}` stand for those two patterns.
+  /// picker. `{mediumDate}` stands for [mediumDate] and `{time}` for
+  /// [timeInDate], or [time] where that is `null`.
   final String dateTime;
 
   /// What `{year}` adds to the year: 543 for Thai, whose dates are written in
@@ -281,8 +297,9 @@ class NebaDateNames {
         'minute' => two(date.minute),
         'second' => two(date.second),
         'dayPeriod' => date.hour < 12 ? am : pm,
+        'dayPeriodInDate' => dayPeriodsInDate?[date.hour] ?? (date.hour < 12 ? am : pm),
         'mediumDate' when whole => _fill(mediumDate, date, whole: false),
-        'time' when whole => _fill(time, date, whole: false),
+        'time' when whole => _fill(timeInDate ?? time, date, whole: false),
         _ => match.group(0)!,
       };
     });
@@ -306,9 +323,11 @@ class NebaDateNames {
         other.monthDayYear == monthDayYear &&
         other.am == am &&
         other.pm == pm &&
+        listEquals(other.dayPeriodsInDate, dayPeriodsInDate) &&
         other.hour12 == hour12 &&
         other.time == time &&
         other.timeWithSeconds == timeWithSeconds &&
+        other.timeInDate == timeInDate &&
         other.dateTime == dateTime &&
         other.yearOffset == yearOffset;
   }
@@ -328,7 +347,17 @@ class NebaDateNames {
     shortMonthYear,
     monthDay,
     monthDayYear,
-    Object.hash(am, pm, hour12, time, timeWithSeconds, dateTime, yearOffset),
+    Object.hash(
+      am,
+      pm,
+      dayPeriodsInDate == null ? null : Object.hashAll(dayPeriodsInDate!),
+      hour12,
+      time,
+      timeWithSeconds,
+      timeInDate,
+      dateTime,
+      yearOffset,
+    ),
   );
 }
 

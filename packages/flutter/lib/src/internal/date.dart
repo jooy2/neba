@@ -316,7 +316,7 @@ String nebaClockPattern(String pattern, {required bool hour12, required bool wri
   if (!hour12) {
     return pattern
         .replaceAll('{dialHour}', '{paddedHour}')
-        .replaceAll(RegExp(r'\s*\{dayPeriod\}\s*'), ' ')
+        .replaceAll(RegExp(r'\s*\{dayPeriod(InDate)?\}\s*'), ' ')
         .trim();
   }
 
@@ -324,7 +324,7 @@ String nebaClockPattern(String pattern, {required bool hour12, required bool wri
       .replaceAll('{paddedHour}', '{dialHour}')
       .replaceAll('{hour}', '{dialHour}');
 
-  return dial.contains('{dayPeriod}') ? dial : '$dial {dayPeriod}';
+  return dial.contains(RegExp(r'\{dayPeriod(InDate)?\}')) ? dial : '$dial {dayPeriod}';
 }
 
 /// What [format] writes for every one of [nebaDateSamples], each once.

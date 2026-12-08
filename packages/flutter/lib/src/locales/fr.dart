@@ -280,6 +280,7 @@ const NebaLocale fr = NebaLocale(
     hour12: false,
     time: '{hour}:{minute}',
     timeWithSeconds: '{hour}:{minute}:{second}',
+    timeInDate: '{paddedHour}:{minute}',
     dateTime: '{mediumDate}, {time}',
   ),
 );

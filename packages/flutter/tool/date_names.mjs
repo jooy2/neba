@@ -190,22 +190,92 @@ function pattern(tag, options, table, { at = sample, prefer = 'long' } = {}) {
 }
 
 /**
- * The date and time written together, with each half named by the pattern
- * that writes it on its own.
- *
- * Where `timeStyle` writes the clock differently from the hour and minute
- * options, as Traditional Chinese names the evening `晚上` rather than the
- * afternoon's `下午`, the half stands for `{time}` all the same: the widgets
- * have one name for each half of the day, and the difference is recorded.
+ * What each hour's half of the day is called beside a date, midnight first,
+ * where that is not what the clock says on its own: Traditional Chinese writes
+ * `晚上9:05` after a date and `下午9:05` alone. `undefined` where every hour
+ * is named the same both ways. Each hour is read at its first and its last
+ * minute, and a name that changes inside an hour stops the run.
  */
-function dateTimePattern(tag, table, notes) {
-  const parts = new Intl.DateTimeFormat(tag, {
-    dateStyle: 'medium',
-    timeStyle: 'short'
-  }).formatToParts(sample);
+function dayPeriodsInDate(tag) {
+  const together = new Intl.DateTimeFormat(tag, { dateStyle: 'medium', timeStyle: 'short' });
+  const alone = new Intl.DateTimeFormat(tag, { hour: 'numeric', minute: '2-digit' });
+  const periodOf = (format, at) =>
+    format.formatToParts(at).find((part) => part.type === 'dayPeriod')?.value;
+  const periods = [];
+  let differs = false;
+
+  for (let hour = 0; hour < 24; hour++) {
+    const first = periodOf(together, new Date(2026, 6, 9, hour, 0));
+
+    if (periodOf(together, new Date(2026, 6, 9, hour, 59)) !== first) {
+      throw new Error(`${tag}: the half of the day changes inside the hour from ${hour}:00`);
+    }
+
+    periods.push(first);
+    differs ||= first !== periodOf(alone, new Date(2026, 6, 9, hour, 0));
+  }
+
+  return differs ? periods : undefined;
+}
+
+const clockTypes = ['hour', 'minute', 'second', 'dayPeriod'];
+
+/**
+ * The clock in [parts] as a pattern: the run from its first clock part to its
+ * last, the hour told apart by what it writes at [morningParts]' nine o'clock,
+ * and the half of the day named by `dayPeriodsInDate` where the table has it.
+ */
+function clockPattern(tag, parts, morningParts, table) {
+  const first = parts.findIndex((part) => clockTypes.includes(part.type));
+  const last = parts.findLastIndex((part) => clockTypes.includes(part.type));
+  const early = morningParts.find((part) => part.type === 'hour').value;
+  let out = '';
+
+  for (const { type, value } of parts.slice(first, last + 1)) {
+    if (type === 'literal') {
+      out += escapeLiteral(value);
+    } else if (type === 'hour') {
+      if (value === String(sample.getHours()) && early === '9') {
+        out += '{hour}';
+      } else if (value === String(sample.getHours()) && early === '09') {
+        out += '{paddedHour}';
+      } else if (value === String(sample.getHours() % 12) && early === '9') {
+        out += '{dialHour}';
+      } else {
+        throw new Error(`${tag}: an hour written ${JSON.stringify(value)} beside a date`);
+      }
+    } else if (type === 'minute') {
+      out += '{minute}';
+    } else if (type === 'second') {
+      out += '{second}';
+    } else if (table.dayPeriodsInDate) {
+      out += '{dayPeriodInDate}';
+    } else if (value === table.pm) {
+      out += '{dayPeriod}';
+    } else {
+      throw new Error(`${tag}: a day period ${JSON.stringify(value)} beside a date`);
+    }
+  }
+
+  return out;
+}
+
+/**
+ * The date and time written together: `{mediumDate}` for the date, which is
+ * the medium date whole, and `{time}` for the clock.
+ *
+ * The clock is written as the date and time write it, which is not always how
+ * it is written alone: a 24-hour clock beside a date pads its hour, `09:05`
+ * where the clock alone says `9:05`, and Traditional Chinese names the evening
+ * `晚上` there rather than the afternoon's `下午`. That clock is the table's
+ * `timeInDate`, kept only where it is not `time`.
+ */
+function dateTimePattern(tag, table) {
+  const format = new Intl.DateTimeFormat(tag, { dateStyle: 'medium', timeStyle: 'short' });
+  const parts = format.formatToParts(sample);
+  const morningParts = format.formatToParts(morning);
   const whole = parts.map((part) => part.value).join('');
   const medium = new Intl.DateTimeFormat(tag, { dateStyle: 'medium' }).format(sample);
-  const time = new Intl.DateTimeFormat(tag, { hour: 'numeric', minute: '2-digit' }).format(sample);
   // The medium date is found as a whole, since its own trailing literal, the
   // `.` after Korean's day, is a literal part like the space after it.
   const dateAt = whole.indexOf(medium);
@@ -214,29 +284,26 @@ function dateTimePattern(tag, table, notes) {
     throw new Error(`${tag}: the date and time holds no medium date`);
   }
 
+  let offset = 0;
+  const spans = parts.map((part) => {
+    const start = offset;
+
+    offset += part.value.length;
+
+    return { ...part, start, end: offset };
+  });
+  const clock = spans.filter((part) => clockTypes.includes(part.type));
   const dateRange = [dateAt, dateAt + medium.length];
-  const timeAt = whole.indexOf(time);
-  let timeRange = [timeAt, timeAt + time.length];
+  const timeRange = [clock[0].start, clock[clock.length - 1].end];
 
-  if (timeAt === -1 || (timeAt < dateRange[1] && timeRange[1] > dateRange[0])) {
-    // The clock is written another way beside a date: its parts' span is it.
-    let offset = 0;
-    const spans = parts.map((part) => {
-      const start = offset;
+  if (timeRange[0] < dateRange[1] && timeRange[1] > dateRange[0]) {
+    throw new Error(`${tag}: the clock runs into the date`);
+  }
 
-      offset += part.value.length;
+  const inDate = clockPattern(tag, parts, morningParts, table);
 
-      return { ...part, start, end: offset };
-    });
-    const clock = spans.filter((part) =>
-      ['hour', 'minute', 'second', 'dayPeriod'].includes(part.type)
-    );
-
-    timeRange = [clock[0].start, clock[clock.length - 1].end];
-    notes.push(
-      `dateTime: beside a date, ICU writes the time ${JSON.stringify(whole.slice(...timeRange))}, ` +
-        `and on its own ${JSON.stringify(time)}, which is what {time} writes in both places.`
-    );
+  if (inDate !== table.time) {
+    table.timeInDate = inDate;
   }
 
   const [before, after] =
@@ -279,7 +346,8 @@ function table(tag) {
     }
   }
 
-  result.dateTime = dateTimePattern(icu, result, notes);
+  result.dayPeriodsInDate = dayPeriodsInDate(icu);
+  result.dateTime = dateTimePattern(icu, result);
 
   // The names a month takes inside a date are kept only where a pattern writes
   // them: Russian's `июля` after a day, where `июль` stands alone. Where no
@@ -324,9 +392,11 @@ function table(tag) {
     'monthDayYear',
     'am',
     'pm',
+    'dayPeriodsInDate',
     'hour12',
     'time',
     'timeWithSeconds',
+    'timeInDate',
     'dateTime',
     'yearOffset'
   ]) {
@@ -347,6 +417,17 @@ function table(tag) {
       new Intl.DateTimeFormat(icu, options).format(sample)
     ])
   );
+  // And what the two clocks write at five past every hour, since one instant
+  // cannot tell a padded hour from a plain one past ten, nor the evening from
+  // the small hours.
+  ordered.writtenByHour = Array.from({ length: 24 }, (_, hour) => {
+    const at = new Date(2026, 6, 9, hour, 5);
+
+    return {
+      time: new Intl.DateTimeFormat(icu, written.time).format(at),
+      dateTime: new Intl.DateTimeFormat(icu, written.dateTime).format(at)
+    };
+  });
 
   return ordered;
 }

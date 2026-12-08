@@ -465,8 +465,9 @@ String _dartDates(Map<String, Object?> table) {
   for (final MapEntry<String, Object?> entry in table.entries) {
     final Object? value = entry.value;
 
-    // `written` is what `Intl` writes, for the suite to check the rest against.
-    if (const <String>['notes', 'written'].contains(entry.key) ||
+    // `written` and `writtenByHour` are what `Intl` writes, for the suite to
+    // check the rest against.
+    if (const <String>['notes', 'written', 'writtenByHour'].contains(entry.key) ||
         (entry.key == 'yearOffset' && value == 0)) {
       continue;
     }

@@ -283,6 +283,7 @@ const NebaLocale th = NebaLocale(
     hour12: false,
     time: '{hour}:{minute}',
     timeWithSeconds: '{hour}:{minute}:{second}',
+    timeInDate: '{paddedHour}:{minute}',
     dateTime: '{mediumDate} {time}',
     yearOffset: 543,
   ),

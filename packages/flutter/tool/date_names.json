@@ -74,7 +74,105 @@
         "time": "9:05 PM",
         "timeWithSeconds": "9:05:07 PM",
         "dateTime": "Jul 9, 2026, 9:05 PM"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "12:05 AM",
+          "dateTime": "Jul 9, 2026, 12:05 AM"
+        },
+        {
+          "time": "1:05 AM",
+          "dateTime": "Jul 9, 2026, 1:05 AM"
+        },
+        {
+          "time": "2:05 AM",
+          "dateTime": "Jul 9, 2026, 2:05 AM"
+        },
+        {
+          "time": "3:05 AM",
+          "dateTime": "Jul 9, 2026, 3:05 AM"
+        },
+        {
+          "time": "4:05 AM",
+          "dateTime": "Jul 9, 2026, 4:05 AM"
+        },
+        {
+          "time": "5:05 AM",
+          "dateTime": "Jul 9, 2026, 5:05 AM"
+        },
+        {
+          "time": "6:05 AM",
+          "dateTime": "Jul 9, 2026, 6:05 AM"
+        },
+        {
+          "time": "7:05 AM",
+          "dateTime": "Jul 9, 2026, 7:05 AM"
+        },
+        {
+          "time": "8:05 AM",
+          "dateTime": "Jul 9, 2026, 8:05 AM"
+        },
+        {
+          "time": "9:05 AM",
+          "dateTime": "Jul 9, 2026, 9:05 AM"
+        },
+        {
+          "time": "10:05 AM",
+          "dateTime": "Jul 9, 2026, 10:05 AM"
+        },
+        {
+          "time": "11:05 AM",
+          "dateTime": "Jul 9, 2026, 11:05 AM"
+        },
+        {
+          "time": "12:05 PM",
+          "dateTime": "Jul 9, 2026, 12:05 PM"
+        },
+        {
+          "time": "1:05 PM",
+          "dateTime": "Jul 9, 2026, 1:05 PM"
+        },
+        {
+          "time": "2:05 PM",
+          "dateTime": "Jul 9, 2026, 2:05 PM"
+        },
+        {
+          "time": "3:05 PM",
+          "dateTime": "Jul 9, 2026, 3:05 PM"
+        },
+        {
+          "time": "4:05 PM",
+          "dateTime": "Jul 9, 2026, 4:05 PM"
+        },
+        {
+          "time": "5:05 PM",
+          "dateTime": "Jul 9, 2026, 5:05 PM"
+        },
+        {
+          "time": "6:05 PM",
+          "dateTime": "Jul 9, 2026, 6:05 PM"
+        },
+        {
+          "time": "7:05 PM",
+          "dateTime": "Jul 9, 2026, 7:05 PM"
+        },
+        {
+          "time": "8:05 PM",
+          "dateTime": "Jul 9, 2026, 8:05 PM"
+        },
+        {
+          "time": "9:05 PM",
+          "dateTime": "Jul 9, 2026, 9:05 PM"
+        },
+        {
+          "time": "10:05 PM",
+          "dateTime": "Jul 9, 2026, 10:05 PM"
+        },
+        {
+          "time": "11:05 PM",
+          "dateTime": "Jul 9, 2026, 11:05 PM"
+        }
+      ]
     },
     "ar": {
       "months": [
@@ -148,7 +246,105 @@
         "time": "9:05 م",
         "timeWithSeconds": "9:05:07 م",
         "dateTime": "09‏/07‏/2026، 9:05 م"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "12:05 ص",
+          "dateTime": "09‏/07‏/2026، 12:05 ص"
+        },
+        {
+          "time": "1:05 ص",
+          "dateTime": "09‏/07‏/2026، 1:05 ص"
+        },
+        {
+          "time": "2:05 ص",
+          "dateTime": "09‏/07‏/2026، 2:05 ص"
+        },
+        {
+          "time": "3:05 ص",
+          "dateTime": "09‏/07‏/2026، 3:05 ص"
+        },
+        {
+          "time": "4:05 ص",
+          "dateTime": "09‏/07‏/2026، 4:05 ص"
+        },
+        {
+          "time": "5:05 ص",
+          "dateTime": "09‏/07‏/2026، 5:05 ص"
+        },
+        {
+          "time": "6:05 ص",
+          "dateTime": "09‏/07‏/2026، 6:05 ص"
+        },
+        {
+          "time": "7:05 ص",
+          "dateTime": "09‏/07‏/2026، 7:05 ص"
+        },
+        {
+          "time": "8:05 ص",
+          "dateTime": "09‏/07‏/2026، 8:05 ص"
+        },
+        {
+          "time": "9:05 ص",
+          "dateTime": "09‏/07‏/2026، 9:05 ص"
+        },
+        {
+          "time": "10:05 ص",
+          "dateTime": "09‏/07‏/2026، 10:05 ص"
+        },
+        {
+          "time": "11:05 ص",
+          "dateTime": "09‏/07‏/2026، 11:05 ص"
+        },
+        {
+          "time": "12:05 م",
+          "dateTime": "09‏/07‏/2026، 12:05 م"
+        },
+        {
+          "time": "1:05 م",
+          "dateTime": "09‏/07‏/2026، 1:05 م"
+        },
+        {
+          "time": "2:05 م",
+          "dateTime": "09‏/07‏/2026، 2:05 م"
+        },
+        {
+          "time": "3:05 م",
+          "dateTime": "09‏/07‏/2026، 3:05 م"
+        },
+        {
+          "time": "4:05 م",
+          "dateTime": "09‏/07‏/2026، 4:05 م"
+        },
+        {
+          "time": "5:05 م",
+          "dateTime": "09‏/07‏/2026، 5:05 م"
+        },
+        {
+          "time": "6:05 م",
+          "dateTime": "09‏/07‏/2026، 6:05 م"
+        },
+        {
+          "time": "7:05 م",
+          "dateTime": "09‏/07‏/2026، 7:05 م"
+        },
+        {
+          "time": "8:05 م",
+          "dateTime": "09‏/07‏/2026، 8:05 م"
+        },
+        {
+          "time": "9:05 م",
+          "dateTime": "09‏/07‏/2026، 9:05 م"
+        },
+        {
+          "time": "10:05 م",
+          "dateTime": "09‏/07‏/2026، 10:05 م"
+        },
+        {
+          "time": "11:05 م",
+          "dateTime": "09‏/07‏/2026، 11:05 م"
+        }
+      ]
     },
     "de": {
       "months": [
@@ -223,6 +419,7 @@
       "hour12": false,
       "time": "{hour}:{minute}",
       "timeWithSeconds": "{hour}:{minute}:{second}",
+      "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
       "yearOffset": 0,
       "written": {
@@ -236,7 +433,105 @@
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
         "dateTime": "09.07.2026, 21:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0:05",
+          "dateTime": "09.07.2026, 00:05"
+        },
+        {
+          "time": "1:05",
+          "dateTime": "09.07.2026, 01:05"
+        },
+        {
+          "time": "2:05",
+          "dateTime": "09.07.2026, 02:05"
+        },
+        {
+          "time": "3:05",
+          "dateTime": "09.07.2026, 03:05"
+        },
+        {
+          "time": "4:05",
+          "dateTime": "09.07.2026, 04:05"
+        },
+        {
+          "time": "5:05",
+          "dateTime": "09.07.2026, 05:05"
+        },
+        {
+          "time": "6:05",
+          "dateTime": "09.07.2026, 06:05"
+        },
+        {
+          "time": "7:05",
+          "dateTime": "09.07.2026, 07:05"
+        },
+        {
+          "time": "8:05",
+          "dateTime": "09.07.2026, 08:05"
+        },
+        {
+          "time": "9:05",
+          "dateTime": "09.07.2026, 09:05"
+        },
+        {
+          "time": "10:05",
+          "dateTime": "09.07.2026, 10:05"
+        },
+        {
+          "time": "11:05",
+          "dateTime": "09.07.2026, 11:05"
+        },
+        {
+          "time": "12:05",
+          "dateTime": "09.07.2026, 12:05"
+        },
+        {
+          "time": "13:05",
+          "dateTime": "09.07.2026, 13:05"
+        },
+        {
+          "time": "14:05",
+          "dateTime": "09.07.2026, 14:05"
+        },
+        {
+          "time": "15:05",
+          "dateTime": "09.07.2026, 15:05"
+        },
+        {
+          "time": "16:05",
+          "dateTime": "09.07.2026, 16:05"
+        },
+        {
+          "time": "17:05",
+          "dateTime": "09.07.2026, 17:05"
+        },
+        {
+          "time": "18:05",
+          "dateTime": "09.07.2026, 18:05"
+        },
+        {
+          "time": "19:05",
+          "dateTime": "09.07.2026, 19:05"
+        },
+        {
+          "time": "20:05",
+          "dateTime": "09.07.2026, 20:05"
+        },
+        {
+          "time": "21:05",
+          "dateTime": "09.07.2026, 21:05"
+        },
+        {
+          "time": "22:05",
+          "dateTime": "09.07.2026, 22:05"
+        },
+        {
+          "time": "23:05",
+          "dateTime": "09.07.2026, 23:05"
+        }
+      ]
     },
     "es": {
       "months": [
@@ -310,7 +605,105 @@
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
         "dateTime": "9 jul 2026, 21:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0:05",
+          "dateTime": "9 jul 2026, 0:05"
+        },
+        {
+          "time": "1:05",
+          "dateTime": "9 jul 2026, 1:05"
+        },
+        {
+          "time": "2:05",
+          "dateTime": "9 jul 2026, 2:05"
+        },
+        {
+          "time": "3:05",
+          "dateTime": "9 jul 2026, 3:05"
+        },
+        {
+          "time": "4:05",
+          "dateTime": "9 jul 2026, 4:05"
+        },
+        {
+          "time": "5:05",
+          "dateTime": "9 jul 2026, 5:05"
+        },
+        {
+          "time": "6:05",
+          "dateTime": "9 jul 2026, 6:05"
+        },
+        {
+          "time": "7:05",
+          "dateTime": "9 jul 2026, 7:05"
+        },
+        {
+          "time": "8:05",
+          "dateTime": "9 jul 2026, 8:05"
+        },
+        {
+          "time": "9:05",
+          "dateTime": "9 jul 2026, 9:05"
+        },
+        {
+          "time": "10:05",
+          "dateTime": "9 jul 2026, 10:05"
+        },
+        {
+          "time": "11:05",
+          "dateTime": "9 jul 2026, 11:05"
+        },
+        {
+          "time": "12:05",
+          "dateTime": "9 jul 2026, 12:05"
+        },
+        {
+          "time": "13:05",
+          "dateTime": "9 jul 2026, 13:05"
+        },
+        {
+          "time": "14:05",
+          "dateTime": "9 jul 2026, 14:05"
+        },
+        {
+          "time": "15:05",
+          "dateTime": "9 jul 2026, 15:05"
+        },
+        {
+          "time": "16:05",
+          "dateTime": "9 jul 2026, 16:05"
+        },
+        {
+          "time": "17:05",
+          "dateTime": "9 jul 2026, 17:05"
+        },
+        {
+          "time": "18:05",
+          "dateTime": "9 jul 2026, 18:05"
+        },
+        {
+          "time": "19:05",
+          "dateTime": "9 jul 2026, 19:05"
+        },
+        {
+          "time": "20:05",
+          "dateTime": "9 jul 2026, 20:05"
+        },
+        {
+          "time": "21:05",
+          "dateTime": "9 jul 2026, 21:05"
+        },
+        {
+          "time": "22:05",
+          "dateTime": "9 jul 2026, 22:05"
+        },
+        {
+          "time": "23:05",
+          "dateTime": "9 jul 2026, 23:05"
+        }
+      ]
     },
     "fr": {
       "months": [
@@ -371,6 +764,7 @@
       "hour12": false,
       "time": "{hour}:{minute}",
       "timeWithSeconds": "{hour}:{minute}:{second}",
+      "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
       "yearOffset": 0,
       "written": {
@@ -384,7 +778,105 @@
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
         "dateTime": "9 juil. 2026, 21:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0:05",
+          "dateTime": "9 juil. 2026, 00:05"
+        },
+        {
+          "time": "1:05",
+          "dateTime": "9 juil. 2026, 01:05"
+        },
+        {
+          "time": "2:05",
+          "dateTime": "9 juil. 2026, 02:05"
+        },
+        {
+          "time": "3:05",
+          "dateTime": "9 juil. 2026, 03:05"
+        },
+        {
+          "time": "4:05",
+          "dateTime": "9 juil. 2026, 04:05"
+        },
+        {
+          "time": "5:05",
+          "dateTime": "9 juil. 2026, 05:05"
+        },
+        {
+          "time": "6:05",
+          "dateTime": "9 juil. 2026, 06:05"
+        },
+        {
+          "time": "7:05",
+          "dateTime": "9 juil. 2026, 07:05"
+        },
+        {
+          "time": "8:05",
+          "dateTime": "9 juil. 2026, 08:05"
+        },
+        {
+          "time": "9:05",
+          "dateTime": "9 juil. 2026, 09:05"
+        },
+        {
+          "time": "10:05",
+          "dateTime": "9 juil. 2026, 10:05"
+        },
+        {
+          "time": "11:05",
+          "dateTime": "9 juil. 2026, 11:05"
+        },
+        {
+          "time": "12:05",
+          "dateTime": "9 juil. 2026, 12:05"
+        },
+        {
+          "time": "13:05",
+          "dateTime": "9 juil. 2026, 13:05"
+        },
+        {
+          "time": "14:05",
+          "dateTime": "9 juil. 2026, 14:05"
+        },
+        {
+          "time": "15:05",
+          "dateTime": "9 juil. 2026, 15:05"
+        },
+        {
+          "time": "16:05",
+          "dateTime": "9 juil. 2026, 16:05"
+        },
+        {
+          "time": "17:05",
+          "dateTime": "9 juil. 2026, 17:05"
+        },
+        {
+          "time": "18:05",
+          "dateTime": "9 juil. 2026, 18:05"
+        },
+        {
+          "time": "19:05",
+          "dateTime": "9 juil. 2026, 19:05"
+        },
+        {
+          "time": "20:05",
+          "dateTime": "9 juil. 2026, 20:05"
+        },
+        {
+          "time": "21:05",
+          "dateTime": "9 juil. 2026, 21:05"
+        },
+        {
+          "time": "22:05",
+          "dateTime": "9 juil. 2026, 22:05"
+        },
+        {
+          "time": "23:05",
+          "dateTime": "9 juil. 2026, 23:05"
+        }
+      ]
     },
     "hi": {
       "months": [
@@ -458,7 +950,105 @@
         "time": "9:05 pm",
         "timeWithSeconds": "9:05:07 pm",
         "dateTime": "9 जुल॰ 2026, 9:05 pm"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "12:05 am",
+          "dateTime": "9 जुल॰ 2026, 12:05 am"
+        },
+        {
+          "time": "1:05 am",
+          "dateTime": "9 जुल॰ 2026, 1:05 am"
+        },
+        {
+          "time": "2:05 am",
+          "dateTime": "9 जुल॰ 2026, 2:05 am"
+        },
+        {
+          "time": "3:05 am",
+          "dateTime": "9 जुल॰ 2026, 3:05 am"
+        },
+        {
+          "time": "4:05 am",
+          "dateTime": "9 जुल॰ 2026, 4:05 am"
+        },
+        {
+          "time": "5:05 am",
+          "dateTime": "9 जुल॰ 2026, 5:05 am"
+        },
+        {
+          "time": "6:05 am",
+          "dateTime": "9 जुल॰ 2026, 6:05 am"
+        },
+        {
+          "time": "7:05 am",
+          "dateTime": "9 जुल॰ 2026, 7:05 am"
+        },
+        {
+          "time": "8:05 am",
+          "dateTime": "9 जुल॰ 2026, 8:05 am"
+        },
+        {
+          "time": "9:05 am",
+          "dateTime": "9 जुल॰ 2026, 9:05 am"
+        },
+        {
+          "time": "10:05 am",
+          "dateTime": "9 जुल॰ 2026, 10:05 am"
+        },
+        {
+          "time": "11:05 am",
+          "dateTime": "9 जुल॰ 2026, 11:05 am"
+        },
+        {
+          "time": "12:05 pm",
+          "dateTime": "9 जुल॰ 2026, 12:05 pm"
+        },
+        {
+          "time": "1:05 pm",
+          "dateTime": "9 जुल॰ 2026, 1:05 pm"
+        },
+        {
+          "time": "2:05 pm",
+          "dateTime": "9 जुल॰ 2026, 2:05 pm"
+        },
+        {
+          "time": "3:05 pm",
+          "dateTime": "9 जुल॰ 2026, 3:05 pm"
+        },
+        {
+          "time": "4:05 pm",
+          "dateTime": "9 जुल॰ 2026, 4:05 pm"
+        },
+        {
+          "time": "5:05 pm",
+          "dateTime": "9 जुल॰ 2026, 5:05 pm"
+        },
+        {
+          "time": "6:05 pm",
+          "dateTime": "9 जुल॰ 2026, 6:05 pm"
+        },
+        {
+          "time": "7:05 pm",
+          "dateTime": "9 जुल॰ 2026, 7:05 pm"
+        },
+        {
+          "time": "8:05 pm",
+          "dateTime": "9 जुल॰ 2026, 8:05 pm"
+        },
+        {
+          "time": "9:05 pm",
+          "dateTime": "9 जुल॰ 2026, 9:05 pm"
+        },
+        {
+          "time": "10:05 pm",
+          "dateTime": "9 जुल॰ 2026, 10:05 pm"
+        },
+        {
+          "time": "11:05 pm",
+          "dateTime": "9 जुल॰ 2026, 11:05 pm"
+        }
+      ]
     },
     "id": {
       "months": [
@@ -519,6 +1109,7 @@
       "hour12": false,
       "time": "{hour}.{minute}",
       "timeWithSeconds": "{hour}.{minute}.{second}",
+      "timeInDate": "{paddedHour}.{minute}",
       "dateTime": "{mediumDate}, {time}",
       "yearOffset": 0,
       "written": {
@@ -532,7 +1123,105 @@
         "time": "21.05",
         "timeWithSeconds": "21.05.07",
         "dateTime": "9 Jul 2026, 21.05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0.05",
+          "dateTime": "9 Jul 2026, 00.05"
+        },
+        {
+          "time": "1.05",
+          "dateTime": "9 Jul 2026, 01.05"
+        },
+        {
+          "time": "2.05",
+          "dateTime": "9 Jul 2026, 02.05"
+        },
+        {
+          "time": "3.05",
+          "dateTime": "9 Jul 2026, 03.05"
+        },
+        {
+          "time": "4.05",
+          "dateTime": "9 Jul 2026, 04.05"
+        },
+        {
+          "time": "5.05",
+          "dateTime": "9 Jul 2026, 05.05"
+        },
+        {
+          "time": "6.05",
+          "dateTime": "9 Jul 2026, 06.05"
+        },
+        {
+          "time": "7.05",
+          "dateTime": "9 Jul 2026, 07.05"
+        },
+        {
+          "time": "8.05",
+          "dateTime": "9 Jul 2026, 08.05"
+        },
+        {
+          "time": "9.05",
+          "dateTime": "9 Jul 2026, 09.05"
+        },
+        {
+          "time": "10.05",
+          "dateTime": "9 Jul 2026, 10.05"
+        },
+        {
+          "time": "11.05",
+          "dateTime": "9 Jul 2026, 11.05"
+        },
+        {
+          "time": "12.05",
+          "dateTime": "9 Jul 2026, 12.05"
+        },
+        {
+          "time": "13.05",
+          "dateTime": "9 Jul 2026, 13.05"
+        },
+        {
+          "time": "14.05",
+          "dateTime": "9 Jul 2026, 14.05"
+        },
+        {
+          "time": "15.05",
+          "dateTime": "9 Jul 2026, 15.05"
+        },
+        {
+          "time": "16.05",
+          "dateTime": "9 Jul 2026, 16.05"
+        },
+        {
+          "time": "17.05",
+          "dateTime": "9 Jul 2026, 17.05"
+        },
+        {
+          "time": "18.05",
+          "dateTime": "9 Jul 2026, 18.05"
+        },
+        {
+          "time": "19.05",
+          "dateTime": "9 Jul 2026, 19.05"
+        },
+        {
+          "time": "20.05",
+          "dateTime": "9 Jul 2026, 20.05"
+        },
+        {
+          "time": "21.05",
+          "dateTime": "9 Jul 2026, 21.05"
+        },
+        {
+          "time": "22.05",
+          "dateTime": "9 Jul 2026, 22.05"
+        },
+        {
+          "time": "23.05",
+          "dateTime": "9 Jul 2026, 23.05"
+        }
+      ]
     },
     "it": {
       "months": [
@@ -593,6 +1282,7 @@
       "hour12": false,
       "time": "{hour}:{minute}",
       "timeWithSeconds": "{hour}:{minute}:{second}",
+      "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
       "yearOffset": 0,
       "written": {
@@ -606,7 +1296,105 @@
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
         "dateTime": "9 lug 2026, 21:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0:05",
+          "dateTime": "9 lug 2026, 00:05"
+        },
+        {
+          "time": "1:05",
+          "dateTime": "9 lug 2026, 01:05"
+        },
+        {
+          "time": "2:05",
+          "dateTime": "9 lug 2026, 02:05"
+        },
+        {
+          "time": "3:05",
+          "dateTime": "9 lug 2026, 03:05"
+        },
+        {
+          "time": "4:05",
+          "dateTime": "9 lug 2026, 04:05"
+        },
+        {
+          "time": "5:05",
+          "dateTime": "9 lug 2026, 05:05"
+        },
+        {
+          "time": "6:05",
+          "dateTime": "9 lug 2026, 06:05"
+        },
+        {
+          "time": "7:05",
+          "dateTime": "9 lug 2026, 07:05"
+        },
+        {
+          "time": "8:05",
+          "dateTime": "9 lug 2026, 08:05"
+        },
+        {
+          "time": "9:05",
+          "dateTime": "9 lug 2026, 09:05"
+        },
+        {
+          "time": "10:05",
+          "dateTime": "9 lug 2026, 10:05"
+        },
+        {
+          "time": "11:05",
+          "dateTime": "9 lug 2026, 11:05"
+        },
+        {
+          "time": "12:05",
+          "dateTime": "9 lug 2026, 12:05"
+        },
+        {
+          "time": "13:05",
+          "dateTime": "9 lug 2026, 13:05"
+        },
+        {
+          "time": "14:05",
+          "dateTime": "9 lug 2026, 14:05"
+        },
+        {
+          "time": "15:05",
+          "dateTime": "9 lug 2026, 15:05"
+        },
+        {
+          "time": "16:05",
+          "dateTime": "9 lug 2026, 16:05"
+        },
+        {
+          "time": "17:05",
+          "dateTime": "9 lug 2026, 17:05"
+        },
+        {
+          "time": "18:05",
+          "dateTime": "9 lug 2026, 18:05"
+        },
+        {
+          "time": "19:05",
+          "dateTime": "9 lug 2026, 19:05"
+        },
+        {
+          "time": "20:05",
+          "dateTime": "9 lug 2026, 20:05"
+        },
+        {
+          "time": "21:05",
+          "dateTime": "9 lug 2026, 21:05"
+        },
+        {
+          "time": "22:05",
+          "dateTime": "9 lug 2026, 22:05"
+        },
+        {
+          "time": "23:05",
+          "dateTime": "9 lug 2026, 23:05"
+        }
+      ]
     },
     "ja": {
       "months": [
@@ -680,7 +1468,105 @@
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
         "dateTime": "2026/07/09 21:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0:05",
+          "dateTime": "2026/07/09 0:05"
+        },
+        {
+          "time": "1:05",
+          "dateTime": "2026/07/09 1:05"
+        },
+        {
+          "time": "2:05",
+          "dateTime": "2026/07/09 2:05"
+        },
+        {
+          "time": "3:05",
+          "dateTime": "2026/07/09 3:05"
+        },
+        {
+          "time": "4:05",
+          "dateTime": "2026/07/09 4:05"
+        },
+        {
+          "time": "5:05",
+          "dateTime": "2026/07/09 5:05"
+        },
+        {
+          "time": "6:05",
+          "dateTime": "2026/07/09 6:05"
+        },
+        {
+          "time": "7:05",
+          "dateTime": "2026/07/09 7:05"
+        },
+        {
+          "time": "8:05",
+          "dateTime": "2026/07/09 8:05"
+        },
+        {
+          "time": "9:05",
+          "dateTime": "2026/07/09 9:05"
+        },
+        {
+          "time": "10:05",
+          "dateTime": "2026/07/09 10:05"
+        },
+        {
+          "time": "11:05",
+          "dateTime": "2026/07/09 11:05"
+        },
+        {
+          "time": "12:05",
+          "dateTime": "2026/07/09 12:05"
+        },
+        {
+          "time": "13:05",
+          "dateTime": "2026/07/09 13:05"
+        },
+        {
+          "time": "14:05",
+          "dateTime": "2026/07/09 14:05"
+        },
+        {
+          "time": "15:05",
+          "dateTime": "2026/07/09 15:05"
+        },
+        {
+          "time": "16:05",
+          "dateTime": "2026/07/09 16:05"
+        },
+        {
+          "time": "17:05",
+          "dateTime": "2026/07/09 17:05"
+        },
+        {
+          "time": "18:05",
+          "dateTime": "2026/07/09 18:05"
+        },
+        {
+          "time": "19:05",
+          "dateTime": "2026/07/09 19:05"
+        },
+        {
+          "time": "20:05",
+          "dateTime": "2026/07/09 20:05"
+        },
+        {
+          "time": "21:05",
+          "dateTime": "2026/07/09 21:05"
+        },
+        {
+          "time": "22:05",
+          "dateTime": "2026/07/09 22:05"
+        },
+        {
+          "time": "23:05",
+          "dateTime": "2026/07/09 23:05"
+        }
+      ]
     },
     "ko": {
       "months": [
@@ -754,7 +1640,105 @@
         "time": "오후 9:05",
         "timeWithSeconds": "오후 9:05:07",
         "dateTime": "2026. 7. 9. 오후 9:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "오전 12:05",
+          "dateTime": "2026. 7. 9. 오전 12:05"
+        },
+        {
+          "time": "오전 1:05",
+          "dateTime": "2026. 7. 9. 오전 1:05"
+        },
+        {
+          "time": "오전 2:05",
+          "dateTime": "2026. 7. 9. 오전 2:05"
+        },
+        {
+          "time": "오전 3:05",
+          "dateTime": "2026. 7. 9. 오전 3:05"
+        },
+        {
+          "time": "오전 4:05",
+          "dateTime": "2026. 7. 9. 오전 4:05"
+        },
+        {
+          "time": "오전 5:05",
+          "dateTime": "2026. 7. 9. 오전 5:05"
+        },
+        {
+          "time": "오전 6:05",
+          "dateTime": "2026. 7. 9. 오전 6:05"
+        },
+        {
+          "time": "오전 7:05",
+          "dateTime": "2026. 7. 9. 오전 7:05"
+        },
+        {
+          "time": "오전 8:05",
+          "dateTime": "2026. 7. 9. 오전 8:05"
+        },
+        {
+          "time": "오전 9:05",
+          "dateTime": "2026. 7. 9. 오전 9:05"
+        },
+        {
+          "time": "오전 10:05",
+          "dateTime": "2026. 7. 9. 오전 10:05"
+        },
+        {
+          "time": "오전 11:05",
+          "dateTime": "2026. 7. 9. 오전 11:05"
+        },
+        {
+          "time": "오후 12:05",
+          "dateTime": "2026. 7. 9. 오후 12:05"
+        },
+        {
+          "time": "오후 1:05",
+          "dateTime": "2026. 7. 9. 오후 1:05"
+        },
+        {
+          "time": "오후 2:05",
+          "dateTime": "2026. 7. 9. 오후 2:05"
+        },
+        {
+          "time": "오후 3:05",
+          "dateTime": "2026. 7. 9. 오후 3:05"
+        },
+        {
+          "time": "오후 4:05",
+          "dateTime": "2026. 7. 9. 오후 4:05"
+        },
+        {
+          "time": "오후 5:05",
+          "dateTime": "2026. 7. 9. 오후 5:05"
+        },
+        {
+          "time": "오후 6:05",
+          "dateTime": "2026. 7. 9. 오후 6:05"
+        },
+        {
+          "time": "오후 7:05",
+          "dateTime": "2026. 7. 9. 오후 7:05"
+        },
+        {
+          "time": "오후 8:05",
+          "dateTime": "2026. 7. 9. 오후 8:05"
+        },
+        {
+          "time": "오후 9:05",
+          "dateTime": "2026. 7. 9. 오후 9:05"
+        },
+        {
+          "time": "오후 10:05",
+          "dateTime": "2026. 7. 9. 오후 10:05"
+        },
+        {
+          "time": "오후 11:05",
+          "dateTime": "2026. 7. 9. 오후 11:05"
+        }
+      ]
     },
     "nl": {
       "months": [
@@ -815,6 +1799,7 @@
       "hour12": false,
       "time": "{hour}:{minute}",
       "timeWithSeconds": "{hour}:{minute}:{second}",
+      "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
       "yearOffset": 0,
       "written": {
@@ -828,7 +1813,105 @@
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
         "dateTime": "9 jul 2026, 21:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0:05",
+          "dateTime": "9 jul 2026, 00:05"
+        },
+        {
+          "time": "1:05",
+          "dateTime": "9 jul 2026, 01:05"
+        },
+        {
+          "time": "2:05",
+          "dateTime": "9 jul 2026, 02:05"
+        },
+        {
+          "time": "3:05",
+          "dateTime": "9 jul 2026, 03:05"
+        },
+        {
+          "time": "4:05",
+          "dateTime": "9 jul 2026, 04:05"
+        },
+        {
+          "time": "5:05",
+          "dateTime": "9 jul 2026, 05:05"
+        },
+        {
+          "time": "6:05",
+          "dateTime": "9 jul 2026, 06:05"
+        },
+        {
+          "time": "7:05",
+          "dateTime": "9 jul 2026, 07:05"
+        },
+        {
+          "time": "8:05",
+          "dateTime": "9 jul 2026, 08:05"
+        },
+        {
+          "time": "9:05",
+          "dateTime": "9 jul 2026, 09:05"
+        },
+        {
+          "time": "10:05",
+          "dateTime": "9 jul 2026, 10:05"
+        },
+        {
+          "time": "11:05",
+          "dateTime": "9 jul 2026, 11:05"
+        },
+        {
+          "time": "12:05",
+          "dateTime": "9 jul 2026, 12:05"
+        },
+        {
+          "time": "13:05",
+          "dateTime": "9 jul 2026, 13:05"
+        },
+        {
+          "time": "14:05",
+          "dateTime": "9 jul 2026, 14:05"
+        },
+        {
+          "time": "15:05",
+          "dateTime": "9 jul 2026, 15:05"
+        },
+        {
+          "time": "16:05",
+          "dateTime": "9 jul 2026, 16:05"
+        },
+        {
+          "time": "17:05",
+          "dateTime": "9 jul 2026, 17:05"
+        },
+        {
+          "time": "18:05",
+          "dateTime": "9 jul 2026, 18:05"
+        },
+        {
+          "time": "19:05",
+          "dateTime": "9 jul 2026, 19:05"
+        },
+        {
+          "time": "20:05",
+          "dateTime": "9 jul 2026, 20:05"
+        },
+        {
+          "time": "21:05",
+          "dateTime": "9 jul 2026, 21:05"
+        },
+        {
+          "time": "22:05",
+          "dateTime": "9 jul 2026, 22:05"
+        },
+        {
+          "time": "23:05",
+          "dateTime": "9 jul 2026, 23:05"
+        }
+      ]
     },
     "pl": {
       "months": [
@@ -903,6 +1986,7 @@
       "hour12": false,
       "time": "{hour}:{minute}",
       "timeWithSeconds": "{hour}:{minute}:{second}",
+      "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
       "yearOffset": 0,
       "written": {
@@ -916,7 +2000,105 @@
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
         "dateTime": "9 lip 2026, 21:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0:05",
+          "dateTime": "9 lip 2026, 00:05"
+        },
+        {
+          "time": "1:05",
+          "dateTime": "9 lip 2026, 01:05"
+        },
+        {
+          "time": "2:05",
+          "dateTime": "9 lip 2026, 02:05"
+        },
+        {
+          "time": "3:05",
+          "dateTime": "9 lip 2026, 03:05"
+        },
+        {
+          "time": "4:05",
+          "dateTime": "9 lip 2026, 04:05"
+        },
+        {
+          "time": "5:05",
+          "dateTime": "9 lip 2026, 05:05"
+        },
+        {
+          "time": "6:05",
+          "dateTime": "9 lip 2026, 06:05"
+        },
+        {
+          "time": "7:05",
+          "dateTime": "9 lip 2026, 07:05"
+        },
+        {
+          "time": "8:05",
+          "dateTime": "9 lip 2026, 08:05"
+        },
+        {
+          "time": "9:05",
+          "dateTime": "9 lip 2026, 09:05"
+        },
+        {
+          "time": "10:05",
+          "dateTime": "9 lip 2026, 10:05"
+        },
+        {
+          "time": "11:05",
+          "dateTime": "9 lip 2026, 11:05"
+        },
+        {
+          "time": "12:05",
+          "dateTime": "9 lip 2026, 12:05"
+        },
+        {
+          "time": "13:05",
+          "dateTime": "9 lip 2026, 13:05"
+        },
+        {
+          "time": "14:05",
+          "dateTime": "9 lip 2026, 14:05"
+        },
+        {
+          "time": "15:05",
+          "dateTime": "9 lip 2026, 15:05"
+        },
+        {
+          "time": "16:05",
+          "dateTime": "9 lip 2026, 16:05"
+        },
+        {
+          "time": "17:05",
+          "dateTime": "9 lip 2026, 17:05"
+        },
+        {
+          "time": "18:05",
+          "dateTime": "9 lip 2026, 18:05"
+        },
+        {
+          "time": "19:05",
+          "dateTime": "9 lip 2026, 19:05"
+        },
+        {
+          "time": "20:05",
+          "dateTime": "9 lip 2026, 20:05"
+        },
+        {
+          "time": "21:05",
+          "dateTime": "9 lip 2026, 21:05"
+        },
+        {
+          "time": "22:05",
+          "dateTime": "9 lip 2026, 22:05"
+        },
+        {
+          "time": "23:05",
+          "dateTime": "9 lip 2026, 23:05"
+        }
+      ]
     },
     "pt": {
       "months": [
@@ -977,6 +2159,7 @@
       "hour12": false,
       "time": "{hour}:{minute}",
       "timeWithSeconds": "{hour}:{minute}:{second}",
+      "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
       "yearOffset": 0,
       "written": {
@@ -990,7 +2173,105 @@
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
         "dateTime": "9 de jul. de 2026, 21:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0:05",
+          "dateTime": "9 de jul. de 2026, 00:05"
+        },
+        {
+          "time": "1:05",
+          "dateTime": "9 de jul. de 2026, 01:05"
+        },
+        {
+          "time": "2:05",
+          "dateTime": "9 de jul. de 2026, 02:05"
+        },
+        {
+          "time": "3:05",
+          "dateTime": "9 de jul. de 2026, 03:05"
+        },
+        {
+          "time": "4:05",
+          "dateTime": "9 de jul. de 2026, 04:05"
+        },
+        {
+          "time": "5:05",
+          "dateTime": "9 de jul. de 2026, 05:05"
+        },
+        {
+          "time": "6:05",
+          "dateTime": "9 de jul. de 2026, 06:05"
+        },
+        {
+          "time": "7:05",
+          "dateTime": "9 de jul. de 2026, 07:05"
+        },
+        {
+          "time": "8:05",
+          "dateTime": "9 de jul. de 2026, 08:05"
+        },
+        {
+          "time": "9:05",
+          "dateTime": "9 de jul. de 2026, 09:05"
+        },
+        {
+          "time": "10:05",
+          "dateTime": "9 de jul. de 2026, 10:05"
+        },
+        {
+          "time": "11:05",
+          "dateTime": "9 de jul. de 2026, 11:05"
+        },
+        {
+          "time": "12:05",
+          "dateTime": "9 de jul. de 2026, 12:05"
+        },
+        {
+          "time": "13:05",
+          "dateTime": "9 de jul. de 2026, 13:05"
+        },
+        {
+          "time": "14:05",
+          "dateTime": "9 de jul. de 2026, 14:05"
+        },
+        {
+          "time": "15:05",
+          "dateTime": "9 de jul. de 2026, 15:05"
+        },
+        {
+          "time": "16:05",
+          "dateTime": "9 de jul. de 2026, 16:05"
+        },
+        {
+          "time": "17:05",
+          "dateTime": "9 de jul. de 2026, 17:05"
+        },
+        {
+          "time": "18:05",
+          "dateTime": "9 de jul. de 2026, 18:05"
+        },
+        {
+          "time": "19:05",
+          "dateTime": "9 de jul. de 2026, 19:05"
+        },
+        {
+          "time": "20:05",
+          "dateTime": "9 de jul. de 2026, 20:05"
+        },
+        {
+          "time": "21:05",
+          "dateTime": "9 de jul. de 2026, 21:05"
+        },
+        {
+          "time": "22:05",
+          "dateTime": "9 de jul. de 2026, 22:05"
+        },
+        {
+          "time": "23:05",
+          "dateTime": "9 de jul. de 2026, 23:05"
+        }
+      ]
     },
     "ru": {
       "months": [
@@ -1079,6 +2360,7 @@
       "hour12": false,
       "time": "{hour}:{minute}",
       "timeWithSeconds": "{hour}:{minute}:{second}",
+      "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate}, {time}",
       "yearOffset": 0,
       "written": {
@@ -1092,7 +2374,105 @@
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
         "dateTime": "9 июл. 2026 г., 21:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0:05",
+          "dateTime": "9 июл. 2026 г., 00:05"
+        },
+        {
+          "time": "1:05",
+          "dateTime": "9 июл. 2026 г., 01:05"
+        },
+        {
+          "time": "2:05",
+          "dateTime": "9 июл. 2026 г., 02:05"
+        },
+        {
+          "time": "3:05",
+          "dateTime": "9 июл. 2026 г., 03:05"
+        },
+        {
+          "time": "4:05",
+          "dateTime": "9 июл. 2026 г., 04:05"
+        },
+        {
+          "time": "5:05",
+          "dateTime": "9 июл. 2026 г., 05:05"
+        },
+        {
+          "time": "6:05",
+          "dateTime": "9 июл. 2026 г., 06:05"
+        },
+        {
+          "time": "7:05",
+          "dateTime": "9 июл. 2026 г., 07:05"
+        },
+        {
+          "time": "8:05",
+          "dateTime": "9 июл. 2026 г., 08:05"
+        },
+        {
+          "time": "9:05",
+          "dateTime": "9 июл. 2026 г., 09:05"
+        },
+        {
+          "time": "10:05",
+          "dateTime": "9 июл. 2026 г., 10:05"
+        },
+        {
+          "time": "11:05",
+          "dateTime": "9 июл. 2026 г., 11:05"
+        },
+        {
+          "time": "12:05",
+          "dateTime": "9 июл. 2026 г., 12:05"
+        },
+        {
+          "time": "13:05",
+          "dateTime": "9 июл. 2026 г., 13:05"
+        },
+        {
+          "time": "14:05",
+          "dateTime": "9 июл. 2026 г., 14:05"
+        },
+        {
+          "time": "15:05",
+          "dateTime": "9 июл. 2026 г., 15:05"
+        },
+        {
+          "time": "16:05",
+          "dateTime": "9 июл. 2026 г., 16:05"
+        },
+        {
+          "time": "17:05",
+          "dateTime": "9 июл. 2026 г., 17:05"
+        },
+        {
+          "time": "18:05",
+          "dateTime": "9 июл. 2026 г., 18:05"
+        },
+        {
+          "time": "19:05",
+          "dateTime": "9 июл. 2026 г., 19:05"
+        },
+        {
+          "time": "20:05",
+          "dateTime": "9 июл. 2026 г., 20:05"
+        },
+        {
+          "time": "21:05",
+          "dateTime": "9 июл. 2026 г., 21:05"
+        },
+        {
+          "time": "22:05",
+          "dateTime": "9 июл. 2026 г., 22:05"
+        },
+        {
+          "time": "23:05",
+          "dateTime": "9 июл. 2026 г., 23:05"
+        }
+      ]
     },
     "th": {
       "months": [
@@ -1153,6 +2533,7 @@
       "hour12": false,
       "time": "{hour}:{minute}",
       "timeWithSeconds": "{hour}:{minute}:{second}",
+      "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate} {time}",
       "yearOffset": 543,
       "notes": [
@@ -1169,7 +2550,105 @@
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
         "dateTime": "9 ก.ค. 2569 21:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0:05",
+          "dateTime": "9 ก.ค. 2569 00:05"
+        },
+        {
+          "time": "1:05",
+          "dateTime": "9 ก.ค. 2569 01:05"
+        },
+        {
+          "time": "2:05",
+          "dateTime": "9 ก.ค. 2569 02:05"
+        },
+        {
+          "time": "3:05",
+          "dateTime": "9 ก.ค. 2569 03:05"
+        },
+        {
+          "time": "4:05",
+          "dateTime": "9 ก.ค. 2569 04:05"
+        },
+        {
+          "time": "5:05",
+          "dateTime": "9 ก.ค. 2569 05:05"
+        },
+        {
+          "time": "6:05",
+          "dateTime": "9 ก.ค. 2569 06:05"
+        },
+        {
+          "time": "7:05",
+          "dateTime": "9 ก.ค. 2569 07:05"
+        },
+        {
+          "time": "8:05",
+          "dateTime": "9 ก.ค. 2569 08:05"
+        },
+        {
+          "time": "9:05",
+          "dateTime": "9 ก.ค. 2569 09:05"
+        },
+        {
+          "time": "10:05",
+          "dateTime": "9 ก.ค. 2569 10:05"
+        },
+        {
+          "time": "11:05",
+          "dateTime": "9 ก.ค. 2569 11:05"
+        },
+        {
+          "time": "12:05",
+          "dateTime": "9 ก.ค. 2569 12:05"
+        },
+        {
+          "time": "13:05",
+          "dateTime": "9 ก.ค. 2569 13:05"
+        },
+        {
+          "time": "14:05",
+          "dateTime": "9 ก.ค. 2569 14:05"
+        },
+        {
+          "time": "15:05",
+          "dateTime": "9 ก.ค. 2569 15:05"
+        },
+        {
+          "time": "16:05",
+          "dateTime": "9 ก.ค. 2569 16:05"
+        },
+        {
+          "time": "17:05",
+          "dateTime": "9 ก.ค. 2569 17:05"
+        },
+        {
+          "time": "18:05",
+          "dateTime": "9 ก.ค. 2569 18:05"
+        },
+        {
+          "time": "19:05",
+          "dateTime": "9 ก.ค. 2569 19:05"
+        },
+        {
+          "time": "20:05",
+          "dateTime": "9 ก.ค. 2569 20:05"
+        },
+        {
+          "time": "21:05",
+          "dateTime": "9 ก.ค. 2569 21:05"
+        },
+        {
+          "time": "22:05",
+          "dateTime": "9 ก.ค. 2569 22:05"
+        },
+        {
+          "time": "23:05",
+          "dateTime": "9 ก.ค. 2569 23:05"
+        }
+      ]
     },
     "tr": {
       "months": [
@@ -1230,6 +2709,7 @@
       "hour12": false,
       "time": "{hour}:{minute}",
       "timeWithSeconds": "{hour}:{minute}:{second}",
+      "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate} {time}",
       "yearOffset": 0,
       "written": {
@@ -1243,7 +2723,105 @@
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
         "dateTime": "9 Tem 2026 21:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0:05",
+          "dateTime": "9 Tem 2026 00:05"
+        },
+        {
+          "time": "1:05",
+          "dateTime": "9 Tem 2026 01:05"
+        },
+        {
+          "time": "2:05",
+          "dateTime": "9 Tem 2026 02:05"
+        },
+        {
+          "time": "3:05",
+          "dateTime": "9 Tem 2026 03:05"
+        },
+        {
+          "time": "4:05",
+          "dateTime": "9 Tem 2026 04:05"
+        },
+        {
+          "time": "5:05",
+          "dateTime": "9 Tem 2026 05:05"
+        },
+        {
+          "time": "6:05",
+          "dateTime": "9 Tem 2026 06:05"
+        },
+        {
+          "time": "7:05",
+          "dateTime": "9 Tem 2026 07:05"
+        },
+        {
+          "time": "8:05",
+          "dateTime": "9 Tem 2026 08:05"
+        },
+        {
+          "time": "9:05",
+          "dateTime": "9 Tem 2026 09:05"
+        },
+        {
+          "time": "10:05",
+          "dateTime": "9 Tem 2026 10:05"
+        },
+        {
+          "time": "11:05",
+          "dateTime": "9 Tem 2026 11:05"
+        },
+        {
+          "time": "12:05",
+          "dateTime": "9 Tem 2026 12:05"
+        },
+        {
+          "time": "13:05",
+          "dateTime": "9 Tem 2026 13:05"
+        },
+        {
+          "time": "14:05",
+          "dateTime": "9 Tem 2026 14:05"
+        },
+        {
+          "time": "15:05",
+          "dateTime": "9 Tem 2026 15:05"
+        },
+        {
+          "time": "16:05",
+          "dateTime": "9 Tem 2026 16:05"
+        },
+        {
+          "time": "17:05",
+          "dateTime": "9 Tem 2026 17:05"
+        },
+        {
+          "time": "18:05",
+          "dateTime": "9 Tem 2026 18:05"
+        },
+        {
+          "time": "19:05",
+          "dateTime": "9 Tem 2026 19:05"
+        },
+        {
+          "time": "20:05",
+          "dateTime": "9 Tem 2026 20:05"
+        },
+        {
+          "time": "21:05",
+          "dateTime": "9 Tem 2026 21:05"
+        },
+        {
+          "time": "22:05",
+          "dateTime": "9 Tem 2026 22:05"
+        },
+        {
+          "time": "23:05",
+          "dateTime": "9 Tem 2026 23:05"
+        }
+      ]
     },
     "vi": {
       "months": [
@@ -1332,6 +2910,7 @@
       "hour12": false,
       "time": "{hour}:{minute}",
       "timeWithSeconds": "{hour}:{minute}:{second}",
+      "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{time} {mediumDate}",
       "yearOffset": 0,
       "written": {
@@ -1345,7 +2924,105 @@
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
         "dateTime": "21:05 9 thg 7, 2026"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0:05",
+          "dateTime": "00:05 9 thg 7, 2026"
+        },
+        {
+          "time": "1:05",
+          "dateTime": "01:05 9 thg 7, 2026"
+        },
+        {
+          "time": "2:05",
+          "dateTime": "02:05 9 thg 7, 2026"
+        },
+        {
+          "time": "3:05",
+          "dateTime": "03:05 9 thg 7, 2026"
+        },
+        {
+          "time": "4:05",
+          "dateTime": "04:05 9 thg 7, 2026"
+        },
+        {
+          "time": "5:05",
+          "dateTime": "05:05 9 thg 7, 2026"
+        },
+        {
+          "time": "6:05",
+          "dateTime": "06:05 9 thg 7, 2026"
+        },
+        {
+          "time": "7:05",
+          "dateTime": "07:05 9 thg 7, 2026"
+        },
+        {
+          "time": "8:05",
+          "dateTime": "08:05 9 thg 7, 2026"
+        },
+        {
+          "time": "9:05",
+          "dateTime": "09:05 9 thg 7, 2026"
+        },
+        {
+          "time": "10:05",
+          "dateTime": "10:05 9 thg 7, 2026"
+        },
+        {
+          "time": "11:05",
+          "dateTime": "11:05 9 thg 7, 2026"
+        },
+        {
+          "time": "12:05",
+          "dateTime": "12:05 9 thg 7, 2026"
+        },
+        {
+          "time": "13:05",
+          "dateTime": "13:05 9 thg 7, 2026"
+        },
+        {
+          "time": "14:05",
+          "dateTime": "14:05 9 thg 7, 2026"
+        },
+        {
+          "time": "15:05",
+          "dateTime": "15:05 9 thg 7, 2026"
+        },
+        {
+          "time": "16:05",
+          "dateTime": "16:05 9 thg 7, 2026"
+        },
+        {
+          "time": "17:05",
+          "dateTime": "17:05 9 thg 7, 2026"
+        },
+        {
+          "time": "18:05",
+          "dateTime": "18:05 9 thg 7, 2026"
+        },
+        {
+          "time": "19:05",
+          "dateTime": "19:05 9 thg 7, 2026"
+        },
+        {
+          "time": "20:05",
+          "dateTime": "20:05 9 thg 7, 2026"
+        },
+        {
+          "time": "21:05",
+          "dateTime": "21:05 9 thg 7, 2026"
+        },
+        {
+          "time": "22:05",
+          "dateTime": "22:05 9 thg 7, 2026"
+        },
+        {
+          "time": "23:05",
+          "dateTime": "23:05 9 thg 7, 2026"
+        }
+      ]
     },
     "zh-hans": {
       "months": [
@@ -1406,6 +3083,7 @@
       "hour12": false,
       "time": "{hour}:{minute}",
       "timeWithSeconds": "{hour}:{minute}:{second}",
+      "timeInDate": "{paddedHour}:{minute}",
       "dateTime": "{mediumDate} {time}",
       "yearOffset": 0,
       "written": {
@@ -1419,7 +3097,105 @@
         "time": "21:05",
         "timeWithSeconds": "21:05:07",
         "dateTime": "2026年7月9日 21:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "0:05",
+          "dateTime": "2026年7月9日 00:05"
+        },
+        {
+          "time": "1:05",
+          "dateTime": "2026年7月9日 01:05"
+        },
+        {
+          "time": "2:05",
+          "dateTime": "2026年7月9日 02:05"
+        },
+        {
+          "time": "3:05",
+          "dateTime": "2026年7月9日 03:05"
+        },
+        {
+          "time": "4:05",
+          "dateTime": "2026年7月9日 04:05"
+        },
+        {
+          "time": "5:05",
+          "dateTime": "2026年7月9日 05:05"
+        },
+        {
+          "time": "6:05",
+          "dateTime": "2026年7月9日 06:05"
+        },
+        {
+          "time": "7:05",
+          "dateTime": "2026年7月9日 07:05"
+        },
+        {
+          "time": "8:05",
+          "dateTime": "2026年7月9日 08:05"
+        },
+        {
+          "time": "9:05",
+          "dateTime": "2026年7月9日 09:05"
+        },
+        {
+          "time": "10:05",
+          "dateTime": "2026年7月9日 10:05"
+        },
+        {
+          "time": "11:05",
+          "dateTime": "2026年7月9日 11:05"
+        },
+        {
+          "time": "12:05",
+          "dateTime": "2026年7月9日 12:05"
+        },
+        {
+          "time": "13:05",
+          "dateTime": "2026年7月9日 13:05"
+        },
+        {
+          "time": "14:05",
+          "dateTime": "2026年7月9日 14:05"
+        },
+        {
+          "time": "15:05",
+          "dateTime": "2026年7月9日 15:05"
+        },
+        {
+          "time": "16:05",
+          "dateTime": "2026年7月9日 16:05"
+        },
+        {
+          "time": "17:05",
+          "dateTime": "2026年7月9日 17:05"
+        },
+        {
+          "time": "18:05",
+          "dateTime": "2026年7月9日 18:05"
+        },
+        {
+          "time": "19:05",
+          "dateTime": "2026年7月9日 19:05"
+        },
+        {
+          "time": "20:05",
+          "dateTime": "2026年7月9日 20:05"
+        },
+        {
+          "time": "21:05",
+          "dateTime": "2026年7月9日 21:05"
+        },
+        {
+          "time": "22:05",
+          "dateTime": "2026年7月9日 22:05"
+        },
+        {
+          "time": "23:05",
+          "dateTime": "2026年7月9日 23:05"
+        }
+      ]
     },
     "zh-hant": {
       "months": [
@@ -1477,14 +3253,38 @@
       "monthDayYear": "{year}年{monthNumber}月{day}日",
       "am": "上午",
       "pm": "下午",
+      "dayPeriodsInDate": [
+        "凌晨",
+        "凌晨",
+        "凌晨",
+        "凌晨",
+        "凌晨",
+        "清晨",
+        "清晨",
+        "清晨",
+        "上午",
+        "上午",
+        "上午",
+        "上午",
+        "中午",
+        "下午",
+        "下午",
+        "下午",
+        "下午",
+        "下午",
+        "下午",
+        "晚上",
+        "晚上",
+        "晚上",
+        "晚上",
+        "晚上"
+      ],
       "hour12": true,
       "time": "{dayPeriod}{dialHour}:{minute}",
       "timeWithSeconds": "{dayPeriod}{dialHour}:{minute}:{second}",
+      "timeInDate": "{dayPeriodInDate}{dialHour}:{minute}",
       "dateTime": "{mediumDate} {time}",
       "yearOffset": 0,
-      "notes": [
-        "dateTime: beside a date, ICU writes the time \"晚上9:05\", and on its own \"下午9:05\", which is what {time} writes in both places."
-      ],
       "written": {
         "year": "2026年",
         "monthYear": "2026年7月",
@@ -1496,7 +3296,105 @@
         "time": "下午9:05",
         "timeWithSeconds": "下午9:05:07",
         "dateTime": "2026年7月9日 晚上9:05"
-      }
+      },
+      "writtenByHour": [
+        {
+          "time": "上午12:05",
+          "dateTime": "2026年7月9日 凌晨12:05"
+        },
+        {
+          "time": "上午1:05",
+          "dateTime": "2026年7月9日 凌晨1:05"
+        },
+        {
+          "time": "上午2:05",
+          "dateTime": "2026年7月9日 凌晨2:05"
+        },
+        {
+          "time": "上午3:05",
+          "dateTime": "2026年7月9日 凌晨3:05"
+        },
+        {
+          "time": "上午4:05",
+          "dateTime": "2026年7月9日 凌晨4:05"
+        },
+        {
+          "time": "上午5:05",
+          "dateTime": "2026年7月9日 清晨5:05"
+        },
+        {
+          "time": "上午6:05",
+          "dateTime": "2026年7月9日 清晨6:05"
+        },
+        {
+          "time": "上午7:05",
+          "dateTime": "2026年7月9日 清晨7:05"
+        },
+        {
+          "time": "上午8:05",
+          "dateTime": "2026年7月9日 上午8:05"
+        },
+        {
+          "time": "上午9:05",
+          "dateTime": "2026年7月9日 上午9:05"
+        },
+        {
+          "time": "上午10:05",
+          "dateTime": "2026年7月9日 上午10:05"
+        },
+        {
+          "time": "上午11:05",
+          "dateTime": "2026年7月9日 上午11:05"
+        },
+        {
+          "time": "下午12:05",
+          "dateTime": "2026年7月9日 中午12:05"
+        },
+        {
+          "time": "下午1:05",
+          "dateTime": "2026年7月9日 下午1:05"
+        },
+        {
+          "time": "下午2:05",
+          "dateTime": "2026年7月9日 下午2:05"
+        },
+        {
+          "time": "下午3:05",
+          "dateTime": "2026年7月9日 下午3:05"
+        },
+        {
+          "time": "下午4:05",
+          "dateTime": "2026年7月9日 下午4:05"
+        },
+        {
+          "time": "下午5:05",
+          "dateTime": "2026年7月9日 下午5:05"
+        },
+        {
+          "time": "下午6:05",
+          "dateTime": "2026年7月9日 下午6:05"
+        },
+        {
+          "time": "下午7:05",
+          "dateTime": "2026年7月9日 晚上7:05"
+        },
+        {
+          "time": "下午8:05",
+          "dateTime": "2026年7月9日 晚上8:05"
+        },
+        {
+          "time": "下午9:05",
+          "dateTime": "2026年7月9日 晚上9:05"
+        },
+        {
+          "time": "下午10:05",
+          "dateTime": "2026年7月9日 晚上10:05"
+        },
+        {
+          "time": "下午11:05",
+          "dateTime": "2026年7月9日 晚上11:05"
+        }
+      ]
     }
   }
 }
