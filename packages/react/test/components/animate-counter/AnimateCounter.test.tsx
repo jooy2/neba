@@ -61,7 +61,9 @@ function announced(root: Element): string {
  * short runs were a race against a one-second poll and the long ones a race
  * the other way — a slow runner could reach the end of a count the test meant
  * to catch in the middle. React still commits on a task of its own, so the DOM
- * is waited for after the clock moves.
+ * is waited for after the clock moves. A count is a second long: the clock
+ * steps through it a frame at a time, and on the macOS runner two counts of
+ * four seconds took the whole of a test's fifteen.
  */
 describe('AnimateCounter', () => {
   // A `<div>` by default, which is not allowed inside the `<span>` a
@@ -164,11 +166,11 @@ describe('AnimateCounter', () => {
 
   it('holds its answer as text once while it counts and after it lands', async () => {
     const screen = await render(
-      <AnimateCounter value={12000} duration={4000} locale="en-US" data-testid="c" />
+      <AnimateCounter value={12000} duration={1000} locale="en-US" data-testid="c" />
     );
     const root = screen.getByTestId('c').element();
 
-    await vi.advanceTimersByTimeAsync(1500);
+    await vi.advanceTimersByTimeAsync(375);
     await expect.poll(() => shown(root)).not.toBe('0');
     expect(root.textContent).toBe('12,000');
 
@@ -179,13 +181,13 @@ describe('AnimateCounter', () => {
 
   it('starts from where it was told, and counts from there', async () => {
     const screen = await render(
-      <AnimateCounter value={100} from={90} duration={4000} data-testid="c" />
+      <AnimateCounter value={100} from={90} duration={1000} data-testid="c" />
     );
     const root = screen.getByTestId('c').element();
 
     expect(shown(root)).toBe('90');
 
-    await vi.advanceTimersByTimeAsync(2000);
+    await vi.advanceTimersByTimeAsync(500);
     await expect.poll(() => shown(root)).not.toBe('90');
 
     const midway = Number(shown(root));
@@ -197,14 +199,14 @@ describe('AnimateCounter', () => {
   // A new value counted up from `from` again, so a live figure going from 100 to
   // 105 dropped to 0 and climbed back.
   it('counts a new value on from the number on screen', async () => {
-    const screen = await render(<AnimateCounter value={100} duration={4000} data-testid="c" />);
+    const screen = await render(<AnimateCounter value={100} duration={1000} data-testid="c" />);
     const root = screen.getByTestId('c').element();
 
     await vi.runAllTimersAsync();
     await expect.poll(() => shown(root)).toBe('100');
 
-    await screen.rerender(<AnimateCounter value={105} duration={4000} data-testid="c" />);
-    await vi.advanceTimersByTimeAsync(2000);
+    await screen.rerender(<AnimateCounter value={105} duration={1000} data-testid="c" />);
+    await vi.advanceTimersByTimeAsync(500);
 
     const midway = Number(shown(root));
 
@@ -219,11 +221,11 @@ describe('AnimateCounter', () => {
   // number read `29,851.407` on its way and its width shook.
   it('counts in whole numbers towards a whole number', async () => {
     const screen = await render(
-      <AnimateCounter value={37251} duration={4000} locale="en-US" data-testid="c" />
+      <AnimateCounter value={37251} duration={1000} locale="en-US" data-testid="c" />
     );
     const root = screen.getByTestId('c').element();
 
-    await vi.advanceTimersByTimeAsync(1500);
+    await vi.advanceTimersByTimeAsync(375);
     await expect.poll(() => shown(root)).not.toBe('0');
 
     expect(shown(root)).toMatch(/^[\d,]+$/);
@@ -231,11 +233,11 @@ describe('AnimateCounter', () => {
 
   it('keeps the decimal places of whichever end has more', async () => {
     const screen = await render(
-      <AnimateCounter value={12.5} duration={4000} locale="en-US" data-testid="c" />
+      <AnimateCounter value={12.5} duration={1000} locale="en-US" data-testid="c" />
     );
     const root = screen.getByTestId('c').element();
 
-    await vi.advanceTimersByTimeAsync(1500);
+    await vi.advanceTimersByTimeAsync(375);
     await expect.poll(() => shown(root)).not.toBe('0');
 
     expect(shown(root)).toMatch(/^\d+(\.\d)?$/);
@@ -254,7 +256,7 @@ describe('AnimateCounter', () => {
    */
   it('tells a screen reader the answer and hides the count', async () => {
     const screen = await render(
-      <AnimateCounter value={1234} from={0} duration={4000} data-testid="c" />
+      <AnimateCounter value={1234} from={0} duration={1000} data-testid="c" />
     );
     const root = screen.getByTestId('c').element();
 
@@ -294,31 +296,31 @@ describe('AnimateCounter', () => {
         from={0}
         trigger="manual"
         play={play}
-        duration={4000}
+        duration={1000}
         data-testid="c"
       />
     );
     const screen = await render(counter(1));
     const root = screen.getByTestId('c').element();
 
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(1250);
     await expect.poll(() => shown(root)).toBe('50');
 
     await screen.rerender(counter(2));
     // Read at once: the count sets its first frame before it asks for the next.
     expect(shown(root)).toBe('0');
 
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(1250);
     await expect.poll(() => shown(root)).toBe('50');
   });
 
   it('waits for play when the trigger is manual', async () => {
     const screen = await render(
-      <AnimateCounter value={50} from={0} trigger="manual" duration={4000} data-testid="c" />
+      <AnimateCounter value={50} from={0} trigger="manual" duration={1000} data-testid="c" />
     );
 
     // Longer than the whole count, so a count that had started would be over.
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(1250);
 
     expect(shown(screen.getByTestId('c').element())).toBe('0');
   });
