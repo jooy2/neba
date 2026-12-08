@@ -5,9 +5,11 @@ order: 3
 
 # Prop conventions
 
-`size="md"` has to mean the same thing on a Button, a TextField and a Dialog. The shared vocabulary lives in [`src/types.ts`](https://github.com/jooy2/neba/blob/main/src/types.ts), and each component takes only the axes it needs. **Do not invent a second spelling for an idea that already has one.**
+`size="md"` has to mean the same thing on a Button, a TextField and a Dialog. The shared vocabulary lives in [`src/types.ts`](https://github.com/jooy2/neba/blob/main/packages/react/src/types.ts), and each component takes only the axes it needs. **Do not invent a second spelling for an idea that already has one.**
 
 ## The shared types
+
+::: fw react
 
 ```ts
 type NebaSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -39,6 +41,23 @@ export interface ButtonProps
 
 The `Omit<…, 'color'>` is there because the native `color` attribute collides with the name.
 
+:::
+
+::: fw flutter
+
+In Dart the same types are enums under the same names, exported from `package:neba/neba.dart`:
+
+```dart
+enum NebaSize { xs, sm, md, lg, xl }
+enum NebaColor { primary, secondary, success, warning, danger, info }
+enum NebaDensity { standard, compact }
+enum NebaVariant { solid, outline, text }
+```
+
+`'md'` is `NebaSize.md`, and every value keeps its name with one exception: `density`'s `'default'` is `NebaDensity.standard`, because Dart reserves the word. An axis a widget takes is nullable, and leaving it out is how a widget asks `NebaProvider` for the default.
+
+:::
+
 ## What each axis means
 
 | Prop | The rule |
@@ -65,6 +84,8 @@ Four props say where something goes, and each has one meaning across the library
 Two components place something on a side of a _region_ rather than of an anchor, and there the side is logical: a Sidebar and a SidebarTrigger take `side` as `start` or `end`, as a ChatBubble does for the side of the conversation it is on. A page's start edge is its right edge under RTL, and a sidebar that stayed on the left there would be on the wrong side of the page. A Switch's label is on the `labelSide` of its track, `start` or `end`, for the same reason; its `labelPlacement` is the deprecated old name.
 
 ## Motion
+
+::: fw react
 
 Two vocabularies, and which one you want depends on whether the motion needs a trigger.
 
@@ -112,6 +133,61 @@ Five more go on the eleven whose motion is a `@keyframes` on the element or on t
 
 A `visible`, `hover` or `manual` effect waits on its first frame until the page's script lets it go. Content in the first screen of a page should therefore keep `mount` or take `timeline="view"`, which run from the stylesheet alone. With scripting turned off, a waiting effect is drawn as it ends.
 
+:::
+
+::: fw flutter
+
+`transition` is an entrance, run once when the widget is first built, on the widgets that **display** something. A `blink` repeats until its `repeat` says otherwise, since a blink that ran once would be a flicker. It is a `NebaTransition` with a named constructor per effect, so each effect takes only the settings it reads.
+
+```dart
+enum NebaAnimation { fade, grow, slide, zoom, rotate, blink, reveal }
+```
+
+```dart
+NebaBox(transition: const NebaTransition.fade(), child: content);
+NebaBox(
+  transition: const NebaTransition.slide(
+    from: NebaSide.left,
+    duration: Duration(milliseconds: 500),
+    delay: Duration(milliseconds: 100),
+  ),
+  child: content,
+);
+```
+
+| Setting | The rule |
+| --- | --- |
+| `duration` / `delay` | A `Duration`. Left out, the duration is the effect's own and there is no delay |
+| `curve` | A `Curve`. Defaults to the house one, `NebaScale.ease` |
+| `repeat` | A count, or `double.infinity` |
+| `alternate` | Every other pass runs backwards, so a repeat returns instead of jumping |
+| `scale` | Where `grow` (0.8) or `zoom` (0.4) starts, as a multiple of the size |
+| `from` / `distance` | The edge a `slide` comes from, and how far it travels in logical pixels: the widget's own size when left out |
+| `angle` | How far a `rotate` turns from, in degrees: -180 when left out |
+| `side` | The edge a `reveal` is wiped from |
+
+It is offered on no widget that is pressed. A control that moves under the pointer aiming at it is the one thing the [design language](./design-language) rules out, and a `transition` on a button would be exactly that.
+
+Anything past a first build (a replay, a scroll trigger, a hover, your own control) is an [`Animate*` widget](../components/transitions/animate-fade), and any widget can be wrapped in one. They share these settings, which mean the same thing on all of them:
+
+| Setting | The rule |
+| --- | --- |
+| `duration` / `delay` | A `Duration`, always |
+| `curve` | A `Curve`. Defaults to the house one, `NebaScale.ease` |
+| `repeat` | A count, or `double.infinity` |
+| `alternate` | Every other pass runs backwards, so a repeat returns instead of jumping |
+| `mode` | `NebaAnimateMode.enter` or `exit`, React's `in` and `out`. `exit` is the same animation reversed, held at the end |
+| `trigger` | `NebaAnimateTrigger.mount` (default), `visible`, `hover` or `manual` |
+| `play` | Runs a `manual` one: a `bool`, or a number. Each `false` → `true`, or a new number, starts it over |
+| `once` / `threshold` | For `visible`: only the first time, and how much has to be on screen (of the window, for a widget larger than it) |
+| `paused` | Holds the animation where it is |
+| `stagger` / `durationStep` / `reverse` | Hand the effect to each of `children` in turn: a `Duration` added to each one's delay and to its duration, and the order run last-to-first |
+| `timeline` / `range` | `NebaAnimateTimeline.time` (default) or `view`, which drives the effect from the scroll position over a `NebaViewRange` |
+
+A widget takes a `child`, or `children` laid out by `layoutBuilder`. `timeline: NebaAnimateTimeline.view` costs `duration`, `delay`, `repeat` and every `trigger`, and is measured against the nearest scroll view that scrolls down the page, or the window. A `transition` takes neither `timeline` nor `range`.
+
+:::
+
 A reduced-motion preference cuts every effect in the library to its last frame, and none of them is ever the only thing carrying a message.
 
 ## State props
@@ -125,6 +201,8 @@ A reduced-motion preference cuts every effect in the library to its last frame, 
 `loading` and `readOnly` deliberately do not use native `disabled`: dropping out of the focus order costs keyboard users their sense of the page. Activation is stopped in the handler instead.
 
 ## Overriding the styling
+
+::: fw react
 
 Three channels, and which one you want depends on what you are changing.
 
@@ -179,6 +257,14 @@ It also beats an inline style, which is what the handful of components that coul
 ### The two stylesheets
 
 Overriding with a class is only meaningful on the `neba/tailwind.css` path, where your classes and the component's are generated in one Tailwind pass and can be ordered against each other at all. `neba/styles.css` is finished CSS and cannot take part in a build you run: on that path, override with your own CSS or with the `--n-*` slots above. See [getting started](../guide/getting-started).
+
+:::
+
+::: fw flutter
+
+A Flutter widget takes no `className`, `classNames` or `style`: there is no stylesheet to add to. What a React caller does with a class, a Flutter caller does with the shared axes, with the tokens a `NebaProvider` hands down, and by wrapping the widget in a `Padding`, a `SizedBox` or a `DecoratedBox` rather than reaching into it.
+
+:::
 
 ## Naming
 

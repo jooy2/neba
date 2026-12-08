@@ -20,7 +20,7 @@ export default function HeatmapChartLabels() {
             categories={WEEKS}
             series={RETENTION}
             valueLabels="all"
-            format={{ style: 'percent', maximumFractionDigits: 0 }}
+            format={{ style: 'unit', unit: 'percent', maximumFractionDigits: 0 }}
             min={0}
             max={100}
           />

@@ -1,0 +1,9 @@
+.vitepress/cache
+.vitepress/.temp
+public/a2ui/
+public/flutter/
+*/changelog.md
+node_modules/
+
+*-lock.json
+*-lock.yaml

@@ -545,15 +545,18 @@ const clockProps: PropRow[] = [
     name: 'hour12',
     type: 'boolean',
     description: {
-      ko: '12시간 다이얼과 오전/오후 열. 기본값은 로케일을 따릅니다',
-      en: 'A 12-hour dial with an AM/PM column. Defaults to whatever the locale does'
+      ko: '12시간 다이얼과 오전/오후 열. 기본 format의 트리거도 이를 따릅니다. 기본값은 로케일을 따릅니다',
+      en: 'A 12-hour dial with an AM/PM column, which the trigger follows under the default format. Defaults to whatever the locale does'
     }
   },
   {
     name: 'showSeconds',
     type: 'boolean',
     default: 'false',
-    description: { ko: '초 열을 추가합니다', en: 'Adds the seconds column' }
+    description: {
+      ko: '초 열을 추가합니다. 기본 format의 트리거도 초까지 씁니다',
+      en: 'Adds the seconds column, which the trigger writes too under the default format'
+    }
   },
   {
     name: 'hourStep',
@@ -625,6 +628,10 @@ interface AnimateOptions {
   omit?: ReadonlyArray<'easing' | 'repeat' | 'alternate'>;
   /** A `repeat` description of its own, where it means something narrower. */
   repeatDescription?: { ko: string; en: string };
+  /** The component's own `alternate`, where it is not `false`. */
+  alternate?: string;
+  /** The component's own `trigger`, where it is not `'mount'`. */
+  trigger?: string;
 }
 
 /**
@@ -743,7 +750,7 @@ function animateProps(options: AnimateOptions): PropRow[] {
     {
       name: 'alternate',
       type: 'boolean',
-      default: 'false',
+      default: options.alternate ?? 'false',
       shared: true,
       description: {
         ko: '한 번 걸러 거꾸로 재생합니다. 반복이 처음으로 튀지 않고 되돌아옵니다',
@@ -753,7 +760,7 @@ function animateProps(options: AnimateOptions): PropRow[] {
     {
       name: 'trigger',
       type: ANIMATE_TRIGGER,
-      default: "'mount'",
+      default: options.trigger ?? "'mount'",
       shared: true,
       description: {
         ko: '무엇이 재생을 시작하는지. visible은 화면에 들어올 때, hover는 포인터가 올라올 때(포커스 포함), manual은 play가 정합니다',
@@ -812,8 +819,15 @@ const CHART_NULLS = "'gap' | 'connect' | 'zero'";
  * reason the component's own props are one interface: `height`, `legend`,
  * `tooltip` and `format` have to mean the same thing on all of them, and two
  * tables that describe them differently is how that stops being true.
+ * `legend: false` and `format: false` leave a row out, for a chart that has
+ * no legend or writes no numbers.
  */
-function chartBaseProps(options: { height: string; size?: string; legend?: false }): PropRow[] {
+function chartBaseProps(options: {
+  height: string;
+  size?: string;
+  legend?: false;
+  format?: false;
+}): PropRow[] {
   return [
     ...sharedProps({
       variant: "'text'",
@@ -857,14 +871,18 @@ function chartBaseProps(options: { height: string; size?: string; legend?: false
         en: "The chart's accessible name. Read out in place of the drawing, and the caption of the hidden data table under it. Without it the locale's generic word stands in, but only this can say what the chart shows"
       }
     },
-    {
-      name: 'format',
-      type: 'Intl.NumberFormatOptions',
-      description: {
-        ko: '숫자가 나타나는 모든 곳의 표기, 축·tooltip·값 라벨·표. 없으면 만 이상은 축약됩니다(12.4K)',
-        en: 'How numbers are written everywhere they appear: the axis, the tooltip, the value labels, the table. Without it, past ten thousand they are compacted (12.4K)'
-      }
-    },
+    ...(options.format === false
+      ? []
+      : [
+          {
+            name: 'format',
+            type: 'Intl.NumberFormatOptions',
+            description: {
+              ko: '숫자가 나타나는 모든 곳의 표기, 축·tooltip·값 라벨·표. 없으면 만 이상은 축약됩니다(12.4K)',
+              en: 'How numbers are written everywhere they appear: the axis, the tooltip, the value labels, the table. Without it, past ten thousand they are compacted (12.4K)'
+            }
+          }
+        ]),
     {
       name: 'locale',
       type: 'string',
@@ -990,7 +1008,10 @@ const menuItemRows: PropRow[] = [
   {
     name: 'onClick',
     type: '(event) => void',
-    description: { ko: '행이 하는 일', en: 'What the row does' }
+    description: {
+      ko: '행이 하는 일. 이것도 href도 없는 행도 누를 수 있고, 고르면 메뉴가 닫힙니다. 고를 수 없는 제목은 MenuGroup의 label입니다',
+      en: 'What the row does. A row with neither this nor href can still be pressed and closes the menu; a heading that cannot be picked is a MenuGroup label'
+    }
   },
   {
     name: 'href',
@@ -1782,7 +1803,7 @@ export const propTables: Record<string, PropRow[]> = {
         en: 'Cuts the corners off a span. Both ends, unlike a BarChart: a span grows from nothing, so neither end is a baseline'
       }
     },
-    ...chartBaseProps({ height: 'size', legend: false })
+    ...chartBaseProps({ height: 'size', legend: false, format: false })
   ],
 
   PieChart: [
@@ -5759,6 +5780,26 @@ export const propTables: Record<string, PropRow[]> = {
       }
     },
     slotsProp('popup', 'tree', 'item', 'empty'),
+    {
+      name: 'startIcon',
+      type: 'ReactNode',
+      description: { ko: '값 앞의 글리프', en: 'The glyph before the value' }
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: {
+        ko: '값이 있어야 합니다. 비어 있으면 폼 제출이 막히고 focus가 trigger로 옮겨집니다. 읽기 전용이면 검사하지 않습니다',
+        en: 'A value is needed. An empty one stops its form from submitting and takes the focus to its trigger; a read-only one is not checked'
+      }
+    },
+    {
+      name: 'fullWidth',
+      type: 'boolean',
+      default: 'false',
+      description: { ko: '컨테이너 너비만큼 확장', en: 'Stretches to the width of the container' }
+    },
     ...fieldProps,
     labelPlacementRow({
       ko: '라벨 위치. 트리거 위, 위쪽 테두리를 끊어 낸 노치, 또는 아무것도 고르지 않았고 트리거에 포커스가 없고 목록이 닫혀 있는 동안 placeholder 자리. startIcon이 있으면 float도 노치에 머뭅니다',
@@ -6153,8 +6194,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: '1 | 2',
       default: '2',
       description: {
-        ko: '한 번에 보이는 달의 수. 달을 넘는 범위가 예외가 아니라 보통이라 2가 기본값입니다',
-        en: 'How many months are on screen at once. Two by default, because a range that crosses a month boundary is the ordinary case'
+        ko: '한 번에 보이는 달의 수. 달을 넘는 범위가 예외가 아니라 보통이라 2가 기본값입니다. sm breakpoint보다 좁은 창에서는 이 값과 상관없이 한 달만 보입니다',
+        en: 'How many months are on screen at once. Two by default, because a range that crosses a month boundary is the ordinary case. A window narrower than the sm breakpoint shows one whatever this says'
       }
     },
     {
@@ -6174,8 +6215,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'presets',
       type: 'readonly DateRangePreset[]',
       description: {
-        ko: '달력 옆에 놓이는 단축 범위들, "최근 7일", "이번 달". value가 함수면 눌린 시점에 계산됩니다',
-        en: 'Shortcuts listed beside the calendars: "Last 7 days", "This month". A function value is computed when it is pressed'
+        ko: '달력 옆에 놓이는 단축 범위들, "최근 7일", "이번 달". sm breakpoint보다 좁은 창에서는 달력 위에 한 줄로 놓입니다. value가 함수면 눌린 시점에 계산됩니다',
+        en: 'Shortcuts listed beside the calendars: "Last 7 days", "This month". On a window narrower than the sm breakpoint they are a row above the calendar. A function value is computed when it is pressed'
       }
     },
     ...pickerProps({
@@ -6200,8 +6241,8 @@ export const propTables: Record<string, PropRow[]> = {
       default: "'horizontal'",
       shared: true,
       description: {
-        ko: '트랙이 놓이는 방향. 세로는 길이를 직접 정해 주세요',
-        en: 'Which way the track runs. A vertical slider needs a height of its own'
+        ko: '트랙이 놓이는 방향. 세로 slider는 받은 높이를 쓰고, 높이를 받지 못하면 160픽셀입니다',
+        en: 'Which way the track runs. A vertical slider takes the height it is given, and 160 pixels where it is given none'
       }
     },
     {
@@ -6249,6 +6290,15 @@ export const propTables: Record<string, PropRow[]> = {
       description: { ko: '값이 움직이는 단위', en: 'The granularity the value moves in' }
     },
     {
+      name: 'largeStep',
+      type: 'number',
+      default: '10',
+      description: {
+        ko: 'Shift를 누른 방향키와 Page Up, Page Down이 thumb을 움직이는 양',
+        en: 'What Shift with an arrow key, Page Up and Page Down move a thumb by'
+      }
+    },
+    {
       name: 'label',
       type: 'ReactNode',
       description: { ko: '트랙 위의 라벨', en: 'The label above the track' }
@@ -6288,8 +6338,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'getAriaValueText',
       type: '(formattedValue: string, value: number, index: number) => string',
       description: {
-        ko: 'thumb의 값을 읽는 문장. "20달러"처럼 단위를 붙이거나 범위 slider의 영어 문구를 바꿀 때',
-        en: 'What a thumb value is read out as: a unit such as "20 dollars", or words in place of the English a range slider reads'
+        ko: 'thumb의 값을 읽는 문장. "20달러"처럼 단위를 붙일 때 씁니다. 주지 않으면 범위 slider의 thumb은 값 뒤에 어느 끝인지를 locale의 말로 덧붙여 읽습니다',
+        en: 'What a thumb value is read out as, such as "20 dollars". Without it, a range\'s thumbs are read with which end they are, in the locale\'s words'
       }
     },
     {
@@ -7588,10 +7638,9 @@ export const propTables: Record<string, PropRow[]> = {
     {
       name: 'priority',
       type: "'low' | 'high'",
-      default: "'low'",
       description: {
-        ko: 'high는 스크린 리더의 말을 끊습니다. 오류는 그럴 만하고 저장 완료는 아닙니다',
-        en: 'high interrupts a screen reader. An error is worth interrupting for and a save is not'
+        ko: 'high는 스크린 리더의 말을 끊고 low는 기다립니다. 생략하면 색을 따릅니다. warning과 danger는 끊고 나머지는 기다립니다',
+        en: 'high interrupts a screen reader and low waits. Left out, it follows the colour: warning and danger interrupt, and the rest wait'
       }
     },
     {
@@ -7700,10 +7749,10 @@ export const propTables: Record<string, PropRow[]> = {
     {
       name: 'delay',
       type: 'number',
-      default: '600',
+      default: '0',
       description: {
-        ko: '열리기까지 포인터가 머물러야 하는 시간(ms)',
-        en: 'How long the pointer has to rest before it opens, in ms'
+        ko: '열리기까지 포인터가 머물러야 하는 시간(ms). 기본값은 TooltipProvider의 것이고, 그것도 없으면 바로 열립니다',
+        en: "How long the pointer has to rest before it opens, in ms. Defaults to the TooltipProvider's, and otherwise it opens at once"
       }
     },
     {
@@ -8369,8 +8418,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'defaultChecked',
       type: 'boolean',
       description: {
-        ko: '체크된 채로 시작할지 여부 (uncontrolled)',
-        en: 'Whether it starts ticked, uncontrolled'
+        ko: '체크된 채로 시작할지 여부 (uncontrolled). 체크는 메뉴를 닫았다 열어도 유지됩니다',
+        en: 'Whether it starts ticked, uncontrolled. The tick is kept when the menu closes and opens again'
       }
     },
     {
@@ -8406,8 +8455,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'defaultValue',
       type: 'string | number',
       description: {
-        ko: '처음 선택된 행의 값 (uncontrolled)',
-        en: 'The value chosen to begin with, uncontrolled'
+        ko: '처음 선택된 행의 값 (uncontrolled). 선택은 메뉴를 닫았다 열어도 유지됩니다',
+        en: 'The value chosen to begin with, uncontrolled. The choice is kept when the menu closes and opens again'
       }
     },
     {
@@ -11121,8 +11170,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'string',
       default: "locale's word",
       description: {
-        ko: '스크롤 영역의 이름, "Categories", "Recent files". 띠는 키보드로 움직일 수 있어야 하므로 언제나 tab 정거장이며, 이름을 주지 않으면 locale의 일반 명사가 대신 쓰입니다',
-        en: 'What the scrollable region is called: "Categories", "Recent files". The strip is always a tab stop, because a reader with no pointer has to be able to move it; without a name the locale\'s generic word stands in'
+        ko: '스크롤 영역의 이름, "Categories", "Recent files". 내용이 넘치는 동안 스트립은 tab stop이므로 포커스를 받을 때 이 이름이 읽히고, 이름을 주지 않으면 locale의 일반 명사가 대신 쓰입니다',
+        en: 'What the scrollable region is called: "Categories", "Recent files". While its content overflows the strip is a tab stop, and this is the name it is announced by; without one the locale\'s generic word stands in'
       }
     },
     {
@@ -12408,10 +12457,10 @@ export const propTables: Record<string, PropRow[]> = {
     },
     {
       name: 'defaults',
-      type: "Pick<ConfirmOptions, 'color' | 'size' | 'width' | 'locale'>",
+      type: 'ConfirmOptions',
       description: {
-        ko: '그 아래 모든 질문이 공유하는 기본값. 각 호출이 덮어씁니다',
-        en: 'Shared by every question raised under it. Each call overrides them'
+        ko: '그 아래 모든 질문이 공유하는 기본값. 색이나 크기뿐 아니라 버튼 라벨 같은 어떤 옵션이든 됩니다. 각 호출이 덮어씁니다',
+        en: 'Shared by every question raised under it: any of its options, the button labels as much as the colour. Each call overrides them'
       }
     }
   ],
@@ -14288,8 +14337,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'boolean',
       default: 'true',
       description: {
-        ko: 'offset에 env(safe-area-inset-bottom)을 더합니다. 시트 전체가 올라갑니다. 아래에 덮어야 할 것이 없기 때문입니다',
-        en: 'Adds env(safe-area-inset-bottom) to offset. The whole sheet moves up: there is nothing under it to keep covered'
+        ko: 'fixed나 sticky일 때 offset에 env(safe-area-inset-bottom)을 더해 홈 인디케이터를 피합니다. 시트 전체가 올라갑니다. absolute는 화면 가장자리에 닿지 않는 영역용이라 더하지 않습니다',
+        en: 'On a fixed or sticky bar, adds env(safe-area-inset-bottom) to offset, so the bar clears the home indicator. The whole sheet moves up. absolute is for a region that is not against the edge of the screen, and adds none'
       }
     },
     {
@@ -14774,7 +14823,8 @@ export const propTables: Record<string, PropRow[]> = {
       duration: '3200',
       repeat: "'infinite'",
       mode: false,
-      stagger: '0'
+      stagger: '0',
+      alternate: 'true'
     }),
     {
       name: 'from',
@@ -14800,7 +14850,13 @@ export const propTables: Record<string, PropRow[]> = {
   ],
 
   AnimateShake: [
-    ...animateProps({ easing: "'ease-in-out'", duration: '420', mode: false, stagger: '0' }),
+    ...animateProps({
+      easing: "'ease-in-out'",
+      duration: '420',
+      mode: false,
+      stagger: '0',
+      trigger: "'manual'"
+    }),
     {
       name: 'distance',
       type: 'number | string',

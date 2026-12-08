@@ -1,0 +1,3700 @@
+/**
+ * Neba design tokens.
+ *
+ * This file ships as `neba/tailwind.css`, for a project that runs Tailwind
+ * itself and wants the components' utilities generated in the same pass as its
+ * own:
+ *
+ *   @import 'tailwindcss';
+ *   @import 'neba/tailwind.css';
+ *
+ * Two lines, and no `@source` of their own — the `@source` below does that job.
+ *
+ * A project with no Tailwind imports `neba/styles.css` instead, which is this
+ * file plus a reset plus the compiled utilities, built by
+ * `scripts/build-styles.mjs` from `src/standalone.css`. The tokens below are
+ * the same in both.
+ *
+ * Components never hardcode a color; they map a `color` prop onto the `--n-*`
+ * local slots and let the cascade resolve the rest.
+ *
+ * Dark mode responds to `prefers-color-scheme`, and can be forced either way
+ * with `.dark` / `[data-theme='dark'|'light']` on any ancestor.
+ *
+ * The surface model is a sheet of acrylic, not a moulded plastic key: a
+ * slightly translucent fill, a blurred backdrop, and a hairline edge catching
+ * the light. Depth is not part of the surface — it is opt-in, via `elevation`.
+ */
+
+/*
+ * The components' classes are Tailwind utilities, so Tailwind has to see the
+ * files that spell them out — otherwise every component renders unstyled.
+ *
+ * `@source` resolves relative to the file it is written in, not to whatever
+ * imported it. In a consumer's install that is `node_modules/neba/dist/`, next
+ * to the compiled components; in this repository it is `src/`, next to the
+ * `.tsx`. One line covers both, and an explicitly registered source is scanned
+ * even inside `node_modules`, which automatic detection skips.
+ *
+ * This is why consumers do not need an `@source '../node_modules/neba'` of
+ * their own — a path that would depend on where their CSS file happens to sit.
+ * It holds only while Tailwind resolves the `@import` of this file itself.
+ * Vite inlines every `@import` before a PostCSS plugin runs, so under
+ * `@tailwindcss/postcss` in Vite the `.` is read against the consumer's file
+ * and the classes are lost; `@tailwindcss/vite` and PostCSS outside Vite keep
+ * them. The docs meet the same thing and name `packages/react/src` instead.
+ *
+ * The same line is what the standalone build scans: `src/standalone.css` pulls
+ * this file in from `src/`, so `.` means the components' `.tsx` there. One
+ * declaration, three contexts.
+ */
+@source '.';
+
+/* ---------------------------------------------------------------------------
+ * Light theme (default)
+ *
+ * `.light` and `[data-theme='light']` carry the same block rather than only
+ * `:root`, because forcing light has to work on a nested element too — a
+ * preview box inside a dark page has nowhere else to get these values from.
+ * Everything here that is not a colour (the radii, the motion, the grain) is
+ * identical in both themes, so re-declaring it costs a duplicate that resolves
+ * to what was inherited anyway.
+ * ------------------------------------------------------------------------- */
+
+:root,
+.light,
+[data-theme='light'] {
+  /* CodeBlock's `auto` palette, declared on every theme root as the colour tokens
+     are, so a block follows the nearest root rather than the document's. */
+  --neba-code-auto-bg: oklch(98.4% 0.003 262);
+  --neba-code-auto-fg: oklch(30% 0.016 262);
+  --neba-code-auto-comment: oklch(58% 0.022 262);
+  --neba-code-auto-keyword: oklch(48% 0.19 322);
+  --neba-code-auto-string: oklch(46% 0.12 148);
+  --neba-code-auto-number: oklch(50% 0.14 48);
+  --neba-code-auto-function: oklch(48% 0.17 264);
+  --neba-code-auto-type: oklch(45% 0.1 214);
+  --neba-code-auto-variable: oklch(45% 0.12 28);
+  --neba-code-auto-tag: oklch(48% 0.18 22);
+  --neba-code-auto-attr: oklch(47% 0.13 82);
+  --neba-code-auto-meta: oklch(52% 0.05 262);
+  --neba-code-auto-add: oklch(45% 0.14 152);
+  --neba-code-auto-del: oklch(48% 0.18 25);
+
+  /* Neutral surfaces and content */
+  --neba-surface: oklch(100% 0 0);
+  --neba-fg: oklch(24% 0.015 262);
+  --neba-muted-fg: oklch(56% 0.014 262);
+  --neba-border: oklch(91% 0.008 262);
+
+  /* Inactive controls: muted neutral rather than a faded copy of the color.
+     A greyed-out surface reads as "unavailable"; 50% opacity just reads blurry. */
+  --neba-disabled-bg: oklch(94.5% 0.005 262);
+  --neba-disabled-fg: oklch(73% 0.012 262);
+  --neba-disabled-border: oklch(90% 0.008 262);
+
+  /* Acrylic -------------------------------------------------------------- */
+
+  /* How opaque a filled surface is, and how hard the backdrop is blurred.
+     The blur radius is what decides whether anything behind is *legible*: at
+     16px a grid line behind the button smears into flat colour and the surface
+     reads opaque no matter how low the alpha goes. Held at 9px so the backdrop
+     is present but never resolves into something you could read.
+     88% is the floor for 4.5:1 white-on-fill over a white page; fill lightness
+     is picked against this number, not against opaque. */
+  --neba-fill-alpha: 88%;
+  --neba-blur: blur(9px) saturate(1.5);
+
+  /* What every translucent sheet and fill is laid over before it reaches the
+     page. `transparent` is the acrylic: the page shows through, and the blur
+     above is what keeps it from being read. `var(--neba-surface)` stops it,
+     and each sheet comes out the colour the acrylic has over a plain page —
+     which is what the reduced-transparency block below the dark theme sets,
+     together with `--neba-blur: none`. One value for both themes, so it is declared here
+     only; the rule that changes it has to name every theme root, because the
+     surface it resolves against is that root's. */
+  --neba-backing: transparent;
+
+  /* How much of the family's accent a focus ring is. The ring sits 2px off the
+     control, so what it is read against is the page, and on a white sheet 55%
+     of any accent is 2.2 to 2.6:1 — under the 3:1 a focus indicator needs, on
+     the controls where the ring is all the focus there is. 80% clears 3.4:1 for
+     every family. The dark sheet keeps 55%, which already clears 3.2:1. */
+  --neba-ring-alpha: 80%;
+
+  /* Frosted, not polished. A single tile of greyscale fractal noise laid over
+     the fill in `overlay` is what separates sandblasted acrylic from a pane of
+     glass — and it is the one thing a flat fill can never fake. Kept at 12% in
+     the tile and blended, so it reads as tooth rather than as dirt.
+     One 120px tile, decoded once, reused by every surface on the page. */
+  --neba-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
+
+  /* The hairline that reads as the cut edge of an acrylic sheet, plus the
+     brighter top edge where the light lands. There is deliberately no dark
+     bottom bevel — that is what made the surface read as moulded plastic. */
+  --neba-plate-edge: rgb(255 255 255 / 0.18);
+  --neba-plate-top: rgb(255 255 255 / 0.26);
+  /* Off-vertical on purpose: light falling across a sheet at an angle, rather
+     than the symmetric top-down gradient every framework ships. */
+  --neba-sheen: linear-gradient(148deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0) 52%);
+
+  /* The acrylic with no dye in it — what a colored panel is mixed *into*.
+
+     At 42% the sheet was letting through more of the page than of itself, so on
+     any backdrop that is not pure white it settled into grey. Raising it to 66%
+     is the one place alpha is the right lever rather than the blur: the blur
+     decides whether the backdrop is *legible*, and 9px still hides it. This
+     decides whether the sheet reads as white, and it has to.
+
+     The white is mixed into `--neba-backing` rather than written with an
+     alpha, and so are the panel steps below. Into `transparent` the two are
+     the same colour. */
+  --neba-glass-bg: color-mix(in srgb, white 66%, var(--neba-backing));
+
+  /* The container surface, in the three strengths a panel-shaped component
+     needs — Box, Card and TextField read these directly.
+
+     Undyed on purpose, and this is the one place the color family deliberately
+     stops at the edge. A container holds other people's content, which arrives
+     with its own colors; tinting the sheet under it puts every one of them on a
+     background they were not chosen against. So the family shows up in the
+     hairline, the focus ring and the caret, and the sheet stays white.
+
+     Controls are the opposite case and keep their tinted `--neba-{color}-panel`:
+     a Button's surface *is* the thing being colored.
+
+     The ladder is opacity, not lightness — the sheet catches more light as it
+     is engaged, rather than turning grey. */
+  --neba-panel: color-mix(in srgb, white 66%, var(--neba-backing));
+  --neba-panel-hover: color-mix(in srgb, white 82%, var(--neba-backing));
+  --neba-panel-press: color-mix(in srgb, white 92%, var(--neba-backing));
+
+  /* The one surface in the library that is a groove rather than a sheet: the
+     track a Switch's thumb runs along.
+
+     It is the ladder above turned over, and it has to be. The panel is white
+     laid on the page, so on a light theme the track came out *lighter* than
+     what it sits on — and the thumb is `--neba-surface`, which is white. A
+     white disc on a white track is what made an off switch read as an empty
+     pill: 1.02:1, which is no edge at all. The thumb is the light on the track,
+     and light needs something under it to be light against.
+
+     So the groove darkens what is behind it instead of brightening it, which is
+     also what a groove is. It stays translucent for the same reason every other
+     surface here does — the blur behind it is what makes it acrylic rather than
+     paint — and it stays neutral because the family is what "on" says. On the
+     dark theme the panel was already darker than the thumb, so these are the
+     panel's own two steps and nothing moves.
+
+     It is not mixed into `--neba-backing`, and neither is any wash: a groove,
+     a `soft` tint or a hairline is cut into a sheet or laid on one, and once
+     the sheet is opaque nothing behind it shows through them either. Mixed
+     into the page's own colour, a track inside a dark Card would be the
+     Card's colour and the groove would be gone. */
+  --neba-groove: rgb(16 24 40 / 0.14);
+  --neba-groove-hover: rgb(16 24 40 / 0.19);
+
+  /* Pointer spotlight and release afterglow, over a filled surface. Tinted
+     variants use their own accent instead — see the derived block. The flash is
+     only a shade brighter than the spotlight it replaces: the press is carried
+     by the fill going dark, and this is the highlight riding on top of it, not
+     the effect itself. */
+  --neba-glow-on-fill: rgb(255 255 255 / 0.16);
+  --neba-flash-on-fill: rgb(255 255 255 / 0.22);
+
+  /* The scrim behind a modal surface. Neutral rather than tinted, and dim
+     rather than opaque: what a dialog needs is for the page to stop being
+     reachable, not for it to stop existing. */
+  --neba-scrim: rgb(16 24 40 / 0.34);
+
+  /* Elevation ------------------------------------------------------------
+     Neutral, never tinted with the control's own color: a colored glow is the
+     loudest thing a small control can do, and the job here is to place a
+     surface in space, not to advertise it. Level 4 is only reachable by
+     hovering a level-3 surface. */
+  --neba-shadow-ambient: rgb(16 24 40 / 0.13);
+
+  /* Corner radius: ~45% of the control height at every step. Held just short of
+     the 50% that would make it a pill — the flat run along the top and bottom
+     edge is what still reads as a sheet with corners cut off it. */
+  --neba-radius-xs: 0.625rem;
+  --neba-radius-sm: 0.75rem;
+  --neba-radius-md: 0.875rem;
+  --neba-radius-lg: 1.125rem;
+  --neba-radius-xl: 1.375rem;
+
+  /* Motion. Controls answer in color and depth, never by moving: a transform on
+     a control drags its label with it, and text that shifts under the cursor is
+     the thing that reads as cheap. */
+  --neba-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --neba-duration: 160ms;
+  /* Fills settle more slowly than edges and shadows. Pressing overrides this to
+     0ms, so the colour lands on the frame of the click and then takes this long
+     to drain back out — the button itself holds the press, not just the bloom
+     under the cursor. */
+  --neba-duration-fill: 340ms;
+  /* And the one journey in the library that is neither: a window being
+     maximized, restored or rolled up. It is longer than a control's 160ms
+     because what is travelling is the whole sheet rather than a colour on one,
+     and a window that snapped to full screen would read as a redraw rather than
+     as a move. Nothing else may use it. */
+  --neba-duration-window: 240ms;
+
+  /* How high every portalled surface sits: a menu, a dialog, a drawer, a
+     tooltip, a toast. One number, because they are all the same kind of thing
+     — something drawn over the page the reader was looking at — and because
+     the value a host needs is its own. A site whose fixed header is at 1200
+     sets this once rather than beating fourteen `z-50`s with a selector.
+     The toast stack reads `--neba-z-toast`, which is not declared here: the
+     viewport falls back to one above this, so it follows a host's value. */
+  --neba-z-portal: 50;
+
+  /* Color families -------------------------------------------------------
+     Chroma sits just under the sRGB gamut boundary for each family's lightness
+     — around 90% of the maximum, close enough to be vivid and far enough that
+     the browser never has to clip. The old values used about two thirds of what
+     was available, which is what made the palette read muddy: the fills were
+     not too dark, they were too grey.
+
+     Lightness is not the free variable it looks like. `on-solid` is white, the
+     fill is only 88% opaque, and the pair has to clear 4.5:1 over a white page
+     — which pins every family with white text to the high 40s / low 50s. A
+     brighter *fill* means a dark ink, which is why `warning` is the one family
+     that already goes there. Verified per step, including hover and active, in
+     every theme: `test/styles/fill-contrast.test.ts` holds it.
+
+     `success` moved 152 → 148 and `info` 218 → 223. Both are hue regions where
+     sRGB is starved at mid lightness, and a few degrees toward the gamut's wide
+     side buys chroma that no amount of tuning at the original hue could. */
+
+  --neba-primary-solid: oklch(50% 0.198 262);
+  --neba-primary-solid-hover: oklch(45.5% 0.196 262);
+  --neba-primary-solid-active: oklch(38% 0.172 262);
+  --neba-primary-on-solid: oklch(99% 0.004 262);
+  --neba-primary-accent: oklch(55% 0.222 262);
+
+  --neba-secondary-solid: oklch(48% 0.038 262);
+  --neba-secondary-solid-hover: oklch(43.5% 0.036 262);
+  --neba-secondary-solid-active: oklch(36% 0.03 262);
+  --neba-secondary-on-solid: oklch(99% 0.003 262);
+  --neba-secondary-accent: oklch(54% 0.045 262);
+
+  --neba-success-solid: oklch(48.5% 0.136 148);
+  --neba-success-solid-hover: oklch(44% 0.126 148);
+  --neba-success-solid-active: oklch(36.5% 0.106 148);
+  --neba-success-on-solid: oklch(99% 0.004 148);
+  --neba-success-accent: oklch(52.5% 0.143 148);
+
+  --neba-warning-solid: oklch(80% 0.146 80);
+  --neba-warning-solid-hover: oklch(75.5% 0.148 78);
+  --neba-warning-solid-active: oklch(66.5% 0.14 74);
+  --neba-warning-on-solid: oklch(28% 0.06 70);
+  --neba-warning-accent: oklch(54.5% 0.111 68);
+
+  --neba-danger-solid: oklch(52.5% 0.194 30);
+  --neba-danger-solid-hover: oklch(48% 0.186 30);
+  --neba-danger-solid-active: oklch(40.5% 0.162 30);
+  --neba-danger-on-solid: oklch(99% 0.004 30);
+  --neba-danger-accent: oklch(56.5% 0.212 30);
+
+  --neba-info-solid: oklch(48.5% 0.088 223);
+  --neba-info-solid-hover: oklch(44% 0.081 223);
+  --neba-info-solid-active: oklch(36.5% 0.068 223);
+  --neba-info-on-solid: oklch(99% 0.004 223);
+  --neba-info-accent: oklch(53.5% 0.096 223);
+
+  /* The chart series ramp ------------------------------------------------- */
+
+  /* Eight hues in a fixed order, and the one place in the library where a color
+     is not a semantic role. A series is an *entity* — a region, a plan, a
+     competitor — and nothing about it says success or danger; what the color has
+     to do is stay the same color when the chart is filtered, and be tellable
+     apart from its neighbours by every reader.
+
+     So they are not the six families reused. Those were picked to mean
+     something on a control, they are only six, and two of them (secondary,
+     info) sit close enough in hue that adjacent series would collapse. These
+     eight were solved for instead, and the constraints they satisfy are:
+
+     - every step inside OKLCH L 0.43–0.77, so no slot is louder than another;
+     - chroma at or above 0.10, below which a hue reads as grey and stops
+       carrying identity at all;
+     - each neighbouring pair at least ΔE 8 apart in OKLab under simulated
+       protanopia and deuteranopia — measured at 13.6 here, against a floor of 8;
+     - and at least 3:1 against the surface, so a 2px line is a line. Every slot
+       clears 4:1 on white and 5.3:1 on the dark sheet.
+
+     The order is the mechanism, not a preference: slots are handed out in
+     sequence, repeating only past the eighth, which is what keeps the *adjacent* pairs — the
+     only ones that touch in a stack or a legend — the ones that were checked.
+     A ninth series is not a ninth colour; it is an "Other" row, or a second
+     chart. Series one is the primary hue because a one-series chart should look
+     like it belongs to the rest of the page. */
+  --neba-chart-1: oklch(60.5% 0.214 262);
+  --neba-chart-2: oklch(61% 0.166 48);
+  --neba-chart-3: oklch(62.5% 0.22 352);
+  --neba-chart-4: oklch(59.5% 0.122 92);
+  --neba-chart-5: oklch(59% 0.12 232);
+  --neba-chart-6: oklch(57.5% 0.18 145);
+  --neba-chart-7: oklch(62% 0.22 305);
+  --neba-chart-8: oklch(58.5% 0.104 182);
+
+  /* The sequential ramp — one hue, light to dark, for a mark whose colour is a
+     *magnitude* rather than an identity.
+
+     A different job from the eight above and so a different set, not a subset
+     of them. The eight are solved to be as far apart as possible, which is
+     exactly what a magnitude must not be: a heatmap coloured from a categorical
+     ramp says its cells are five unrelated things. Here the order is the whole
+     meaning, so what is solved for is the opposite —
+
+     - one hue throughout (spread 0°), because two hues in a ramp is a reader
+       inventing a boundary where the data has none;
+     - lightness strictly falling, in steps of at least ΔL 0.06 so no two are
+       the same shade at a glance;
+     - and the palest step still at 2:1 on the sheet, or the low end of the
+       scale is a cell that reads as empty rather than as small. It is 2.07:1
+       here, which is why step one is not paler than it is.
+
+     Chroma peaks in the middle and eases at both ends: at the pale end because
+     sRGB has none to give, and at the dark end because a saturated near-black
+     reads as a different hue.
+
+     Five steps and not a continuous gradient, because a reader cannot rank a
+     continuum. The scale legend under a heatmap has five swatches and the cells
+     have five values, and that is a picture with an answer in it. */
+  --neba-chart-seq-1: oklch(77% 0.09 262);
+  --neba-chart-seq-2: oklch(69% 0.13 262);
+  --neba-chart-seq-3: oklch(61% 0.17 262);
+  --neba-chart-seq-4: oklch(53% 0.19 262);
+  --neba-chart-seq-5: oklch(43% 0.17 262);
+
+  /* The diverging ramp — two poles and a neutral, for a magnitude with a
+     *middle* that means something: over and under target, gained and lost.
+
+     Reached for only when there is a real zero to diverge about. Used on a
+     plain magnitude it invents one, and the reader spends the chart looking for
+     what changed at the grey.
+
+     The neutral is grey and not a third hue, which is the rule that makes the
+     two arms read as two directions rather than as three categories. Each arm
+     is a one-hue ramp in its own right and passes the same three checks the
+     sequential ramp does; the two poles additionally clear the categorical
+     colour-vision gate at ΔE 17.4 under deuteranopia, because a diverging
+     scale whose ends cannot be told apart has no ends. */
+  --neba-chart-div-1: oklch(45% 0.09 232);
+  --neba-chart-div-2: oklch(63% 0.12 232);
+  --neba-chart-div-3: oklch(77% 0.008 262);
+  --neba-chart-div-4: oklch(63% 0.15 32);
+  --neba-chart-div-5: oklch(45% 0.16 32);
+
+  /* Which ink a label inside a filled tile wears.
+     Inside a mark is the one place text does not wear a text token outright: on
+     the pale end of a ramp the ink is right and on the dark end it is invisible,
+     and where the flip happens is different in each theme. So it is decided per
+     step, here, where the step's own lightness is known — computed rather than
+     eyeballed, and every one of the ten clears 4.5:1 against the fill it sits
+     on (the tightest is 4.58:1, in the middle of the ramp, which is where a
+     sequential scale is always hardest to write on). */
+  --neba-chart-seq-on-1: var(--neba-fg);
+  --neba-chart-seq-on-2: var(--neba-fg);
+  --neba-chart-seq-on-3: var(--neba-fg);
+  --neba-chart-seq-on-4: var(--neba-surface);
+  --neba-chart-seq-on-5: var(--neba-surface);
+
+  --neba-chart-div-on-1: var(--neba-surface);
+  --neba-chart-div-on-2: var(--neba-fg);
+  --neba-chart-div-on-3: var(--neba-fg);
+  --neba-chart-div-on-4: var(--neba-fg);
+  --neba-chart-div-on-5: var(--neba-surface);
+
+  /* The same decision for a label on one of the eight series colours: a share
+     written on a pie slice. The eight sit at one lightness, so the two inks
+     are within a tenth of each other on the light sheet and the slightly
+     better one is taken per slot; on the dark sheet the surface wins by more
+     than 2:1 on every one of them. */
+  --neba-chart-on-1: var(--neba-fg);
+  --neba-chart-on-2: var(--neba-surface);
+  --neba-chart-on-3: var(--neba-fg);
+  --neba-chart-on-4: var(--neba-surface);
+  --neba-chart-on-5: var(--neba-fg);
+  --neba-chart-on-6: var(--neba-surface);
+  --neba-chart-on-7: var(--neba-fg);
+  --neba-chart-on-8: var(--neba-fg);
+}
+
+/* ---------------------------------------------------------------------------
+ * Dark theme
+ *
+ * Fills stay mid-tone rather than pale, so a filled button on a dark surface
+ * does not glare; the readable-on-surface `accent` is what lightens.
+ *
+ * Ink and hairlines are picked against the *raised* sheet, not against the bare
+ * one, and that is the one rule this theme does not share with the light block.
+ *
+ * The panel ladder is opacity: `--neba-panel` and its two steps lay white over
+ * whatever is behind them. On a white page that changes nothing — white over
+ * white is white — so a light-theme value measured on `--neba-surface` still
+ * reads the same inside a Card, inside a popup, under a table header. On a
+ * near-black page every step multiplies the bed's luminance instead, and the
+ * steps compound: a Card is 2.1x the page, and a header band inside that Card
+ * is 4.9x. Ink tuned against the bare sheet loses most of its contrast the
+ * moment it sits on a raised one, which is exactly where secondary text,
+ * disabled text and structural rules live.
+ *
+ * Which is also why the dark ladder is 5/7/9% rather than the 7/10/13% it was.
+ * Those three were picked for how a sheet reads against the page, and at the
+ * time the page was all they were checked against; compounded they put a table
+ * header at 7.5x the sheet and squeezed the whole ink hierarchy into the top of
+ * the range. Lowering them costs less than it looks: the light theme's own
+ * ladder moves a sheet's lightness by *nothing at all* — it is the hairline and
+ * the plate edge that say where a Card begins there — and the dark sheet still
+ * lifts by 0.05 in `oklch` L on top of both.
+ *
+ * The four values below are then solved against a table header inside a Card,
+ * the deepest bed the library composes for itself, and checked back down the
+ * ladder:
+ *
+ * - `--neba-muted-fg` reads 5.05:1 there and 4.34:1 with a page shell around it
+ *   as well — the light theme reads 4.33-4.64:1 everywhere, so this is parity at
+ *   every depth. At the old 66% on the old ladder the same header came out at
+ *   3.3:1, and a segmented button's unchosen label and a field's placeholder
+ *   were not far above it.
+ * - `--neba-disabled-fg` lands inside the 2.0-2.4:1 the light theme reads at.
+ *   Disabled text is exempt from 4.5:1 and is meant to be quiet, but at the old
+ *   48% it fell to 1.8:1 on a panel — a disabled menu row or segment was not
+ *   quiet, it was gone.
+ * - `--neba-border` sits *above* the ladder. The light hairline is 0.09 below
+ *   every bed it is drawn on; the old dark one was 0.11 above the bare sheet
+ *   but 0.02 to 0.05 *below* a raised one, so a tree's rails and a chart's grid
+ *   on a Card came out darker than the sheet under them — a black scratch where
+ *   the design language asks for an edge catching the light. It is more present
+ *   on the bare page than the light hairline is, and that is the trade: one
+ *   value cannot be a whisper across a ladder that moves.
+ * ------------------------------------------------------------------------- */
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme='light']) {
+    --neba-code-auto-bg: oklch(19.5% 0.014 262);
+    --neba-code-auto-fg: oklch(90% 0.012 262);
+    --neba-code-auto-comment: oklch(60% 0.024 262);
+    --neba-code-auto-keyword: oklch(76% 0.13 324);
+    --neba-code-auto-string: oklch(80% 0.13 148);
+    --neba-code-auto-number: oklch(81% 0.12 62);
+    --neba-code-auto-function: oklch(78% 0.12 258);
+    --neba-code-auto-type: oklch(82% 0.1 210);
+    --neba-code-auto-variable: oklch(82% 0.09 32);
+    --neba-code-auto-tag: oklch(77% 0.13 22);
+    --neba-code-auto-attr: oklch(85% 0.11 92);
+    --neba-code-auto-meta: oklch(70% 0.05 262);
+    --neba-code-auto-add: oklch(80% 0.14 152);
+    --neba-code-auto-del: oklch(75% 0.15 25);
+
+    --neba-surface: oklch(19% 0.012 262);
+    --neba-fg: oklch(95% 0.008 262);
+    --neba-muted-fg: oklch(72% 0.014 262);
+    --neba-border: oklch(38% 0.012 262);
+
+    --neba-disabled-bg: oklch(27% 0.012 262);
+    --neba-disabled-fg: oklch(52% 0.012 262);
+    --neba-disabled-border: oklch(40% 0.012 262);
+
+    --neba-fill-alpha: 87%;
+    --neba-blur: blur(9px) saturate(1.3);
+    --neba-ring-alpha: 55%;
+
+    --neba-plate-edge: rgb(255 255 255 / 0.12);
+    --neba-plate-top: rgb(255 255 255 / 0.16);
+    --neba-sheen: linear-gradient(148deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0) 52%);
+
+    --neba-glass-bg: color-mix(in srgb, white 5%, var(--neba-backing));
+
+    --neba-panel: color-mix(in srgb, white 5%, var(--neba-backing));
+    --neba-panel-hover: color-mix(in srgb, white 7%, var(--neba-backing));
+    --neba-panel-press: color-mix(in srgb, white 9%, var(--neba-backing));
+
+    --neba-groove: rgb(255 255 255 / 0.05);
+    --neba-groove-hover: rgb(255 255 255 / 0.07);
+
+    --neba-glow-on-fill: rgb(255 255 255 / 0.13);
+    --neba-flash-on-fill: rgb(255 255 255 / 0.18);
+
+    --neba-scrim: rgb(0 0 0 / 0.58);
+
+    --neba-shadow-ambient: rgb(0 0 0 / 0.55);
+
+    --neba-primary-solid: oklch(57% 0.208 262);
+    --neba-primary-solid-hover: oklch(61% 0.181 262);
+    --neba-primary-solid-active: oklch(48% 0.196 262);
+    --neba-primary-on-solid: oklch(99% 0.004 262);
+    --neba-primary-accent: oklch(78% 0.103 262);
+
+    --neba-secondary-solid: oklch(50% 0.036 262);
+    --neba-secondary-solid-hover: oklch(55% 0.036 262);
+    --neba-secondary-solid-active: oklch(41% 0.03 262);
+    --neba-secondary-on-solid: oklch(99% 0.003 262);
+    --neba-secondary-accent: oklch(78% 0.026 262);
+
+    --neba-success-solid: oklch(54% 0.147 148);
+    --neba-success-solid-hover: oklch(59% 0.161 148);
+    --neba-success-solid-active: oklch(45% 0.123 148);
+    --neba-success-on-solid: oklch(99% 0.004 148);
+    --neba-success-accent: oklch(78% 0.17 148);
+
+    --neba-warning-solid: oklch(76% 0.145 80);
+    --neba-warning-solid-hover: oklch(81% 0.154 80);
+    --neba-warning-solid-active: oklch(69.5% 0.126 80);
+    --neba-warning-on-solid: oklch(25% 0.06 70);
+    --neba-warning-accent: oklch(82% 0.14 80);
+
+    --neba-danger-solid: oklch(55% 0.207 30);
+    --neba-danger-solid-hover: oklch(60% 0.226 30);
+    --neba-danger-solid-active: oklch(46% 0.174 30);
+    --neba-danger-on-solid: oklch(99% 0.004 30);
+    --neba-danger-accent: oklch(76% 0.136 32);
+
+    --neba-info-solid: oklch(55% 0.098 223);
+    --neba-info-solid-hover: oklch(60% 0.107 223);
+    --neba-info-solid-active: oklch(46% 0.082 223);
+    --neba-info-on-solid: oklch(99% 0.004 223);
+    --neba-info-accent: oklch(79% 0.11 223);
+
+    /* The chart series ramp — the same eight hues, re-solved against the dark
+       sheet rather than lightened from the values above. The band is narrower
+       here (L 0.48–0.67), so every slot sits at one lightness and the identity
+       is carried entirely by hue: on a dark surface a step that also varied in
+       lightness would read as "this series matters more". Re-measured, not
+       flipped: worst adjacent pair ΔE 14.5 under deuteranopia, every slot above
+       5.3:1 on the sheet. */
+    --neba-chart-1: oklch(66% 0.18 262);
+    --neba-chart-2: oklch(66% 0.18 48);
+    --neba-chart-3: oklch(66% 0.22 352);
+    --neba-chart-4: oklch(66% 0.134 92);
+    --neba-chart-5: oklch(66% 0.134 232);
+    --neba-chart-6: oklch(66% 0.206 145);
+    --neba-chart-7: oklch(66% 0.22 305);
+    --neba-chart-8: oklch(66% 0.118 182);
+
+    /* The two ramps, re-solved against the dark sheet rather than flipped. The
+       check that moves is the one at the *dark* end: there it is the deepest
+       step that has to stay clear of the surface, at 2.23:1 here, so the ramp
+       runs from a step lighter than the light theme's would. */
+    --neba-chart-seq-1: oklch(43% 0.12 262);
+    --neba-chart-seq-2: oklch(52% 0.16 262);
+    --neba-chart-seq-3: oklch(61% 0.19 262);
+    --neba-chart-seq-4: oklch(70% 0.15 262);
+    --neba-chart-seq-5: oklch(80% 0.09 262);
+
+    --neba-chart-div-1: oklch(46% 0.092 232);
+    --neba-chart-div-2: oklch(62% 0.125 232);
+    --neba-chart-div-3: oklch(76% 0.008 262);
+    --neba-chart-div-4: oklch(62% 0.15 32);
+    --neba-chart-div-5: oklch(46% 0.15 32);
+
+    --neba-chart-seq-on-1: var(--neba-fg);
+    --neba-chart-seq-on-2: var(--neba-fg);
+    --neba-chart-seq-on-3: var(--neba-surface);
+    --neba-chart-seq-on-4: var(--neba-surface);
+    --neba-chart-seq-on-5: var(--neba-surface);
+
+    --neba-chart-div-on-1: var(--neba-fg);
+    --neba-chart-div-on-2: var(--neba-surface);
+    --neba-chart-div-on-3: var(--neba-surface);
+    --neba-chart-div-on-4: var(--neba-surface);
+    --neba-chart-div-on-5: var(--neba-fg);
+
+    --neba-chart-on-1: var(--neba-surface);
+    --neba-chart-on-2: var(--neba-surface);
+    --neba-chart-on-3: var(--neba-surface);
+    --neba-chart-on-4: var(--neba-surface);
+    --neba-chart-on-5: var(--neba-surface);
+    --neba-chart-on-6: var(--neba-surface);
+    --neba-chart-on-7: var(--neba-surface);
+    --neba-chart-on-8: var(--neba-surface);
+  }
+}
+
+.dark,
+[data-theme='dark'] {
+  --neba-code-auto-bg: oklch(19.5% 0.014 262);
+  --neba-code-auto-fg: oklch(90% 0.012 262);
+  --neba-code-auto-comment: oklch(60% 0.024 262);
+  --neba-code-auto-keyword: oklch(76% 0.13 324);
+  --neba-code-auto-string: oklch(80% 0.13 148);
+  --neba-code-auto-number: oklch(81% 0.12 62);
+  --neba-code-auto-function: oklch(78% 0.12 258);
+  --neba-code-auto-type: oklch(82% 0.1 210);
+  --neba-code-auto-variable: oklch(82% 0.09 32);
+  --neba-code-auto-tag: oklch(77% 0.13 22);
+  --neba-code-auto-attr: oklch(85% 0.11 92);
+  --neba-code-auto-meta: oklch(70% 0.05 262);
+  --neba-code-auto-add: oklch(80% 0.14 152);
+  --neba-code-auto-del: oklch(75% 0.15 25);
+
+  --neba-surface: oklch(19% 0.012 262);
+  --neba-fg: oklch(95% 0.008 262);
+  --neba-muted-fg: oklch(72% 0.014 262);
+  --neba-border: oklch(38% 0.012 262);
+
+  --neba-disabled-bg: oklch(27% 0.012 262);
+  --neba-disabled-fg: oklch(52% 0.012 262);
+  --neba-disabled-border: oklch(40% 0.012 262);
+
+  --neba-fill-alpha: 87%;
+  --neba-blur: blur(9px) saturate(1.3);
+  --neba-ring-alpha: 55%;
+
+  --neba-plate-edge: rgb(255 255 255 / 0.12);
+  --neba-plate-top: rgb(255 255 255 / 0.16);
+  --neba-sheen: linear-gradient(148deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0) 52%);
+
+  --neba-glass-bg: color-mix(in srgb, white 5%, var(--neba-backing));
+
+  --neba-panel: color-mix(in srgb, white 5%, var(--neba-backing));
+  --neba-panel-hover: color-mix(in srgb, white 7%, var(--neba-backing));
+  --neba-panel-press: color-mix(in srgb, white 9%, var(--neba-backing));
+
+  --neba-groove: rgb(255 255 255 / 0.05);
+  --neba-groove-hover: rgb(255 255 255 / 0.07);
+
+  --neba-glow-on-fill: rgb(255 255 255 / 0.13);
+  --neba-flash-on-fill: rgb(255 255 255 / 0.18);
+
+  --neba-scrim: rgb(0 0 0 / 0.58);
+
+  --neba-shadow-ambient: rgb(0 0 0 / 0.55);
+
+  --neba-primary-solid: oklch(57% 0.208 262);
+  --neba-primary-solid-hover: oklch(61% 0.181 262);
+  --neba-primary-solid-active: oklch(48% 0.196 262);
+  --neba-primary-on-solid: oklch(99% 0.004 262);
+  --neba-primary-accent: oklch(78% 0.103 262);
+
+  --neba-secondary-solid: oklch(50% 0.036 262);
+  --neba-secondary-solid-hover: oklch(55% 0.036 262);
+  --neba-secondary-solid-active: oklch(41% 0.03 262);
+  --neba-secondary-on-solid: oklch(99% 0.003 262);
+  --neba-secondary-accent: oklch(78% 0.026 262);
+
+  --neba-success-solid: oklch(54% 0.147 148);
+  --neba-success-solid-hover: oklch(59% 0.161 148);
+  --neba-success-solid-active: oklch(45% 0.123 148);
+  --neba-success-on-solid: oklch(99% 0.004 148);
+  --neba-success-accent: oklch(78% 0.17 148);
+
+  --neba-warning-solid: oklch(76% 0.145 80);
+  --neba-warning-solid-hover: oklch(81% 0.154 80);
+  --neba-warning-solid-active: oklch(69.5% 0.126 80);
+  --neba-warning-on-solid: oklch(25% 0.06 70);
+  --neba-warning-accent: oklch(82% 0.14 80);
+
+  --neba-danger-solid: oklch(55% 0.207 30);
+  --neba-danger-solid-hover: oklch(60% 0.226 30);
+  --neba-danger-solid-active: oklch(46% 0.174 30);
+  --neba-danger-on-solid: oklch(99% 0.004 30);
+  --neba-danger-accent: oklch(76% 0.136 32);
+
+  --neba-info-solid: oklch(55% 0.098 223);
+  --neba-info-solid-hover: oklch(60% 0.107 223);
+  --neba-info-solid-active: oklch(46% 0.082 223);
+  --neba-info-on-solid: oklch(99% 0.004 223);
+  --neba-info-accent: oklch(79% 0.11 223);
+
+  /* The chart series ramp — see the note in the `prefers-color-scheme` block. */
+  --neba-chart-1: oklch(66% 0.18 262);
+  --neba-chart-2: oklch(66% 0.18 48);
+  --neba-chart-3: oklch(66% 0.22 352);
+  --neba-chart-4: oklch(66% 0.134 92);
+  --neba-chart-5: oklch(66% 0.134 232);
+  --neba-chart-6: oklch(66% 0.206 145);
+  --neba-chart-7: oklch(66% 0.22 305);
+  --neba-chart-8: oklch(66% 0.118 182);
+
+  /* See the note in the `prefers-color-scheme` block. */
+  --neba-chart-seq-1: oklch(43% 0.12 262);
+  --neba-chart-seq-2: oklch(52% 0.16 262);
+  --neba-chart-seq-3: oklch(61% 0.19 262);
+  --neba-chart-seq-4: oklch(70% 0.15 262);
+  --neba-chart-seq-5: oklch(80% 0.09 262);
+
+  --neba-chart-div-1: oklch(46% 0.092 232);
+  --neba-chart-div-2: oklch(62% 0.125 232);
+  --neba-chart-div-3: oklch(76% 0.008 262);
+  --neba-chart-div-4: oklch(62% 0.15 32);
+  --neba-chart-div-5: oklch(46% 0.15 32);
+
+  --neba-chart-seq-on-1: var(--neba-fg);
+  --neba-chart-seq-on-2: var(--neba-fg);
+  --neba-chart-seq-on-3: var(--neba-surface);
+  --neba-chart-seq-on-4: var(--neba-surface);
+  --neba-chart-seq-on-5: var(--neba-surface);
+
+  --neba-chart-div-on-1: var(--neba-fg);
+  --neba-chart-div-on-2: var(--neba-surface);
+  --neba-chart-div-on-3: var(--neba-surface);
+  --neba-chart-div-on-4: var(--neba-surface);
+  --neba-chart-div-on-5: var(--neba-fg);
+
+  --neba-chart-on-1: var(--neba-surface);
+  --neba-chart-on-2: var(--neba-surface);
+  --neba-chart-on-3: var(--neba-surface);
+  --neba-chart-on-4: var(--neba-surface);
+  --neba-chart-on-5: var(--neba-surface);
+  --neba-chart-on-6: var(--neba-surface);
+  --neba-chart-on-7: var(--neba-surface);
+  --neba-chart-on-8: var(--neba-surface);
+}
+
+/* ---------------------------------------------------------------------------
+ * Reduced transparency
+ *
+ * A reader whose system is set to reduce transparency gets opaque sheets and no
+ * backdrop blur. Taking the blur away alone is not enough, and is worse than
+ * leaving it: the blur is what keeps the page behind a sheet from being read,
+ * so with nothing else changed a menu over a paragraph in the dark theme is
+ * nine per cent of white over sharp text, and a light Card shows a ghost of the
+ * words under it.
+ *
+ * So the sheets and the fills are laid on the page's own surface instead of on
+ * whatever is behind them. Each one comes out the colour the acrylic has over a
+ * plain page — plain white for every light sheet, white over white being
+ * white — and its ink was measured on exactly that colour. What is lost
+ * is the compounding on the dark side: a sheet inside a sheet is no longer
+ * lighter than the one around it, because both are laid on the page. The
+ * hairline and the plate edge still say where the inner one begins, and the
+ * muted ink reads better on it than it did. Washes, grooves and hairlines stay
+ * as they are; they sit on a sheet, and the sheet is opaque now. The scrim
+ * behind a modal stays as well, since showing the page dimmed is its job.
+ *
+ * It also takes the most expensive thing off the page: a backdrop filter is
+ * applied again on every frame the page moves, so a scroll pays for the blur
+ * under every surface on the screen.
+ *
+ * Every theme root is named, because `var(--neba-surface)` resolves on the
+ * element that declares it, and on `:root` alone a `.dark` box inside a light
+ * page would lay its sheets on the light page's white.
+ * ------------------------------------------------------------------------- */
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  .dark,
+  .light,
+  [data-theme='dark'],
+  [data-theme='light'] {
+    --neba-backing: var(--neba-surface);
+    --neba-blur: none;
+  }
+
+  /* The system-dark block declares the blur on `:root` at three classes'
+     weight, which the one class above does not beat. */
+  :root:not(.light):not([data-theme='light']) {
+    --neba-blur: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Derived tokens
+ *
+ * Fills, tints, hairlines and focus rings are all one base color at different
+ * strengths, so they are computed rather than hand-picked per theme. This block
+ * is repeated for every theme root because a custom property resolves its
+ * `var()`s on the element that declares it — declaring these only on `:root`
+ * would freeze them to the light values inside a `.dark` subtree.
+ *
+ * `on-tint` is the one that is not a strength of the base colour, and it is
+ * here for the same reason `on-solid` exists. A `soft` surface is a wash of the
+ * family's own `accent`, so writing the label in that accent puts a colour on a
+ * pale copy of itself: the ink and the bed move together and the gap between
+ * them cannot be opened by changing either one. It tops out at 4.5:1 the moment
+ * the wash passes about 9%, and `soft-press` is 25%. Measured, an `on` Toggle,
+ * a `text` Chip and a highlighted menu row all sat between 3.4:1 and 4.5:1, in
+ * *both* themes — this is not a dark-mode failure.
+ *
+ * Pulling the ink 28% toward `--neba-fg` breaks the coupling, and it flips with
+ * the theme on its own: toward near-black on a white page, toward near-white on
+ * a dark one. The family's hue survives — a primary on-tint is still plainly
+ * blue — and the worst family on the strongest wash clears 4.5:1 in both.
+ * `accent` itself is untouched, so what a TextLink or a Statistic's delta is
+ * written in on the bare sheet does not change.
+ *
+ * A fill is the family's solid mixed into `--neba-backing` rather than into
+ * `transparent`, so that it turns opaque with the sheets when the reader asks
+ * for less transparency. It keeps `--neba-fill-alpha` when it does: the ink on
+ * a fill was solved against that much of it over the page, and the whole solid
+ * instead would take the dark theme's primary hover from about 4.5:1 to 3.6:1.
+ * ------------------------------------------------------------------------- */
+
+:root,
+.dark,
+.light,
+[data-theme='dark'],
+[data-theme='light'] {
+  /* The plate and the elevation ladder are two base tokens spread into shadow
+     lists, so they belong here rather than next to the values they read: left
+     in the light block they would keep the light hairline and the light ambient
+     inside a `.dark` that is not the document root. */
+  --neba-plate-solid: inset 0 1px 0 var(--neba-plate-top), inset 0 0 0 1px var(--neba-plate-edge);
+  --neba-plate-glass: inset 0 1px 0 var(--neba-plate-top);
+
+  --neba-shadow-0: 0 0 #0000;
+  --neba-shadow-1: 0 1px 2px -1px var(--neba-shadow-ambient);
+  --neba-shadow-2:
+    0 2px 4px -2px var(--neba-shadow-ambient), 0 5px 12px -7px var(--neba-shadow-ambient);
+  --neba-shadow-3:
+    0 4px 8px -3px var(--neba-shadow-ambient), 0 12px 24px -11px var(--neba-shadow-ambient);
+  --neba-shadow-4:
+    0 6px 12px -4px var(--neba-shadow-ambient), 0 20px 40px -15px var(--neba-shadow-ambient);
+
+  --neba-primary-fill: color-mix(
+    in srgb,
+    var(--neba-primary-solid) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-primary-fill-hover: color-mix(
+    in srgb,
+    var(--neba-primary-solid-hover) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-primary-fill-active: color-mix(
+    in srgb,
+    var(--neba-primary-solid-active) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-primary-soft: color-mix(in srgb, var(--neba-primary-accent) 10%, transparent);
+  --neba-primary-soft-hover: color-mix(in srgb, var(--neba-primary-accent) 17%, transparent);
+  --neba-primary-soft-press: color-mix(in srgb, var(--neba-primary-accent) 25%, transparent);
+  --neba-primary-on-tint: color-mix(in oklab, var(--neba-primary-accent) 72%, var(--neba-fg));
+  --neba-primary-panel: color-mix(in srgb, var(--neba-primary-accent) 8%, var(--neba-glass-bg));
+  --neba-primary-panel-hover: color-mix(
+    in srgb,
+    var(--neba-primary-accent) 16%,
+    var(--neba-glass-bg)
+  );
+  --neba-primary-panel-press: color-mix(
+    in srgb,
+    var(--neba-primary-accent) 24%,
+    var(--neba-glass-bg)
+  );
+  --neba-primary-line: color-mix(in srgb, var(--neba-primary-accent) 22%, transparent);
+  --neba-primary-line-hover: color-mix(in srgb, var(--neba-primary-accent) 40%, transparent);
+  --neba-primary-ring: color-mix(
+    in srgb,
+    var(--neba-primary-accent) var(--neba-ring-alpha),
+    transparent
+  );
+
+  --neba-secondary-fill: color-mix(
+    in srgb,
+    var(--neba-secondary-solid) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-secondary-fill-hover: color-mix(
+    in srgb,
+    var(--neba-secondary-solid-hover) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-secondary-fill-active: color-mix(
+    in srgb,
+    var(--neba-secondary-solid-active) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-secondary-soft: color-mix(in srgb, var(--neba-secondary-accent) 10%, transparent);
+  --neba-secondary-soft-hover: color-mix(in srgb, var(--neba-secondary-accent) 17%, transparent);
+  --neba-secondary-soft-press: color-mix(in srgb, var(--neba-secondary-accent) 25%, transparent);
+  --neba-secondary-on-tint: color-mix(in oklab, var(--neba-secondary-accent) 72%, var(--neba-fg));
+  --neba-secondary-panel: color-mix(in srgb, var(--neba-secondary-accent) 8%, var(--neba-glass-bg));
+  --neba-secondary-panel-hover: color-mix(
+    in srgb,
+    var(--neba-secondary-accent) 16%,
+    var(--neba-glass-bg)
+  );
+  --neba-secondary-panel-press: color-mix(
+    in srgb,
+    var(--neba-secondary-accent) 24%,
+    var(--neba-glass-bg)
+  );
+  --neba-secondary-line: color-mix(in srgb, var(--neba-secondary-accent) 22%, transparent);
+  --neba-secondary-line-hover: color-mix(in srgb, var(--neba-secondary-accent) 40%, transparent);
+  --neba-secondary-ring: color-mix(
+    in srgb,
+    var(--neba-secondary-accent) var(--neba-ring-alpha),
+    transparent
+  );
+
+  --neba-success-fill: color-mix(
+    in srgb,
+    var(--neba-success-solid) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-success-fill-hover: color-mix(
+    in srgb,
+    var(--neba-success-solid-hover) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-success-fill-active: color-mix(
+    in srgb,
+    var(--neba-success-solid-active) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-success-soft: color-mix(in srgb, var(--neba-success-accent) 10%, transparent);
+  --neba-success-soft-hover: color-mix(in srgb, var(--neba-success-accent) 17%, transparent);
+  --neba-success-soft-press: color-mix(in srgb, var(--neba-success-accent) 25%, transparent);
+  --neba-success-on-tint: color-mix(in oklab, var(--neba-success-accent) 72%, var(--neba-fg));
+  --neba-success-panel: color-mix(in srgb, var(--neba-success-accent) 8%, var(--neba-glass-bg));
+  --neba-success-panel-hover: color-mix(
+    in srgb,
+    var(--neba-success-accent) 16%,
+    var(--neba-glass-bg)
+  );
+  --neba-success-panel-press: color-mix(
+    in srgb,
+    var(--neba-success-accent) 24%,
+    var(--neba-glass-bg)
+  );
+  --neba-success-line: color-mix(in srgb, var(--neba-success-accent) 22%, transparent);
+  --neba-success-line-hover: color-mix(in srgb, var(--neba-success-accent) 40%, transparent);
+  --neba-success-ring: color-mix(
+    in srgb,
+    var(--neba-success-accent) var(--neba-ring-alpha),
+    transparent
+  );
+
+  --neba-warning-fill: color-mix(
+    in srgb,
+    var(--neba-warning-solid) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-warning-fill-hover: color-mix(
+    in srgb,
+    var(--neba-warning-solid-hover) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-warning-fill-active: color-mix(
+    in srgb,
+    var(--neba-warning-solid-active) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-warning-soft: color-mix(in srgb, var(--neba-warning-accent) 12%, transparent);
+  --neba-warning-soft-hover: color-mix(in srgb, var(--neba-warning-accent) 20%, transparent);
+  --neba-warning-soft-press: color-mix(in srgb, var(--neba-warning-accent) 28%, transparent);
+  --neba-warning-on-tint: color-mix(in oklab, var(--neba-warning-accent) 72%, var(--neba-fg));
+  --neba-warning-panel: color-mix(in srgb, var(--neba-warning-accent) 8%, var(--neba-glass-bg));
+  --neba-warning-panel-hover: color-mix(
+    in srgb,
+    var(--neba-warning-accent) 16%,
+    var(--neba-glass-bg)
+  );
+  --neba-warning-panel-press: color-mix(
+    in srgb,
+    var(--neba-warning-accent) 24%,
+    var(--neba-glass-bg)
+  );
+  --neba-warning-line: color-mix(in srgb, var(--neba-warning-accent) 26%, transparent);
+  --neba-warning-line-hover: color-mix(in srgb, var(--neba-warning-accent) 44%, transparent);
+  --neba-warning-ring: color-mix(
+    in srgb,
+    var(--neba-warning-accent) var(--neba-ring-alpha),
+    transparent
+  );
+
+  --neba-danger-fill: color-mix(
+    in srgb,
+    var(--neba-danger-solid) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-danger-fill-hover: color-mix(
+    in srgb,
+    var(--neba-danger-solid-hover) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-danger-fill-active: color-mix(
+    in srgb,
+    var(--neba-danger-solid-active) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-danger-soft: color-mix(in srgb, var(--neba-danger-accent) 10%, transparent);
+  --neba-danger-soft-hover: color-mix(in srgb, var(--neba-danger-accent) 17%, transparent);
+  --neba-danger-soft-press: color-mix(in srgb, var(--neba-danger-accent) 25%, transparent);
+  --neba-danger-on-tint: color-mix(in oklab, var(--neba-danger-accent) 72%, var(--neba-fg));
+  --neba-danger-panel: color-mix(in srgb, var(--neba-danger-accent) 8%, var(--neba-glass-bg));
+  --neba-danger-panel-hover: color-mix(
+    in srgb,
+    var(--neba-danger-accent) 16%,
+    var(--neba-glass-bg)
+  );
+  --neba-danger-panel-press: color-mix(
+    in srgb,
+    var(--neba-danger-accent) 24%,
+    var(--neba-glass-bg)
+  );
+  --neba-danger-line: color-mix(in srgb, var(--neba-danger-accent) 22%, transparent);
+  --neba-danger-line-hover: color-mix(in srgb, var(--neba-danger-accent) 40%, transparent);
+  --neba-danger-ring: color-mix(
+    in srgb,
+    var(--neba-danger-accent) var(--neba-ring-alpha),
+    transparent
+  );
+
+  --neba-info-fill: color-mix(
+    in srgb,
+    var(--neba-info-solid) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-info-fill-hover: color-mix(
+    in srgb,
+    var(--neba-info-solid-hover) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-info-fill-active: color-mix(
+    in srgb,
+    var(--neba-info-solid-active) var(--neba-fill-alpha),
+    var(--neba-backing)
+  );
+  --neba-info-soft: color-mix(in srgb, var(--neba-info-accent) 10%, transparent);
+  --neba-info-soft-hover: color-mix(in srgb, var(--neba-info-accent) 17%, transparent);
+  --neba-info-soft-press: color-mix(in srgb, var(--neba-info-accent) 25%, transparent);
+  --neba-info-on-tint: color-mix(in oklab, var(--neba-info-accent) 72%, var(--neba-fg));
+  --neba-info-panel: color-mix(in srgb, var(--neba-info-accent) 8%, var(--neba-glass-bg));
+  --neba-info-panel-hover: color-mix(in srgb, var(--neba-info-accent) 16%, var(--neba-glass-bg));
+  --neba-info-panel-press: color-mix(in srgb, var(--neba-info-accent) 24%, var(--neba-glass-bg));
+  --neba-info-line: color-mix(in srgb, var(--neba-info-accent) 22%, transparent);
+  --neba-info-line-hover: color-mix(in srgb, var(--neba-info-accent) 40%, transparent);
+  --neba-info-ring: color-mix(in srgb, var(--neba-info-accent) var(--neba-ring-alpha), transparent);
+
+  /* A chart's chrome: the grid, the axis rules, the baseline.
+
+     One step off the surface and nothing more. Gridlines are the only ink on a
+     chart that is not data, and the moment they are as dark as a series the eye
+     starts reading them as one. They are derived from `--neba-border` rather
+     than given values of their own so a chart's rules and a Card's dividers are
+     the same family of line, and they are solid — a dashed grid says
+     "projection" or "threshold" when all it is is a grid.
+
+     The baseline is the exception that is allowed to be darker: it is where a
+     bar starts from and where zero is, which is a fact about the data. */
+  --neba-chart-grid: color-mix(in srgb, var(--neba-border) 70%, transparent);
+  --neba-chart-axis: var(--neba-border);
+  --neba-chart-baseline: color-mix(in srgb, var(--neba-muted-fg) 35%, transparent);
+
+  /* What a mark is separated from its neighbour by, and what a marker is ringed
+     with. The surface colour rather than white, so the 2px gap between two
+     stacked segments is the sheet showing through and not a stroke drawn on
+     top — a border around a mark is ink that is not data. */
+  --neba-chart-gap: var(--neba-surface);
+}
+
+/* ---------------------------------------------------------------------------
+ * The `text` plate
+ *
+ * `--n-soft*` is a wash — an alpha of the family's accent — so what it comes out
+ * as depends on whatever is painted behind it, and `--n-on-tint` is solved for
+ * *one* wash over the page. A Badge, an Avatar and an AppLogo are marks a caller
+ * puts **inside** other things, and the moment one lands on something that is
+ * itself painted the sum is a bed nobody solved an ink for. Measured, a `text`
+ * Badge read 3.9:1 on a selected row and 1.45:1 on a filled surface — which is
+ * not faint, it is gone.
+ *
+ * So the wash is laid on the page's own surface rather than on the caller's: an
+ * opaque colour with the wash as a one-stop gradient over it, which is the
+ * arrangement Table uses for a row. The plate then reads what it always read on
+ * the page, and reads it on every bed, because there is no longer a bed to
+ * depend on.
+ *
+ * It is here rather than in Tailwind for `styles.css`'s usual reason: the
+ * arbitrary-property form of a gradient whose two stops are the same `var()` is
+ * expressible and nobody would want to read it.
+ * ------------------------------------------------------------------------- */
+
+.neba-tint-plate {
+  background-color: var(--neba-surface);
+  background-image: linear-gradient(var(--n-soft-hover), var(--n-soft-hover));
+}
+
+/* ---------------------------------------------------------------------------
+ * ScrollArea's edge fade
+ *
+ * The content is faded out at each edge that has more behind it, and only at
+ * those edges: at the top of a list there is nothing above, so there is no fade
+ * above. Which edges those are is Base UI's answer — it writes
+ * `data-overflow-y-start` and its three siblings onto the root — so all this
+ * does is turn four attributes into four lengths.
+ *
+ * A **mask** rather than a gradient painted over the content, because a
+ * gradient has to fade *to* a colour and there is no such colour here: a scroll
+ * area usually sits on a translucent acrylic sheet, and anything opaque drawn
+ * over its edges would be a bar of paint across the backdrop.
+ *
+ * Two masks composited rather than one, because the two axes are independent
+ * and a single gradient cannot fade in two directions. `intersect` is what makes
+ * the corner where both apply come out as the darker of the two rather than the
+ * sum, which would punch a hole.
+ *
+ * The horizontal pair is mapped through `:dir()` because a gradient's `to right`
+ * is physical and `data-overflow-x-start` is logical — under RTL the start of
+ * the axis is the right-hand edge.
+ * ------------------------------------------------------------------------- */
+
+.neba-scroll-fade {
+  --n-fade-start: 0px;
+  --n-fade-end: 0px;
+  --n-fade-top: 0px;
+  --n-fade-bottom: 0px;
+  --n-fade-left: var(--n-fade-start);
+  --n-fade-right: var(--n-fade-end);
+
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent 0,
+      black var(--n-fade-top),
+      black calc(100% - var(--n-fade-bottom)),
+      transparent 100%
+    ),
+    linear-gradient(
+      to right,
+      transparent 0,
+      black var(--n-fade-left),
+      black calc(100% - var(--n-fade-right)),
+      transparent 100%
+    );
+  mask-composite: intersect;
+}
+
+.neba-scroll-fade:dir(rtl) {
+  --n-fade-left: var(--n-fade-end);
+  --n-fade-right: var(--n-fade-start);
+}
+
+[data-overflow-y-start] > .neba-scroll-fade {
+  --n-fade-top: var(--n-fade);
+}
+
+[data-overflow-y-end] > .neba-scroll-fade {
+  --n-fade-bottom: var(--n-fade);
+}
+
+[data-overflow-x-start] > .neba-scroll-fade {
+  --n-fade-start: var(--n-fade);
+}
+
+[data-overflow-x-end] > .neba-scroll-fade {
+  --n-fade-end: var(--n-fade);
+}
+
+/* ---------------------------------------------------------------------------
+ * Text a finger types into, on iOS
+ *
+ * Safari on iOS zooms the page in whenever a field under 16px takes the focus,
+ * and leaves it zoomed after the keyboard goes. The library's `md` field is
+ * 13px, so tapping into the ordinary field on the ordinary phone moved the whole
+ * page. The only fix that holds is the size: `maximum-scale` in a viewport tag
+ * also takes pinch-zoom away from everybody who needs it.
+ *
+ * `-webkit-touch-callout` is the property only WebKit on iOS and iPadOS has,
+ * which keeps every other browser, and desktop Safari, at the size the design
+ * set. `1em` is the size the field inherits from its shell, so a field already
+ * over 16px keeps its own. The class is doubled because a host's `input` rule
+ * is a class plus a tag, which one class would not clear.
+ * ------------------------------------------------------------------------- */
+
+@supports (-webkit-touch-callout: none) {
+  .neba-input.neba-input {
+    font-size: max(1em, 16px);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * The notch
+ *
+ * A field whose label stands on its top edge: `labelPlacement` `notch` or
+ * `float`. The shell drops its own edge, and `internal/notch.tsx` draws one in
+ * three pieces on a grid: the start, as wide as the corner's radius; the gap,
+ * as wide as the label because the label sits in its column; and the end, which
+ * takes the rest. The gap has no top line, and that missing line is the notch.
+ *
+ * Every piece reads its colour out of `--n-notch-line` and its top light out of
+ * `--n-notch-top`, which the rules below set from the variant and from the state
+ * of the element the notch sits in: the shell, or for a Select the frame that
+ * holds the notch beside its trigger. The ring
+ * is each piece's `::before`, two pixels outside it, and like every ring in the
+ * library it is declared at no width and arrives in colour.
+ *
+ * It is CSS rather than Tailwind because the conditions are relations between
+ * three elements — the holder's hover and focus, the control's emptiness and
+ * the notch itself — and the Tailwind spelling of "a later sibling of an empty
+ * input whose parent has no focus" is not something anybody should have to read.
+ * ------------------------------------------------------------------------- */
+
+/* The shell, and the label's width under it at no height, in one cell. */
+.neba-notch-frame {
+  position: relative;
+  display: grid;
+}
+
+.neba-notch-frame > * {
+  grid-area: 1 / 1;
+}
+
+.neba-notch-sizer {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
+  padding-inline: calc(var(--n-notch-r) + var(--n-notch-gap));
+  font-size: var(--n-float-size);
+}
+
+.neba-notch-sizer[data-sample]::before {
+  content: attr(data-sample);
+}
+
+/* The same label at the size it rests at, where it starts where the text
+   would and stops short of what is drawn at the end. */
+.neba-notch-sizer.neba-notch-sizer-rest {
+  font-size: var(--n-rest-size);
+  padding-inline: calc(var(--n-notch-r) + var(--n-notch-gap) + var(--n-rest-x))
+    calc(var(--n-notch-r) + var(--n-notch-gap) + var(--n-rest-end, 0px));
+}
+
+.neba-notch {
+  position: absolute;
+  inset: var(--n-notch-inset, 0);
+  display: grid;
+  grid-template-columns:
+    var(--n-notch-r)
+    fit-content(calc(100% - 2 * var(--n-notch-r) - var(--n-label-less, 0px)))
+    minmax(var(--n-notch-r), 1fr);
+  grid-template-rows: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+
+  /* The label on the edge, and the gap open under it. A resting label swaps
+     every one of these below. */
+  --n-label-top: calc(0.5px - var(--n-float-leading) / 2);
+  --n-label-x: 0px;
+  --n-label-size: var(--n-float-size);
+  --n-label-leading: var(--n-float-leading);
+  --n-gap-line: transparent;
+  --n-gap-top: transparent;
+}
+
+.neba-notch[data-variant='outline'] {
+  --n-notch-line: var(--n-line);
+  --n-notch-top: var(--neba-plate-top);
+}
+
+.neba-notch[data-variant='solid'] {
+  --n-notch-line: var(--neba-plate-edge);
+  --n-notch-top: var(--neba-plate-top);
+}
+
+@media (hover: hover) {
+  :hover > .neba-notch[data-variant='outline']:not([data-state]) {
+    --n-notch-line: var(--n-line-hover);
+  }
+}
+
+/* After the hover rule and at its specificity, so a pointer resting on a
+   focused field leaves the edge the colour of the ring it is flush against. */
+:focus-within > .neba-notch[data-variant='outline']:not([data-state]) {
+  --n-notch-line: var(--n-ring);
+}
+
+.neba-notch[data-state='disabled'] {
+  --n-notch-top: transparent;
+}
+
+.neba-notch[data-state='disabled'][data-variant='outline'] {
+  --n-notch-line: var(--neba-disabled-border);
+}
+
+.neba-notch[data-state='disabled'][data-variant='solid'] {
+  --n-notch-line: transparent;
+}
+
+.neba-notch-start,
+.neba-notch-gap,
+.neba-notch-end {
+  position: relative;
+  grid-row: 1;
+  border: 0 solid var(--n-notch-line, transparent);
+  border-block-width: 1px;
+  box-shadow: inset 0 1px 0 var(--n-notch-top, transparent);
+  transition:
+    border-color var(--neba-duration) var(--neba-ease),
+    box-shadow var(--neba-duration) var(--neba-ease);
+}
+
+.neba-notch-start {
+  grid-column: 1;
+  border-inline-start-width: 1px;
+  border-start-start-radius: inherit;
+  border-end-start-radius: inherit;
+}
+
+.neba-notch-gap {
+  grid-column: 2;
+  border-top-color: var(--n-gap-line);
+  box-shadow: inset 0 1px 0 var(--n-gap-top);
+}
+
+.neba-notch-end {
+  grid-column: 3;
+  border-inline-end-width: 1px;
+  border-start-end-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
+/* The ring, drawn over the two pixels outside each piece. The radius is the
+   corner's plus the ring's own width, so its inner edge meets the hairline. */
+.neba-notch-start::before,
+.neba-notch-gap::before,
+.neba-notch-end::before {
+  content: '';
+  position: absolute;
+  inset-block: -3px;
+  border: 0 solid transparent;
+  transition: border-color var(--neba-duration) var(--neba-ease);
+}
+
+.neba-notch-start::before {
+  inset-inline: -3px 0;
+  border-start-start-radius: calc(var(--n-notch-r) + 2px);
+  border-end-start-radius: calc(var(--n-notch-r) + 2px);
+}
+
+.neba-notch-gap::before {
+  inset-inline: 0;
+}
+
+.neba-notch-end::before {
+  inset-inline: 0 -3px;
+  border-start-end-radius: calc(var(--n-notch-r) + 2px);
+  border-end-end-radius: calc(var(--n-notch-r) + 2px);
+}
+
+/* Only the bottom of the gap: a field with the focus in it has its label on
+   the edge, so the top of the gap is always open when the ring is drawn. */
+:has(:focus-visible) > .neba-notch > .neba-notch-start::before {
+  border-color: var(--n-ring);
+  border-block-width: 2px;
+  border-inline-start-width: 2px;
+}
+
+:has(:focus-visible) > .neba-notch > .neba-notch-gap::before {
+  border-color: var(--n-ring);
+  border-block-end-width: 2px;
+}
+
+:has(:focus-visible) > .neba-notch > .neba-notch-end::before {
+  border-color: var(--n-ring);
+  border-block-width: 2px;
+  border-inline-end-width: 2px;
+}
+
+/*
+ * The label, centred on the edge line. It moves on `top` and
+ * `inset-inline-start` and changes size on `font-size`, never on a transform:
+ * it is set again at every size on the way rather than scaled, so no frame of
+ * it is a resampled picture of the word.
+ *
+ * A press goes straight through it to what is underneath. A resting label
+ * covers most of the control, and a Select opens on the pointer going down on
+ * its trigger, which a `<label>` in front of it would swallow; the input
+ * under a field's label is where the caret belongs anyway.
+ */
+.neba-notch-label {
+  grid-area: 1 / 2;
+  align-self: start;
+  position: relative;
+  top: var(--n-label-top);
+  inset-inline-start: var(--n-label-x);
+  min-width: 0;
+  padding-inline: var(--n-notch-gap);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--n-label-size);
+  line-height: var(--n-label-leading);
+  transition-property: top, inset-inline-start, font-size, line-height, color;
+  transition-duration: var(--neba-duration);
+  transition-timing-function: var(--neba-ease);
+}
+
+/*
+ * A `float` label at rest: set in the control's own text, where the text would
+ * start, with the gap closed over it. Three ways to know the field is empty,
+ * one per kind of control — an input's `:placeholder-shown`, a trigger's
+ * `data-placeholder`, and `data-empty` from a component that has no control to
+ * ask — and the same rule for all three: nothing inside the holder has the
+ * focus and nothing is open. Autofill counts as a value before the reader has
+ * accepted it, because the text is already drawn where the label would be.
+ */
+:not(:focus-within) > .neba-float-control:placeholder-shown:not(:autofill) ~ .neba-notch-float,
+:not(:focus-within)
+  > .neba-float-control[data-placeholder]:not([data-popup-open])
+  ~ .neba-notch-float,
+:not(:focus-within) > .neba-notch-float[data-empty] {
+  --n-label-top: var(--n-rest-top);
+  --n-label-x: var(--n-rest-x);
+  --n-label-size: var(--n-rest-size);
+  --n-label-leading: var(--n-rest-leading);
+  --n-label-ink: var(--neba-muted-fg);
+  /* The label is moved along by where the text starts, and must stop where
+     the end adornments begin, so its column gives up both. */
+  --n-label-less: calc(var(--n-rest-x) + var(--n-rest-end, 0px));
+  --n-gap-line: var(--n-notch-line, transparent);
+  --n-gap-top: var(--n-notch-top, transparent);
+}
+
+/* And the placeholder it is standing in for, which comes back with the focus.
+   Everything inside a trigger's placeholder as well as the placeholder itself:
+   a DateRangePicker's is two words and an arrow, each with an ink of its own.
+   Spelled out rather than as `:is([data-placeholder] *)`, which would also match
+   the chevron — a Select's trigger carries `data-placeholder` itself. */
+.neba-float-control::placeholder,
+.neba-float-control [data-placeholder],
+.neba-float-control [data-placeholder] * {
+  transition: color var(--neba-duration) var(--neba-ease);
+}
+
+.neba-float-control:not(:focus)::placeholder,
+.neba-float-control:not(:focus):not([data-popup-open]) [data-placeholder],
+.neba-float-control:not(:focus):not([data-popup-open]) [data-placeholder] * {
+  color: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+ * Forced colours
+ *
+ * A forced palette — Windows' contrast themes — replaces every colour with a
+ * handful of system ones and draws no `box-shadow` and no background image at
+ * all. Three things the library draws are lost to that: the plate that is the
+ * edge of a filled control, the bar and the thumb that say a value by being a
+ * colour, and the fill of a switch that says it is on. Nothing here applies in
+ * any other mode, so the ordinary look does not change.
+ *
+ * The indicators opt out of the palette with `forced-color-adjust: none` and
+ * are drawn in the system's own `Highlight`, which is what a forced theme uses
+ * to say "chosen" and so cannot clash with it.
+ * ------------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  /* A hairline where the plate was. The focus ring still replaces it. */
+  .neba-glow.neba-glow:not(:focus-visible),
+  .neba-switch.neba-switch:not(:focus-visible) {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
+
+  /* A forced palette paints a transparent line too, so a notched shell's own
+     border and the closed top of the gap are both drawn through the label.
+     The page under a forced palette is opaque, and so is this. */
+  .neba-notch-label.neba-notch-label {
+    background-color: Canvas;
+  }
+
+  /* Behind `@supports` as well, which every browser that can be in a forced
+     palette passes: a colour that cannot opt out of the palette would be
+     replaced by it, and a fill the same colour as its track says nothing. */
+  @supports (forced-color-adjust: none) {
+    .neba-progress-track.neba-progress-track,
+    .neba-slider-rail.neba-slider-rail {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    .neba-progress-indicator.neba-progress-indicator,
+    .neba-slider-indicator.neba-slider-indicator,
+    .neba-switch.neba-switch[data-checked] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+
+    .neba-switch-thumb.neba-switch-thumb,
+    .neba-slider-thumb.neba-slider-thumb {
+      forced-color-adjust: none;
+      background-color: ButtonText;
+    }
+
+    .neba-switch.neba-switch[data-checked] .neba-switch-thumb {
+      background-color: HighlightText;
+    }
+
+    /* The chosen option of a set, which said so only in a fill. A radio's dot
+       is mounted only while its option is chosen. */
+    .neba-radio-dot.neba-radio-dot {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+
+    .neba-segment.neba-segment[data-checked]:not([data-disabled]),
+    .neba-toggle.neba-toggle[data-pressed]:not([data-disabled]),
+    .neba-calendar-cell.neba-calendar-cell[aria-selected='true']:not([aria-disabled]),
+    .neba-nav-item.neba-nav-item[aria-current='page'] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Code blocks
+ *
+ * A CodeBlock is the one surface in the library that does **not** take the
+ * page's palette. Code is read against a background that was chosen for code,
+ * and a block that turned white because the page did would throw away the only
+ * thing a reader is using to tell a keyword from a string. So the sheet carries
+ * its own slots, `theme` picks which set fills them, and `auto` is the opt-in
+ * for a block that would rather follow the page.
+ *
+ * They are custom properties on the block rather than a stylesheet per theme
+ * for `animate.ts`'s reason: nothing here is generated, the component only
+ * fills slots, and a thirteenth theme is a block of declarations rather than a
+ * second copy of the token map below. That is also why `theme` accepts any
+ * string: a consumer who writes `[data-code-theme='ours']` in their own CSS has
+ * a theme, with nothing to register and nothing to import.
+ *
+ * **Five of the slots are derived and are never written per theme.** `dim`,
+ * `rule` and `hover` are a fixed mix of the ground and the ink, and `mark` and
+ * `mark-edge` are the same for the highlighted-line background. A custom
+ * property resolves its `var()`s on the element that declares it, and every
+ * theme below declares its `fg` and `bg` on that same element — so the derived
+ * five follow whichever theme won without being restated fourteen times.
+ *
+ * The two dark palettes at the top are written twice on purpose — once for
+ * `dark`, once for `auto` inside a dark page — because a media query cannot be
+ * folded into a selector list. It is the same repetition the theme roots at the
+ * top of this file make, for the same reason.
+ *
+ * Every hue in the house themes is solved against its own background rather
+ * than flipped: the light set runs dark and saturated on near-white, the dark
+ * set light and desaturated on near-black. The pairs that have to stay apart
+ * are the ones that sit next to each other in real code — a string beside a
+ * number, a type beside a function name. The eight named themes below them are
+ * ports and keep their own published values, because a Dracula that had been
+ * re-solved would not be Dracula.
+ * ------------------------------------------------------------------------- */
+
+.neba-code {
+  /* The light set, which is also what `auto` and `light` start from. */
+  --n-code-bg: oklch(98.4% 0.003 262);
+  --n-code-fg: oklch(30% 0.016 262);
+
+  --n-code-comment: oklch(58% 0.022 262);
+  --n-code-keyword: oklch(48% 0.19 322);
+  --n-code-string: oklch(46% 0.12 148);
+  --n-code-number: oklch(50% 0.14 48);
+  --n-code-function: oklch(48% 0.17 264);
+  --n-code-type: oklch(45% 0.1 214);
+  --n-code-variable: oklch(45% 0.12 28);
+  --n-code-tag: oklch(48% 0.18 22);
+  --n-code-attr: oklch(47% 0.13 82);
+  --n-code-meta: oklch(52% 0.05 262);
+  --n-code-add: oklch(45% 0.14 152);
+  --n-code-del: oklch(48% 0.18 25);
+
+  /* The derived five. Declared once here and never in a theme: they are a mix
+     of that theme's own ground and ink, which resolves on this element. */
+  --n-code-dim: color-mix(in oklab, var(--n-code-fg) 58%, var(--n-code-bg));
+  --n-code-rule: color-mix(in oklab, var(--n-code-fg) 14%, transparent);
+  --n-code-hover: color-mix(in oklab, var(--n-code-fg) 9%, transparent);
+
+  /* A marked line is neutral rather than dyed with the page's accent family:
+     the block has deliberately refused the page's palette, and a primary-blue
+     wash over Dracula would be the one colour on it nobody chose. Mixed from
+     the theme's own ink, it is legible on all twelve. */
+  --n-code-mark: color-mix(in oklab, var(--n-code-fg) 10%, transparent);
+  --n-code-mark-edge: color-mix(in oklab, var(--n-code-fg) 45%, transparent);
+}
+
+.neba-code[data-code-theme='auto'] {
+  /* The theme roots hold both palettes, so the nearest `.dark`, `.light` or
+     `data-theme` decides, and the system setting where there is none. A
+     descendant selector could only ask whether any ancestor was dark, which
+     painted a light panel inside a dark page with the dark palette. */
+  --n-code-bg: var(--neba-code-auto-bg);
+  --n-code-fg: var(--neba-code-auto-fg);
+  --n-code-comment: var(--neba-code-auto-comment);
+  --n-code-keyword: var(--neba-code-auto-keyword);
+  --n-code-string: var(--neba-code-auto-string);
+  --n-code-number: var(--neba-code-auto-number);
+  --n-code-function: var(--neba-code-auto-function);
+  --n-code-type: var(--neba-code-auto-type);
+  --n-code-variable: var(--neba-code-auto-variable);
+  --n-code-tag: var(--neba-code-auto-tag);
+  --n-code-attr: var(--neba-code-auto-attr);
+  --n-code-meta: var(--neba-code-auto-meta);
+  --n-code-add: var(--neba-code-auto-add);
+  --n-code-del: var(--neba-code-auto-del);
+}
+
+.neba-code[data-code-theme='dark'] {
+  --n-code-bg: oklch(19.5% 0.014 262);
+  --n-code-fg: oklch(90% 0.012 262);
+
+  --n-code-comment: oklch(60% 0.024 262);
+  --n-code-keyword: oklch(76% 0.13 324);
+  --n-code-string: oklch(80% 0.13 148);
+  --n-code-number: oklch(81% 0.12 62);
+  --n-code-function: oklch(78% 0.12 258);
+  --n-code-type: oklch(82% 0.1 210);
+  --n-code-variable: oklch(82% 0.09 32);
+  --n-code-tag: oklch(77% 0.13 22);
+  --n-code-attr: oklch(85% 0.11 92);
+  --n-code-meta: oklch(70% 0.05 262);
+  --n-code-add: oklch(80% 0.14 152);
+  --n-code-del: oklch(75% 0.15 25);
+}
+
+/*
+ * `mono` is the one theme that follows the page, and the only one with no hue
+ * in it at all: the structure is carried by weight and by how far a run is
+ * muted. It is what a block printed on paper, or read by someone who cannot
+ * separate the hues above, is left with — so it has to stay legible on its own
+ * rather than being a degraded copy of a colour theme.
+ */
+.neba-code[data-code-theme='mono'] {
+  --n-code-bg: color-mix(in oklab, var(--neba-fg) 4%, var(--neba-surface));
+  --n-code-fg: var(--neba-fg);
+
+  --n-code-comment: var(--neba-muted-fg);
+  --n-code-keyword: var(--neba-fg);
+  --n-code-string: var(--neba-muted-fg);
+  --n-code-number: var(--neba-muted-fg);
+  --n-code-function: var(--neba-fg);
+  --n-code-type: var(--neba-fg);
+  --n-code-variable: var(--neba-fg);
+  --n-code-tag: var(--neba-fg);
+  --n-code-attr: var(--neba-muted-fg);
+  --n-code-meta: var(--neba-muted-fg);
+  --n-code-add: var(--neba-fg);
+  --n-code-del: var(--neba-muted-fg);
+}
+
+.neba-code[data-code-theme='mono'] .hljs-keyword,
+.neba-code[data-code-theme='mono'] .hljs-selector-tag,
+.neba-code[data-code-theme='mono'] .hljs-title,
+.neba-code[data-code-theme='mono'] .hljs-tag,
+.neba-code[data-code-theme='mono'] .hljs-type,
+.neba-code[data-code-theme='mono'] .hljs-built_in {
+  font-weight: 600;
+}
+
+/*
+ * The eight ports.
+ *
+ * They exist because a code block is the one component whose colours a reader
+ * already has an opinion about: someone who writes in One Dark all day reads a
+ * Dracula block as a different product's documentation. The published values
+ * are kept exactly, in the hex they were published in, rather than re-solved
+ * into the oklch the rest of this file uses — a Dracula that had been corrected
+ * against Neba's own ground would be a theme nobody recognises and nobody
+ * asked for.
+ *
+ * Six dark and two light, which is the ratio of how they are used. Each is
+ * fourteen declarations, because the muted, the rule, the hover and the two
+ * marked-line slots are all derived from the two at the top of it.
+ */
+.neba-code[data-code-theme='one-dark'] {
+  --n-code-bg: #282c34;
+  --n-code-fg: #abb2bf;
+
+  --n-code-comment: #5c6370;
+  --n-code-keyword: #c678dd;
+  --n-code-string: #98c379;
+  --n-code-number: #d19a66;
+  --n-code-function: #61afef;
+  --n-code-type: #e5c07b;
+  --n-code-variable: #e06c75;
+  --n-code-tag: #e06c75;
+  --n-code-attr: #d19a66;
+  --n-code-meta: #56b6c2;
+  --n-code-add: #98c379;
+  --n-code-del: #e06c75;
+}
+
+.neba-code[data-code-theme='dracula'] {
+  --n-code-bg: #282a36;
+  --n-code-fg: #f8f8f2;
+
+  --n-code-comment: #6272a4;
+  --n-code-keyword: #ff79c6;
+  --n-code-string: #f1fa8c;
+  --n-code-number: #bd93f9;
+  --n-code-function: #50fa7b;
+  --n-code-type: #8be9fd;
+  --n-code-variable: #f8f8f2;
+  --n-code-tag: #ff79c6;
+  --n-code-attr: #50fa7b;
+  --n-code-meta: #6272a4;
+  --n-code-add: #50fa7b;
+  --n-code-del: #ff5555;
+}
+
+.neba-code[data-code-theme='monokai'] {
+  --n-code-bg: #272822;
+  --n-code-fg: #f8f8f2;
+
+  --n-code-comment: #75715e;
+  --n-code-keyword: #f92672;
+  --n-code-string: #e6db74;
+  --n-code-number: #ae81ff;
+  --n-code-function: #a6e22e;
+  --n-code-type: #66d9ef;
+  --n-code-variable: #f8f8f2;
+  --n-code-tag: #f92672;
+  --n-code-attr: #a6e22e;
+  --n-code-meta: #75715e;
+  --n-code-add: #a6e22e;
+  --n-code-del: #f92672;
+}
+
+.neba-code[data-code-theme='nord'] {
+  --n-code-bg: #2e3440;
+  --n-code-fg: #d8dee9;
+
+  --n-code-comment: #616e88;
+  --n-code-keyword: #81a1c1;
+  --n-code-string: #a3be8c;
+  --n-code-number: #b48ead;
+  --n-code-function: #88c0d0;
+  --n-code-type: #8fbcbb;
+  --n-code-variable: #d8dee9;
+  --n-code-tag: #81a1c1;
+  --n-code-attr: #8fbcbb;
+  --n-code-meta: #5e81ac;
+  --n-code-add: #a3be8c;
+  --n-code-del: #bf616a;
+}
+
+.neba-code[data-code-theme='night-owl'] {
+  --n-code-bg: #011627;
+  --n-code-fg: #d6deeb;
+
+  --n-code-comment: #637777;
+  --n-code-keyword: #c792ea;
+  --n-code-string: #ecc48d;
+  --n-code-number: #f78c6c;
+  --n-code-function: #82aaff;
+  --n-code-type: #ffcb8b;
+  --n-code-variable: #addb67;
+  --n-code-tag: #7fdbca;
+  --n-code-attr: #addb67;
+  --n-code-meta: #82aaff;
+  --n-code-add: #addb67;
+  --n-code-del: #ef5350;
+}
+
+.neba-code[data-code-theme='gruvbox'] {
+  --n-code-bg: #282828;
+  --n-code-fg: #ebdbb2;
+
+  --n-code-comment: #928374;
+  --n-code-keyword: #fb4934;
+  --n-code-string: #b8bb26;
+  --n-code-number: #d3869b;
+  --n-code-function: #b8bb26;
+  --n-code-type: #fabd2f;
+  --n-code-variable: #83a598;
+  --n-code-tag: #8ec07c;
+  --n-code-attr: #fabd2f;
+  --n-code-meta: #928374;
+  --n-code-add: #b8bb26;
+  --n-code-del: #fb4934;
+}
+
+.neba-code[data-code-theme='github'] {
+  --n-code-bg: #ffffff;
+  --n-code-fg: #24292f;
+
+  --n-code-comment: #6e7781;
+  --n-code-keyword: #cf222e;
+  --n-code-string: #0a3069;
+  --n-code-number: #0550ae;
+  --n-code-function: #8250df;
+  --n-code-type: #953800;
+  --n-code-variable: #953800;
+  --n-code-tag: #116329;
+  --n-code-attr: #0550ae;
+  --n-code-meta: #6e7781;
+  --n-code-add: #116329;
+  --n-code-del: #82071e;
+}
+
+.neba-code[data-code-theme='solarized-light'] {
+  --n-code-bg: #fdf6e3;
+  --n-code-fg: #657b83;
+
+  --n-code-comment: #93a1a1;
+  --n-code-keyword: #859900;
+  --n-code-string: #2aa198;
+  --n-code-number: #d33682;
+  --n-code-function: #268bd2;
+  --n-code-type: #b58900;
+  --n-code-variable: #268bd2;
+  --n-code-tag: #268bd2;
+  --n-code-attr: #b58900;
+  --n-code-meta: #cb4b16;
+  --n-code-add: #859900;
+  --n-code-del: #dc322f;
+}
+
+/*
+ * A line, and the two things in front of it that are not code.
+ *
+ * The number and the prompt are generated content off a `data-*` attribute, not
+ * text nodes, and that is the whole point: a `$` a reader drags across and
+ * pastes into their shell is a `$` their shell chokes on. Generated content
+ * cannot be selected, cannot be found by find-in-page and never reaches the
+ * clipboard — `user-select: none` is only *usually* true of all three. The
+ * `order` is what lets one pseudo-element sit in front of the other and both in
+ * front of the code, since `::after` would otherwise draw last.
+ *
+ * `min-height` keeps a blank line a line high. A flex row with nothing in it is
+ * zero pixels tall, and a code block that closed up its own paragraph breaks
+ * would be reflowing the reader's file.
+ */
+.neba-code-line {
+  display: flex;
+  min-height: 1.5em;
+  min-height: 1lh;
+  /*
+   * Transparent on every line, coloured on a marked one. A border rather than
+   * an inset `box-shadow` because `box-shadow` has no logical form and this one
+   * has to sit on the *start* edge in both writing directions; drawn on all of
+   * them so marking a line does not shift its text two pixels sideways.
+   */
+  border-inline-start: 2px solid transparent;
+}
+
+/*
+ * A marked line, and the reason its horizontal padding is on the line rather
+ * than on the box that scrolls it.
+ *
+ * A highlight that stopped at the padding would be a stripe floating inside the
+ * block instead of a marked row. With the padding here the line box *is* the
+ * row, so the tint reaches both edges — and because the lines sit in a
+ * `w-max min-w-full` block, every one of them reaches the same edge whether the
+ * code is narrower than the block or scrolled sideways within it.
+ */
+.neba-code-line[data-mark] {
+  background: var(--n-code-mark);
+  border-inline-start-color: var(--n-code-mark-edge);
+}
+
+/*
+ * The numbers and the prompts are drawn, not read. Generated content is in the
+ * accessibility tree, so a screen reader went down a block saying "1 const a
+ * equals 1, 2 const b…". The `/ ''` is the alternative text a browser speaks
+ * instead, which is nothing; a browser that does not know the syntax drops the
+ * second declaration and keeps the first, and reads the number as before.
+ */
+.neba-code-line[data-line]::before {
+  content: attr(data-line);
+  content: attr(data-line) / '';
+  order: 0;
+  flex: none;
+  width: var(--n-code-gutter, 2ch);
+  margin-inline-end: 1.25em;
+  text-align: end;
+  color: var(--n-code-dim);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.neba-code-line[data-prompt]::after {
+  content: attr(data-prompt);
+  content: attr(data-prompt) / '';
+  order: 1;
+  flex: none;
+  margin-inline-end: 0.75em;
+  color: var(--n-code-dim);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.neba-code-line > code {
+  order: 2;
+  min-width: 0;
+  font: inherit;
+  background: none;
+  padding: 0;
+  white-space: pre;
+}
+
+.neba-code[data-code-wrap='true'] .neba-code-line > code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * highlight.js's scopes, mapped onto the sixteen slots.
+ *
+ * Grouped by what a run *is* rather than by what highlight.js calls it, because
+ * the names are the union of a hundred and ninety grammars and half of them are
+ * one language's word for another language's idea — `selector-tag` and `tag`
+ * and `name` are all "the thing being declared". The point of the mapping is
+ * that the same idea gets the same colour whatever file it appears in.
+ */
+.neba-code .hljs-comment,
+.neba-code .hljs-quote {
+  color: var(--n-code-comment);
+  font-style: italic;
+}
+
+.neba-code .hljs-keyword,
+.neba-code .hljs-literal,
+.neba-code .hljs-selector-tag,
+.neba-code .hljs-operator,
+.neba-code .hljs-doctag,
+.neba-code .hljs-formula {
+  color: var(--n-code-keyword);
+}
+
+.neba-code .hljs-string,
+.neba-code .hljs-regexp,
+.neba-code .hljs-char,
+.neba-code .hljs-link {
+  color: var(--n-code-string);
+}
+
+.neba-code .hljs-number,
+.neba-code .hljs-symbol,
+.neba-code .hljs-bullet {
+  color: var(--n-code-number);
+}
+
+.neba-code .hljs-title,
+.neba-code .hljs-section,
+.neba-code .hljs-name,
+.neba-code .hljs-selector-id,
+.neba-code .hljs-selector-class {
+  color: var(--n-code-function);
+}
+
+.neba-code .hljs-type,
+.neba-code .hljs-built_in,
+.neba-code .hljs-class {
+  color: var(--n-code-type);
+}
+
+.neba-code .hljs-variable,
+.neba-code .hljs-template-variable,
+.neba-code .hljs-params,
+.neba-code .hljs-subst {
+  color: var(--n-code-variable);
+}
+
+.neba-code .hljs-tag,
+.neba-code .hljs-template-tag {
+  color: var(--n-code-tag);
+}
+
+.neba-code .hljs-attr,
+.neba-code .hljs-attribute,
+.neba-code .hljs-property,
+.neba-code .hljs-selector-attr,
+.neba-code .hljs-selector-pseudo {
+  color: var(--n-code-attr);
+}
+
+.neba-code .hljs-meta,
+.neba-code .hljs-punctuation {
+  color: var(--n-code-meta);
+}
+
+.neba-code .hljs-addition {
+  color: var(--n-code-add);
+}
+
+.neba-code .hljs-deletion {
+  color: var(--n-code-del);
+}
+
+.neba-code .hljs-emphasis {
+  font-style: italic;
+}
+
+.neba-code .hljs-strong {
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------------
+ * Breakpoints
+ *
+ * The five widths the whole library branches on, taken from Tailwind's theme
+ * rather than written out — `theme()` resolves at build time, in whichever
+ * Tailwind build compiles this file, so a consumer who redeclares
+ * `--breakpoint-md` in their own `@theme` moves the media queries below, the
+ * `md:` variants the components spell out, and the JavaScript that reads the
+ * tokens here, all at once. That is the whole mechanism: a breakpoint is a
+ * build-time decision, because `@media` cannot read a custom property and no
+ * amount of runtime configuration can change that.
+ *
+ * `xs` has no token because its floor is `0`: it is the value with no media
+ * query around it, and there is nothing for JavaScript to look up.
+ *
+ * Tailwind does not emit `--breakpoint-*` into `:root` — they are compile-time
+ * values to it — so the four are copied under a name of the library's own,
+ * which is what `internal/media.ts` reads to build its `matchMedia` queries.
+ * Declared once, on `:root` alone: a width is not a theme-dependent value, so
+ * the rule about repeating derived tokens per theme root does not apply.
+ * ------------------------------------------------------------------------- */
+
+:root {
+  --neba-breakpoint-sm: theme(--breakpoint-sm);
+  --neba-breakpoint-md: theme(--breakpoint-md);
+  --neba-breakpoint-lg: theme(--breakpoint-lg);
+  --neba-breakpoint-xl: theme(--breakpoint-xl);
+}
+
+/* ---------------------------------------------------------------------------
+ * Responsive slots
+ *
+ * Every value in the library that changes at a breakpoint resolves here: one
+ * cascade per slot name, each breakpoint falling back through the ones below
+ * it, so `span={{ md: 6 }}` sets one custom property and not five. A media
+ * query can change an inherited custom property without React hearing about
+ * it, which is the whole reason this is CSS — the alternative is re-rendering
+ * the tree at every breakpoint to say the same thing.
+ *
+ * Nothing here *applies* a value except the grid's own width arithmetic. The
+ * components read the resolved slot through an ordinary Tailwind utility —
+ * `gap-x-(--n-gap-x)`, `max-w-(--n-max-w)` — so a caller's own class fights
+ * that utility on equal terms, exactly as it did before the value was
+ * responsive. A real declaration in this file would win that fight, because
+ * this sheet is loaded after the utilities.
+ *
+ * The chains get long at `xl`; that is the cost of keeping the DOM lean, and it
+ * is paid once here rather than on every grid item in a consumer's app. It is
+ * also why the list of responsive axes is deliberately short — four media
+ * blocks per slot cannot be generated, so each new one is a decision.
+ *
+ * The grid ------------------------------------------------------------------
+ *
+ * A column is `(100% + gap) * span / columns - gap` wide, and an offset shifts
+ * it by `(100% + gap) * offset / columns`. Both are exact rather than
+ * approximate: the `+ gap` is what pays for the gutter the item does not have
+ * on its trailing edge, so twelve `span={1}` items and one `span={12}` end on
+ * the same pixel.
+ *
+ * This is here rather than in Tailwind for the reason the rest of this file is:
+ * `columns` is a number a caller picks and `span` changes at four widths, so
+ * the class name would have to be assembled at runtime — and a class name that
+ * is assembled at runtime is a class name Tailwind never sees. The per-instance
+ * numbers arrive as inline `--n-*` slots, exactly as colours do, and the
+ * arithmetic lives here once.
+ *
+ * `min(span, columns)` is the clamp: a `span={99}` fills its row instead of
+ * overflowing the page, which is what the caller meant.
+ *
+ * The widths are read from Tailwind's theme, so a Neba grid and a `md:` utility
+ * change at the same moment — including when a consumer has moved them.
+ * ------------------------------------------------------------------------- */
+
+/* Every breakpoint slot is cleared on the element that reads it, and that is
+   what keeps a nested component from reading its ancestor's layout.
+
+   A custom property inherits, and a slot the element did not write is
+   therefore whatever the nearest ancestor wrote — so a grid inside a grid item
+   resolved the *item's* `--n-span-md` and came out a third of the width it had
+   asked for. Only the breakpoints a caller names are emitted, which is what
+   keeps the inline style to one property, so there is nothing on the element
+   to overwrite the inherited value with.
+
+   An inline style wins over this rule, so a component that really did name a
+   breakpoint is untouched. What is deliberately *not* cleared is the resolved
+   slot beside each of these: `--n-cols` and `--n-gap-x` are read by a grid's
+   items rather than by the grid, and inheriting is how they get there. */
+.neba-grid,
+.neba-flex {
+  --n-gap-x-xs: initial;
+  --n-gap-x-sm: initial;
+  --n-gap-x-md: initial;
+  --n-gap-x-lg: initial;
+  --n-gap-x-xl: initial;
+  --n-gap-y-xs: initial;
+  --n-gap-y-sm: initial;
+  --n-gap-y-md: initial;
+  --n-gap-y-lg: initial;
+  --n-gap-y-xl: initial;
+}
+
+.neba-grid,
+.neba-gallery {
+  --n-cols-xs: initial;
+  --n-cols-sm: initial;
+  --n-cols-md: initial;
+  --n-cols-lg: initial;
+  --n-cols-xl: initial;
+}
+
+.neba-flex {
+  --n-flex-dir-xs: initial;
+  --n-flex-dir-sm: initial;
+  --n-flex-dir-md: initial;
+  --n-flex-dir-lg: initial;
+  --n-flex-dir-xl: initial;
+}
+
+.neba-measure {
+  --n-max-w-xs: initial;
+  --n-max-w-sm: initial;
+  --n-max-w-md: initial;
+  --n-max-w-lg: initial;
+  --n-max-w-xl: initial;
+}
+
+.neba-grid-item {
+  --n-span-xs: initial;
+  --n-span-sm: initial;
+  --n-span-md: initial;
+  --n-span-lg: initial;
+  --n-span-xl: initial;
+  --n-span-w-xs: initial;
+  --n-span-w-sm: initial;
+  --n-span-w-md: initial;
+  --n-span-w-lg: initial;
+  --n-span-w-xl: initial;
+  --n-grow-xs: initial;
+  --n-grow-sm: initial;
+  --n-grow-md: initial;
+  --n-grow-lg: initial;
+  --n-grow-xl: initial;
+  --n-offset-xs: initial;
+  --n-offset-sm: initial;
+  --n-offset-md: initial;
+  --n-offset-lg: initial;
+  --n-offset-xl: initial;
+}
+
+/* The two gutters, shared: a GridContainer and a Flex ask the same question
+   and `spacing` has to mean the same number on both.
+
+   `--n-cols` is shared with a Gallery one rule down for that same reason: how
+   many columns a row is cut into is one question, and a second cascade for it
+   would be four more media blocks saying the thing this one already says. The
+   `12` fallback is a grid's; a Gallery always emits its own `xs`, so it never
+   reaches. */
+.neba-grid,
+.neba-flex {
+  --n-gap-x: var(--n-gap-x-xs, 0px);
+  --n-gap-y: var(--n-gap-y-xs, 0px);
+}
+
+.neba-grid,
+.neba-gallery {
+  --n-cols: var(--n-cols-xs, 12);
+}
+
+/* A Flex, whose other responsive value is which way the row runs. `row` is the
+   fallback so a `<Flex>` with no direction at all is still a row. */
+.neba-flex {
+  --n-flex-dir: var(--n-flex-dir-xs, row);
+}
+
+/* A Container, a Header and a Footer, whose one responsive value is how wide
+   the content on them is allowed to get. The slot is applied by a
+   `max-w-(--n-max-w)` utility on the component rather than by a rule here, so
+   the component's measure stays exactly as overridable by a caller's own
+   `max-w-*` as it was when it was a `max-w-[48rem]` — a custom property is
+   invisible to that fight, and a real class in this file would have won it. */
+.neba-measure {
+  --n-max-w: var(--n-max-w-xs, none);
+}
+
+.neba-grid-item {
+  --n-span: var(--n-span-xs, var(--n-cols, 12));
+  --n-offset: var(--n-offset-xs, 0);
+
+  /* One column plus one gutter. `--n-cols` and `--n-gap-x` are inherited from
+     the container, so this re-resolves on its own at every breakpoint. */
+  --n-track: calc((100% + var(--n-gap-x, 0px)) / var(--n-cols, 12));
+
+  /* What a span that is a share of the row works out to, named rather than
+     written into `width` so that a breakpoint which goes back to a number can
+     point at it. */
+  --n-col-width: calc(var(--n-track) * min(var(--n-span), var(--n-cols, 12)) - var(--n-gap-x, 0px));
+
+  /* `auto` and `grow` are the two widths a column count cannot reach — the
+     contents' own width, with and without the space left over in the row — so
+     they are a cascade of their own rather than a value inside the one above.
+     A caller who names a number at a wider breakpoint points this back at the
+     arithmetic, which is what lets the two mix in one map. */
+  --n-span-w: var(--n-span-w-xs, var(--n-col-width));
+  --n-grow: var(--n-grow-xs, 0);
+
+  /* Inseparable from the width above it: the row must not resize the item,
+     `min-width` stops a long unbroken word from doing the same, `max-width`
+     holds an `auto` item inside the row it is in, and `box-sizing` is what
+     makes the percentage mean the whole item. */
+  box-sizing: border-box;
+  flex-grow: var(--n-grow);
+  flex-shrink: 0;
+  flex-basis: auto;
+  min-width: 0;
+  max-width: 100%;
+  width: var(--n-span-w);
+  margin-inline-start: calc(var(--n-track) * min(var(--n-offset), var(--n-cols, 12)));
+}
+
+@media (width >= theme(--breakpoint-sm)) {
+  .neba-measure {
+    --n-max-w: var(--n-max-w-sm, var(--n-max-w-xs, none));
+  }
+
+  .neba-grid,
+  .neba-flex {
+    --n-gap-x: var(--n-gap-x-sm, var(--n-gap-x-xs, 0px));
+    --n-gap-y: var(--n-gap-y-sm, var(--n-gap-y-xs, 0px));
+  }
+
+  .neba-grid,
+  .neba-gallery {
+    --n-cols: var(--n-cols-sm, var(--n-cols-xs, 12));
+  }
+
+  .neba-flex {
+    --n-flex-dir: var(--n-flex-dir-sm, var(--n-flex-dir-xs, row));
+  }
+
+  .neba-grid-item {
+    --n-span: var(--n-span-sm, var(--n-span-xs, var(--n-cols, 12)));
+    --n-span-w: var(--n-span-w-sm, var(--n-span-w-xs, var(--n-col-width)));
+    --n-grow: var(--n-grow-sm, var(--n-grow-xs, 0));
+    --n-offset: var(--n-offset-sm, var(--n-offset-xs, 0));
+  }
+}
+
+@media (width >= theme(--breakpoint-md)) {
+  .neba-measure {
+    --n-max-w: var(--n-max-w-md, var(--n-max-w-sm, var(--n-max-w-xs, none)));
+  }
+
+  .neba-grid,
+  .neba-flex {
+    --n-gap-x: var(--n-gap-x-md, var(--n-gap-x-sm, var(--n-gap-x-xs, 0px)));
+    --n-gap-y: var(--n-gap-y-md, var(--n-gap-y-sm, var(--n-gap-y-xs, 0px)));
+  }
+
+  .neba-grid,
+  .neba-gallery {
+    --n-cols: var(--n-cols-md, var(--n-cols-sm, var(--n-cols-xs, 12)));
+  }
+
+  .neba-flex {
+    --n-flex-dir: var(--n-flex-dir-md, var(--n-flex-dir-sm, var(--n-flex-dir-xs, row)));
+  }
+
+  .neba-grid-item {
+    --n-span: var(--n-span-md, var(--n-span-sm, var(--n-span-xs, var(--n-cols, 12))));
+    --n-span-w: var(--n-span-w-md, var(--n-span-w-sm, var(--n-span-w-xs, var(--n-col-width))));
+    --n-grow: var(--n-grow-md, var(--n-grow-sm, var(--n-grow-xs, 0)));
+    --n-offset: var(--n-offset-md, var(--n-offset-sm, var(--n-offset-xs, 0)));
+  }
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+  .neba-measure {
+    --n-max-w: var(--n-max-w-lg, var(--n-max-w-md, var(--n-max-w-sm, var(--n-max-w-xs, none))));
+  }
+
+  .neba-grid,
+  .neba-flex {
+    --n-gap-x: var(--n-gap-x-lg, var(--n-gap-x-md, var(--n-gap-x-sm, var(--n-gap-x-xs, 0px))));
+    --n-gap-y: var(--n-gap-y-lg, var(--n-gap-y-md, var(--n-gap-y-sm, var(--n-gap-y-xs, 0px))));
+  }
+
+  .neba-grid,
+  .neba-gallery {
+    --n-cols: var(--n-cols-lg, var(--n-cols-md, var(--n-cols-sm, var(--n-cols-xs, 12))));
+  }
+
+  .neba-flex {
+    --n-flex-dir: var(
+      --n-flex-dir-lg,
+      var(--n-flex-dir-md, var(--n-flex-dir-sm, var(--n-flex-dir-xs, row)))
+    );
+  }
+
+  .neba-grid-item {
+    --n-span: var(
+      --n-span-lg,
+      var(--n-span-md, var(--n-span-sm, var(--n-span-xs, var(--n-cols, 12))))
+    );
+    --n-span-w: var(
+      --n-span-w-lg,
+      var(--n-span-w-md, var(--n-span-w-sm, var(--n-span-w-xs, var(--n-col-width))))
+    );
+    --n-grow: var(--n-grow-lg, var(--n-grow-md, var(--n-grow-sm, var(--n-grow-xs, 0))));
+    --n-offset: var(--n-offset-lg, var(--n-offset-md, var(--n-offset-sm, var(--n-offset-xs, 0))));
+  }
+}
+
+@media (width >= theme(--breakpoint-xl)) {
+  .neba-measure {
+    --n-max-w: var(
+      --n-max-w-xl,
+      var(--n-max-w-lg, var(--n-max-w-md, var(--n-max-w-sm, var(--n-max-w-xs, none))))
+    );
+  }
+
+  .neba-grid,
+  .neba-flex {
+    --n-gap-x: var(
+      --n-gap-x-xl,
+      var(--n-gap-x-lg, var(--n-gap-x-md, var(--n-gap-x-sm, var(--n-gap-x-xs, 0px))))
+    );
+    --n-gap-y: var(
+      --n-gap-y-xl,
+      var(--n-gap-y-lg, var(--n-gap-y-md, var(--n-gap-y-sm, var(--n-gap-y-xs, 0px))))
+    );
+  }
+
+  .neba-grid,
+  .neba-gallery {
+    --n-cols: var(
+      --n-cols-xl,
+      var(--n-cols-lg, var(--n-cols-md, var(--n-cols-sm, var(--n-cols-xs, 12))))
+    );
+  }
+
+  .neba-flex {
+    --n-flex-dir: var(
+      --n-flex-dir-xl,
+      var(--n-flex-dir-lg, var(--n-flex-dir-md, var(--n-flex-dir-sm, var(--n-flex-dir-xs, row))))
+    );
+  }
+
+  .neba-grid-item {
+    --n-span: var(
+      --n-span-xl,
+      var(--n-span-lg, var(--n-span-md, var(--n-span-sm, var(--n-span-xs, var(--n-cols, 12)))))
+    );
+    --n-span-w: var(
+      --n-span-w-xl,
+      var(
+        --n-span-w-lg,
+        var(--n-span-w-md, var(--n-span-w-sm, var(--n-span-w-xs, var(--n-col-width))))
+      )
+    );
+    --n-grow: var(
+      --n-grow-xl,
+      var(--n-grow-lg, var(--n-grow-md, var(--n-grow-sm, var(--n-grow-xs, 0))))
+    );
+    --n-offset: var(
+      --n-offset-xl,
+      var(--n-offset-lg, var(--n-offset-md, var(--n-offset-sm, var(--n-offset-xs, 0))))
+    );
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * A justified gallery's last row
+ *
+ * `layout="justified"` is a wrapping flex row where every tile grows in
+ * proportion to its own aspect ratio, which is what makes each row fill the
+ * width exactly and every tile in it come out the same height. The arithmetic
+ * is the browser's; nothing is measured and nothing re-renders on a resize.
+ *
+ * The one thing it gets wrong on its own is the last row, which has fewer tiles
+ * to share the same width and blows them up to fill it — five photographs
+ * ending in one the size of a poster. A generated box with an absurd
+ * `flex-grow` takes that leftover instead, so the last row keeps the height the
+ * rows above it have.
+ *
+ * It is `::after` rather than an element because the gallery is a `<ul>`, and a
+ * spacer `<span>` between the `<li>`s is markup that says a list item is
+ * something it is not.
+ *
+ * Its start margin gives back the gap in front of it. A box of no width still
+ * needs that gap to sit on a row, so a last row that was exactly full sent the
+ * spacer onto a line of its own and added a row gap at the foot of the wall.
+ * ------------------------------------------------------------------------- */
+
+.neba-gallery-justified::after {
+  content: '';
+  flex-grow: 1000000000;
+  min-inline-size: 0;
+  margin-inline-start: calc(-1 * var(--n-gap, 0px));
+}
+
+/* ---------------------------------------------------------------------------
+ * A segmented button before its tile is placed
+ *
+ * The tile that slides under the chosen segment is placed by measuring that
+ * segment, which only a browser running the component can do. Until it has
+ * been, the chosen segment carries the same fill itself, so a server-rendered
+ * page says which one is taken from the first paint — and a `solid` set's
+ * on-fill label has a fill under it — rather than drawing a dot in the corner
+ * and a white label on the groove.
+ *
+ * On a pseudo-element rather than on the segment's own background, because the
+ * background has a transition: the moment the tile is placed this goes and the
+ * tile arrives in the same frame, where a background would fade out under it.
+ * The root's `data-placed` is what says the tile is there, and `--n-seg-bg` and
+ * `--n-seg-plate` are set inline per variant, as the tile's own classes are.
+ * ------------------------------------------------------------------------- */
+
+.neba-segmented:not([data-placed]) .neba-segment[data-checked]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--n-seg-bg);
+  background-image: var(--neba-grain), var(--neba-sheen);
+  background-blend-mode: overlay, normal;
+  box-shadow: var(--neba-shadow-1), var(--n-seg-plate);
+  backdrop-filter: var(--neba-blur);
+  /* The segment's pointer light lives on this pseudo-element too, resting at
+     nothing and fading in on hover. Until the tile is placed it is the fill,
+     and once it is the light has it back with nothing to fade. */
+  opacity: 1;
+  transition: none;
+}
+
+.neba-segmented:not([data-placed]) .neba-segment[data-checked][data-disabled]::before {
+  background-color: var(--neba-disabled-bg);
+  box-shadow: none;
+}
+
+/* The frame the tile arrives in. The light's own opacity transition would
+   otherwise fade the stand-in out under the tile as a bloom. */
+.neba-segmented[data-settling] .neba-segment::before {
+  transition: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * A tab bar before its indicator is placed
+ *
+ * The pill or bar under the chosen tab is Base UI's indicator, and Base UI
+ * keeps it `hidden` until it has measured the chosen tab, which only happens
+ * once the page is running. A server-rendered `solid` bar therefore had no
+ * pill under the chosen tab until hydration, and the other two had no line.
+ * Until the indicator is shown, the chosen tab draws the same thing itself,
+ * and hands it over in the frame the indicator appears: both follow the one
+ * `hidden` attribute, so there is no frame with two and no frame with none.
+ *
+ * On `::after` rather than the tab's own background, which has a transition
+ * and would fade out over the indicator. `::after` is the tab's afterglow,
+ * which a tab leaves transparent, so the fade it goes back to shows nothing.
+ * `:has()` is past the browser floor in Firefox 113 to 120, where the whole
+ * rule is dropped and the tab is told apart by its colour until hydration, as
+ * it was before.
+ * ------------------------------------------------------------------------- */
+
+.neba-tabs-list:has(> .neba-tabs-indicator[hidden]) > [data-active]::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 1;
+  transition: none;
+}
+
+/* `solid`: the tile, the same sheet as the indicator's. */
+.neba-tabs-list[data-indicator='tile']:has(> .neba-tabs-indicator[hidden]) > [data-active]::after {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--n-panel-press);
+  background-image: var(--neba-grain), var(--neba-sheen);
+  background-blend-mode: overlay, normal;
+  box-shadow: var(--neba-shadow-1), var(--neba-plate-glass);
+  backdrop-filter: var(--neba-blur);
+}
+
+/* `outline` and `text`: a 2px line on the edge the bar runs along. */
+.neba-tabs-list[data-indicator='bar']:has(> .neba-tabs-indicator[hidden]) > [data-active]::after {
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--n-accent);
+}
+
+.neba-tabs-list[data-indicator='bar'][data-orientation='vertical']:has(
+    > .neba-tabs-indicator[hidden]
+  )
+  > [data-active]::after {
+  inset-block: 0;
+  inset-inline: auto 0;
+  width: 2px;
+  height: auto;
+}
+
+/* A bar that wraps: the line along the tab's own bottom edge, or its end
+   edge, which is where the rules above already draw it. */
+.neba-tabs-list[data-indicator='underline']:has(> .neba-tabs-indicator[hidden])
+  > [data-active]::after {
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--n-accent);
+}
+
+.neba-tabs-list[data-indicator='underline'][data-orientation='vertical']:has(
+    > .neba-tabs-indicator[hidden]
+  )
+  > [data-active]::after {
+  inset-block: 0;
+  inset-inline: auto 0;
+  width: 2px;
+  height: auto;
+}
+
+/* ---------------------------------------------------------------------------
+ * Tree guides
+ *
+ * The rail down a level of a TreeView, and — in `folder` — the elbow from that
+ * rail into every row on it.
+ *
+ * Both are drawn on the `<li>` rather than on the row inside it, and that is the
+ * whole trick: an `<li>` in a tree contains its own branch, so a rail that runs
+ * its full height keeps running past an expanded subtree and reaches the next
+ * sibling, exactly as a file manager draws it. The rail under a *last* child
+ * stops at that row's middle, which is the only thing telling the eye a branch
+ * has ended.
+ *
+ * `--n-tree-indent` and `--n-tree-row` are set inline by TreeView from its
+ * `size`. The rail sits half an indent outside the row, in the column the
+ * group's own padding opened up.
+ *
+ * This is CSS rather than Tailwind for the reason the grid is: the geometry is
+ * arithmetic on two per-instance custom properties, and the last child's rail is
+ * a different height from every other one. `[&:last-child::before]:[block-size:
+ * calc(var(--n-tree-row)/2)]` is expressible and unreadable.
+ *
+ * Everything is logical — `inset-inline-start`, `border-inline-start` — so the
+ * whole drawing mirrors under RTL without a second rule.
+ * ------------------------------------------------------------------------- */
+
+.neba-tree-simple :where(ul[role='group']) > li::before,
+.neba-tree-folder :where(ul[role='group']) > li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(var(--n-tree-indent, 1.25rem) / -2);
+  block-size: 100%;
+  inline-size: 0;
+  border-inline-start: 1px solid var(--neba-border);
+  pointer-events: none;
+}
+
+.neba-tree-folder :where(ul[role='group']) > li:last-child::before {
+  block-size: calc(var(--n-tree-row, 2rem) / 2);
+}
+
+/* The elbow. It stops 2px short of the row so the corner reads as a turn rather
+   than as a line running into the label. */
+.neba-tree-folder :where(ul[role='group']) > li::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--n-tree-row, 2rem) / 2);
+  inset-inline-start: calc(var(--n-tree-indent, 1.25rem) / -2);
+  block-size: 0;
+  inline-size: calc(var(--n-tree-indent, 1.25rem) / 2 - 2px);
+  border-block-start: 1px solid var(--neba-border);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * The target under a small control
+ *
+ * A tick is 18px because it is sized against the text beside it, and a finger
+ * is not. WCAG 2.5.8 asks for 24 CSS pixels in both directions, and a Checkbox,
+ * a Radio, a Switch and the × that removes a Chip are all under it at most
+ * steps of the ladder — a bare Checkbox in a table's tick column is the worst
+ * case, because there is no label beside it to press instead.
+ *
+ * What is drawn does not change by a pixel. An empty `::before` grows the box
+ * the pointer is tested against, and only where it is short of the minimum:
+ * `100%` on `top`/`bottom` resolves against the containing block's height and
+ * on `left`/`right` against its width, so one declaration widens each axis by
+ * exactly what that axis lacks. A Switch, already 44px wide at `lg`, grows only
+ * upward and downward. The `min(0px, …)` is what keeps it from ever shrinking
+ * a control that is already big enough.
+ *
+ * `--n-hit` is the floor, so a component that needs the 44px of a touch-first
+ * design can ask for it without a second rule.
+ *
+ * It lives here rather than in a Tailwind arbitrary variant for the reason the
+ * layer below does: `before:[inset:min(0px,calc((1.5rem_-_100%)/-2))]` is
+ * expressible and nobody should have to read it.
+ * ------------------------------------------------------------------------- */
+
+.neba-hit::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((var(--n-hit, 1.5rem) - 100%) / -2));
+  /* Nothing is painted here. The box exists to be pressed. */
+  border-radius: inherit;
+}
+
+/*
+ * The same target for a control in a tight row — a Carousel's dots, a
+ * NumberField's two steppers, a window's traffic lights. Grown to the full
+ * height, and along the row only into half the gap on each side: grown to 24px
+ * that way too, each one would lie over its neighbour, and a press on the right
+ * half of a dot would land on the next one. `--n-hit-gap` is the gap the row
+ * is laid out with.
+ */
+.neba-hit-row::before {
+  content: '';
+  position: absolute;
+  inset-block: min(0px, calc((var(--n-hit, 1.5rem) - 100%) / -2));
+  inset-inline: calc(var(--n-hit-gap, 0px) / -2);
+  border-radius: inherit;
+}
+
+/* ---------------------------------------------------------------------------
+ * Interaction light
+ *
+ * Two stacked layers on an interactive surface, both reading `--n-mx`/`--n-my`
+ * — the pointer position, written straight to the element's inline style on
+ * `pointermove` — and both no-ops until those slots have colour in them.
+ *
+ * This lives in CSS rather than in Tailwind arbitrary variants because the
+ * selectors are pseudo-elements carrying gradients: `[&::before]:[background:
+ * radial-gradient(...)]` is technically expressible and completely unreadable.
+ *
+ * Cost per hovered button: two composited layers and a gradient repaint of one
+ * small box, on frames the pointer already moved in. Nothing reflows, and React
+ * never re-renders — the component writes the two custom properties directly.
+ * ------------------------------------------------------------------------- */
+
+.neba-glow::before,
+.neba-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Pointer spotlight: a soft bloom trailing the cursor across the surface. */
+.neba-glow::before {
+  background: radial-gradient(
+    5.5rem circle at var(--n-mx, 50%) var(--n-my, 50%),
+    var(--n-glow, transparent),
+    transparent 70%
+  );
+  transition: opacity 240ms var(--neba-ease);
+}
+
+@media (hover: hover) {
+  .neba-glow:hover::before {
+    opacity: 1;
+  }
+}
+
+/*
+ * And out again while the reader is typing at it.
+ *
+ * `internal/glow.ts` writes the mark on a keystroke and takes it off on the
+ * next `pointermove`, which is the whole rule: a pointer resting on a field is
+ * where the hand left it — over the text — so the one moment the bloom is least
+ * wanted is the one moment it cannot move out of the way on its own.
+ *
+ * After the hover rule and not before it: the two selectors are the same
+ * specificity, so the one written second is the one that decides.
+ */
+.neba-glow[data-typing]::before {
+  opacity: 0;
+}
+
+/*
+ * Release afterglow. The asymmetry is the whole trick: 0ms in, ~900ms out, so
+ * the flash lands on the frame of the press and is still visibly draining a
+ * beat after the finger lifts. No JavaScript, no ripple element, no timers.
+ */
+.neba-glow::after {
+  background: radial-gradient(
+    4.5rem circle at var(--n-mx, 50%) var(--n-my, 50%),
+    var(--n-flash, transparent),
+    transparent 72%
+  );
+  transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.neba-glow:active::after {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+
+/* ---------------------------------------------------------------------------
+ * Loading
+ *
+ * The progress indicators are the one place in the library where something
+ * moves on its own, and the only place it is allowed to: an indeterminate
+ * indicator that does not move is a decoration.
+ *
+ * The rule against transforms still holds, because none of these moves anything
+ * with text in it. The sweep slides an empty box along a 4px groove, the ring
+ * turns a glyph — the same allowance the Select chevron takes — and the plates
+ * only change colour.
+ *
+ * They are real CSS rather than Tailwind arbitrary variants for the reason
+ * everything else in this file is: keyframes are not a variant, so there is
+ * nothing to express them with.
+ * ------------------------------------------------------------------------- */
+
+/*
+ * The indeterminate bar: a short segment crossing the groove.
+ *
+ * On `translate`, not on `inset-inline-start`. A box that moves by a layout
+ * property is a layout shift as far as the browser is concerned, reported on
+ * every frame for as long as it runs, and the CLS a consumer's page is scored on
+ * adds them up — a placeholder sweeping on `inset-inline-start` scored 0.27 on
+ * an idle page. `translate` moves the painted box and nothing else, so it is no
+ * shift, and no layout pass either.
+ *
+ * The segment is pinned to the start edge and travels its own width times the
+ * ratio below: from one width before the groove to the far end of it, which is
+ * exactly the path the inset used to take. `translate` is physical, so the
+ * direction comes from `--n-sweep-dir`, set under RTL further down.
+ */
+@keyframes neba-sweep {
+  from {
+    translate: calc(var(--n-sweep-dir, 1) * -100%) 0;
+  }
+  to {
+    /* 100% of the groove, in widths of a segment that is 45% of it. */
+    translate: calc(var(--n-sweep-dir, 1) * 222.222%) 0;
+  }
+}
+
+.neba-sweep {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 45%;
+  animation: neba-sweep 1.15s var(--neba-ease) infinite;
+}
+
+@keyframes neba-ring-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.neba-ring-spin {
+  transform-origin: center;
+  animation: neba-ring-spin 900ms linear infinite;
+}
+
+/*
+ * The plates light in sequence, each one held back by its own index. Colour
+ * only — the plates never move, so a row of them reads as a surface being
+ * written to rather than as something bouncing.
+ */
+@keyframes neba-plate-wave {
+  0%,
+  70%,
+  100% {
+    background-color: var(--n-soft);
+    box-shadow: var(--neba-plate-glass);
+  }
+  35% {
+    background-color: var(--n-fill);
+    box-shadow: var(--neba-plate-solid);
+  }
+}
+
+.neba-plate-wave {
+  animation: neba-plate-wave 1.2s var(--neba-ease) infinite;
+  animation-delay: calc(var(--n-i, 0) * 120ms);
+}
+
+/*
+ * The three dots under a message somebody is still typing.
+ *
+ * The same idea as the plates and held to the same rule: colour only, delayed
+ * per dot by its own index. Dots that bounce are what every other chat UI does,
+ * and a thread is read while this is running — something jumping in the corner
+ * of the page you are reading is the one kind of motion the design language has
+ * no time for.
+ *
+ * `currentColor` rather than a token, because a bubble's ink is white on
+ * `solid` and the page's own on the other two.
+ *
+ * The colour changes through `opacity` on a solid dot rather than through the
+ * dot's `background-color`. A dot has nothing inside it, so the two draw the
+ * same pixels at every frame — `currentColor` at 28% is `currentColor` at an
+ * alpha of 0.28 — but a background is repainted on the main thread every frame
+ * for as long as somebody is typing, and an opacity is handed to the
+ * compositor.
+ */
+@keyframes neba-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.28;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+.neba-typing-dot {
+  background-color: currentColor;
+  opacity: 0.28;
+  animation: neba-typing 1.25s var(--neba-ease) infinite;
+  animation-delay: calc(var(--n-i, 0) * 160ms);
+}
+
+/*
+ * The highlight travelling across a placeholder.
+ *
+ * On `translate`, for the reason `neba-sweep` gives. This is the one that
+ * mattered: a placeholder is drawn exactly while a page is loading, and is
+ * often a large box, so the shifts it reported on `inset-inline-start` were the
+ * largest thing in a consumer's CLS.
+ *
+ * A pseudo-element rather than a child, so a Skeleton is one element per shape
+ * and a stack of ten lines is ten nodes rather than twenty. The gradient is
+ * symmetric, so it needs no direction of its own.
+ */
+@keyframes neba-skeleton-sweep {
+  from {
+    translate: calc(var(--n-sweep-dir, 1) * -100%) 0;
+  }
+  to {
+    /* 100% of the placeholder, in widths of a highlight that is 60% of it. */
+    translate: calc(var(--n-sweep-dir, 1) * 166.667%) 0;
+  }
+}
+
+.neba-skeleton::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 60%;
+  background-image: linear-gradient(90deg, transparent, var(--n-panel-press), transparent);
+  animation: neba-skeleton-sweep 1.5s var(--neba-ease) infinite;
+}
+
+/* Off screen, a sweep holds still. `Skeleton` marks its root once it has
+   scrolled out of view, which is also the root of a stack of lines. */
+[data-offscreen].neba-skeleton::after,
+[data-offscreen] .neba-skeleton::after {
+  animation-play-state: paused;
+}
+
+/* Where a reader asked for reduced transparency the panel colours are laid on
+   the page's surface, which in the dark theme is darker than the wash a
+   placeholder is drawn in, so the highlight crossed it as a shadow. Screened,
+   it can only ever lighten what it passes over: white over a light placeholder
+   is white as before, and the dark theme's lifts it as its nine per cent of
+   white used to. The pulse that stands in for the sweep under reduced motion
+   is the same layer and is screened with it. */
+@media (prefers-reduced-transparency: reduce) {
+  .neba-skeleton::after {
+    mix-blend-mode: screen;
+  }
+}
+
+/*
+ * Under RTL the start edge is on the right, so both sweeps travel leftwards.
+ *
+ * `:dir()` decides wherever it exists: it resolves the nearest direction, a
+ * `direction` set in CSS included, and the two rules for it come last so they
+ * override the attribute. The attribute rule is for the browsers in the
+ * supported range that have no `:dir()`, which then get every sweep inside a
+ * `dir="rtl"` element running leftwards — an LTR island inside it as well. It
+ * has to be a rule of its own: a selector list with a pseudo-class the browser
+ * does not know is thrown away whole.
+ */
+[dir='rtl'] .neba-sweep,
+[dir='rtl'] .neba-skeleton {
+  --n-sweep-dir: -1;
+}
+
+.neba-sweep:dir(rtl),
+.neba-skeleton:dir(rtl) {
+  --n-sweep-dir: -1;
+}
+
+.neba-sweep:dir(ltr),
+.neba-skeleton:dir(ltr) {
+  --n-sweep-dir: 1;
+}
+
+/* And a marquee, by the same three rules, with its own attribute on itself as
+   well: the strip is often the element a caller puts `dir` on. */
+[dir='rtl'] .neba-marquee,
+.neba-marquee[dir='rtl'] {
+  --n-marquee-dir: -1;
+}
+
+.neba-marquee:dir(rtl) {
+  --n-marquee-dir: -1;
+}
+
+.neba-marquee:dir(ltr) {
+  --n-marquee-dir: 1;
+}
+
+/* The reduced-motion stand-in: the highlight stops travelling and the whole
+   placeholder breathes instead. Colour, which is the axis every other state in
+   the library already uses — drawn as the opacity of a layer that is already
+   that colour, which is the same pixels as a background fading in from
+   transparent, without a repaint on every frame of a loading page. */
+@keyframes neba-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* The reduced-motion stand-in for the sweep: the segment stops travelling and
+   the whole groove pulses instead. Colour, which is the axis every other state
+   in the library already uses. */
+@keyframes neba-progress-pulse {
+  0%,
+  100% {
+    background-color: var(--n-soft-press);
+  }
+  50% {
+    background-color: var(--n-fill);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Animation
+ *
+ * The `Animate*` components, and the `transition` prop that shares their
+ * effects. Everything below is real CSS for the reason the loading indicators
+ * above are: a keyframe is not a Tailwind variant, so there is nothing to
+ * express one with.
+ *
+ * The whole set is built on one idea. An effect is a single `@keyframes` that
+ * runs from a state written entirely in `--n-anim-*` custom properties to the
+ * element's natural one — so `src/internal/animate.tsx` never generates CSS, it
+ * only fills slots, and running an effect backwards is `animation-direction:
+ * reverse` rather than a second keyframe. That is what makes `mode="out"` cost
+ * nothing on any of them.
+ *
+ * `fill-mode` is `both` throughout, which is what lets an animation that has
+ * not been triggered yet simply sit paused on its own first frame. Without it,
+ * an element waiting to be scrolled into view would be fully drawn and then
+ * blink out the moment it arrived.
+ *
+ * This is also where the library's rule against transforms is at its narrowest.
+ * A *control* never moves — that rule is about a button resampling its label
+ * under the pointer, and it still holds without exception. An `Animate*` wraps
+ * content the caller asked to have moved, and it moves it with the independent
+ * `translate`, `scale` and `rotate` properties rather than the `transform`
+ * shorthand, so a caller's own transform on the same element survives.
+ * ------------------------------------------------------------------------- */
+
+.neba-anim {
+  animation-duration: var(--n-anim-duration, 320ms);
+  animation-delay: var(--n-anim-delay, 0ms);
+  animation-timing-function: var(--n-anim-ease, var(--neba-ease));
+  animation-iteration-count: var(--n-anim-repeat, 1);
+  animation-direction: var(--n-anim-direction, normal);
+  animation-fill-mode: both;
+  animation-play-state: var(--n-anim-state, running);
+
+  /* The shape of an effect is its own. The slots inherit like any custom
+     property, and only the ones an effect uses are written, so an effect nested
+     in another took the outer one's start state: a fade inside an AnimateReveal
+     ran from full opacity to full opacity. `initial` leaves each keyframe on its
+     own fallback, and a value written on the element itself still wins. The
+     play state is not reset here, because a split's pieces and a staggered
+     child read it from their root; a `transition` writes its own instead. */
+  --n-anim-opacity: initial;
+  --n-anim-scale: initial;
+  --n-anim-x: initial;
+  --n-anim-y: initial;
+  --n-anim-angle: initial;
+  --n-anim-angle-to: initial;
+  --n-anim-clip: initial;
+  --n-anim-ease: initial;
+  --n-anim-timeline: initial;
+  --n-anim-range: initial;
+}
+
+/*
+ * The same effects, driven by where the element is rather than by when.
+ *
+ * Two declarations and nothing else, which is the whole reason this is a prop
+ * and not a component: every keyframe already runs from a start state to the
+ * element's own, so pointing it at a scroll timeline instead of the clock needs
+ * no new keyframe and no JavaScript. A `timeline` of `view` fills the slot; the
+ * default `auto` is the clock, and the three declarations above go on meaning
+ * what they meant.
+ *
+ * Guarded, because a browser without `animation-timeline` must not be handed an
+ * animation with no clock to run on: unsupported, the whole block is skipped and
+ * the effect plays once on the timeline it always had. Degraded, never blank.
+ */
+@supports (animation-timeline: view()) {
+  .neba-anim {
+    animation-timeline: var(--n-anim-timeline, auto);
+    animation-range: var(--n-anim-range, normal);
+  }
+}
+
+@keyframes neba-anim-fade {
+  from {
+    opacity: var(--n-anim-opacity, 0);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.neba-anim-fade {
+  animation-name: neba-anim-fade;
+}
+
+/* Grow and Zoom share this one: they are the same arithmetic at two strengths,
+   separated by their defaults and by their origin rather than by their maths. */
+@keyframes neba-anim-scale {
+  from {
+    opacity: var(--n-anim-opacity, 0);
+    scale: var(--n-anim-scale, 0.8);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.neba-anim-scale {
+  animation-name: neba-anim-scale;
+}
+
+@keyframes neba-anim-slide {
+  from {
+    opacity: var(--n-anim-opacity, 0);
+    translate: var(--n-anim-x, 0px) var(--n-anim-y, 0px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.neba-anim-slide {
+  animation-name: neba-anim-slide;
+}
+
+/* Two angles rather than one, so the same keyframe covers both the quarter turn
+   something arrives on and the endless one a badge spins through. */
+@keyframes neba-anim-rotate {
+  from {
+    opacity: var(--n-anim-opacity, 0);
+    rotate: var(--n-anim-angle, -180deg);
+  }
+  to {
+    opacity: 1;
+    rotate: var(--n-anim-angle-to, 0deg);
+  }
+}
+
+.neba-anim-rotate {
+  animation-name: neba-anim-rotate;
+}
+
+/*
+ * An entrance waiting to be scrolled into view, drawn where the layout put it.
+ *
+ * Its first frame is somewhere else — a slide a full width to one side, a zoom
+ * shrunk to the middle of a box taller than the screen — and the observer that
+ * decides when it starts measures the box as drawn. A full-width slide moved a
+ * full width sideways, or one moved out of a box with `overflow: hidden`, was
+ * never on the screen at all and never started. So the move is taken away until
+ * it starts, and the observer measures the box the reader is scrolling
+ * towards. A first frame that fades is unseen there anyway. One that does not
+ * fade, marked `shown`, is hidden in place as well, or it would jump to its
+ * first frame as it started — but only where the page is going to wait for a
+ * script, so with less motion asked for, with scripting off, and in a browser
+ * that cannot say, it is drawn as it was. An opacity rather than `visibility`,
+ * so what is inside can still take the focus, and focusing it scrolls it into
+ * view. `!important` because an animation's held frame outranks every ordinary
+ * declaration.
+ */
+.neba-anim-slide[data-waiting=''] {
+  translate: none !important;
+}
+
+.neba-anim-scale[data-waiting=''] {
+  scale: none !important;
+}
+
+.neba-anim-rotate[data-waiting=''] {
+  rotate: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .neba-anim[data-waiting='shown'] {
+    opacity: 0 !important;
+  }
+
+  .neba-anim-slide[data-waiting='shown'] {
+    translate: none !important;
+  }
+
+  .neba-anim-scale[data-waiting='shown'] {
+    scale: none !important;
+  }
+
+  .neba-anim-rotate[data-waiting='shown'] {
+    rotate: none !important;
+  }
+}
+
+/*
+ * With scripting off, nothing will ever let a waiting effect go, so it is not
+ * held at all. An entrance waiting for `visible`, `hover` or `manual` sat on an
+ * invisible first frame for good; it is drawn as it ends instead, which is what
+ * the reduced-motion block below does for the same element. A browser that
+ * does not know `scripting` skips the block, and only a reader with scripting
+ * off could tell.
+ */
+@media (scripting: none) {
+  .neba-anim[data-state='paused'],
+  [data-state='paused'] .neba-anim {
+    animation: none;
+  }
+}
+
+/* Symmetric on purpose: a blink that ended anywhere but where it started would
+   leave the element half drawn whenever the count ran out. */
+@keyframes neba-anim-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: var(--n-anim-opacity, 0);
+  }
+}
+
+.neba-anim-blink {
+  animation-name: neba-anim-blink;
+}
+
+/* Held still, a blink rests at full opacity rather than wherever the pulse had
+   got to: a paused recording light left half drawn, or invisible at a floor of
+   zero, is a rendering fault rather than a pause. It starts over when it runs
+   again. The second selector is a staggered blink's pieces. */
+.neba-anim-blink[data-state='paused'],
+[data-state='paused'] > .neba-anim-blink {
+  animation-name: none;
+}
+
+/*
+ * Reveal: an edge travelling across something that is already there.
+ *
+ * `clip-path` rather than a mask, and rather than a wrapper with `overflow`.
+ * A mask would need a gradient whose direction is a fourth thing to keep in
+ * step with the side; a wrapper would be an element in the layout that the
+ * effect had no other reason to add. An inset is one property, it is animatable,
+ * and `inset(0)` — the resting state — is exactly "nothing clipped".
+ *
+ * The opacity slot defaults to `1` here rather than to `0`: a reveal is not a
+ * fade, and something wiped in while also fading has had the wipe wasted on it.
+ * Pass `fade` and it is both.
+ */
+@keyframes neba-anim-reveal {
+  from {
+    opacity: var(--n-anim-opacity, 1);
+    clip-path: var(--n-anim-clip, inset(0 100% 0 0));
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+
+.neba-anim-reveal {
+  animation-name: neba-anim-reveal;
+}
+
+/* Float: a slow drift with nowhere to get to. Asymmetric on purpose — it starts
+   where the element sits, so an element whose animation is interrupted is left
+   where the layout put it rather than half a centimetre above it. */
+@keyframes neba-anim-float {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: var(--n-anim-x, 0px) var(--n-anim-y, -0.5rem);
+  }
+}
+
+.neba-anim-float {
+  animation-name: neba-anim-float;
+}
+
+/*
+ * Shake: the one effect in the set that says *no*.
+ *
+ * Five stops rather than two, and the last two are smaller than the first two,
+ * because a shake that ends as hard as it began reads as a loop that was cut
+ * off. It starts and ends at zero for the reason `blink` is symmetric: an
+ * interrupted run must not leave the element off its own mark.
+ */
+@keyframes neba-anim-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: calc(var(--n-anim-x, 6px) * -1) 0;
+  }
+  40% {
+    translate: var(--n-anim-x, 6px) 0;
+  }
+  60% {
+    translate: calc(var(--n-anim-x, 6px) * -0.55) 0;
+  }
+  80% {
+    translate: calc(var(--n-anim-x, 6px) * 0.55) 0;
+  }
+}
+
+.neba-anim-shake {
+  animation-name: neba-anim-shake;
+}
+
+/*
+ * Lighting: a light travelling around the outside of something.
+ *
+ * The arc is a conic gradient on a square, and what moves is the square, on
+ * `rotate`. The ring around it holds it: a box the size of the element plus the
+ * spread, with the element's corners, clipping the square to itself and
+ * blurring what is left. A rotation is the one way to move the light that the
+ * compositor runs without the page — the arc used to travel on the gradient's
+ * `from` angle, a registered custom property, which restyled and repainted a
+ * blurred gradient on the main thread on every frame for as long as the light
+ * was on. Rotating a box the element's own shape instead swings its corners out
+ * past the element on every quarter turn, which is what the ring is for. The
+ * square is as wide as the ring is wide and tall together, which covers the
+ * ring at every angle, and is measured in the ring's own container units.
+ *
+ * `z-index: -1` inside an isolated stacking context puts the glow behind the
+ * content but still inside the component, so it reads as light escaping from
+ * under a sheet rather than as a border drawn around one.
+ */
+@keyframes neba-anim-lighting {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+
+.neba-anim-lighting {
+  position: relative;
+  isolation: isolate;
+}
+
+.neba-lighting-ring {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--n-anim-glow-width, 3px));
+  overflow: hidden;
+  border-radius: inherit;
+  filter: blur(var(--n-anim-glow-blur, 4px));
+  container-type: size;
+  pointer-events: none;
+}
+
+.neba-lighting-beam {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100cqw + 100cqh);
+  height: calc(100cqw + 100cqh);
+  translate: -50% -50%;
+  background: conic-gradient(
+    transparent 0deg,
+    var(--n-anim-glow, var(--n-accent)) var(--n-anim-glow-arc, 50deg),
+    transparent calc(var(--n-anim-glow-arc, 50deg) * 2),
+    transparent 360deg
+  );
+  animation-name: neba-anim-lighting;
+  animation-duration: var(--n-anim-duration, 3s);
+  animation-delay: var(--n-anim-delay, 0ms);
+  animation-timing-function: linear;
+  animation-iteration-count: var(--n-anim-repeat, infinite);
+  animation-direction: var(--n-anim-direction, normal);
+  animation-fill-mode: both;
+  animation-play-state: var(--n-anim-state, running);
+}
+
+/*
+ * Marquee: two identical copies, both moving by exactly one copy plus the gap.
+ *
+ * Which is the whole trick — when the first copy has travelled its own width,
+ * the second is standing precisely where the first began, so there is no seam
+ * and no frame where the strip is empty. A percentage `translate` resolves
+ * against the element's own box, so neither copy has to be measured for this
+ * to hold; measuring only ever decides how *fast* it goes.
+ *
+ * A horizontal strip travels towards the start of the line, which is on the
+ * right under RTL: the row lays the second copy out to the left of the first
+ * there, so a strip moving leftwards carried the second copy away from where
+ * the first began and left the right of the box empty. `--n-marquee-dir` turns
+ * it around, set under RTL as the sweeps' direction is.
+ */
+@keyframes neba-anim-marquee-x {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: calc(var(--n-marquee-dir, 1) * (-100% - var(--n-anim-gap, 0px))) 0;
+  }
+}
+
+@keyframes neba-anim-marquee-y {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 calc(-100% - var(--n-anim-gap, 0px));
+  }
+}
+
+.neba-marquee {
+  display: flex;
+  overflow: hidden;
+  gap: var(--n-anim-gap, 0px);
+}
+
+.neba-marquee-vertical {
+  flex-direction: column;
+}
+
+.neba-marquee-track {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--n-anim-gap, 0px);
+  animation-name: neba-anim-marquee-x;
+  animation-duration: var(--n-anim-duration, 12s);
+  animation-delay: var(--n-anim-delay, 0ms);
+  /* Linear unless a caller insists otherwise. An eased marquee slows at both
+     ends of a loop that has no ends, which reads as the page stuttering. */
+  animation-timing-function: var(--n-anim-ease, linear);
+  animation-iteration-count: var(--n-anim-repeat, infinite);
+  animation-direction: var(--n-anim-direction, normal);
+  animation-fill-mode: both;
+  animation-play-state: var(--n-anim-state, running);
+}
+
+.neba-marquee-vertical .neba-marquee-track {
+  flex-direction: column;
+  animation-name: neba-anim-marquee-y;
+}
+
+/* `:focus-within` beside `:hover` for the same reason the prop exists at all. A
+   pointer stops the strip so a link on it can be aimed at; a keyboard reaches
+   that link by tabbing to it, and a strip that kept moving would be carrying the
+   focused element off the screen. */
+.neba-marquee[data-pause-on-hover]:hover .neba-marquee-track,
+.neba-marquee[data-pause-on-hover]:focus-within .neba-marquee-track {
+  animation-play-state: paused;
+}
+
+/*
+ * Headline: one line replacing another from below.
+ *
+ * Every item is in the same grid cell, so the box is as tall as the tallest of
+ * them and never resizes as the reel turns. The ones not on screen keep their
+ * space with `visibility` rather than `display`, which is what makes that true.
+ */
+@keyframes neba-anim-headline-in {
+  from {
+    translate: 0 var(--n-anim-rise, 100%);
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+
+@keyframes neba-anim-headline-out {
+  from {
+    translate: 0 0;
+    opacity: 1;
+  }
+  to {
+    translate: 0 calc(-1 * var(--n-anim-rise, 100%));
+    opacity: 0;
+  }
+}
+
+.neba-headline {
+  display: grid;
+  overflow: hidden;
+}
+
+.neba-headline-item {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  animation-duration: var(--n-anim-duration, 480ms);
+  animation-timing-function: var(--n-anim-ease, var(--neba-ease));
+  animation-fill-mode: both;
+}
+
+.neba-headline-item[data-state='active'] {
+  visibility: visible;
+  animation-name: neba-anim-headline-in;
+}
+
+.neba-headline-item[data-state='leaving'] {
+  visibility: visible;
+  animation-name: neba-anim-headline-out;
+}
+
+/* The block after a typewriter. `step-end` rather than a fade, because a caret
+   that eases is a caret that looks like it is being rendered slowly. */
+@keyframes neba-anim-caret {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.neba-typing-caret {
+  display: inline-block;
+  animation: neba-anim-caret 1s step-end infinite;
+}
+
+/*
+ * The text effects without their motion: AnimateTyping, AnimateScramble and
+ * AnimateCounter.
+ *
+ * Each lays out its final text from the first frame, unseen, under the copy
+ * that moves. A reader who has asked for less motion is shown the final text,
+ * but by the script, which is not there in the server's HTML or until the page
+ * hydrates: until then the line was empty, noise, or the `from` number. With
+ * scripting off it stayed that way. So the stylesheet answers both cases, by
+ * drawing the final layer and not the moving one — which is also what the
+ * script draws once it runs, so nothing moves when it does. The moving layer
+ * and a counter's `from` are taken out of the layout as well as out of sight:
+ * the script lets `from` go once the answer is drawn, and a box still as wide
+ * as `1,000` around a `5` closed up the moment it did. A browser that does not
+ * know `scripting` keeps the reduced-motion half.
+ */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  [data-neba-animation] .neba-text-final,
+  [data-neba-animation] .neba-text-noise {
+    visibility: visible;
+  }
+
+  [data-neba-animation] .neba-text-moving,
+  [data-neba-animation] .neba-text-final ~ [data-sample] {
+    display: none;
+  }
+
+  [data-neba-animation] .neba-text-noise::after {
+    content: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Text arriving from somewhere else
+ *
+ * One word of a streamed answer, fading in as it lands. The animation is on the
+ * word's own element and runs **once, on mount**, which is the whole mechanism:
+ * React keys the words by position, so a word already on screen keeps its
+ * element as the text grows and never fades again, and only the ones that have
+ * just arrived are new elements. The last word grows a character at a time
+ * inside the element it already has, so it does not flicker either.
+ *
+ * Opacity and nothing else, for the reason every floating surface in this
+ * library arrives that way: a word that also travels drags the rest of the line
+ * with it, and a reader is in the middle of the sentence it is joining.
+ * ------------------------------------------------------------------------- */
+
+@keyframes neba-stream-word-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* `backwards` rather than `both`: the keyframe ends on the word's own opacity,
+   so holding its last frame draws nothing, and a word whose fade is over is
+   then an element with no animation on it rather than one still holding a
+   finished one, which the browser keeps in its list of effects to restyle. */
+.neba-stream-word {
+  animation: neba-stream-word-in var(--neba-duration) var(--neba-ease) backwards;
+}
+
+/* The block at the end of a stream. The same caret an `AnimateTyping` draws,
+   because two blinking blocks at two rates on one screen is two cursors. */
+.neba-stream-caret {
+  display: inline-block;
+  inline-size: 0.5em;
+  block-size: 1em;
+  vertical-align: text-bottom;
+  border-radius: 1px;
+  background-color: var(--n-accent);
+  animation: neba-anim-caret 1s step-end infinite;
+}
+
+/* Respect a reduced-motion preference. Both layers track the pointer, so they
+   are motion in the sense that matters here — drop them entirely. */
+@media (prefers-reduced-motion: reduce) {
+  /* Every root the durations are declared on, and not only `:root`: a nested
+     `.light` box declares them again, and on `:root` alone the preference was
+     undone for everything inside one. */
+  :root,
+  .light,
+  [data-theme='light'] {
+    --neba-duration: 0ms;
+    --neba-duration-fill: 0ms;
+  }
+
+  .neba-glow::before,
+  .neba-glow::after {
+    display: none;
+  }
+
+  /*
+   * The indicators are not switched off, because an indeterminate one that
+   * holds still says the opposite of what it is for. The travelling segment
+   * becomes a colour pulse, and the two that genuinely have to keep turning or
+   * cycling are slowed to where they stop reading as motion.
+   */
+  .neba-sweep {
+    inset-inline-start: 0;
+    inline-size: 100%;
+    animation: neba-progress-pulse 1.8s var(--neba-ease) infinite;
+  }
+
+  .neba-ring-spin {
+    animation-duration: 2.4s;
+  }
+
+  .neba-plate-wave {
+    animation-duration: 2.4s;
+  }
+
+  /* Slowed rather than stopped, for the reason the indicators are: three dots
+     holding still say the message has stalled, which is the opposite of what
+     they are there for. */
+  .neba-typing-dot {
+    animation-duration: 2.6s;
+  }
+
+  /* The highlight stops travelling and the placeholder pulses in place. Kept
+     running for the same reason: a skeleton that holds still is indistinguishable
+     from an empty box that finished loading with nothing in it. */
+  .neba-skeleton::after {
+    inset-inline-start: 0;
+    inline-size: 100%;
+    background-image: none;
+    background-color: var(--n-panel-press);
+    animation: neba-skeleton-pulse 2.4s var(--neba-ease) infinite;
+  }
+
+  /*
+   * The Animate components go the other way from the indicators above, and the
+   * difference is what each of them is saying. A spinner that stops is lying
+   * about whether anything is happening; an entrance that does not play has
+   * still delivered its content, which is the only thing it was ever carrying.
+   *
+   * So an effect that runs is cut to its last frame, a millisecond once on the
+   * clock. That is where `mode="out"` leaves content gone and a rotation leaves
+   * it at its `to` angle, and a run that ends fires `animationend`, which a
+   * pattern that unmounts on it is waiting for. `animation: none` switched all
+   * of that off and left leaving content on screen.
+   *
+   * An effect that has not been let go, or is held, has no animation at all and
+   * shows the element as it is. The fill would otherwise keep it on its first
+   * frame, which for an entrance waiting on a hover is an invisible element. A
+   * float never ends, so it has no last frame and simply stops.
+   *
+   * An exit (`mode="out"`) keeps its animation where it stands instead. Its
+   * first frame is the element as it is, so one waiting shows it, and once it
+   * has run its held frame is the last one, with the content gone. Taking the
+   * animation away from one held after it ran, scrolled away with `once` off or
+   * stopped by `paused` or `play`, put back content that had already left.
+   */
+  .neba-anim {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+    animation-iteration-count: 1;
+  }
+
+  @supports (animation-timeline: view()) {
+    .neba-anim {
+      animation-timeline: auto;
+    }
+  }
+
+  /* The word has arrived either way; the fade was only ever how it got there.
+     A millisecond, so it still ends on its last frame. */
+  .neba-stream-word {
+    animation-duration: 1ms;
+  }
+
+  .neba-anim[data-state='paused']:not([data-mode='out']),
+  [data-state='paused']:not([data-mode='out']) .neba-anim,
+  .neba-anim-float,
+  .neba-marquee-track,
+  .neba-headline-item,
+  .neba-typing-caret,
+  .neba-stream-caret {
+    animation: none;
+  }
+
+  /* The arc stops travelling and becomes an even glow. The same trade the
+     skeleton makes: the decoration survives, the motion does not. */
+  .neba-lighting-ring {
+    background: var(--n-anim-glow, var(--n-accent));
+  }
+
+  .neba-lighting-beam {
+    display: none;
+  }
+
+  /* A marquee that cannot move is a row of content, so it is drawn as one:
+     the copies go, and the strip stops clipping and wraps. Stopped with its
+     copies still laid down, it cut long content off at the edge and showed
+     short content two or four times over. The component renders one copy too;
+     this is what holds in the first paint, before it has asked. */
+  .neba-marquee {
+    overflow: visible;
+    flex-wrap: wrap;
+  }
+
+  /* A column in a box of a fixed height scrolls inside it. Unclipped, it ran on
+     past the box's foot and over whatever was below; with no height given it is
+     as tall as its content and there is nothing to scroll. */
+  .neba-marquee-vertical {
+    overflow: auto;
+  }
+
+  .neba-marquee-track {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .neba-marquee-track[aria-hidden='true'] {
+    display: none;
+  }
+}

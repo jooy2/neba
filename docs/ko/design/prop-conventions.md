@@ -5,9 +5,11 @@ order: 3
 
 # Prop 규약
 
-`size="md"`는 Button에서든 TextField에서든 Dialog에서든 같은 것을 뜻해야 합니다. 공용 어휘는 [`src/types.ts`](https://github.com/jooy2/neba/blob/main/src/types.ts)에 모여 있고, 각 컴포넌트는 필요한 것만 가져다 씁니다. **같은 개념에 다른 이름을 새로 만들지 마세요.**
+`size="md"`는 Button에서든 TextField에서든 Dialog에서든 같은 것을 뜻해야 합니다. 공용 어휘는 [`src/types.ts`](https://github.com/jooy2/neba/blob/main/packages/react/src/types.ts)에 모여 있고, 각 컴포넌트는 필요한 것만 가져다 씁니다. **같은 개념에 다른 이름을 새로 만들지 마세요.**
 
 ## 공용 타입
+
+::: fw react
 
 ```ts
 type NebaSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -39,6 +41,23 @@ export interface ButtonProps
 
 `Omit<…, 'color'>`가 필요한 이유는 네이티브 `color` 속성과 이름이 겹치기 때문입니다.
 
+:::
+
+::: fw flutter
+
+Dart에서는 같은 타입이 같은 이름의 enum이며, `package:neba/neba.dart`에서 가져옵니다.
+
+```dart
+enum NebaSize { xs, sm, md, lg, xl }
+enum NebaColor { primary, secondary, success, warning, danger, info }
+enum NebaDensity { standard, compact }
+enum NebaVariant { solid, outline, text }
+```
+
+`'md'`는 `NebaSize.md`이고, 값의 이름은 하나만 빼고 모두 같습니다. `density`의 `'default'`는 Dart의 예약어라서 `NebaDensity.standard`입니다. 위젯이 받는 축은 nullable이고, 인자를 생략하면 `NebaProvider`의 기본값을 따릅니다.
+
+:::
+
 ## 각 축의 의미
 
 | Prop | 규칙 |
@@ -65,6 +84,8 @@ export interface ButtonProps
 기준 요소가 아니라 *영역*의 한쪽에 놓는 컴포넌트 둘은 논리적인 값을 씁니다. Sidebar와 SidebarTrigger는 `side`를 `start`나 `end`로 받고, ChatBubble도 대화의 어느 쪽인지를 그렇게 받습니다. RTL에서는 페이지의 시작 가장자리가 오른쪽이므로, 거기서도 왼쪽에 남는 사이드바는 페이지의 반대편에 있게 됩니다. 같은 이유로 Switch의 라벨은 트랙의 `labelSide`, 곧 `start`나 `end`에 놓입니다. Switch의 `labelPlacement`는 사용 중단된 옛 이름입니다.
 
 ## 모션
+
+::: fw react
 
 어휘가 둘이고, 어느 쪽이 필요한지는 그 움직임에 trigger가 필요한지로 갈립니다.
 
@@ -112,6 +133,61 @@ type NebaTransition = NebaAnimation | NebaTransitionOptions;
 
 `visible`, `hover`, `manual` 효과는 페이지 스크립트가 시작시킬 때까지 첫 프레임에서 기다립니다. 그래서 페이지 첫 화면의 콘텐츠에는 스타일시트만으로 재생되는 `mount`나 `timeline="view"`가 맞습니다. 스크립트를 끈 브라우저에서는 기다리던 효과가 끝난 모습으로 그려집니다.
 
+:::
+
+::: fw flutter
+
+`transition`은 위젯이 처음 빌드될 때 한 번 실행되는 등장 효과이며, 무언가를 **표시하는** 위젯들이 받습니다. `blink`는 한 번이면 깜빡임에 그치므로 `repeat`로 따로 정하지 않는 한 계속 반복합니다. 타입은 `NebaTransition`이고 효과마다 named constructor가 있어, 각 효과는 자기가 읽는 설정만 받습니다.
+
+```dart
+enum NebaAnimation { fade, grow, slide, zoom, rotate, blink, reveal }
+```
+
+```dart
+NebaBox(transition: const NebaTransition.fade(), child: content);
+NebaBox(
+  transition: const NebaTransition.slide(
+    from: NebaSide.left,
+    duration: Duration(milliseconds: 500),
+    delay: Duration(milliseconds: 100),
+  ),
+  child: content,
+);
+```
+
+| 설정 | 규칙 |
+| --- | --- |
+| `duration` / `delay` | `Duration`입니다. 생략하면 재생 시간은 효과 자신의 값이고 지연은 없습니다 |
+| `curve` | `Curve`입니다. 기본값은 라이브러리의 곡선인 `NebaScale.ease` |
+| `repeat` | 횟수 또는 `double.infinity` |
+| `alternate` | 한 번 걸러 거꾸로 재생해, 반복이 처음으로 튀지 않고 되돌아옵니다 |
+| `scale` | `grow`(0.8)나 `zoom`(0.4)이 시작하는 크기의 배율 |
+| `from` / `distance` | `slide`가 들어오는 가장자리와 이동 거리(논리 픽셀). 생략하면 위젯 자신의 크기만큼입니다 |
+| `angle` | `rotate`가 시작하는 각도(도). 생략하면 -180입니다 |
+| `side` | `reveal`이 닦아 내듯 드러나기 시작하는 가장자리 |
+
+눌리는 위젯에는 제공하지 않습니다. [디자인 언어](./design-language)가 포인터 아래에서 컨트롤이 움직이는 것을 금지하는데, 버튼의 `transition`이 정확히 그 동작이 되기 때문입니다.
+
+처음 빌드 이후의 동작(다시 재생, 스크롤 trigger, hover, 직접 제어)은 [`Animate*` 위젯](../components/transitions/animate-fade)이 맡으며, 어떤 위젯이든 그 안에 감쌀 수 있습니다. 이 위젯들은 다음 설정을 공유하고, 어느 위젯에서나 뜻이 같습니다.
+
+| 설정 | 규칙 |
+| --- | --- |
+| `duration` / `delay` | 언제나 `Duration`입니다 |
+| `curve` | `Curve`입니다. 기본값은 라이브러리의 곡선인 `NebaScale.ease` |
+| `repeat` | 횟수 또는 `double.infinity` |
+| `alternate` | 한 번 걸러 거꾸로 재생해, 반복이 처음으로 튀지 않고 되돌아옵니다 |
+| `mode` | `NebaAnimateMode.enter` 또는 `exit`으로, React의 `in`과 `out`입니다. `exit`은 같은 애니메이션을 거꾸로 재생하고 끝에서 멈춥니다 |
+| `trigger` | `NebaAnimateTrigger.mount`(기본값), `visible`, `hover`, `manual` |
+| `play` | `manual`을 재생합니다. `bool`이나 숫자를 받으며, `false` → `true`가 되거나 숫자가 바뀔 때마다 처음부터 다시 시작합니다 |
+| `once` / `threshold` | `visible`용. 처음 한 번만 재생할지, 화면에 얼마나 들어와야 하는지(창보다 큰 위젯은 창에 대한 비율) |
+| `paused` | 애니메이션을 그 자리에 붙들어 둡니다 |
+| `stagger` / `durationStep` / `reverse` | 효과를 `children` 하나하나에게 차례로 넘깁니다. 자식마다 지연과 재생 시간에 더하는 `Duration`이고, 마지막 자식부터 실행하는 순서입니다 |
+| `timeline` / `range` | `NebaAnimateTimeline.time`(기본값) 또는 `view`. `view`는 `NebaViewRange` 구간에서 스크롤 위치로 효과를 재생합니다 |
+
+위젯은 `child` 하나를 받거나, `children`을 받아 `layoutBuilder`로 배치합니다. `timeline: NebaAnimateTimeline.view`를 쓰면 `duration`, `delay`, `repeat`와 모든 `trigger`가 무시되며, 세로로 스크롤되는 가장 가까운 뷰나 창을 기준으로 잽니다. `transition`은 `timeline`도 `range`도 받지 않습니다.
+
+:::
+
 축소된 모션 설정에서는 라이브러리의 모든 효과가 마지막 프레임으로 바로 넘어갑니다. 어느 효과도 그것만으로 정보를 전달하지 않기 때문입니다.
 
 ## 상태 prop
@@ -125,6 +201,8 @@ type NebaTransition = NebaAnimation | NebaTransitionOptions;
 `loading`과 `readOnly`는 네이티브 `disabled`를 쓰지 않습니다. 포커스 순서에서 사라지면 키보드 사용자가 페이지 구조를 잃기 때문입니다. 활성화는 핸들러에서 막습니다.
 
 ## 스타일 덮어쓰기
+
+::: fw react
 
 세 가지 통로가 있고, 무엇을 바꾸려는지에 따라 고르면 됩니다.
 
@@ -179,6 +257,14 @@ inline custom property는 경쟁할 cascade가 없으므로, 색이나 깊이를
 ### 두 개의 stylesheet
 
 class로 덮어쓰는 것은 `neba/tailwind.css` 경로에서만 의미가 있습니다. 그 경로에서만 직접 쓴 class와 컴포넌트의 class가 한 번의 Tailwind pass에서 생성되어 서로 순서를 가릴 수 있기 때문입니다. `neba/styles.css`는 이미 완성된 CSS라 프로젝트의 빌드에 참여하지 않습니다. 그 경로에서는 직접 쓴 CSS나 위의 `--n-*` slot으로 덮어쓰세요. [시작하기](../guide/getting-started)를 보세요.
+
+:::
+
+::: fw flutter
+
+Flutter 위젯은 `className`, `classNames`, `style`을 받지 않습니다. 덧붙일 스타일시트가 없기 때문입니다. React에서 클래스로 하던 일은 Flutter에서 공통 축과 `NebaProvider`가 내려 주는 토큰으로 하고, 위젯 안을 건드리는 대신 `Padding`, `SizedBox`, `DecoratedBox`로 감쌉니다.
+
+:::
 
 ## 이름 규칙
 

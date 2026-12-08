@@ -1,0 +1,89 @@
+name: neba_example
+description: >-
+  The gallery of Neba UI for Flutter, and the renderer behind every Flutter
+  preview on the documentation site.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.11.0
+  flutter: '>=3.41.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  neba:
+    path: ../
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  # The photographs the demos hold, copies of the docs' own samples.
+  # `assets/samples/README.md` says where they come from. `128x128.png` is the
+  # Neba mark, a copy of the docs' own `docs/public/128x128.png`.
+  assets:
+    - assets/128x128.png
+    - assets/samples/logos/
+    - assets/samples/people/
+    - assets/samples/photos/
+
+  # The gallery's own font: without it a web build fetches Roboto from Google's
+  # servers and fakes every weight but 400. `assets/fonts/README.md` says more.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+
+    # The monospaced face, under one of the names in `NebaScale.monoFonts`,
+    # so a code block or a key cap is drawn in it with nothing else to set.
+    - family: Roboto Mono
+      fonts:
+        - asset: assets/fonts/RobotoMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/RobotoMono-SemiBold.ttf
+          weight: 600
+
+    # Only the characters the demos draw in Korean, Japanese, Chinese and
+    # Arabic, and the key caps' symbols, which `galleryFallbackFonts` reaches
+    # past Inter, so a web build fetches no font from Google for them.
+    - family: Noto Sans KR
+      fonts:
+        - asset: assets/fonts/NotoSansKR-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansKR-SemiBold.ttf
+          weight: 600
+    - family: Noto Sans JP
+      fonts:
+        - asset: assets/fonts/NotoSansJP-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansJP-SemiBold.ttf
+          weight: 600
+    - family: Noto Sans TC
+      fonts:
+        - asset: assets/fonts/NotoSansTC-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansTC-SemiBold.ttf
+          weight: 600
+    - family: Noto Sans Arabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansArabic-SemiBold.ttf
+          weight: 600
+
+    # The key caps' symbols, which neither Inter nor Roboto Mono draws.
+    - family: Noto Sans Math
+      fonts:
+        - asset: assets/fonts/NotoSansMath-Regular.ttf
+    - family: Noto Sans Symbols 2
+      fonts:
+        - asset: assets/fonts/NotoSansSymbols2-Regular.ttf
+    - family: Noto Sans Symbols
+      fonts:
+        - asset: assets/fonts/NotoSansSymbols-Regular.ttf
