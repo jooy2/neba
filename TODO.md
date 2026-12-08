@@ -12,7 +12,7 @@ The port lives on the branch **`flutter-port`**, pushed to GitHub and not merged
 
 The boxes below say what is ported; `git log --oneline` on the branch says in which order. A session that ports several components at once runs each port in a worktree of its own and brings the commit over with `git cherry-pick`: `TODO.md`, `CHANGELOG.md` and `packages/flutter/CLAUDE.md` then conflict on neighbouring lines, which is resolved by keeping both, and `lib/neba.dart` and the demo registry are regenerated with `dart run tool/generate.dart` rather than merged. Every component in section 2 is ported, and sections 3 and 4 are done. What comes next, in order:
 
-1. Section 5, with the maintainer, who supplies the devices.
+1. The rest of section 5, an iPad and the Fold6 unfolded, with the maintainer, who supplies the devices.
 1. The open items below, the React-side findings first, since each is decided in React and then ported.
 1. The first pub.dev release, and merging the branch into `main`, together.
 
@@ -351,8 +351,10 @@ Every component arrives with its own widget tests in phase 2. This phase is the 
 
 ## 5. Real devices
 
-- [ ] An iPhone and an iPad: signing with the maintainer's development team, `flutter test integration_test -d <id>`, and a `--profile` run to see the blur and the animations at full frame rate.
-- [ ] An Android phone: USB debugging, the same flows, and a `--profile` run.
-- [ ] Record each run here: the device, the OS, the Flutter version, and what failed.
+- [x] An iPhone: signing with the maintainer's development team, the flows through `tool/flows.sh <id>`, and a `--profile` build installed for the maintainer to look at. All eight flows passed, with 28 screenshots, on an iPhone 14 Pro, iOS 27.2.1, on Flutter 3.50.1, signed with the team already in `ios/Runner.xcodeproj`. The theme flow failed once, on a check of the navigation bar's icons: iOS has no navigation bar an app can style, so Flutter sends it no style, and the flow now checks that bar on Android only. Twice after that every flow passed on the phone and `flutter drive` then lost the VM service while collecting the screenshots, so the run exited with 1 and kept none; the next run kept all 28. The log repeats an unsatisfiable `TUIKeyplane` constraint each time a field takes the focus; that is the system keyboard's own layout, and nothing of the app's.
+- [ ] An iPad: the same flows, and a `--profile` run.
+- [x] An Android phone: USB debugging, the same flows, and a `--profile` run. All eight flows passed, with 28 screenshots, on a Galaxy Z Fold6 (SM-F956N) folded, on its 968×2376 cover screen, Android 17 (API 37), on Flutter 3.50.1; the profile build draws with Impeller on Vulkan. Its screen, read with `adb exec-out screencap -d <display>`, showed what no flow could: with the phone set to dark, the app's light theme left white status icons on a white page, because the app never said which way its bars face. The app now wraps its page in an `AnnotatedRegion<SystemUiOverlayStyle>` that follows its own theme. That turned the navigation bar's icons dark, and the screen then showed a second problem: the scrim Android 15 lays under a three-button bar takes the phone's theme, not the app's, so the icons sat dark on a dark grey bar. The style also turns that scrim off with `systemNavigationBarContrastEnforced: false`, and the bar now shows the page's own surface in either theme. The theme flow checks all of it through `SystemChrome.latestStyle`. The integration screenshots are drawn from the app's window, so the bar's background is in them: the earlier ones end in the scrim's grey band, and the later ones in the page.
+- [ ] The same Android flows unfolded, on the Fold6's 1856×2160 inner screen, which is a tablet's width.
+- [x] Record each run here: the device, the OS, the Flutter version, and what failed.
 
 Ask the maintainer for the device connection when this phase starts.
