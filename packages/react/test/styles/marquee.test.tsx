@@ -14,6 +14,7 @@ import { cdp, server } from 'vitest/browser';
 import type {} from '@vitest/browser-playwright';
 import { AnimateMarquee } from 'neba';
 import standaloneCss from '../../src/standalone.css?inline';
+import { contextMedia } from './media.js';
 
 let sheet: HTMLStyleElement;
 
@@ -127,7 +128,7 @@ describe('AnimateMarquee under the stylesheet', () => {
         expect(box.scrollHeight).toBeGreaterThan(box.clientHeight);
         expect(getComputedStyle(box).overflowY).toBe('auto');
       } finally {
-        await session.send('Emulation.setEmulatedMedia', { features: [] });
+        await session.send('Emulation.setEmulatedMedia', contextMedia);
       }
     }
   );

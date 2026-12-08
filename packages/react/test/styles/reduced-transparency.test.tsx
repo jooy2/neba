@@ -20,6 +20,7 @@ import { cdp, server } from 'vitest/browser';
 import type {} from '@vitest/browser-playwright';
 import { Button, Card, Mockup, Pill, Switch, WindowPane } from 'neba';
 import standaloneCss from '../../src/standalone.css?inline';
+import { contextMedia } from './media.js';
 
 let sheet: HTMLStyleElement;
 
@@ -200,7 +201,7 @@ describe('prefers-reduced-transparency', () => {
         }
       });
     } finally {
-      await session?.send('Emulation.setEmulatedMedia', { features: [] });
+      await session?.send('Emulation.setEmulatedMedia', contextMedia);
     }
   });
 
@@ -289,7 +290,7 @@ describe('prefers-reduced-transparency', () => {
 
         expect(matchMedia('(prefers-reduced-transparency: reduce)').matches).toBe(false);
       } finally {
-        await session.send('Emulation.setEmulatedMedia', { features: [] });
+        await session.send('Emulation.setEmulatedMedia', contextMedia);
       }
     }
   );
@@ -345,7 +346,7 @@ describe('prefers-reduced-transparency', () => {
           expect(alpha(getComputedStyle(element).backgroundColor)).toBe(1);
         }
       } finally {
-        await session.send('Emulation.setEmulatedMedia', { features: [] });
+        await session.send('Emulation.setEmulatedMedia', contextMedia);
       }
     }
   );
