@@ -89,7 +89,12 @@ export default defineConfig({
       // Every browser reads the same locale, whatever the machine running it
       // is set to. WebKit otherwise takes the host's, so a table cell a chart
       // writes as `24K` came out as `2.4만` on a Korean Mac and nowhere else.
-      provider: playwright({ contextOptions: { locale: 'en-US' } }),
+      // The motion preference likewise: Chromium on the macOS and Windows
+      // runners reads the system's, which asks for less motion there, so every
+      // transition the stylesheet declares measured as zero on two of the three.
+      provider: playwright({
+        contextOptions: { locale: 'en-US', reducedMotion: 'no-preference' }
+      }),
       headless: true,
       screenshotFailures: false,
       instances: resolveBrowsers().map((browser) => ({ browser }))
