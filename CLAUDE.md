@@ -208,7 +208,7 @@ Each package is released on its own, from a tag of its own, and only the last st
 Every workflow runs in the folder it is about, and only when that folder changes:
 
 - [run-test-react.yml](.github/workflows/run-test-react.yml) — `packages/react`: lint, typecheck, bundle size, browser support, the suite on three systems in three browsers, and once each on React 18 and on Zod 4. The React guide describes each job.
-- [run-test-flutter.yml](.github/workflows/run-test-flutter.yml) — `packages/flutter`: analyse, format and test on three systems, on the Flutter floor `pubspec.yaml` declares and on the latest stable release; and the gallery analysed, formatted and built for the web. It also runs when `packages/react/src/styles.css` changes, because the token parity test reads it.
+- [run-test-flutter.yml](.github/workflows/run-test-flutter.yml) — `packages/flutter`: analyse and test on three systems, on the Flutter floor `pubspec.yaml` declares and on the latest stable release, and check the format on the latest alone, since each release's formatter lays a few lines out differently; and the gallery analysed, formatted and built for the web. It also runs when `packages/react/src/styles.css` changes, because the token parity test reads it.
 - [run-test-examples.yml](.github/workflows/run-test-examples.yml) — `examples/flutter`: analyse, format, and the flows on the host.
 - [run-test-docs.yml](.github/workflows/run-test-docs.yml) — on pull requests: the site's typecheck, lint, format check and build.
 - [publish-documentation.yml](.github/workflows/publish-documentation.yml) — builds the site on `main` and deploys it to GitHub Pages.

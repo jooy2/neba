@@ -141,7 +141,7 @@ One component is one commit, `[dart] feat: port NebaX to Flutter, with its tests
 
 A test that reads a file of the React package does so by a path relative to this folder, which is where `flutter test` runs.
 
-The suite has to pass on the floor `pubspec.yaml` declares, Flutter 3.41, as well as on the latest stable release, so a test uses only what 3.41's `flutter_test` has: `matchesSemantics` takes no `role` there, and `hasRole` in `test/support/semantics.dart` checks it beside it.
+The suite has to pass on the floor `pubspec.yaml` declares, Flutter 3.41, as well as on the latest stable release, so a test uses only what 3.41's `flutter_test` has: `matchesSemantics` takes no `role` there, and `hasRole` in `test/support/semantics.dart` checks it beside it. The format is checked on the latest release only: 3.41's formatter lays out a few lines of the suite differently from the one it was formatted with.
 
 The gallery's own suite, `example/test/gallery_test.dart`, builds every demo in both themes, right to left with a name on everything pressable, under reduced motion, at 320 pixels in the gallery's fonts, and by the keyboard alone: Tab from the start of the demo has to reach everything a pointer can press, or one member of a set the arrow keys move through, and never stay where it is.
 

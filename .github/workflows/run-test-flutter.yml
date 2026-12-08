@@ -50,7 +50,12 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      # On the latest release only. Each Dart SDK ships its own formatter, and
+      # the one in the floor lays out a few lines differently from the one the
+      # code was formatted with; what the floor run is for is that the package
+      # analyses and passes its tests there.
       - name: Check formatting
+        if: matrix.flutter_version == ''
         run: dart format --output=none --set-exit-if-changed lib test tool
 
       # Includes `test/package/generated_test.dart`, which fails when the barrel
