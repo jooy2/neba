@@ -4,6 +4,8 @@ The changes to `neba` on pub.dev, the Flutter package. The React package keeps i
 
 ## vNext (2026--)
 
+## 1.21.0 (2026-12-08)
+
 ### Added
 
 - **Neba UI for Flutter.** The first release of the Flutter package, at the version number of the React package's next release. It carries the same design language as the React package and is built on `package:flutter/widgets.dart` alone, with no dependencies.

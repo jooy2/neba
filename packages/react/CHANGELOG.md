@@ -2,6 +2,8 @@
 
 ## vNext (2026--)
 
+## 1.21.0 (2026-12-08)
+
 ### Breaking changes
 
 - **`TimelineChart` takes no `format`.** It type-checked and nothing read it: the axis, the tooltip, the table, the summary and the references of a timeline all write times, so a number format had nothing left to write. It is out of the type, and ignored when passed from JavaScript. Remove it from a `TimelineChart` that sets it.
