@@ -1833,6 +1833,7 @@ class NebaCartesianChart<T> extends StatefulWidget {
     this.inset = false,
     this.horizontal = false,
     this.headroom = 0,
+    this.negativeLabels = false,
     this.bandRatio = 1,
     this.height,
     this.format,
@@ -1984,6 +1985,13 @@ class NebaCartesianChart<T> extends StatefulWidget {
   /// turned on its side they ride to the right of the marks, and any value
   /// other than 0 keeps the widest of them there instead.
   final double headroom;
+
+  /// A negative mark's value label rides past its far end, below it or to its
+  /// left on a chart turned on its side, as a bar's does. A line's label sits
+  /// above its point whatever the sign, so this is off by default. With
+  /// [headroom] set and a shown value below zero, the frame keeps the same
+  /// room on that side, between the plot and the category labels.
+  final bool negativeLabels;
 
   /// How much of a band the marks take.
   final double bandRatio;
@@ -2731,6 +2739,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
       widget.inset,
       widget.horizontal,
       widget.headroom,
+      widget.negativeLabels,
       widget.bandRatio,
       widget.markInset,
       _exports,
@@ -2823,10 +2832,20 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
     // nothing about how wide a number is, so the widest label any shown value
     // can write is kept on the right instead, 5 pixels past its bar and a few
     // more for the estimate.
+    //
+    // A negative bar's label rides past its far end too, which is the start of
+    // the scale: under the plot, or left of it once turned, where the category
+    // labels are. With `negativeLabels`, the same room is kept on that side,
+    // as a height or as the widest negative label, whenever a shown value is
+    // below zero.
+    final bool negativeLabels = widget.negativeLabels;
     double endLabelRoom = 0;
+    double startLabelRoom = 0;
 
-    if (horizontal && widget.headroom > 0) {
+    if (widget.headroom > 0 && (horizontal || negativeLabels)) {
       double widestLabel = 0;
+      double widestNegative = 0;
+      bool negative = false;
 
       for (int index = 0; index < data.values.length; index++) {
         if (!data.visible[index]) {
@@ -2838,18 +2857,34 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
         for (final NebaChartValue value in data.values[index]) {
           final double? number = value.value;
 
-          if (number == null || number < 0) {
+          if (number == null) {
             continue;
           }
 
-          widestLabel = math.max(
-            widestLabel,
-            chartTextWidth(value.label ?? write(number), fontSize),
-          );
+          if (number < 0) {
+            negative = true;
+          }
+
+          if (!horizontal || (number < 0 && !negativeLabels)) {
+            continue;
+          }
+
+          final double reach = chartTextWidth(value.label ?? write(number), fontSize);
+
+          if (number < 0) {
+            widestNegative = math.max(widestNegative, reach);
+          } else {
+            widestLabel = math.max(widestLabel, reach);
+          }
         }
       }
 
       endLabelRoom = widestLabel == 0 ? 0 : widestLabel + 9;
+      startLabelRoom = !negativeLabels || !negative
+          ? 0
+          : horizontal
+          ? widestNegative + 9
+          : widget.headroom;
     }
 
     // The last label is centred on the last tick, so half of it hangs past
@@ -2877,11 +2912,14 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
         // button over the answer.
         (_exports ? NebaChartExport.band : 0) +
         (horizontal ? secondBand : 0);
+    // The room a negative bar's label takes is between the plot and the
+    // category labels, so it moves the plot rather than widening the band.
+    final double plotLeft = left + markInset + (horizontal ? startLabelRoom : 0);
     final Rect plot = Rect.fromLTWH(
-      left + markInset,
+      plotLeft,
       topPad,
-      math.max(0, width - left - markInset - rightPad),
-      math.max(0, plotHeight - topPad - bottom - markInset),
+      math.max(0, width - plotLeft - rightPad),
+      math.max(0, plotHeight - topPad - bottom - markInset - (horizontal ? 0 : startLabelRoom)),
     );
     final TextStyle textStyle = base.copyWith(
       fontSize: fontSize,
@@ -3028,7 +3066,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
             ? room
             : chartTextWidth(categoryTexts.isEmpty ? '' : categoryTexts.last, fontSize),
       );
-      final double baseline = plot.bottom + turn.offset;
+      final double baseline = plot.bottom + startLabelRoom + turn.offset;
 
       chrome.add(valueRule(zero, tokens.chartAxis));
 
@@ -3055,7 +3093,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
             horizontal
                 ? NebaChartLabel(
                     text(categoryTexts[index]),
-                    Offset(plot.left - 8, at),
+                    Offset(plot.left - 8 - startLabelRoom, at),
                     anchor: -1,
                     central: true,
                   )
@@ -3120,7 +3158,10 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
       chrome.add(
         NebaChartLabel(
           text(name, named),
-          Offset(plot.right, plot.bottom + labelDepth + fontSize + 12),
+          Offset(
+            plot.right,
+            plot.bottom + (horizontal ? 0 : startLabelRoom) + labelDepth + fontSize + 12,
+          ),
           anchor: -1,
         ),
       );

@@ -91,6 +91,21 @@ List<NebaChartLabel> _chrome(WidgetTester tester) {
   ];
 }
 
+/// Where an upright [label] is painted, as [NebaChartLabel.paint] places it.
+Rect _bounds(NebaChartLabel label) {
+  final TextPainter painter = label.painter;
+  final double dx = switch (label.anchor) {
+    -1 => -painter.width,
+    0 => -painter.width / 2,
+    _ => 0,
+  };
+  final double dy = label.central
+      ? -painter.height / 2
+      : -painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+
+  return (label.at + Offset(dx, dy)) & painter.size;
+}
+
 List<String> _chromeTexts(WidgetTester tester) {
   return <String>[for (final NebaChartLabel label in _chrome(tester)) label.painter.plainText];
 }
@@ -456,6 +471,102 @@ void main() {
           lessThanOrEqualTo(width),
         );
       }
+    });
+
+    // A negative bar writes its label past its far end, below it or to its
+    // left, and the room was kept on the positive side alone: a bar at the
+    // start of the scale wrote its number into the category labels.
+    const List<NebaChartSeries> margin = <NebaChartSeries>[
+      NebaChartSeries(
+        data: <Object>[
+          NebaChartPoint(y: -20, label: 'Loss'),
+          10,
+          30,
+        ],
+      ),
+    ];
+
+    testWidgets("keeps a negative bar's label clear of the category labels", (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        const NebaBarChart(
+          valueLabels: NebaChartValueLabels.all,
+          categories: _teams,
+          series: margin,
+        ),
+      );
+
+      final NebaChartLayout layout = _layout(tester);
+      final _Drawn loss = _bars(tester).firstWhere((_Drawn bar) => bar.category == 0);
+      final Rect written = _bounds(loss.label!);
+
+      // The bar reaches the start of the scale, which is the case at issue.
+      expect(loss.rect.bottom, closeTo(layout.plot.bottom, 0.5));
+
+      final List<NebaChartLabel> names = _chrome(
+        tester,
+      ).where((NebaChartLabel label) => _teams.contains(label.painter.plainText)).toList();
+
+      expect(names, hasLength(3));
+
+      for (final NebaChartLabel name in names) {
+        expect(_bounds(name).top, greaterThanOrEqualTo(written.bottom));
+      }
+    });
+
+    testWidgets("keeps a turned negative bar's label clear of the category labels", (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        const NebaBarChart(
+          orientation: NebaOrientation.horizontal,
+          valueLabels: NebaChartValueLabels.all,
+          categories: _teams,
+          series: margin,
+        ),
+      );
+
+      final NebaChartLayout layout = _layout(tester);
+      final _Drawn loss = _bars(tester).firstWhere((_Drawn bar) => bar.category == 0);
+
+      expect(loss.rect.left, closeTo(layout.plot.left, 0.5));
+
+      // Measured by the estimate the frame keeps room by, as above: the test
+      // font is wider than any real face.
+      final double reach = loss.rect.left - 5 - chartTextWidth('Loss', layout.fontSize);
+      final List<NebaChartLabel> names = _chrome(
+        tester,
+      ).where((NebaChartLabel label) => _teams.contains(label.painter.plainText)).toList();
+
+      expect(names, hasLength(3));
+
+      for (final NebaChartLabel name in names) {
+        // Each name is set by its end.
+        expect(name.anchor, -1);
+        expect(name.at.dx, lessThanOrEqualTo(reach));
+      }
+    });
+
+    testWidgets('keeps no room under the plot when no value is negative', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        const NebaBarChart(
+          valueLabels: NebaChartValueLabels.all,
+          categories: _teams,
+          series: deploys,
+        ),
+      );
+
+      final double plain = _layout(tester).plot.bottom;
+
+      await pump(tester, const NebaBarChart(categories: _teams, series: deploys));
+
+      expect(_layout(tester).plot.bottom, plain);
     });
 
     testWidgets('writes only the high and the low with extremes', (WidgetTester tester) async {

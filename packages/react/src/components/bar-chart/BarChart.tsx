@@ -114,6 +114,7 @@ export function BarChart(rawProps: BarChartProps) {
       includeZero
       bandRatio={barBandRatio[density]}
       headroom={valueLabels === 'none' ? 0 : 12}
+      negativeLabels
     >
       {(context) => (
         <Bars

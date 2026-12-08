@@ -74,6 +74,8 @@
 
 - **A horizontal `BarChart` keeps its value labels inside the chart.** The room for them was kept above the plot, where an upright chart writes them, so a bar that reached the end of the scale wrote its number past the right edge. A turned chart keeps the widest label's room on the right instead, and no longer keeps the unused room on top.
 
+- **A `BarChart`'s negative bar keeps its value label clear of the category names.** The label is written past the bar's end, under it or to its left once turned, and no room was kept on that side, so a bar that reached the start of the scale wrote its number over the category labels. Whenever a shown value is below zero, the room is kept between the plot and the category labels.
+
 - **An `Image` frame's `border` draws its line.** Its colour defaulted to a token no stylesheet defines, which made the whole line invalid, so `frame={{ border: true }}` drew nothing; it is the house hairline now.
 
 - **A `cut` frame keeps its `elevation` and draws its line along the cut corners.** The `clip-path` that cuts the corners cut the frame's shadow away with them, and the line ran along the box's four sides and stopped short of each diagonal. The shadow is drawn by an element around the frame now, and the line is a ring on the cut outline.

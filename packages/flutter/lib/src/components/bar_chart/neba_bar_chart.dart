@@ -201,6 +201,7 @@ class NebaBarChart extends StatelessWidget {
       horizontal: orientation == NebaOrientation.horizontal,
       bandRatio: chartBarBandRatio[density]!,
       headroom: valueLabels == NebaChartValueLabels.none ? 0 : _labelHeadroom,
+      negativeLabels: true,
       height: height,
       format: format,
       locale: locale,

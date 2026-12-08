@@ -196,6 +196,48 @@ describe('BarChart', () => {
       expect(Math.max(...ends)).toBeLessThanOrEqual(svg.right);
     });
 
+    // A negative bar writes its label past its far end, below it or to its
+    // left, and the room was kept on the positive side alone: a bar at the
+    // start of the scale wrote its number into the category labels.
+    it.each(['vertical', 'horizontal'] as const)(
+      "keeps a negative bar's label clear of the category labels, %s",
+      async (orientation) => {
+        const screen = await render(
+          <div style={{ width: 320 }}>
+            <BarChart
+              label="Margin"
+              orientation={orientation}
+              valueLabels="all"
+              categories={TEAMS}
+              series={[{ name: 'Margin', data: [{ y: -20, label: 'Loss' }, 10, 30] }]}
+            />
+          </div>
+        );
+
+        const plot = screen.getByRole('img', { name: 'Margin' });
+
+        await expect.poll(() => plot.element().querySelector('svg')).not.toBeNull();
+
+        const texts = [...plot.element().querySelectorAll('text')];
+        const loss = texts.find((text) => text.textContent === 'Loss')!.getBoundingClientRect();
+        const names = texts
+          .filter((text) => TEAMS.includes(text.textContent ?? ''))
+          .map((text) => text.getBoundingClientRect());
+
+        expect(names).toHaveLength(3);
+
+        for (const name of names) {
+          const apart =
+            name.right <= loss.left ||
+            name.left >= loss.right ||
+            name.bottom <= loss.top ||
+            name.top >= loss.bottom;
+
+          expect(apart).toBe(true);
+        }
+      }
+    );
+
     it('writes only the high and the low with extremes', async () => {
       const screen = await render(
         <BarChart

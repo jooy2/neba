@@ -1720,6 +1720,14 @@ interface CartesianProps extends CartesianChartProps {
    */
   headroom?: number;
   /**
+   * A negative mark's value label rides past its far end — below it, or to its
+   * left on a chart turned on its side — as a bar's does. A line's label sits
+   * above its point whatever the sign, so this is off by default. With
+   * `headroom` set and a shown value below zero, the frame keeps the same room
+   * on that side, between the plot and the category labels.
+   */
+  negativeLabels?: boolean;
+  /**
    * Room on **every** side of the plot, for marks drawn from their centre.
    *
    * `headroom` is not enough for those: a bubble at the largest x hangs over the
@@ -1757,6 +1765,7 @@ export function CartesianChart(rawProps: CartesianProps) {
     bandRatio = 1,
     inset = false,
     headroom = 0,
+    negativeLabels = false,
     markInset = 0,
     xScale = 'band',
     marks,
@@ -2268,14 +2277,22 @@ export function CartesianChart(rawProps: CartesianProps) {
      where an upright one's ride above it. `headroom` is a height and says
      nothing about how wide a number is, so a bar that reached the end of the
      scale wrote its label past the plot: the widest label any shown value can
-     write is kept on the right instead, as the height is kept on top. */
+     write is kept on the right instead, as the height is kept on top.
+
+     A negative bar's label rides past its far end too, which is the start of
+     the scale: under the plot, or left of it once turned, where the category
+     labels are. With `negativeLabels`, the same room is kept on that side, as a
+     height or as the widest negative label, whenever a shown value is below
+     zero. */
   const secondaryLabelFormat = secondaryAxis?.tickFormat;
-  const endLabelRoom = React.useMemo(() => {
-    if (!horizontal || headroom === 0) {
-      return 0;
+  const labelRoom = React.useMemo(() => {
+    if (headroom === 0 || (!horizontal && !negativeLabels)) {
+      return { end: 0, start: 0 };
     }
 
     let widest = 0;
+    let widestNegative = 0;
+    let negative = false;
 
     values.forEach((one, index) => {
       if (!visible[index]) {
@@ -2288,21 +2305,38 @@ export function CartesianChart(rawProps: CartesianProps) {
           : formatValue;
 
       one.forEach((value) => {
-        if (value.value === null || value.value < 0) {
+        if (value.value === null) {
+          return;
+        }
+
+        if (value.value < 0) {
+          negative = true;
+        }
+
+        if (!horizontal || (value.value < 0 && !negativeLabels)) {
           return;
         }
 
         const text = typeof value.label === 'string' ? value.label : format(value.value);
+        const reach = textWidth(text, fontSize);
 
-        widest = Math.max(widest, textWidth(text, fontSize));
+        if (value.value < 0) {
+          widestNegative = Math.max(widestNegative, reach);
+        } else {
+          widest = Math.max(widest, reach);
+        }
       });
     });
 
     // The 5 pixels a label sits past its bar, and a few more for the estimate.
-    return widest === 0 ? 0 : widest + 9;
+    return {
+      end: widest === 0 ? 0 : widest + 9,
+      start: !negativeLabels || !negative ? 0 : horizontal ? widestNegative + 9 : headroom
+    };
   }, [
     horizontal,
     headroom,
+    negativeLabels,
     values,
     visible,
     onSecond,
@@ -2310,6 +2344,8 @@ export function CartesianChart(rawProps: CartesianProps) {
     formatValue,
     fontSize
   ]);
+  const endLabelRoom = labelRoom.end;
+  const startLabelRoom = labelRoom.start;
 
   // The last category's label is centred on the last tick, so half of it hangs
   // past the plot. Reserving that half is what stops a chart clipping the one
@@ -2348,9 +2384,14 @@ export function CartesianChart(rawProps: CartesianProps) {
     (horizontal ? secondBand : 0);
 
   const boxHeight = plotHeight;
-  const plotLeft = left + markInset;
-  const plotWidth = Math.max(0, width - left - markInset - rightPad);
-  const plotDepth = Math.max(0, boxHeight - topPad - bottom - markInset);
+  // The room a negative bar's label takes is between the plot and the
+  // category labels, so it moves the plot rather than widening the band.
+  const plotLeft = left + markInset + (horizontal ? startLabelRoom : 0);
+  const plotWidth = Math.max(0, width - plotLeft - rightPad);
+  const plotDepth = Math.max(
+    0,
+    boxHeight - topPad - bottom - markInset - (horizontal ? 0 : startLabelRoom)
+  );
   const plot = React.useMemo<PlotBox>(
     () => ({ left: plotLeft, top: topPad, width: plotWidth, height: plotDepth }),
     [plotLeft, topPad, plotWidth, plotDepth]
@@ -3069,6 +3110,7 @@ export function CartesianChart(rawProps: CartesianProps) {
               fontSize={fontSize}
               turn={turn}
               labelDepth={labelDepth}
+              labelGap={startLabelRoom}
               zeroPx={zeroPx}
             />
 
@@ -3252,6 +3294,11 @@ interface AxesProps {
   turn: TurnedAxis;
   /** How deep the labels along the bottom run, turned or not. */
   labelDepth: number;
+  /**
+   * How much further than usual the category labels sit from the plot: the
+   * room a negative bar's value label takes past the start of the scale.
+   */
+  labelGap: number;
   zeroPx: number;
 }
 
@@ -3287,6 +3334,7 @@ const ChartAxes = React.memo(function ChartAxes({
   fontSize,
   turn,
   labelDepth,
+  labelGap,
   zeroPx
 }: AxesProps) {
   const grid = valueAxis?.grid !== false && !valueAxis?.hidden;
@@ -3353,7 +3401,7 @@ const ChartAxes = React.memo(function ChartAxes({
      axis. Turned, the top of the rotated box is what has to clear the axis, and
      `central` puts the anchor half a line-height inside it — measured along the
      turn, which is the `cos`. */
-  const categoryBaseline = plot.top + plot.height + turn.offset;
+  const categoryBaseline = plot.top + plot.height + labelGap + turn.offset;
 
   const lastValue = fitsLast(
     scale.ticks.length,
@@ -3469,7 +3517,7 @@ const ChartAxes = React.memo(function ChartAxes({
             return horizontal ? (
               <text
                 key={index}
-                x={plot.left - 8}
+                x={plot.left - 8 - labelGap}
                 y={along}
                 textAnchor="end"
                 dominantBaseline="central"
@@ -3622,7 +3670,7 @@ const ChartAxes = React.memo(function ChartAxes({
           // Under the labels rather than under one line of them: a turned axis
           // is as deep as its longest name, and the name of the axis was
           // written straight through it.
-          y={plot.top + plot.height + labelDepth + fontSize + 12}
+          y={plot.top + plot.height + (horizontal ? 0 : labelGap) + labelDepth + fontSize + 12}
           textAnchor="end"
           fontSize={fontSize}
           fill="var(--neba-muted-fg)"

@@ -108,7 +108,7 @@ They are different questions and a chart should be asked only one at a time.
 
 ### Negative values
 
-A bar that goes the other way grows down from the same zero the others grow up from: the baseline is drawn where zero is, not at the bottom of the plot.
+A bar that goes the other way grows down from the same zero the others grow up from: the baseline is drawn where zero is, not at the bottom of the plot. Its value label is written past its end, under it or to its left when the chart is turned, and the chart keeps room for it between the plot and the category labels.
 
 A point's own `color` overrides its series' for one bar, which is how a single value is marked without spending a second series on it.
 
