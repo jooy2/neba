@@ -42,6 +42,6 @@ export default {
     from('LineChart', 'references', { type: 'List<NebaChartReference>?' }),
     from('TimelineChart', 'barSize', { type: 'double?' }),
     from('TimelineChart', 'rounded', { type: 'bool' }),
-    ...chartBaseRows('TimelineChart', { legend: false })
+    ...chartBaseRows('TimelineChart', { legend: false, format: false })
   ]
 } satisfies Record<string, PropRow[]>;

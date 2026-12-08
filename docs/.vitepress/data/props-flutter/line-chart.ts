@@ -27,9 +27,13 @@ export function cartesianRows(component: string): PropRow[] {
 
 /**
  * What every chart takes besides its data, as Dart spells it. `legend: false`
- * leaves out the legend row, for a chart that has none.
+ * leaves out the legend row, for a chart that has none, and `format: false`
+ * the format row, for a chart that writes no numbers.
  */
-export function chartBaseRows(component: string, options: { legend?: boolean } = {}): PropRow[] {
+export function chartBaseRows(
+  component: string,
+  options: { legend?: boolean; format?: boolean } = {}
+): PropRow[] {
   return [
     variantRow(component, 'NebaVariant.text'),
     sizeRow(component),
@@ -53,13 +57,17 @@ export function chartBaseRows(component: string, options: { legend?: boolean } =
       }
     }),
     from(component, 'label', { type: 'String?' }),
-    from(component, 'format', {
-      type: 'String Function(num value)?',
-      description: {
-        ko: '숫자를 쓰는 함수. 축·tooltip·값 라벨·표 모두에 쓰이고, 정수인 값은 int로 받습니다. 생략하면 만 이상은 축약하고(12.4K) 그 아래는 세 자리마다 쉼표로 묶습니다',
-        en: 'Writes a number, everywhere one appears: the axis, the tooltip, the value labels, the table. A whole number arrives as an int. Left out, past ten thousand a number is compacted (12.4K) and below it grouped by threes'
-      }
-    }),
+    ...(options.format === false
+      ? []
+      : [
+          from(component, 'format', {
+            type: 'String Function(num value)?',
+            description: {
+              ko: '숫자를 쓰는 함수. 축·tooltip·값 라벨·표 모두에 쓰이고, 정수인 값은 int로 받습니다. 생략하면 만 이상은 축약하고(12.4K) 그 아래는 세 자리마다 쉼표로 묶습니다',
+              en: 'Writes a number, everywhere one appears: the axis, the tooltip, the value labels, the table. A whole number arrives as an int. Left out, past ten thousand a number is compacted (12.4K) and below it grouped by threes'
+            }
+          })
+        ]),
     from(component, 'locale', {
       type: 'Locale?',
       description: {

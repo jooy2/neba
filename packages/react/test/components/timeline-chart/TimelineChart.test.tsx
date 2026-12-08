@@ -81,6 +81,16 @@ describe('TimelineChart', () => {
       expect(screen.getByRole('slider').query()).toBeNull();
     });
 
+    it('takes no format, since everything it writes is a time', async () => {
+      const screen = await render(
+        // @ts-expect-error the axis, the tooltip and the table write times
+        <TimelineChart label="Plan" series={PLAN} format={{ style: 'percent' }} />
+      );
+
+      await expect.element(screen.getByRole('img', { name: 'Plan' })).toBeInTheDocument();
+      expect(screen.container.textContent).not.toContain('%');
+    });
+
     it('draws one bar per span', async () => {
       const screen = await render(<TimelineChart label="Plan" series={PLAN} />);
 

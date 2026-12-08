@@ -816,8 +816,15 @@ const CHART_NULLS = "'gap' | 'connect' | 'zero'";
  * reason the component's own props are one interface: `height`, `legend`,
  * `tooltip` and `format` have to mean the same thing on all of them, and two
  * tables that describe them differently is how that stops being true.
+ * `legend: false` and `format: false` leave a row out, for a chart that has
+ * no legend or writes no numbers.
  */
-function chartBaseProps(options: { height: string; size?: string; legend?: false }): PropRow[] {
+function chartBaseProps(options: {
+  height: string;
+  size?: string;
+  legend?: false;
+  format?: false;
+}): PropRow[] {
   return [
     ...sharedProps({
       variant: "'text'",
@@ -861,14 +868,18 @@ function chartBaseProps(options: { height: string; size?: string; legend?: false
         en: "The chart's accessible name. Read out in place of the drawing, and the caption of the hidden data table under it. Without it the locale's generic word stands in, but only this can say what the chart shows"
       }
     },
-    {
-      name: 'format',
-      type: 'Intl.NumberFormatOptions',
-      description: {
-        ko: '숫자가 나타나는 모든 곳의 표기, 축·tooltip·값 라벨·표. 없으면 만 이상은 축약됩니다(12.4K)',
-        en: 'How numbers are written everywhere they appear: the axis, the tooltip, the value labels, the table. Without it, past ten thousand they are compacted (12.4K)'
-      }
-    },
+    ...(options.format === false
+      ? []
+      : [
+          {
+            name: 'format',
+            type: 'Intl.NumberFormatOptions',
+            description: {
+              ko: '숫자가 나타나는 모든 곳의 표기, 축·tooltip·값 라벨·표. 없으면 만 이상은 축약됩니다(12.4K)',
+              en: 'How numbers are written everywhere they appear: the axis, the tooltip, the value labels, the table. Without it, past ten thousand they are compacted (12.4K)'
+            }
+          }
+        ]),
     {
       name: 'locale',
       type: 'string',
@@ -1789,7 +1800,7 @@ export const propTables: Record<string, PropRow[]> = {
         en: 'Cuts the corners off a span. Both ends, unlike a BarChart: a span grows from nothing, so neither end is a baseline'
       }
     },
-    ...chartBaseProps({ height: 'size', legend: false })
+    ...chartBaseProps({ height: 'size', legend: false, format: false })
   ],
 
   PieChart: [

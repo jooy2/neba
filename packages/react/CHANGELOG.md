@@ -2,6 +2,10 @@
 
 ## vNext (2026--)
 
+### Breaking changes
+
+- **`TimelineChart` takes no `format`.** It type-checked and nothing read it: the axis, the tooltip, the table, the summary and the references of a timeline all write times, so a number format had nothing left to write. It is out of the type, and ignored when passed from JavaScript. Remove it from a `TimelineChart` that sets it.
+
 ### Added
 
 - **Neba UI is coming to Flutter.** The repository now also holds the Flutter package, `neba` on pub.dev, with the same design language computed from the same tokens. Its first release takes this release's version number, and from here the two share version numbers while each keeps its own changelog. This package's releases are tagged `react-vX.Y.Z` from now on; the earlier `vX.Y.Z` tags stay where they are.

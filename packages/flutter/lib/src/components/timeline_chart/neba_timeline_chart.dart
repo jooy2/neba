@@ -53,7 +53,6 @@ class NebaTimelineChart extends StatelessWidget {
     this.yAxis,
     this.references,
     this.height,
-    this.format,
     this.locale,
     this.label,
     this.tooltip,
@@ -107,11 +106,6 @@ class NebaTimelineChart extends StatelessWidget {
   /// How tall the drawing is, the names inside it. The size ladder when left
   /// out: 120, 160, 220, 280 and 360 logical pixels.
   final double? height;
-
-  /// How a number is written, as on the other charts. A timeline writes
-  /// times rather than numbers, on its axis, in its tooltip, its table and
-  /// the hidden list of its references, so nothing it draws reads this.
-  final String Function(num value)? format;
 
   /// The language of the chart's own words and of its dates, as far as
   /// `registerNebaDateNames` was given that language's names. Defaults to
@@ -297,7 +291,6 @@ class NebaTimelineChart extends StatelessWidget {
               max: chartTimeValue(last, unit, names, clock: clock),
             ),
       height: height,
-      format: format,
       // A reference on the time axis is a moment, written to the precision a
       // span's ends are.
       formatReference: (double value) => chartTimeValue(value, unit, names, clock: clock),

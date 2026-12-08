@@ -34,11 +34,13 @@ import { useIntlLocale } from '../../internal/media.js';
 /**
  * `brush` is left out because a timeline cannot honour it: the window is cut
  * by row, and every span on a row outside it would still be drawn past the
- * plot. `secondaryAxis` goes with it — there is one axis of time.
+ * plot. `secondaryAxis` goes with it — there is one axis of time. So does
+ * `format`: the axis, the tooltip, the table and the summary all write times,
+ * and a number format has nothing left to write.
  */
 export interface TimelineChartProps extends Omit<
   CartesianChartProps,
-  'series' | 'categories' | 'legend' | 'brush' | 'secondaryAxis'
+  'series' | 'categories' | 'legend' | 'brush' | 'secondaryAxis' | 'format'
 > {
   /**
    * One row per series, and the spans on it. A row's name is what the axis
@@ -330,6 +332,7 @@ export function TimelineChart(rawProps: TimelineChartProps) {
       // them anyway from JavaScript.
       brush={undefined}
       secondaryAxis={undefined}
+      format={undefined}
       xAxis={xAxis}
       yAxis={{ tickFormat: (_value, index) => tickTexts[index] ?? '', ...yAxis }}
       // A Gantt's rows are its axis; a legend would restate them one per line.
