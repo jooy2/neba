@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:neba/src/internal/focus_ring.dart';
 import 'package:neba/src/internal/glyphs.dart';
+import 'package:neba/src/internal/hit.dart';
 import 'package:neba/src/internal/interaction.dart';
 import 'package:neba/src/internal/motion.dart';
 import 'package:neba/src/theme/scale.dart';
@@ -17,6 +18,12 @@ import 'package:neba/src/theme/scale.dart';
 /// their ink and lit by a wash of it while the pointer or the keyboard is on
 /// it ([NebaCloseGlyph]), with [padding] around it that takes the press as
 /// well.
+///
+/// The × and its padding are a [NebaHitTarget], so under a [NebaHitArea] the
+/// press reaches 24 pixels across where the box around it leaves room, as
+/// the React package's `neba-hit` does. Unlike a pseudo-element, it cannot
+/// reach past the area: a picker's trigger row is as far as it goes, and a
+/// chip, which the × already fills from top to bottom, has none.
 class NebaRemoveButton extends StatelessWidget {
   /// A × named [label] that calls [onPressed].
   const NebaRemoveButton({
@@ -56,28 +63,30 @@ class NebaRemoveButton extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: label,
-      child: NebaInteractive(
-        onTap: onPressed,
-        enabled: enabled,
-        cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.forbidden,
-        builder: (BuildContext context, NebaInteraction interaction, ValueListenable<Offset?> _) {
-          return Padding(
-            padding: padding,
-            child: Center(
-              child: NebaFocusRing(
-                visible: interaction.focusVisible,
-                color: ring,
-                borderRadius: BorderRadius.circular(extent),
-                offset: 1,
-                child: NebaCloseGlyph(
-                  lit: enabled && (interaction.hovered || interaction.focusVisible),
-                  extent: extent,
-                  glyph: glyph,
+      child: NebaHitTarget(
+        child: NebaInteractive(
+          onTap: onPressed,
+          enabled: enabled,
+          cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.forbidden,
+          builder: (BuildContext context, NebaInteraction interaction, ValueListenable<Offset?> _) {
+            return Padding(
+              padding: padding,
+              child: Center(
+                child: NebaFocusRing(
+                  visible: interaction.focusVisible,
+                  color: ring,
+                  borderRadius: BorderRadius.circular(extent),
+                  offset: 1,
+                  child: NebaCloseGlyph(
+                    lit: enabled && (interaction.hovered || interaction.focusVisible),
+                    extent: extent,
+                    glyph: glyph,
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

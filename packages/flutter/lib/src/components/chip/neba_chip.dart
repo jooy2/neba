@@ -278,6 +278,9 @@ class _NebaChipState extends State<NebaChip> {
                   extent: text * 1.15,
                   glyph: text * 1.2,
                   // The chip's own end padding is the far side of this target.
+                  // With it the × fills the chip's inner height and runs to its
+                  // end, and the sheet's painter takes a press on its edge, so
+                  // a `NebaHitArea` here would have no room to grow it into.
                   padding: const EdgeInsetsDirectional.only(start: 2, end: 4),
                 ),
             ],

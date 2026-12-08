@@ -21,6 +21,7 @@ import 'package:neba/src/internal/calendar.dart';
 import 'package:neba/src/internal/field.dart';
 import 'package:neba/src/internal/fieldset.dart';
 import 'package:neba/src/internal/floating.dart';
+import 'package:neba/src/internal/hit.dart';
 import 'package:neba/src/internal/motion.dart';
 import 'package:neba/src/internal/notch.dart';
 import 'package:neba/src/internal/remove.dart';
@@ -302,7 +303,7 @@ class _NebaPickerFieldState extends State<NebaPickerField> {
         shown = const SizedBox.shrink();
       }
 
-      return Row(
+      final Widget row = Row(
         spacing: gap,
         children: <Widget>[
           Expanded(
@@ -347,6 +348,9 @@ class _NebaPickerFieldState extends State<NebaPickerField> {
             ),
         ],
       );
+
+      // The ×'s target reaches into the gap in front of it.
+      return clears ? NebaHitArea(child: row) : row;
     }
 
     Widget trigger = NebaFieldShell(

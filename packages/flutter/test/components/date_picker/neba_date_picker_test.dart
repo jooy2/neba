@@ -14,6 +14,7 @@ import 'package:neba/src/internal/calendar.dart';
 import 'package:neba/src/internal/field.dart';
 import 'package:neba/src/internal/messages.dart';
 import 'package:neba/src/internal/notch.dart';
+import 'package:neba/src/internal/remove.dart';
 import 'package:neba/src/internal/surface.dart';
 
 import '../../support/host.dart';
@@ -500,6 +501,27 @@ void main() {
       expect(find.text('Jul 27, 2026'), findsNothing);
       expect(calendarOpen(), isFalse);
       expect(find.bySemanticsLabel('Clear'), findsNothing);
+    });
+
+    // The × is drawn at the size of the value beside it, so the press it took
+    // was as narrow as the × and the 2 pixels in front of it.
+    testWidgets('takes a press in the gap in front of the ×', (WidgetTester tester) async {
+      final List<DateTime?> reported = <DateTime?>[];
+
+      await pump(
+        tester,
+        NebaDatePicker(defaultValue: day, clearable: true, onValueChange: reported.add),
+      );
+
+      final Rect close = tester.getRect(find.byType(NebaCloseGlyph));
+
+      expect(close.width, lessThan(24 - 2));
+
+      await tester.tapAt(Offset(close.left - 4, close.center.dy));
+      await settle(tester);
+
+      expect(reported, <DateTime?>[null]);
+      expect(calendarOpen(), isFalse);
     });
 
     // The × sat outside the width the field is held at, so a picker grew
