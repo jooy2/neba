@@ -133,7 +133,8 @@ function typesV10(): CommonTypes {
       ChildList: () => childListV10(),
       DynamicBoolean: () => CommonSchemasV10.DynamicBoolean,
       DynamicNumber: () => CommonSchemasV10.DynamicNumber,
-      DynamicString: () => CommonSchemasV10.DynamicString
+      DynamicString: () => CommonSchemasV10.DynamicString,
+      DynamicStringList: () => CommonSchemasV10.DynamicStringList
     },
     checkable: CommonSchemasV10.Checkable as z.ZodObject<z.ZodRawShape>,
     accessibility: CommonSchemasV10.AccessibilityAttributes,
@@ -156,7 +157,8 @@ function typesV09(): CommonTypes {
       ChildList: () => childListV09(),
       DynamicBoolean: () => CommonSchemasV09.DynamicBoolean,
       DynamicNumber: () => CommonSchemasV09.DynamicNumber,
-      DynamicString: () => CommonSchemasV09.DynamicString
+      DynamicString: () => CommonSchemasV09.DynamicString,
+      DynamicStringList: () => CommonSchemasV09.DynamicStringList
     },
     checkable: checkableV09(),
     accessibility: CommonSchemasV09.AccessibilityAttributes,

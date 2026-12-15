@@ -60,7 +60,8 @@ const COMMON_TYPES = [
   'ChildList',
   'DynamicBoolean',
   'DynamicNumber',
-  'DynamicString'
+  'DynamicString',
+  'DynamicStringList'
 ];
 
 const COMMON = 'https://a2ui.org/specification/v1_0/common_types.json#/$defs/';

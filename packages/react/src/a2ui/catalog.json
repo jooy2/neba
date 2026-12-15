@@ -854,7 +854,7 @@
     },
     "Select": {
       "type": "object",
-      "description": "One value chosen from a list that is folded away until it is opened. Use it when there are more options than a reader wants to read, or when the choice is a detail rather than the point of the screen.",
+      "description": "One value chosen from a list that is folded away until it is opened, or several with `multiple`. Use it when there are more options than a reader wants to read, or when the choice is a detail rather than the point of the screen.",
       "allOf": [
         {
           "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/Checkable"
@@ -871,7 +871,16 @@
             },
             "value": {
               "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString",
-              "description": "Which option is taken, by its `value`. Bind it to a path in the data model, which is where what the reader enters is written; a literal is only where it starts, and nothing the reader does to it reaches the data model."
+              "description": "Which option is taken, by its `value`, when the select holds one. Bind it to a path in the data model, which is where what the reader enters is written; a literal is only where it starts, and nothing the reader does to it reaches the data model."
+            },
+            "multiple": {
+              "type": "boolean",
+              "default": false,
+              "description": "Several options may be taken at once. Each option then carries a checkbox, the list stays open while the reader picks, and the choice is read from and written to `values` rather than `value`. With five or fewer options, a `Checkbox` per option reads better."
+            },
+            "values": {
+              "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicStringList",
+              "description": "Which options are taken, by their `value`, in the order they were chosen, when the select has `multiple`. Bind it to a path in the data model that holds an array of strings, which is where what the reader picks is written; a literal is only where it starts. A select without `multiple` reads `value` and ignores this."
             },
             "placeholder": {
               "$ref": "https://a2ui.org/specification/v1_0/common_types.json#/$defs/DynamicString",

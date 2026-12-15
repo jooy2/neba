@@ -690,6 +690,65 @@ describe('the A2UI adapter', () => {
       await expect.poll(() => surface.dataModel.get('/region')).toBe('Tokyo');
     });
 
+    it('writes what a multiple Select holds as a list, and keeps it open', async () => {
+      const { surface } = surfaceOf(
+        [
+          {
+            id: 'root',
+            component: 'Select',
+            label: 'Tags',
+            multiple: true,
+            values: { '@path': '/tags' },
+            options: [
+              { label: 'Bug', value: 'bug' },
+              { label: 'Docs', value: 'docs' },
+              { label: 'Feature', value: 'feature' }
+            ]
+          }
+        ],
+        { tags: ['docs'] }
+      );
+
+      const screen = await render(<A2uiSurface surface={surface} />);
+      const trigger = screen.getByRole('combobox', { name: 'Tags' });
+
+      await expect.element(trigger).toHaveTextContent('Docs');
+
+      await trigger.click();
+      await screen.getByRole('option', { name: 'Bug' }).click();
+
+      await expect.poll(() => surface.dataModel.get('/tags')).toEqual(['docs', 'bug']);
+      await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
+
+      await screen.getByRole('option', { name: 'Docs' }).click();
+
+      await expect.poll(() => surface.dataModel.get('/tags')).toEqual(['bug']);
+    });
+
+    it('lets a reader build a multiple Select’s list when it is not bound', async () => {
+      const { surface } = surfaceOf([
+        {
+          id: 'root',
+          component: 'Select',
+          label: 'Tags',
+          multiple: true,
+          options: [
+            { label: 'Bug', value: 'bug' },
+            { label: 'Docs', value: 'docs' }
+          ]
+        }
+      ]);
+
+      const screen = await render(<A2uiSurface surface={surface} />);
+      const trigger = screen.getByRole('combobox', { name: 'Tags' });
+
+      await trigger.click();
+      await screen.getByRole('option', { name: 'Bug' }).click();
+      await screen.getByRole('option', { name: 'Docs' }).click();
+
+      await expect.element(trigger).toHaveTextContent('Bug, Docs');
+    });
+
     // The views are controlled and the setter does nothing without a path, so
     // a field written as a literal, or with no value at all, could not change.
     it('lets a reader change a field that is not bound to the data model', async () => {
@@ -1104,6 +1163,37 @@ describe('the A2UI adapter', () => {
         await field.fill('Grace');
 
         await expect.poll(() => surface.dataModel.get('/name')).toBe('Grace');
+      });
+
+      it('binds a multiple Select’s list', async () => {
+        const { surface } = surfaceOf(
+          [
+            {
+              id: 'root',
+              component: 'Select',
+              label: 'Tags',
+              multiple: true,
+              values: { path: '/tags' },
+              options: [
+                { label: 'Bug', value: 'bug' },
+                { label: 'Docs', value: 'docs' }
+              ]
+            }
+          ],
+          { tags: ['bug'] },
+          undefined,
+          'v0.9'
+        );
+
+        const screen = await render(<A2uiSurface surface={surface} />);
+        const trigger = screen.getByRole('combobox', { name: 'Tags' });
+
+        await expect.element(trigger).toHaveTextContent('Bug');
+
+        await trigger.click();
+        await screen.getByRole('option', { name: 'Docs' }).click();
+
+        await expect.poll(() => surface.dataModel.get('/tags')).toEqual(['bug', 'docs']);
       });
 
       // v1.0 lets a check leave its message out and v0.9's schema refused it,

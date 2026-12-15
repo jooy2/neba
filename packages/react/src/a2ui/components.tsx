@@ -663,11 +663,21 @@ export const A2uiRadioGroup = implement('RadioGroup', ({ props }) => {
   );
 });
 
+/**
+ * What a multiple Select holds before anything is chosen. One array for every
+ * render, since the draft compares by identity and a fresh `[]` each time
+ * would read as a new value on every one.
+ */
+const NOTHING_CHOSEN: string[] = [];
+
 export const A2uiSelect = implement('Select', ({ props }) => {
   const p = props as Bound as {
     label?: string;
     value?: string;
     setValue?: (value: string) => void;
+    multiple?: boolean;
+    values?: string[];
+    setValues?: (values: string[]) => void;
     placeholder?: string;
     options?: readonly { label?: string; value: string; group?: string; disabled?: boolean }[];
     description?: string;
@@ -684,28 +694,49 @@ export const A2uiSelect = implement('Select', ({ props }) => {
   const [value, setValue] = useDraft<string | null>(p.value ?? null, (next) =>
     p.setValue?.(next ?? '')
   );
+  // A path the data model fills with something other than a list is read as
+  // nothing chosen, rather than handed to the Select as a value it cannot hold.
+  const [values, setValues] = useDraft(
+    Array.isArray(p.values) ? p.values : NOTHING_CHOSEN,
+    p.setValues
+  );
+
+  const shared = {
+    label: p.label,
+    placeholder: p.placeholder,
+    items: (p.options ?? []).map((option) => ({
+      value: option.value,
+      label: option.label,
+      group: option.group,
+      disabled: option.disabled
+    })),
+    description: p.description,
+    error: firstError(p),
+    variant: p.variant,
+    size: p.size,
+    color: p.color,
+    density: p.density,
+    required: p.required,
+    disabled: p.disabled,
+    fullWidth: p.fullWidth
+  };
+
+  if (p.multiple === true) {
+    return (
+      <Select
+        multiple
+        value={values}
+        onValueChange={(next) => setValues(next.map(String))}
+        {...shared}
+      />
+    );
+  }
 
   return (
     <Select
-      label={p.label}
       value={value}
       onValueChange={(next) => setValue(next === null ? null : String(next))}
-      placeholder={p.placeholder}
-      items={(p.options ?? []).map((option) => ({
-        value: option.value,
-        label: option.label,
-        group: option.group,
-        disabled: option.disabled
-      }))}
-      description={p.description}
-      error={firstError(p)}
-      variant={p.variant}
-      size={p.size}
-      color={p.color}
-      density={p.density}
-      required={p.required}
-      disabled={p.disabled}
-      fullWidth={p.fullWidth}
+      {...shared}
     />
   );
 });
