@@ -4,6 +4,10 @@ The changes to `neba` on pub.dev, the Flutter package. The React package keeps i
 
 ## vNext (2026--)
 
+### Added
+
+- **`NebaSelect.multiple`, and `indicator` and `closeOnSelect` on every `NebaSelect`.** `NebaSelect.multiple` holds a list of values: a press on an option adds it or takes it back, the list stays open while the list is built, and the trigger writes the chosen labels in the order they were chosen while keeping the width of its widest label. Its `value`, `defaultValue` and `onValueChange` speak in `List<T>`. `indicator` takes a `NebaSelectIndicator`, and `checkbox` or `radio` draws the control on every row instead of a tick on the chosen ones; a multiple select draws the checkbox by default. `closeOnSelect` decides whether a choice closes the list, as the React package's does.
+
 ## 1.21.0 (2026-12-08)
 
 ### Added

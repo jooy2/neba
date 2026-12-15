@@ -9,9 +9,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neba/neba.dart';
+import 'package:neba/src/internal/choice.dart';
 import 'package:neba/src/internal/disclosure.dart';
 import 'package:neba/src/internal/field.dart';
 import 'package:neba/src/internal/focus_ring.dart';
+import 'package:neba/src/internal/glyphs.dart';
 import 'package:neba/src/internal/listbox.dart';
 import 'package:neba/src/internal/notch.dart';
 import 'package:neba/src/internal/sizer.dart';
@@ -476,6 +478,392 @@ void main() {
       await settle(tester);
 
       expect(find.byType(NebaListSheet), findsNothing);
+    });
+  });
+
+  group('multiple', () {
+    testWidgets('collects several options and keeps the list open while it does', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      final List<List<String>> calls = <List<String>>[];
+
+      await pump(
+        tester,
+        NebaSelect<String>.multiple(
+          items: plans,
+          label: const Text('Plans'),
+          onValueChange: calls.add,
+        ),
+      );
+      await open(tester);
+
+      await tester.tap(row('Starter'));
+      await settle(tester);
+      expect(calls.last, <String>['starter']);
+      expect(find.byType(NebaListSheet), findsOneWidget);
+
+      await tester.tap(row('Team'));
+      await settle(tester);
+      expect(calls.last, <String>['starter', 'team']);
+      expect(find.byType(NebaListSheet), findsOneWidget);
+      expect(find.text('Starter, Team'), findsOneWidget);
+      expect(triggerData(tester).value, 'Starter, Team');
+      semantics.dispose();
+    });
+
+    testWidgets('takes a chosen option back on a second press', (WidgetTester tester) async {
+      final List<List<String>> calls = <List<String>>[];
+
+      await pump(
+        tester,
+        NebaSelect<String>.multiple(
+          items: plans,
+          label: const Text('Plans'),
+          defaultValue: const <String>['starter', 'team'],
+          onValueChange: calls.add,
+        ),
+      );
+      await open(tester);
+
+      await tester.tap(row('Starter'));
+      await settle(tester);
+
+      expect(calls.last, <String>['team']);
+      expect(rowOf(tester, 'Starter').selected, isFalse);
+      expect(rowOf(tester, 'Team').selected, isTrue);
+    });
+
+    testWidgets('honours a controlled list, written in the order it was chosen', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        NebaSelect<String>.multiple(
+          items: plans,
+          label: const Text('Plans'),
+          placeholder: const Text('Pick some'),
+          value: const <String>[],
+          onValueChange: (List<String> _) {},
+        ),
+      );
+      expect(find.text('Pick some'), findsOneWidget);
+
+      await pump(
+        tester,
+        NebaSelect<String>.multiple(
+          items: plans,
+          label: const Text('Plans'),
+          placeholder: const Text('Pick some'),
+          value: const <String>['team', 'starter'],
+          onValueChange: (List<String> _) {},
+        ),
+      );
+      expect(find.text('Team, Starter'), findsOneWidget);
+    });
+
+    testWidgets('keeps the width of its widest label however many are chosen', (
+      WidgetTester tester,
+    ) async {
+      Widget select(List<String> value) => NebaSelect<String>.multiple(
+        items: plans,
+        label: const Text('Plans'),
+        value: value,
+        onValueChange: (List<String> _) {},
+      );
+
+      await pump(tester, select(const <String>['team']));
+      final double one = tester.getSize(find.byType(NebaFieldShell)).width;
+
+      await pump(tester, select(const <String>['starter', 'team', 'enterprise']));
+      expect(tester.getSize(find.byType(NebaFieldShell)).width, one);
+      expect(find.text('Starter, Team, Enterprise'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('opens on the first chosen option in the list', (WidgetTester tester) async {
+      await pump(
+        tester,
+        const NebaSelect<String>.multiple(
+          items: plans,
+          label: Text('Plans'),
+          defaultValue: <String>['team'],
+        ),
+      );
+      await open(tester);
+
+      expect(rowOf(tester, 'Team').highlighted, isTrue);
+    });
+
+    testWidgets('chooses on Enter and Space and stays open', (WidgetTester tester) async {
+      final List<List<String>> calls = <List<String>>[];
+
+      await pump(
+        tester,
+        NebaSelect<String>.multiple(
+          items: plans,
+          label: const Text('Plans'),
+          onValueChange: calls.add,
+        ),
+      );
+      await focusTrigger(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await settle(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await settle(tester);
+      expect(calls.last, <String>['starter']);
+      expect(find.byType(NebaListSheet), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await settle(tester);
+      expect(calls.last, <String>['starter', 'team']);
+      expect(find.byType(NebaListSheet), findsOneWidget);
+    });
+
+    testWidgets('chooses nothing by typing at a closed trigger', (WidgetTester tester) async {
+      final List<List<String>> calls = <List<String>>[];
+
+      await pump(
+        tester,
+        NebaSelect<String>.multiple(
+          items: plans,
+          label: const Text('Plans'),
+          onValueChange: calls.add,
+        ),
+      );
+      await focusTrigger(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
+      await tester.pump();
+
+      expect(calls, isEmpty);
+      expect(find.byType(NebaListSheet), findsNothing);
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('closes on a choice when closeOnSelect is on', (WidgetTester tester) async {
+      final List<bool> opened = <bool>[];
+
+      await pump(
+        tester,
+        NebaSelect<String>.multiple(
+          items: plans,
+          label: const Text('Plans'),
+          closeOnSelect: true,
+          onOpenChange: opened.add,
+        ),
+      );
+      await open(tester);
+      await tester.tap(row('Team'));
+      await settle(tester);
+
+      expect(opened, <bool>[true, false]);
+      expect(find.byType(NebaListSheet), findsNothing);
+      expect(find.text('Team'), findsOneWidget);
+    });
+  });
+
+  group('closeOnSelect', () {
+    testWidgets('keeps a single select open after a choice when it is off', (
+      WidgetTester tester,
+    ) async {
+      final List<String> chosen = <String>[];
+      final List<bool> opened = <bool>[];
+
+      await pump(
+        tester,
+        NebaSelect<String>(
+          items: plans,
+          label: const Text('Plan'),
+          closeOnSelect: false,
+          onValueChange: chosen.add,
+          onOpenChange: opened.add,
+        ),
+      );
+      await open(tester);
+
+      await tester.tap(row('Team'));
+      await settle(tester);
+      expect(chosen, <String>['team']);
+      expect(opened, <bool>[true]);
+      expect(find.byType(NebaListSheet), findsOneWidget);
+
+      await tester.tap(row('Starter'));
+      await settle(tester);
+      expect(chosen, <String>['team', 'starter']);
+      expect(rowOf(tester, 'Team').selected, isFalse);
+      expect(rowOf(tester, 'Starter').selected, isTrue);
+    });
+
+    testWidgets('keeps it open on Enter too, and still closes on Escape', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        const NebaSelect<String>(items: plans, label: Text('Plan'), closeOnSelect: false),
+      );
+      await focusTrigger(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await settle(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await settle(tester);
+
+      expect(rowOf(tester, 'Team').selected, isTrue);
+      expect(find.byType(NebaListSheet), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await settle(tester);
+      expect(find.byType(NebaListSheet), findsNothing);
+    });
+  });
+
+  group('indicator', () {
+    Finder within(String text, Type type) =>
+        find.descendant(of: row(text), matching: find.byType(type));
+
+    testWidgets('ticks only the chosen row by default, and marks its text', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        const NebaSelect<String>(items: plans, label: Text('Plan'), defaultValue: 'team'),
+      );
+      await open(tester);
+
+      expect(rowOf(tester, 'Team').indicator, isA<NebaGlyph>());
+      expect(rowOf(tester, 'Team').marksSelected, isTrue);
+      expect(rowOf(tester, 'Starter').indicator, isNull);
+    });
+
+    testWidgets('draws a checkbox on every row of a multiple select by default', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        const NebaSelect<String>.multiple(
+          items: plans,
+          label: Text('Plans'),
+          defaultValue: <String>['team'],
+        ),
+      );
+      await open(tester);
+
+      for (final String text in <String>['Starter', 'Team', 'Enterprise']) {
+        expect(within(text, NebaTickMark), findsOneWidget);
+        expect(rowOf(tester, text).marksSelected, isFalse);
+      }
+
+      expect(
+        tester.widget<NebaTickMark>(within('Team', NebaTickMark)).shape,
+        NebaTickMarkShape.check,
+      );
+      expect(tester.widget<NebaTickMark>(within('Starter', NebaTickMark)).shape, isNull);
+    });
+
+    testWidgets('draws a radio on every row with radio', (WidgetTester tester) async {
+      await pump(
+        tester,
+        const NebaSelect<String>(
+          items: plans,
+          label: Text('Plan'),
+          defaultValue: 'team',
+          indicator: NebaSelectIndicator.radio,
+        ),
+      );
+      await open(tester);
+
+      for (final String text in <String>['Starter', 'Team', 'Enterprise']) {
+        expect(within(text, NebaTickDot), findsOneWidget);
+        expect(within(text, NebaTickMark), findsNothing);
+      }
+
+      expect(tester.widget<NebaTickDot>(within('Team', NebaTickDot)).shown, isTrue);
+      expect(tester.widget<NebaTickDot>(within('Starter', NebaTickDot)).shown, isFalse);
+    });
+
+    testWidgets('fills a chosen control in the family, and greys a disabled one', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        const NebaSelect<String>.multiple(
+          items: plans,
+          label: Text('Plans'),
+          defaultValue: <String>['team'],
+        ),
+      );
+      await open(tester);
+      await tester.pump(const Duration(seconds: 1));
+
+      NebaSheet sheetIn(String text) => tester.widget<NebaSheet>(within(text, NebaSheet));
+
+      expect(sheetIn('Team').fill, primary.fill);
+      expect(sheetIn('Starter').edge, primary.line);
+      expect(sheetIn('Enterprise').edge, tokens.disabledBorder);
+    });
+
+    testWidgets('leaves the control out of what a screen reader hears', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      await pump(
+        tester,
+        const NebaSelect<String>.multiple(
+          items: plans,
+          label: Text('Plans'),
+          defaultValue: <String>['team'],
+        ),
+      );
+      await open(tester);
+
+      expect(
+        tester.getSemantics(row('Team')),
+        matchesSemantics(
+          label: 'Team',
+          isButton: true,
+          isSelected: true,
+          hasSelectedState: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('ticks only the chosen rows of a multiple select with check', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        const NebaSelect<String>.multiple(
+          items: plans,
+          label: Text('Plans'),
+          defaultValue: <String>['team'],
+          indicator: NebaSelectIndicator.check,
+        ),
+      );
+      await open(tester);
+
+      expect(rowOf(tester, 'Team').indicator, isA<NebaGlyph>());
+      expect(rowOf(tester, 'Starter').indicator, isNull);
+    });
+
+    test('refuses the control that says the opposite of what the list does', () {
+      // Built at run time, since a constant would fail to compile instead.
+      final List<NebaSelectOption<String>> items = List<NebaSelectOption<String>>.of(plans);
+
+      expect(
+        () => NebaSelect<String>.multiple(items: items, indicator: NebaSelectIndicator.radio),
+        throwsAssertionError,
+      );
+      expect(
+        () => NebaSelect<String>(items: items, indicator: NebaSelectIndicator.checkbox),
+        throwsAssertionError,
+      );
     });
   });
 

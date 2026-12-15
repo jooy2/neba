@@ -18,6 +18,7 @@ import type { NebaColor, NebaFieldSlot, NebaSize, NebaSlots } from '../../types.
 import { useStyleDefaults } from '../../internal/defaults.js';
 import { useFieldsetDisabled } from '../../internal/fieldset.js';
 import { CheckboxGroupContext } from '../../internal/checkbox-group.js';
+import { CheckMark } from '../../internal/icons.js';
 
 /**
  * Base UI's own props, minus the ones this component owns: `className` and
@@ -154,21 +155,6 @@ const markClasses =
   '[&_path]:[transition:stroke-dashoffset_var(--neba-duration)_var(--neba-ease)] ' +
   '[&[data-starting-style]_path]:[stroke-dashoffset:1] ' +
   '[&[data-ending-style]_path]:[stroke-dashoffset:1]';
-
-function CheckMark() {
-  return (
-    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true" className="size-full">
-      <path
-        d="M2 6.2 4.6 8.8 10 3.4"
-        pathLength="1"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function DashMark() {
   return (

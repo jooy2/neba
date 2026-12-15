@@ -1524,7 +1524,8 @@
     }
 
     /* The chosen option of a set, which said so only in a fill. A radio's dot
-       is mounted only while its option is chosen. */
+       is mounted only while its option is chosen, and a radio row of a Select
+       has no size until then. */
     .neba-radio-dot.neba-radio-dot {
       forced-color-adjust: none;
       background-color: Highlight;

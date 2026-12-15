@@ -201,6 +201,244 @@ describe('Select', () => {
     });
   });
 
+  describe('multiple', () => {
+    it('collects several options and keeps the list open while it does', async () => {
+      const onValueChange = vi.fn();
+      const screen = await render(
+        <Select multiple items={PLANS} label="Plans" onValueChange={onValueChange} />
+      );
+      const trigger = screen.getByRole('combobox');
+
+      await trigger.click();
+      await expect.element(screen.getByRole('listbox')).toHaveAttribute('aria-multiselectable');
+
+      await screen.getByRole('option', { name: 'Starter' }).click();
+      expect(onValueChange).toHaveBeenLastCalledWith(['starter']);
+
+      await screen.getByRole('option', { name: 'Team' }).click();
+      expect(onValueChange).toHaveBeenLastCalledWith(['starter', 'team']);
+
+      await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
+      await expect.element(trigger).toHaveTextContent('Starter, Team');
+    });
+
+    it('takes a chosen option back on a second press', async () => {
+      const onValueChange = vi.fn();
+      const screen = await render(
+        <Select
+          multiple
+          items={PLANS}
+          label="Plans"
+          defaultValue={['starter', 'team']}
+          onValueChange={onValueChange}
+        />
+      );
+
+      await screen.getByRole('combobox').click();
+      await screen.getByRole('option', { name: 'Starter' }).click();
+
+      expect(onValueChange).toHaveBeenLastCalledWith(['team']);
+      await expect
+        .element(screen.getByRole('option', { name: 'Starter' }))
+        .toHaveAttribute('aria-selected', 'false');
+      await expect
+        .element(screen.getByRole('option', { name: 'Team' }))
+        .toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('honours a controlled array, and reads null as nothing chosen', async () => {
+      const screen = await render(
+        <Select
+          multiple
+          items={PLANS}
+          label="Plans"
+          placeholder="Pick some"
+          value={null}
+          onValueChange={() => {}}
+        />
+      );
+
+      await expect.element(screen.getByRole('combobox')).toHaveTextContent('Pick some');
+
+      await screen.rerender(
+        <Select
+          multiple
+          items={PLANS}
+          label="Plans"
+          placeholder="Pick some"
+          value={['team', 'starter']}
+          onValueChange={() => {}}
+        />
+      );
+
+      await expect.element(screen.getByRole('combobox')).toHaveTextContent('Team, Starter');
+    });
+
+    it('submits one entry per value under its name', async () => {
+      const screen = await render(
+        <form aria-label="Order">
+          <Select
+            multiple
+            items={PLANS}
+            label="Plans"
+            name="plan"
+            defaultValue={['starter', 'team']}
+          />
+        </form>
+      );
+      const form = screen.getByRole('form').element() as HTMLFormElement;
+
+      expect(new FormData(form).getAll('plan')).toEqual(['starter', 'team']);
+    });
+
+    it('closes on a choice when closeOnSelect is on', async () => {
+      const onOpenChange = vi.fn();
+      const screen = await render(
+        <Select multiple closeOnSelect items={PLANS} label="Plans" onOpenChange={onOpenChange} />
+      );
+      const trigger = screen.getByRole('combobox');
+
+      await trigger.click();
+      await screen.getByRole('option', { name: 'Team' }).click();
+
+      expect(onOpenChange).toHaveBeenLastCalledWith(false);
+      await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
+      await expect.element(trigger).toHaveTextContent('Team');
+    });
+  });
+
+  describe('closeOnSelect', () => {
+    it('keeps a single select open after a choice when it is off', async () => {
+      const onValueChange = vi.fn();
+      const onOpenChange = vi.fn();
+      const screen = await render(
+        <Select
+          closeOnSelect={false}
+          items={PLANS}
+          label="Plan"
+          onValueChange={onValueChange}
+          onOpenChange={onOpenChange}
+        />
+      );
+      const trigger = screen.getByRole('combobox');
+
+      await trigger.click();
+      await screen.getByRole('option', { name: 'Team' }).click();
+
+      expect(onValueChange).toHaveBeenLastCalledWith('team');
+      expect(onOpenChange).not.toHaveBeenCalledWith(false);
+      await expect.element(trigger).toHaveTextContent('Team');
+      await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
+
+      await screen.getByRole('option', { name: 'Starter' }).click();
+      expect(onValueChange).toHaveBeenLastCalledWith('starter');
+      await expect
+        .element(screen.getByRole('option', { name: 'Team' }))
+        .toHaveAttribute('aria-selected', 'false');
+    });
+
+    it('still closes on Escape', async () => {
+      const screen = await render(<Select closeOnSelect={false} items={PLANS} label="Plan" />);
+      const trigger = screen.getByRole('combobox');
+
+      await trigger.click();
+      await screen.getByRole('option', { name: 'Team' }).click();
+      await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
+
+      await userEvent.keyboard('{Escape}');
+
+      await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
+    });
+  });
+
+  describe('indicator', () => {
+    /** The box a `checkbox` row draws: the tick inside it, drawn along its length. */
+    const boxOf = (option: Element) => option.querySelector('path[pathLength="1"]');
+    /** The ring a `radio` row draws. */
+    const ringOf = (option: Element) => option.querySelector('.neba-radio-dot');
+    /** Anything drawn in the row's tick slot: a tick, a box or a ring. */
+    const markOf = (option: Element) => option.querySelector('svg, .neba-radio-dot');
+
+    it('ticks only the chosen row by default', async () => {
+      const screen = await render(
+        <Select items={PLANS} label="Plan" defaultValue="team" defaultOpen />
+      );
+      const team = screen.getByRole('option', { name: 'Team' });
+
+      await expect.element(team).toHaveAttribute('aria-selected', 'true');
+      expect(markOf(team.element())).not.toBeNull();
+      expect(markOf(screen.getByRole('option', { name: 'Starter' }).element())).toBeNull();
+    });
+
+    it('draws a box on every row of a multiple select by default', async () => {
+      const screen = await render(
+        <Select multiple items={PLANS} label="Plans" defaultValue={['team']} defaultOpen />
+      );
+      const options = screen.getByRole('option').elements();
+
+      await expect.element(screen.getByRole('option', { name: 'Team' })).toBeVisible();
+      expect(options).toHaveLength(PLANS.length);
+
+      for (const option of options) {
+        expect(boxOf(option)).not.toBeNull();
+        expect(boxOf(option)?.closest('[aria-hidden="true"]')).not.toBeNull();
+      }
+    });
+
+    it('draws a ring on every row with indicator="radio"', async () => {
+      const screen = await render(
+        <Select indicator="radio" items={PLANS} label="Plan" defaultValue="team" defaultOpen />
+      );
+      const options = screen.getByRole('option').elements();
+
+      await expect.element(screen.getByRole('option', { name: 'Team' })).toBeVisible();
+
+      for (const option of options) {
+        expect(ringOf(option)).not.toBeNull();
+        expect(boxOf(option)).toBeNull();
+      }
+    });
+
+    it('ticks only the chosen rows of a multiple select with indicator="check"', async () => {
+      const screen = await render(
+        <Select
+          multiple
+          indicator="check"
+          items={PLANS}
+          label="Plans"
+          defaultValue={['team']}
+          defaultOpen
+        />
+      );
+      const team = screen.getByRole('option', { name: 'Team' });
+
+      await expect.element(team).toBeVisible();
+      expect(markOf(team.element())).not.toBeNull();
+      expect(boxOf(team.element())).toBeNull();
+      expect(markOf(screen.getByRole('option', { name: 'Starter' }).element())).toBeNull();
+    });
+
+    // A ring says "one of these", which a multiple select is not; the types
+    // refuse it, and a caller without them still gets the box.
+    it('draws the control `multiple` calls for, whichever one was named', async () => {
+      const screen = await render(
+        <Select
+          multiple
+          // @ts-expect-error -- `radio` is not an indicator of a multiple select
+          indicator="radio"
+          items={PLANS}
+          label="Plans"
+          defaultOpen
+        />
+      );
+      const starter = screen.getByRole('option', { name: 'Starter' });
+
+      await expect.element(starter).toBeVisible();
+      expect(boxOf(starter.element())).not.toBeNull();
+      expect(ringOf(starter.element())).toBeNull();
+    });
+  });
+
   describe('groups', () => {
     const ZONES = [
       { value: 'seoul', label: 'Seoul', group: 'Asia' },

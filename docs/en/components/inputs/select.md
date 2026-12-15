@@ -6,7 +6,7 @@ flutter: true
 
 # Select
 
-<p class="neba-lede">Chooses one value from a fixed list. The trigger is the same shell as TextField, wearing a chevron.</p>
+<p class="neba-lede">Chooses a value, or several, from a fixed list. The trigger is the same shell as TextField, wearing a chevron.</p>
 
 <Demo src="select/hero" minHeight="280" />
 
@@ -58,7 +58,7 @@ The popup renders in a portal at the end of `<body>`, so it leaves any subtree y
 
 ::: fw flutter
 
-`NebaSelect` is generic over the type of its values, and `label`, `placeholder`, `description` and `error` are widgets, usually a `Text`. `value` left `null` means the select keeps its own state, so a controlled select passes the value it holds and sets it again in `onValueChange`, which hands over the chosen value and never `null`. `semanticLabel` names a select with no label of its own, as `aria-label` does.
+`NebaSelect` is generic over the type of its values, and `label`, `placeholder`, `description` and `error` are widgets, usually a `Text`. `value` left `null` means the select keeps its own state, so a controlled select passes the value it holds and sets it again in `onValueChange`, which hands over the chosen value and never `null`. `NebaSelect.multiple` holds a list instead. `semanticLabel` names a select with no label of its own, as `aria-label` does.
 
 `name`, `autoComplete`, `required` and `classNames` are not there: nothing submits a Flutter form for the select, and its parts are styled through the shared props. The list is drawn in the app's root `Overlay`, as a [Popover](../surfaces/popover)'s is.
 
@@ -182,6 +182,78 @@ A group is a **run of adjacent options**, so the <Fw react="array's" flutter="li
 
 </Demo>
 
+### multiple
+
+With `multiple` the select holds a set of values. A press on an option adds it, a second press takes it back, and the list stays open while the set is built. The trigger lists the chosen labels in the order they were chosen, joined by commas, and typing at a closed trigger chooses nothing.
+
+::: fw react
+
+`value`, `defaultValue` and `onValueChange` take and hand over an array. With a `name`, a form submits one entry per value under that name.
+
+:::
+
+::: fw flutter
+
+`NebaSelect.multiple` makes one. Its `value`, `defaultValue` and `onValueChange` take and hand over a `List<T>`.
+
+:::
+
+<Demo src="select/multiple" minHeight="340">
+
+::: fw react
+
+<<< @/.vitepress/demos/select/multiple.tsx
+
+:::
+
+::: fw flutter
+
+<<< @/../packages/flutter/example/lib/demos/select/multiple.dart
+
+:::
+
+</Demo>
+
+### indicator
+
+`indicator` decides what marks a chosen row. `check` ticks the chosen rows and nothing else. `checkbox` and `radio` draw the control on every row and fill it on the chosen ones, so the list shows before anything is pressed whether it takes one answer or several. A multiple select draws `checkbox` by default and also takes `check`; a select that holds one value draws `check` by default and also takes `radio`.
+
+<Demo src="select/indicator" minHeight="280">
+
+::: fw react
+
+<<< @/.vitepress/demos/select/indicator.tsx
+
+:::
+
+::: fw flutter
+
+<<< @/../packages/flutter/example/lib/demos/select/indicator.dart
+
+:::
+
+</Demo>
+
+### closeOnSelect
+
+`closeOnSelect` decides whether choosing an option closes the list. It is on for a select that holds one value and off for a multiple one. Turn it off on a single select to keep the list up while the reader tries one option after another, as with a list of radios. Escape, a press outside and the focus moving away still close it.
+
+<Demo src="select/close-on-select" minHeight="300">
+
+::: fw react
+
+<<< @/.vitepress/demos/select/close-on-select.tsx
+
+:::
+
+::: fw flutter
+
+<<< @/../packages/flutter/example/lib/demos/select/close_on_select.dart
+
+:::
+
+</Demo>
+
 ### disabled · readOnly · error
 
 <Demo src="select/states">
@@ -233,15 +305,16 @@ The slots are `label`, `control`, `description`, `error`, `popup` and `item`. `p
 - The trigger has the `combobox` role, and `label` becomes its accessible name.
 - The popup's positioning and flipping at the window edge, focus handling, typeahead and the hidden input for form submission are all handled.
 - A `disabled` option stays in the list and reports `aria-disabled`.
+- With `multiple` the list reports `aria-multiselectable`, and each option says whether it is chosen through `aria-selected`. The checkbox and radio an `indicator` draws are pictures hidden from assistive technology; the option carries the state.
 
 :::
 
 ::: fw flutter
 
-- The trigger is one node to a screen reader: a button named by a `Text` label, which says the chosen option's words as its value and is heard as collapsed or expanded. A `Text` description and error are read after the name.
-- A press, the arrow keys, Enter or Space open the list on the chosen option and move the focus into it. The arrow keys, Home and End move the highlight there, past a disabled option and round at the ends; typing the first letters of an option reaches it; Enter, Space or a press chooses. Typing at a closed trigger chooses the option it reaches.
-- Escape, Tab, a press outside and a choice close the list and give the focus back to the trigger, and Tab then moves on from it.
-- Each option says whether it is selected, and a `disabled` one stays in the list, heard as unavailable.
+- The trigger is one node to a screen reader: a button named by a `Text` label, which says the chosen option's words as its value, every chosen option's joined by commas on a multiple select, and is heard as collapsed or expanded. A `Text` description and error are read after the name.
+- A press, the arrow keys, Enter or Space open the list on the chosen option and move the focus into it. The arrow keys, Home and End move the highlight there, past a disabled option and round at the ends; typing the first letters of an option reaches it; Enter, Space or a press chooses. Typing at a closed trigger chooses the option it reaches, on a select that holds one value.
+- Escape, Tab and a press outside close the list and give the focus back to the trigger, and so does a choice while `closeOnSelect` is on. Tab then moves on from the trigger.
+- Each option says whether it is selected, and a `disabled` one stays in the list, heard as unavailable. The checkbox or radio an `indicator` draws is not heard on its own.
 - The trigger's focus ring shows for keyboard focus only, as a button's does; its edge still answers any focus.
 
 :::

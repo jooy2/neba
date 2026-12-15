@@ -25,21 +25,35 @@ export default {
         en: 'The options, as a list of NebaSelectOption(value, label, disabled, group), each label usually a Text. Adjacent options naming the same group get a heading over them'
       }
     }),
+    from('Select', 'multiple', {
+      name: 'NebaSelect.multiple',
+      type: 'constructor',
+      default: undefined,
+      description: {
+        ko: '값을 여러 개 드는 select를 만드는 생성자. 고르는 동안 목록이 열려 있고, value · defaultValue · onValueChange가 리스트로 말합니다',
+        en: 'The constructor of a select that holds more than one value. The list stays open while they are chosen, and value, defaultValue and onValueChange speak in lists'
+      }
+    }),
     from('Select', 'value', {
-      type: 'T?',
+      type: 'T? · List<T>?',
       description: {
-        ko: '선택된 옵션의 값. controlled select에 씁니다. null이면 select가 defaultValue에서 시작해 상태를 스스로 관리합니다',
-        en: "The chosen option's value, for a controlled select. Left null, the select keeps its own state, starting from defaultValue"
+        ko: '선택된 옵션의 값. NebaSelect.multiple이면 리스트입니다. controlled select에 쓰며, null이면 select가 defaultValue에서 시작해 상태를 스스로 관리합니다',
+        en: "The chosen option's value, a list with NebaSelect.multiple, for a controlled select. Left null, the select keeps its own state, starting from defaultValue"
       }
     }),
-    from('Select', 'defaultValue', { type: 'T?' }),
+    from('Select', 'defaultValue', { type: 'T? · List<T>?' }),
     from('Select', 'onValueChange', {
-      type: 'ValueChanged<T>?',
+      type: 'ValueChanged<T>? · ValueChanged<List<T>>?',
       description: {
-        ko: '옵션을 고를 때 그 값으로 호출됩니다',
-        en: 'Called with the value of the option that was chosen'
+        ko: '옵션을 고를 때 그 값으로 호출됩니다. NebaSelect.multiple이면 고른 순서대로 담긴 리스트를 받습니다',
+        en: 'Called with the value of the option that was chosen. A NebaSelect.multiple gets the list, in the order the values were chosen'
       }
     }),
+    from('Select', 'indicator', {
+      type: 'NebaSelectIndicator?',
+      default: 'multiple ? NebaSelectIndicator.checkbox : NebaSelectIndicator.check'
+    }),
+    from('Select', 'closeOnSelect', { type: 'bool?' }),
     from('Select', 'placeholder', {
       type: `${WIDGET}?`,
       description: {

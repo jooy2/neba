@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Select as BaseUISelect } from '@base-ui/react/select';
 import { Field } from '@base-ui/react/field';
-import { CheckIcon, ChevronIcon } from '../../internal/icons.js';
+import { CheckIcon, CheckMark, ChevronIcon } from '../../internal/icons.js';
 import { WidthSizer, widestSamples } from '../../internal/sizer.js';
 import {
   controlTextLeadingClasses,
@@ -27,6 +27,7 @@ import {
   surfaceClasses,
   selectTriggerClasses,
   surfaceSlots,
+  tickRadiusClasses,
   transitionClasses
 } from '../../internal/styles.js';
 import type {
@@ -52,6 +53,20 @@ import { useFieldsetDisabled } from '../../internal/fieldset.js';
  * up on the other side.
  */
 export type SelectValue = string | number;
+
+/** One value, or an array of them, depending on `multiple`. */
+type SelectSelection<Multiple extends boolean | undefined> = Multiple extends true
+  ? SelectValue[]
+  : SelectValue | null;
+
+/**
+ * What marks a row as chosen.
+ *
+ * `check` ticks the chosen rows and leaves the others bare. `checkbox` and
+ * `radio` draw the control on every row, empty until the row is chosen, so the
+ * list says before anything is pressed whether it takes one answer or several.
+ */
+export type SelectIndicator = 'check' | 'checkbox' | 'radio';
 
 export interface SelectOption {
   /** Submitted, and what `value` / `onValueChange` speak in. */
@@ -104,7 +119,7 @@ function groupOptions(items: readonly SelectOption[]): SelectGroup[] {
  */
 export type SelectSlot = NebaFieldSlot | 'popup' | 'item';
 
-export interface SelectProps
+export interface SelectProps<Multiple extends boolean | undefined = false>
   extends
     NebaStyleProps,
     Omit<React.ComponentPropsWithoutRef<'div'>, 'color' | 'defaultValue' | 'children'> {
@@ -114,11 +129,32 @@ export interface SelectProps
    * available to the trigger before the popup has ever been opened.
    */
   items: readonly SelectOption[];
+  /**
+   * Whether more than one value may be chosen. The value becomes an array, the
+   * trigger lists the chosen labels in the order they were chosen, and a form
+   * submits one entry per value under `name`.
+   * @default false
+   */
+  multiple?: Multiple;
   /** The chosen value. Use with `onValueChange` for a controlled select. */
-  value?: SelectValue | null;
+  value?: SelectSelection<Multiple> | null;
   /** The initially chosen value, for an uncontrolled select. */
-  defaultValue?: SelectValue | null;
-  onValueChange?: (value: SelectValue | null) => void;
+  defaultValue?: SelectSelection<Multiple> | null;
+  onValueChange?: (value: SelectSelection<Multiple>) => void;
+  /**
+   * What marks a row as chosen: a tick on the chosen rows, or a control on
+   * every row. The control follows `multiple`, so a multiple select takes
+   * `checkbox` and a single one takes `radio`.
+   * @default multiple ? 'checkbox' : 'check'
+   */
+  indicator?: Multiple extends true ? 'check' | 'checkbox' : 'check' | 'radio';
+  /**
+   * Whether choosing a row closes the popup. Left open, the list stays up
+   * until the reader presses Escape, presses outside it or moves the focus
+   * away.
+   * @default !multiple
+   */
+  closeOnSelect?: boolean;
   /** Shown in the trigger while nothing is chosen. */
   placeholder?: React.ReactNode;
   /**
@@ -206,16 +242,85 @@ const popupClasses =
 const groupLabelClasses =
   'py-1.5 pe-2 ps-7 font-semibold tracking-wide text-(--neba-muted-fg) uppercase';
 
+/**
+ * A row. `group` is what the box and the ring of a `checkbox` or `radio` row
+ * read the row's `data-selected` through.
+ */
 const itemClasses =
-  'relative flex cursor-pointer items-center gap-2 select-none ' +
+  'group relative flex cursor-pointer items-center gap-2 select-none ' +
   'rounded-(--neba-radius-xs) py-1.5 pe-2 ps-7 ' +
   transitionClasses +
   // `data-highlighted` rather than `:hover`: it is also what the arrow keys
   // move, so the mouse and the keyboard light the same row.
   ' data-[highlighted]:bg-(--n-soft-hover) data-[highlighted]:text-(--n-on-tint) ' +
-  'data-[selected]:text-(--n-on-tint) data-[selected]:font-medium ' +
   'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--neba-disabled-fg) ' +
   '[outline:none]';
+
+/**
+ * A ticked row says it is chosen in its text as well, since the tick is all
+ * it has. A row with a control leaves the text alone: the control says it,
+ * and a label that turned bold while the list stays open would widen the
+ * popup under the pointer that chose it.
+ */
+const tickedTextClasses = 'data-[selected]:text-(--n-on-tint) data-[selected]:font-medium';
+
+/**
+ * The box of a `checkbox` row and the ring of a `radio` one: a Checkbox's and
+ * a Radio's surface, in the slot the tick takes. They are pictures of the
+ * row's state rather than controls of their own — the row is the option, and
+ * a control inside an option would be a second thing to press — so both are
+ * `aria-hidden` and follow the row's `data-selected` through `group-data-*`.
+ *
+ * Both stay mounted. The tick is drawn along its length and the dot grows from
+ * the centre, as a Checkbox's and a Radio's do, so a row chosen while the list
+ * stays open answers with the same motion the controls do.
+ */
+const controlBaseClasses =
+  'absolute start-1.5 flex size-4 items-center justify-center border ' + transitionClasses;
+
+const controlRestClasses =
+  'bg-(--n-panel) [border-color:var(--n-line)] text-(--n-on-solid) ' +
+  'group-data-[selected]:bg-(--n-fill) group-data-[selected]:[border-color:transparent]';
+
+/** A disabled row drops the colour family, as a disabled Checkbox does. */
+const controlDisabledClasses =
+  'bg-transparent [border-color:var(--neba-disabled-border)] text-(--neba-disabled-fg) ' +
+  'group-data-[selected]:bg-(--neba-disabled-bg)';
+
+const boxMarkClasses =
+  'flex size-[70%] items-center justify-center ' +
+  '[&_path]:[stroke-dasharray:1] [&_path]:[stroke-dashoffset:1] ' +
+  '[&_path]:[transition:stroke-dashoffset_var(--neba-duration)_var(--neba-ease)] ' +
+  'group-data-[selected]:[&_path]:[stroke-dashoffset:0]';
+
+/**
+ * `neba-radio-dot` is the hook the forced-colours block paints a Radio's dot
+ * through, and it holds here too: the dot has no size until its row is chosen.
+ */
+const ringDotClasses =
+  'neba-radio-dot size-0 rounded-full bg-current ' +
+  '[transition:width_var(--neba-duration)_var(--neba-ease),height_var(--neba-duration)_var(--neba-ease)] ' +
+  'group-data-[selected]:size-1.5';
+
+function RowControl({ kind, disabled }: { kind: 'checkbox' | 'radio'; disabled: boolean }) {
+  const state = disabled ? controlDisabledClasses : controlRestClasses;
+
+  if (kind === 'radio') {
+    return (
+      <span aria-hidden="true" className={`${controlBaseClasses} rounded-full ${state}`}>
+        <span className={ringDotClasses} />
+      </span>
+    );
+  }
+
+  return (
+    <span aria-hidden="true" className={`${controlBaseClasses} ${tickRadiusClasses.sm} ${state}`}>
+      <span className={boxMarkClasses}>
+        <CheckMark />
+      </span>
+    </span>
+  );
+}
 
 /**
  * One value chosen from a list of them.
@@ -224,11 +329,14 @@ const itemClasses =
  * the select is a different height, radius or colour from the fields around it
  * is a form that looks assembled rather than designed.
  *
+ * With `multiple` it holds a set instead, and the list stays up while the set
+ * is built.
+ *
  * Base UI owns everything hard about this — the popup's positioning and flipping,
  * the focus trap, typeahead, the hidden input that makes it submit — and the
  * work here is the surface it all wears.
  */
-export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
+export const Select = React.forwardRef<HTMLButtonElement, SelectProps<boolean | undefined>>(
   function Select(rawProps, ref) {
     const {
       variant = 'outline',
@@ -237,9 +345,12 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
       density = 'default',
       elevation = 0,
       items,
+      multiple,
       value,
       defaultValue,
       onValueChange,
+      indicator,
+      closeOnSelect,
       placeholder,
       label,
       labelPlacement = 'top',
@@ -275,6 +386,25 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
     // and the message all turn over together.
     const family: NebaColor = isInvalid ? 'danger' : color;
 
+    const isMultiple = multiple === true;
+    const closesOnSelect = closeOnSelect ?? !isMultiple;
+    // The prop says whether a control is drawn, and `multiple` says which one:
+    // a box on a single select, or a ring on a multiple one, would tell the
+    // reader the opposite of what the list does.
+    const mark: SelectIndicator =
+      (indicator ?? (isMultiple ? 'checkbox' : 'check')) === 'check'
+        ? 'check'
+        : isMultiple
+          ? 'checkbox'
+          : 'radio';
+    // A multiple select holds an array even when it holds nothing, which is
+    // what Base UI reads the rows' state out of.
+    const rootValue = isMultiple && value === null ? [] : value;
+    const rootDefaultValue = isMultiple && defaultValue === null ? [] : defaultValue;
+    // What closes a multiple select that should close on a choice: Base UI
+    // closes a single select on its own and never a multiple one.
+    const actionsRef = React.useRef<BaseUISelect.Root.Actions | null>(null);
+
     // Base UI reads this to render the chosen option's *label* in the trigger
     // rather than its raw value, which is the only way `<Select.Value>` can show
     // "Seoul" for `value="kr-11"` before the popup has ever been mounted.
@@ -299,7 +429,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
      */
     const itemClassName = classNames?.item;
     const list = React.useMemo(() => {
-      const rowClasses = cx(itemClasses, itemClassName);
+      const rowClasses = cx(itemClasses, mark === 'check' && tickedTextClasses, itemClassName);
 
       return groups.map((group, index) => {
         const options = group.items.map((item) => (
@@ -309,9 +439,13 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             disabled={item.disabled}
             className={rowClasses}
           >
-            <BaseUISelect.ItemIndicator className="absolute start-1.5 flex size-4 items-center justify-center">
-              <CheckIcon />
-            </BaseUISelect.ItemIndicator>
+            {mark === 'check' ? (
+              <BaseUISelect.ItemIndicator className="absolute start-1.5 flex size-4 items-center justify-center">
+                <CheckIcon />
+              </BaseUISelect.ItemIndicator>
+            ) : (
+              <RowControl kind={mark} disabled={item.disabled === true} />
+            )}
             <BaseUISelect.ItemText className="truncate">
               {item.label ?? String(item.value)}
             </BaseUISelect.ItemText>
@@ -329,7 +463,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
           </BaseUISelect.Group>
         );
       });
-    }, [groups, itemClassName, size]);
+    }, [groups, itemClassName, mark, size]);
 
     // The trigger is a `<button>`, and a `<label>` cannot go inside one, so a
     // notched Select's frame holds the notch beside the trigger, and the frame
@@ -347,6 +481,9 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
     // too: inside a box sized by its content — a popover, an inline block, an
     // auto-width table cell — its width is still the widest label's, and
     // without them it would change with every option chosen.
+    // A multiple select joins any number of labels, so it is held at the
+    // widest single label too, and a longer list is cut short with an ellipsis
+    // rather than pushing the field wider with every choice.
     const sizerSamples = React.useMemo(
       () =>
         widestSamples([
@@ -405,12 +542,17 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
         container asks it to be. */}
         <span className="flex min-w-0 flex-1 flex-col">
           <BaseUISelect.Value
-            className={
-              'w-full truncate text-start ' +
+            className={cx(
+              // A joined list is longer than any sample, and `truncate` cuts
+              // what is drawn without shrinking what the text asks for. No
+              // width of its own, and the column's at least, keeps it out of
+              // the trigger's measurement and still as wide as the trigger.
+              isMultiple ? 'w-0 min-w-full' : 'w-full',
+              'truncate text-start',
               // The placeholder is muted the same way a TextField's is, so an
               // empty select and an empty field read as equally empty.
               'data-[placeholder]:text-(--neba-muted-fg)'
-            }
+            )}
             placeholder={placeholder}
           />
           <WidthSizer samples={sizerSamples} />
@@ -460,17 +602,35 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
           </Field.Label>
         ) : null}
 
-        <BaseUISelect.Root
+        <BaseUISelect.Root<SelectValue, boolean>
           id={id}
           name={name}
           autoComplete={autoComplete}
           items={baseItems}
-          value={value}
-          defaultValue={defaultValue}
-          onValueChange={(next) => onValueChange?.(next as SelectValue | null)}
+          multiple={isMultiple}
+          value={rootValue}
+          defaultValue={rootDefaultValue}
+          onValueChange={(next, details) => {
+            onValueChange?.(next);
+
+            if (isMultiple && closesOnSelect && details.reason === 'item-press') {
+              actionsRef.current?.close();
+            }
+          }}
           open={open}
           defaultOpen={defaultOpen}
-          onOpenChange={(next) => onOpenChange?.(next)}
+          onOpenChange={(next, details) => {
+            // A single select closes itself on a choice. Cancelled here, the
+            // close never reaches the caller either, which is right: nothing
+            // about the popup changed.
+            if (!next && !closesOnSelect && details.reason === 'item-press') {
+              details.cancel();
+              return;
+            }
+
+            onOpenChange?.(next);
+          }}
+          actionsRef={actionsRef}
           disabled={disabled}
           readOnly={readOnly}
           required={required}
@@ -522,7 +682,15 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                   controlTextLeadingClasses[size],
                   classNames?.popup
                 )}
-                style={surfaceSlots(family, 3)}
+                style={
+                  {
+                    ...surfaceSlots(family, 3),
+                    // What a chosen box and ring fill with. Only a row with a
+                    // control reads them.
+                    '--n-fill': `var(--neba-${family}-fill)`,
+                    '--n-on-solid': `var(--neba-${family}-on-solid)`
+                  } as React.CSSProperties
+                }
               >
                 {list}
               </BaseUISelect.Popup>
@@ -556,4 +724,9 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
       </Field.Root>
     );
   }
-);
+  // `forwardRef` cannot pass a type parameter through, so the component is
+  // given the generic signature it has: `multiple` decides what `value` and
+  // `onValueChange` speak in, and which `indicator` makes sense.
+) as <Multiple extends boolean | undefined = false>(
+  props: SelectProps<Multiple> & React.RefAttributes<HTMLButtonElement>
+) => React.ReactElement | null;

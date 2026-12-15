@@ -2,6 +2,10 @@
 
 ## vNext (2026--)
 
+### Added
+
+- **`Select` takes `multiple`, `indicator` and `closeOnSelect`.** With `multiple` it holds a set of values: a press on an option adds it or takes it back, the list stays open while the set is built, and the trigger lists the chosen labels in the order they were chosen while keeping the width of its widest label. `value`, `defaultValue` and `onValueChange` then speak in arrays, and a form submits one entry per value under `name`. `indicator` draws a `checkbox` or a `radio` on every row instead of a tick on the chosen ones, and a multiple select draws the checkbox by default. `closeOnSelect` decides whether a choice closes the list; a multiple select keeps it open, and turning it off on a single one keeps the list up while the reader tries one option after another.
+
 ## 1.21.0 (2026-12-08)
 
 ### Breaking changes

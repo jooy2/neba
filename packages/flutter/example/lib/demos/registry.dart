@@ -494,9 +494,12 @@ import 'package:neba_example/demos/segmented_button/hero.dart';
 import 'package:neba_example/demos/segmented_button/sizes.dart';
 import 'package:neba_example/demos/segmented_button/states.dart';
 import 'package:neba_example/demos/segmented_button/variants.dart';
+import 'package:neba_example/demos/select/close_on_select.dart';
 import 'package:neba_example/demos/select/groups.dart';
 import 'package:neba_example/demos/select/hero.dart';
+import 'package:neba_example/demos/select/indicator.dart';
 import 'package:neba_example/demos/select/label_placement.dart';
+import 'package:neba_example/demos/select/multiple.dart';
 import 'package:neba_example/demos/select/sizes.dart';
 import 'package:neba_example/demos/select/states.dart';
 import 'package:neba_example/demos/select/variants.dart';
@@ -1123,9 +1126,12 @@ const Map<String, Widget Function()> demos = <String, Widget Function()>{
   'segmented-button/sizes': SegmentedButtonSizes.new,
   'segmented-button/states': SegmentedButtonStates.new,
   'segmented-button/variants': SegmentedButtonVariants.new,
+  'select/close-on-select': SelectCloseOnSelect.new,
   'select/groups': SelectGroups.new,
   'select/hero': SelectHero.new,
+  'select/indicator': SelectIndicator.new,
   'select/label-placement': SelectLabelPlacement.new,
+  'select/multiple': SelectMultiple.new,
   'select/sizes': SelectSizes.new,
   'select/states': SelectStates.new,
   'select/variants': SelectVariants.new,

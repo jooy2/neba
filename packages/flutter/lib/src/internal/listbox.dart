@@ -131,8 +131,9 @@ class NebaListSheet extends StatelessWidget {
 /// The highlight is a wash in the list's family and the ink turns to its
 /// `onTint`: the row the pointer is over and the row the arrow keys reached
 /// are the same row, so the two light it the same way. A chosen row takes the
-/// same ink and a medium weight, and a disabled one goes grey and takes no
-/// press. [indicator] stands in the gutter before the text.
+/// same ink and a medium weight, unless [marksSelected] is off, and a disabled
+/// one goes grey and takes no press. [indicator] stands in the gutter before
+/// the text.
 ///
 /// A row that [reveal]s scrolls itself into the list's view when it becomes
 /// highlighted, which a row the keys reached does and one under the pointer
@@ -144,6 +145,7 @@ class NebaListRow extends StatefulWidget {
     required this.child,
     this.highlighted = false,
     this.selected = false,
+    this.marksSelected = true,
     this.disabled = false,
     this.reveal = false,
     this.indicator,
@@ -166,6 +168,12 @@ class NebaListRow extends StatefulWidget {
 
   /// Whether this option is chosen.
   final bool selected;
+
+  /// Whether a chosen row says so in its ink and weight. A row whose
+  /// [indicator] is a checkbox or a radio leaves its text alone: the control
+  /// says it, and a label that turned bold while the list stays open would
+  /// widen the list under the pointer that chose it.
+  final bool marksSelected;
 
   /// Listed but not available.
   final bool disabled;
@@ -238,9 +246,10 @@ class _NebaListRowState extends State<NebaListRow> {
     final NebaColorRoles roles = widget.roles;
     final bool disabled = widget.disabled;
     final bool highlighted = widget.highlighted && !disabled;
+    final bool marked = widget.selected && widget.marksSelected;
     final Color ink = disabled
         ? tokens.disabledFg
-        : highlighted || widget.selected
+        : highlighted || marked
         ? roles.onTint
         : tokens.fg;
     final Widget? indicator = widget.indicator;
@@ -250,7 +259,7 @@ class _NebaListRowState extends State<NebaListRow> {
       padding:
           widget.padding ?? const EdgeInsetsDirectional.fromSTEB(_rowStart, _rowY, _rowEnd, _rowY),
       child: DefaultTextStyle.merge(
-        style: TextStyle(fontWeight: widget.selected ? FontWeight.w500 : FontWeight.w400),
+        style: TextStyle(fontWeight: marked ? FontWeight.w500 : FontWeight.w400),
         maxLines: 1,
         softWrap: false,
         overflow: TextOverflow.ellipsis,

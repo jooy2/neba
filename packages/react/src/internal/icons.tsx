@@ -52,6 +52,27 @@ export function ChevronIcon() {
   );
 }
 
+/**
+ * The tick inside a box: a Checkbox's, and the box a `checkbox` Select row
+ * draws. Heavier than `CheckIcon`, since it is drawn at 70% of an 18px box
+ * rather than at a glyph's size, and normalised with `pathLength` so a single
+ * `stroke-dasharray` can draw it along its length without measuring it.
+ */
+export function CheckMark() {
+  return (
+    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true" className="size-full">
+      <path
+        d="M2 6.2 4.6 8.8 10 3.4"
+        pathLength="1"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /** The tick: a chosen option, a ticked menu item. */
 export function CheckIcon() {
   return (

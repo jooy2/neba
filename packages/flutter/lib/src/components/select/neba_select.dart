@@ -9,15 +9,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:neba/src/internal/button_group.dart';
+import 'package:neba/src/internal/choice.dart';
 import 'package:neba/src/internal/disclosure.dart';
 import 'package:neba/src/internal/field.dart';
 import 'package:neba/src/internal/fieldset.dart';
 import 'package:neba/src/internal/floating.dart';
 import 'package:neba/src/internal/glyphs.dart';
+import 'package:neba/src/internal/ink.dart';
 import 'package:neba/src/internal/listbox.dart';
 import 'package:neba/src/internal/motion.dart';
 import 'package:neba/src/internal/notch.dart';
 import 'package:neba/src/internal/sizer.dart';
+import 'package:neba/src/internal/surface.dart';
 import 'package:neba/src/theme/scale.dart';
 import 'package:neba/src/theme/theme.dart';
 import 'package:neba/src/theme/tokens.dart';
@@ -47,6 +50,20 @@ class NebaSelectOption<T> {
   final String? group;
 }
 
+/// What marks a row of a [NebaSelect] as chosen.
+enum NebaSelectIndicator {
+  /// A tick on the chosen rows, and nothing on the others.
+  check,
+
+  /// A checkbox on every row, empty until the row is chosen. For
+  /// [NebaSelect.multiple].
+  checkbox,
+
+  /// A radio on every row, empty until the row is chosen. For a select
+  /// holding one value.
+  radio,
+}
+
 /// One value chosen from a list of them, generic over the type of the value.
 ///
 /// The trigger is a `NebaTextField`'s shell wearing a chevron, so a select
@@ -55,12 +72,17 @@ class NebaSelectOption<T> {
 /// Home and End move the highlight there, typing the first letters of an
 /// option reaches it, and Enter, Space or a press chooses. Typing at a closed
 /// trigger chooses the option it reaches, as a native select does. Escape,
-/// Tab, a press outside and the choice itself close the list and give the
-/// focus back to the trigger.
+/// Tab, a press outside and, unless [closeOnSelect] is off, the choice itself
+/// close the list and give the focus back to the trigger.
 ///
 /// It is as wide as its widest option, so choosing a shorter one never moves
 /// it under the pointer, unless it is [fullWidth]. Controlled with [value]
 /// and [onValueChange], or left to keep its own state from [defaultValue].
+///
+/// [NebaSelect.multiple] holds a list of values instead: a choice adds its
+/// option to the list or takes it back out, the list stays open while the
+/// set is built, and the trigger writes the chosen labels in the order they
+/// were chosen.
 ///
 /// ```dart
 /// NebaSelect<String>(
@@ -73,12 +95,14 @@ class NebaSelectOption<T> {
 /// )
 /// ```
 class NebaSelect<T> extends StatefulWidget {
-  /// A select over [items].
+  /// A select over [items], holding one value.
   const NebaSelect({
     required this.items,
     this.value,
     this.defaultValue,
     this.onValueChange,
+    this.indicator,
+    this.closeOnSelect,
     this.placeholder,
     this.label,
     this.labelPlacement,
@@ -101,12 +125,72 @@ class NebaSelect<T> extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     super.key,
-  }) : assert(
+  }) : multiple = false,
+       values = null,
+       defaultValues = null,
+       onValuesChange = null,
+       assert(
+         indicator != NebaSelectIndicator.checkbox,
+         'A select holding one value takes `radio`, not `checkbox`.',
+       ),
+       assert(
+         elevation == null || (elevation >= nebaElevationMin && elevation <= nebaElevationMax),
+       );
+
+  /// A select over [items], holding a list of values.
+  ///
+  /// [value], [defaultValue] and [onValueChange] speak in lists here, which
+  /// is why this is a constructor of its own rather than a flag.
+  const NebaSelect.multiple({
+    required this.items,
+    List<T>? value,
+    List<T>? defaultValue,
+    ValueChanged<List<T>>? onValueChange,
+    this.indicator,
+    this.closeOnSelect,
+    this.placeholder,
+    this.label,
+    this.labelPlacement,
+    this.description,
+    this.error,
+    this.invalid,
+    this.startIcon,
+    this.variant,
+    this.size,
+    this.color,
+    this.density,
+    this.elevation,
+    this.fullWidth = false,
+    this.disabled = false,
+    this.readOnly = false,
+    this.open,
+    this.defaultOpen = false,
+    this.onOpenChange,
+    this.semanticLabel,
+    this.focusNode,
+    this.autofocus = false,
+    super.key,
+  }) : multiple = true,
+       values = value,
+       defaultValues = defaultValue,
+       onValuesChange = onValueChange,
+       value = null,
+       defaultValue = null,
+       onValueChange = null,
+       assert(
+         indicator != NebaSelectIndicator.radio,
+         'A select holding a list of values takes `checkbox`, not `radio`.',
+       ),
+       assert(
          elevation == null || (elevation >= nebaElevationMin && elevation <= nebaElevationMax),
        );
 
   /// The options, in the order the list shows them.
   final List<NebaSelectOption<T>> items;
+
+  /// Whether the select holds a list of values, as [NebaSelect.multiple]
+  /// makes it.
+  final bool multiple;
 
   /// The chosen option's value, for a controlled select. Leave it `null` and
   /// the select keeps its own state, starting from [defaultValue].
@@ -117,6 +201,32 @@ class NebaSelect<T> extends StatefulWidget {
 
   /// Called with the value of the option that was chosen.
   final ValueChanged<T>? onValueChange;
+
+  /// The chosen values of a multiple select, for a controlled one, which
+  /// [NebaSelect.multiple] takes as `value`. Leave it `null` and the select
+  /// keeps its own list, starting from [defaultValues].
+  final List<T>? values;
+
+  /// The values a multiple select that keeps its own state starts with,
+  /// which [NebaSelect.multiple] takes as `defaultValue`.
+  final List<T>? defaultValues;
+
+  /// Called with the values a multiple select now holds, in the order they
+  /// were chosen, which [NebaSelect.multiple] takes as `onValueChange`.
+  final ValueChanged<List<T>>? onValuesChange;
+
+  /// What marks a row as chosen: a tick on the chosen rows, or a control on
+  /// every row. The control follows [multiple], so a multiple select takes
+  /// [NebaSelectIndicator.checkbox] and a single one
+  /// [NebaSelectIndicator.radio]. Defaults to
+  /// [NebaSelectIndicator.checkbox] for a multiple select and
+  /// [NebaSelectIndicator.check] for a single one.
+  final NebaSelectIndicator? indicator;
+
+  /// Whether choosing a row closes the list. Left open, the list stays up
+  /// until Escape, Tab or a press outside it. Defaults to whether the select
+  /// holds one value.
+  final bool? closeOnSelect;
 
   /// What the trigger shows while nothing is chosen, usually a [Text], muted
   /// as a field's placeholder is.
@@ -211,6 +321,7 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
   final FocusNode _listNode = FocusNode(debugLabel: 'NebaSelect list');
   FocusNode? _ownNode;
   late T? _value = widget.defaultValue;
+  late List<T> _values = <T>[...?widget.defaultValues];
   late bool _open = widget.defaultOpen;
   // The option the pointer or the keys are on, by its index in `items`.
   int? _highlight;
@@ -225,6 +336,31 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
   }
 
   T? get _current => widget.value ?? _value;
+
+  /// What a multiple select holds, in the order it was chosen.
+  List<T> get _currentValues => widget.values ?? _values;
+
+  bool _isChosen(T value) {
+    return widget.multiple ? _currentValues.contains(value) : value == _current;
+  }
+
+  bool get _closesOnSelect => widget.closeOnSelect ?? !widget.multiple;
+
+  /// What the rows are marked with. The argument says whether a control is
+  /// drawn, and [NebaSelect.multiple] says which one: a checkbox on a single
+  /// select, or a radio on a multiple one, would tell the reader the opposite
+  /// of what the list does.
+  NebaSelectIndicator get _indicator {
+    final NebaSelectIndicator asked =
+        widget.indicator ??
+        (widget.multiple ? NebaSelectIndicator.checkbox : NebaSelectIndicator.check);
+
+    if (asked == NebaSelectIndicator.check) {
+      return NebaSelectIndicator.check;
+    }
+
+    return widget.multiple ? NebaSelectIndicator.checkbox : NebaSelectIndicator.radio;
+  }
 
   bool get _isOpen => widget.open ?? _open;
 
@@ -273,7 +409,23 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
     super.dispose();
   }
 
+  /// The chosen option, or for a multiple select the first chosen one in the
+  /// list, which is where the list opens.
   int? get _selectedIndex {
+    if (widget.multiple) {
+      final List<T> values = _currentValues;
+
+      if (values.isEmpty) {
+        return null;
+      }
+
+      final int index = widget.items.indexWhere(
+        (NebaSelectOption<T> option) => values.contains(option.value),
+      );
+
+      return index < 0 ? null : index;
+    }
+
     final T? current = _current;
 
     if (current == null) {
@@ -285,6 +437,23 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
     );
 
     return index < 0 ? null : index;
+  }
+
+  /// The options a multiple select holds, in the order they were chosen. A
+  /// value no option has is left out.
+  List<NebaSelectOption<T>> get _chosenOptions {
+    final List<NebaSelectOption<T>> chosen = <NebaSelectOption<T>>[];
+
+    for (final T value in _currentValues) {
+      for (final NebaSelectOption<T> option in widget.items) {
+        if (option.value == value) {
+          chosen.add(option);
+          break;
+        }
+      }
+    }
+
+    return chosen;
   }
 
   bool _enabledAt(int index) => !widget.items[index].disabled;
@@ -340,6 +509,25 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
       return;
     }
 
+    if (widget.multiple) {
+      final List<T> current = _currentValues;
+      // A second choice of an option takes it back out.
+      final List<T> next = current.contains(option.value)
+          ? <T>[
+              for (final T value in current)
+                if (value != option.value) value,
+            ]
+          : <T>[...current, option.value];
+
+      if (widget.values == null) {
+        setState(() => _values = next);
+      }
+
+      widget.onValuesChange?.call(next);
+
+      return;
+    }
+
     final bool changed = option.value != _current;
 
     if (widget.value == null) {
@@ -348,6 +536,15 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
 
     if (changed) {
       widget.onValueChange?.call(option.value);
+    }
+  }
+
+  /// A row chosen in the open list, by a press, Enter or Space.
+  void _chooseInList(int index) {
+    _choose(index);
+
+    if (_closesOnSelect) {
+      _setOpen(false);
     }
   }
 
@@ -445,8 +642,7 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
 
           // A read-only list is read, and nothing in it is chosen.
           if (highlight != null && _enabledAt(highlight) && !_readOnly) {
-            _choose(highlight);
-            _setOpen(false);
+            _chooseInList(highlight);
           }
         }
 
@@ -483,9 +679,11 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
         HardwareKeyboard.instance.isMetaPressed ||
         HardwareKeyboard.instance.isAltPressed;
 
-    // Typing at a closed trigger chooses, which a read-only one does not.
+    // Typing at a closed trigger chooses, which a read-only one does not, and
+    // nor does a multiple one: a letter that added to a set nobody can see
+    // would be a choice made blind.
     if (character != null &&
-        (open || !_readOnly) &&
+        (open || (!_readOnly && !widget.multiple)) &&
         character.length == 1 &&
         character.codeUnitAt(0) >= 0x20 &&
         character.codeUnitAt(0) != 0x7F &&
@@ -514,6 +712,38 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
 
   Widget _labelOf(NebaSelectOption<T> option) => option.label ?? Text('${option.value}');
 
+  /// What the trigger writes for [chosen]: one option's label as it is, or
+  /// several joined with commas, as plain [words] when every label is a
+  /// [Text] and as the labels themselves otherwise. A multiple select is held
+  /// at the width of its widest single label, so a longer list is cut short
+  /// with an ellipsis rather than pushing the field wider with every choice.
+  Widget? _writtenOf(List<NebaSelectOption<T>> chosen, String? words) {
+    if (chosen.isEmpty) {
+      return null;
+    }
+
+    if (chosen.length == 1) {
+      return _labelOf(chosen.first);
+    }
+
+    if (chosen.every(
+      (NebaSelectOption<T> option) => option.label == null || option.label is Text,
+    )) {
+      return Text(words!);
+    }
+
+    return Text.rich(
+      TextSpan(
+        children: <InlineSpan>[
+          for (int i = 0; i < chosen.length; i++) ...<InlineSpan>[
+            if (i > 0) const TextSpan(text: ', '),
+            WidgetSpan(alignment: PlaceholderAlignment.middle, child: _labelOf(chosen[i])),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final NebaTokens tokens = NebaTheme.of(context);
@@ -531,7 +761,11 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
     );
     final bool open = _isOpen && !disabled;
     final int? selected = _selectedIndex;
-    final NebaSelectOption<T>? chosen = selected == null ? null : widget.items[selected];
+    final List<NebaSelectOption<T>> chosen = widget.multiple
+        ? _chosenOptions
+        : <NebaSelectOption<T>>[if (selected != null) widget.items[selected]];
+    final String? words = chosen.isEmpty ? null : chosen.map(_wordsOf).join(', ');
+    final Widget? written = _writtenOf(chosen, words);
     final Widget? label = widget.label;
     final Widget? placeholder = widget.placeholder;
     final Widget? startIcon = widget.startIcon;
@@ -559,8 +793,8 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
     Widget content(BuildContext context, bool focused) {
       Widget value;
 
-      if (chosen != null) {
-        value = _labelOf(chosen);
+      if (written != null) {
+        value = written;
       } else if (placeholder != null) {
         // A resting label stands where the placeholder would be, so the
         // placeholder shows only once the label has risen.
@@ -637,7 +871,7 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
           ? NebaFieldNotch(
               label: ExcludeSemantics(excluding: semantics.labelTaken, child: label),
               rests: rests,
-              empty: chosen == null && !open,
+              empty: chosen.isEmpty && !open,
               restEnd: chevron,
             )
           : null,
@@ -721,7 +955,7 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
       container: true,
       button: true,
       label: semantics.label,
-      value: chosen == null ? null : _wordsOf(chosen),
+      value: words,
       hint: semantics.hint,
       enabled: !disabled,
       expanded: open,
@@ -756,7 +990,8 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
     required String? name,
   }) {
     final List<NebaSelectOption<T>> items = widget.items;
-    final int? selected = _selectedIndex;
+    final NebaSelectIndicator indicator = _indicator;
+    final bool ticked = indicator == NebaSelectIndicator.check;
     final List<Widget> children = <Widget>[];
     int index = 0;
 
@@ -768,7 +1003,15 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
       while (index < items.length && items[index].group == group) {
         final int at = index;
         final NebaSelectOption<T> option = items[at];
-        final bool chosen = at == selected;
+        final bool chosen = _isChosen(option.value);
+        final Widget? mark = ticked
+            ? (chosen ? NebaGlyph(NebaGlyphs.check) : null)
+            : _NebaSelectRowControl(
+                radio: indicator == NebaSelectIndicator.radio,
+                marked: chosen,
+                disabled: option.disabled,
+                roles: roles,
+              );
 
         run.add(
           NebaListRow(
@@ -776,17 +1019,13 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
             highlighted: at == _highlight,
             reveal: _reveal,
             selected: chosen,
+            marksSelected: ticked,
             disabled: option.disabled,
-            indicator: chosen ? NebaGlyph(NebaGlyphs.check) : null,
+            indicator: mark,
             semanticLabel: _wordsOf(option),
             onHover: () => _highlightFromPointer(at),
             onExit: () => _leaveFromPointer(at),
-            onPressed: _readOnly
-                ? null
-                : () {
-                    _choose(at);
-                    _setOpen(false);
-                  },
+            onPressed: _readOnly ? null : () => _chooseInList(at),
             child: _labelOf(option),
           ),
         );
@@ -824,6 +1063,76 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: children,
+        ),
+      ),
+    );
+  }
+}
+
+/// The checkbox or the radio a [NebaSelectIndicator.checkbox] or
+/// [NebaSelectIndicator.radio] row draws in its gutter: a checkbox's square
+/// or a radio's ring at the size the tick takes, drawn rather than wired.
+///
+/// The row is the option, and a control inside an option would be a second
+/// thing to press, so this is a picture of the row's state: it takes no press
+/// and no focus, and the row's own semantics say whether it is chosen. The
+/// tick is drawn along its length and the dot grows from the centre, as a
+/// checkbox's and a radio's do, so a row chosen while the list stays open
+/// answers with the same motion the controls do.
+class _NebaSelectRowControl extends StatelessWidget {
+  const _NebaSelectRowControl({
+    required this.radio,
+    required this.marked,
+    required this.disabled,
+    required this.roles,
+  });
+
+  /// A ring with a dot, rather than a square with a tick.
+  final bool radio;
+
+  /// Whether the row is chosen.
+  final bool marked;
+
+  /// Whether the row is unavailable, which drops the family for grey.
+  final bool disabled;
+
+  /// The list's colour family.
+  final NebaColorRoles roles;
+
+  @override
+  Widget build(BuildContext context) {
+    final NebaTokens tokens = NebaTheme.of(context);
+    final double extent = NebaScale.tickSize[NebaSize.sm]!;
+    final NebaTickLook look = NebaTickLook.of(
+      tokens: tokens,
+      roles: roles,
+      marked: marked,
+      disabled: disabled,
+      readOnly: false,
+      hovered: false,
+    );
+    final BorderRadius corners = BorderRadius.circular(
+      radio ? extent / 2 : NebaScale.tickRadius[NebaSize.sm]!,
+    );
+    final Widget mark = radio
+        ? NebaTickDot(size: NebaSize.sm, shown: marked)
+        : NebaTickMark(shape: marked ? NebaTickMarkShape.check : null);
+
+    // Undyed and unfrosted, as the React package's row draws it: a blur
+    // behind sixteen pixels on a sheet that is already frosted shows nothing.
+    return ExcludeSemantics(
+      child: NebaSheet(
+        fill: look.fill,
+        edge: look.edge,
+        plate: NebaPlate.none,
+        borderRadius: corners,
+        blur: false,
+        texture: false,
+        child: SizedBox.square(
+          // Inside the hairline, which takes a pixel on each side whether it
+          // is drawn or not.
+          dimension: extent - 2,
+          child: NebaInk(color: look.ink, child: mark),
         ),
       ),
     );

@@ -6,7 +6,7 @@ flutter: true
 
 # Select
 
-<p class="neba-lede">정해진 목록에서 값 하나를 고릅니다. trigger는 TextField와 같은 shell에 chevron을 얹은 형태입니다.</p>
+<p class="neba-lede">정해진 목록에서 값을 하나, 또는 여러 개 고릅니다. trigger는 TextField와 같은 shell에 chevron을 얹은 형태입니다.</p>
 
 <Demo src="select/hero" minHeight="280" />
 
@@ -58,7 +58,7 @@ NebaSelect<String>(
 
 ::: fw flutter
 
-`NebaSelect`는 값의 타입에 대해 generic이고, `label`과 `placeholder`, `description`, `error`는 위젯이며 보통 `Text`를 넘깁니다. `value`를 `null`로 두면 select가 상태를 스스로 관리하므로, controlled select는 들고 있는 값을 넘기고 `onValueChange`에서 다시 설정합니다. `onValueChange`는 고른 값을 넘기며 `null`을 넘기는 일은 없습니다. 라벨이 없는 select의 이름은 `aria-label`처럼 `semanticLabel`로 붙입니다.
+`NebaSelect`는 값의 타입에 대해 generic이고, `label`과 `placeholder`, `description`, `error`는 위젯이며 보통 `Text`를 넘깁니다. `value`를 `null`로 두면 select가 상태를 스스로 관리하므로, controlled select는 들고 있는 값을 넘기고 `onValueChange`에서 다시 설정합니다. `onValueChange`는 고른 값을 넘기며 `null`을 넘기는 일은 없습니다. `NebaSelect.multiple`은 값을 리스트로 듭니다. 라벨이 없는 select의 이름은 `aria-label`처럼 `semanticLabel`로 붙입니다.
 
 `name`, `autoComplete`, `required`, `classNames`는 없습니다. Flutter에는 select의 값을 제출하는 폼이 없고, 각 부분은 공통 prop으로 스타일을 정합니다. 목록은 [Popover](../surfaces/popover)처럼 앱의 root `Overlay`에 그려집니다.
 
@@ -182,6 +182,78 @@ group은 **이웃한 옵션들의 묶음**이라 <Fw react="배열" flutter="리
 
 </Demo>
 
+### multiple
+
+`multiple`을 켜면 select가 값을 여러 개 듭니다. 옵션을 누르면 골라지고 다시 누르면 빠지며, 고르는 동안 목록은 열려 있습니다. trigger에는 고른 label이 고른 순서대로 쉼표로 이어져 쓰이고, 닫힌 trigger에서 글자를 쳐도 아무것도 골라지지 않습니다.
+
+::: fw react
+
+`value`, `defaultValue`, `onValueChange`는 배열을 주고받습니다. `name`이 있으면 폼은 그 이름 아래 값마다 항목 하나씩을 제출합니다.
+
+:::
+
+::: fw flutter
+
+`NebaSelect.multiple`로 만듭니다. `value`, `defaultValue`, `onValueChange`는 `List<T>`를 주고받습니다.
+
+:::
+
+<Demo src="select/multiple" minHeight="340">
+
+::: fw react
+
+<<< @/.vitepress/demos/select/multiple.tsx
+
+:::
+
+::: fw flutter
+
+<<< @/../packages/flutter/example/lib/demos/select/multiple.dart
+
+:::
+
+</Demo>
+
+### indicator
+
+`indicator`는 고른 행을 무엇으로 표시할지 정합니다. `check`는 고른 행에만 틱을 그립니다. `checkbox`와 `radio`는 모든 행에 컨트롤을 그리고 고른 행만 채우므로, 누르기 전부터 하나를 고르는 목록인지 여럿을 고르는 목록인지 보입니다. `multiple` select는 기본으로 `checkbox`를 그리고 `check`도 받습니다. 값 하나를 드는 select는 기본으로 `check`를 그리고 `radio`도 받습니다.
+
+<Demo src="select/indicator" minHeight="280">
+
+::: fw react
+
+<<< @/.vitepress/demos/select/indicator.tsx
+
+:::
+
+::: fw flutter
+
+<<< @/../packages/flutter/example/lib/demos/select/indicator.dart
+
+:::
+
+</Demo>
+
+### closeOnSelect
+
+`closeOnSelect`는 옵션을 고르면 목록이 닫힐지 정합니다. 값 하나를 드는 select에서는 켜져 있고 `multiple`에서는 꺼져 있습니다. 값 하나를 드는 select에서 끄면 라디오 목록처럼 옵션을 차례로 골라 보는 동안 목록이 열려 있습니다. 어느 쪽이든 Escape, 바깥 누르기, focus가 떠나는 것으로는 닫힙니다.
+
+<Demo src="select/close-on-select" minHeight="300">
+
+::: fw react
+
+<<< @/.vitepress/demos/select/close-on-select.tsx
+
+:::
+
+::: fw flutter
+
+<<< @/../packages/flutter/example/lib/demos/select/close_on_select.dart
+
+:::
+
+</Demo>
+
 ### disabled · readOnly · error
 
 <Demo src="select/states">
@@ -233,15 +305,16 @@ slot은 `label`, `control`, `description`, `error`, `popup`, `item`입니다. `p
 - trigger는 `combobox` role을 갖고, `label`이 accessible name이 됩니다.
 - 팝업 위치 계산과 화면 경계에서의 뒤집힘, focus 처리, typeahead, 폼 제출용 hidden input이 모두 처리됩니다.
 - `disabled` 선택지는 목록에 남은 채 `aria-disabled`로 보고됩니다.
+- `multiple`이면 목록에 `aria-multiselectable`이 붙고, 각 옵션은 `aria-selected`로 골라졌는지를 알립니다. `indicator`가 그리는 checkbox와 radio는 보조 기술에 드러나지 않는 그림이고, 상태는 옵션이 전합니다.
 
 :::
 
 ::: fw flutter
 
-- trigger는 화면 낭독기에게 노드 하나입니다. `Text` 라벨이 이름인 버튼이며, 고른 옵션의 글을 값으로 읽고 펼쳐졌는지 접혔는지를 알립니다. `Text`인 설명과 오류는 이름 뒤에 읽힙니다.
-- 누르거나 화살표 키, Enter, Space를 쓰면 고른 옵션에서 목록이 열리고 focus가 목록으로 들어갑니다. 목록에서는 화살표 키와 Home, End가 하이라이트를 옮기는데, disabled 옵션은 건너뛰고 끝에서는 반대쪽 끝으로 돌아갑니다. 옵션의 첫 글자를 치면 그 옵션으로 가고, Enter나 Space, 누르기로 고릅니다. 닫힌 trigger에서 글자를 치면 거기 닿은 옵션이 바로 선택됩니다.
-- Escape, Tab, 바깥을 누르기, 고르기는 목록을 닫고 focus를 trigger로 돌려줍니다. Tab은 거기서 다음으로 넘어갑니다.
-- 각 옵션은 선택됐는지를 알리고, `disabled` 옵션은 목록에 남은 채 사용할 수 없다고 읽힙니다.
+- trigger는 화면 낭독기에게 노드 하나입니다. `Text` 라벨이 이름인 버튼이며, 고른 옵션의 글을 값으로 읽고(`multiple`이면 고른 옵션 모두를 쉼표로 이어서) 펼쳐졌는지 접혔는지를 알립니다. `Text`인 설명과 오류는 이름 뒤에 읽힙니다.
+- 누르거나 화살표 키, Enter, Space를 쓰면 고른 옵션에서 목록이 열리고 focus가 목록으로 들어갑니다. 목록에서는 화살표 키와 Home, End가 하이라이트를 옮기는데, disabled 옵션은 건너뛰고 끝에서는 반대쪽 끝으로 돌아갑니다. 옵션의 첫 글자를 치면 그 옵션으로 가고, Enter나 Space, 누르기로 고릅니다. 값 하나를 드는 select는 닫힌 trigger에서 글자를 치면 거기 닿은 옵션이 바로 선택됩니다.
+- Escape, Tab, 바깥을 누르기는 목록을 닫고 focus를 trigger로 돌려줍니다. `closeOnSelect`가 켜져 있으면 고르기도 그렇습니다. Tab은 거기서 다음으로 넘어갑니다.
+- 각 옵션은 선택됐는지를 알리고, `disabled` 옵션은 목록에 남은 채 사용할 수 없다고 읽힙니다. `indicator`가 그리는 checkbox와 radio는 따로 읽히지 않습니다.
 - trigger의 focus ring은 버튼처럼 키보드 focus에만 보입니다. 가장자리는 어떤 focus에도 반응합니다.
 
 :::

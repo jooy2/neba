@@ -5522,22 +5522,52 @@ export const propTables: Record<string, PropRow[]> = {
       }
     },
     {
-      name: 'value',
-      type: 'string | number | null',
+      name: 'multiple',
+      type: 'boolean',
+      default: 'false',
       description: {
-        ko: '선택된 값. onValueChange와 함께 제어 컴포넌트로 씁니다',
-        en: 'The chosen value. Use with onValueChange for a controlled select'
+        ko: '값을 여러 개 고를 수 있는지. 켜면 값이 배열이 되고, trigger는 고른 순서대로 label을 쉼표로 이어 쓰며, 폼은 name 아래 값마다 하나씩 제출합니다',
+        en: 'Whether more than one value may be chosen. The value becomes an array, the trigger lists the chosen labels in the order they were chosen, and a form submits one entry per value under name'
+      }
+    },
+    {
+      name: 'value',
+      type: 'string | number | null · (string | number)[]',
+      description: {
+        ko: '선택된 값. multiple이면 배열입니다. onValueChange와 함께 제어 컴포넌트로 씁니다',
+        en: 'The chosen value, an array when multiple. Use with onValueChange for a controlled select'
       }
     },
     {
       name: 'defaultValue',
-      type: 'string | number | null',
+      type: 'string | number | null · (string | number)[]',
       description: { ko: '초기 선택 값', en: 'The initial value, for an uncontrolled select' }
     },
     {
       name: 'onValueChange',
-      type: '(value: string | number | null) => void',
-      description: { ko: '선택이 바뀔 때', en: 'Called when the chosen value changes' }
+      type: '(value: string | number | null) => void · (value: (string | number)[]) => void',
+      description: {
+        ko: '선택이 바뀔 때. multiple이면 고른 순서대로 담긴 배열을 받습니다',
+        en: 'Called when the chosen value changes. A multiple select gets an array, in the order the values were chosen'
+      }
+    },
+    {
+      name: 'indicator',
+      type: "'check' | 'checkbox' | 'radio'",
+      default: "multiple ? 'checkbox' : 'check'",
+      description: {
+        ko: '고른 행을 어떻게 표시할지. check는 고른 행에만 틱을 그리고, checkbox와 radio는 모든 행에 컨트롤을 그려 고르기 전부터 하나를 고르는 목록인지 여럿을 고르는 목록인지 보여 줍니다. multiple이면 checkbox, 아니면 radio를 받습니다',
+        en: 'What marks a row as chosen. check ticks the chosen rows only; checkbox and radio draw the control on every row, so the list says before anything is pressed whether it takes one answer or several. A multiple select takes checkbox, a single one radio'
+      }
+    },
+    {
+      name: 'closeOnSelect',
+      type: 'boolean',
+      default: '!multiple',
+      description: {
+        ko: '행을 고르면 팝업이 닫히는지. 끄면 Escape, 바깥 누르기, focus가 떠날 때까지 목록이 열려 있습니다',
+        en: 'Whether choosing a row closes the popup. Off, the list stays up until Escape, a press outside it or the focus moving away'
+      }
     },
     {
       name: 'placeholder',
