@@ -119,7 +119,7 @@ Things that will bite:
 
 Adding a component means six edits: a page under `components/{group}/` **in every locale**, its rows in `data/props.ts`, its demo files under `demos/`, a card in `demos/catalog/all.tsx`, a place on the sample screen in `demos/showcase/app.tsx`, and a line in `docs/public/llms.txt`. Only the first is per-locale; the demos and the props data are shared.
 
-The last one is the one that gets forgotten, because nothing renders it and no build fails without it. `llms.txt` is the whole site flattened for an agent, a list of every component the library has, read by something deciding whether to use it at all — so a component missing from it does not exist as far as that reader is concerned. It has no generator; check it against `packages/react/src/index.ts` when a release is being cut.
+The last one is the one that gets forgotten, because nothing renders it. `llms.txt` is the whole site flattened for an agent, a list of every component the library has, read by something deciding whether to use it at all — so a component missing from it does not exist as far as that reader is concerned. It has no generator. `llmsDrift()` in `config.ts` fails the build on a component page with no line there and on a line for a page that is not there, and the dev server does not run it; what a line says is still checked by hand, against `packages/react/src/index.ts`, when a release is being cut.
 
 [README.md](README.md) and the two package READMEs deliberately do **not** list the components. It names the groups and links to the docs, which already have every one; a second full list made the README long and was one more place to fall out of step.
 
@@ -191,7 +191,7 @@ Each package is released on its own, from a tag of its own, and only the last st
    - **Flutter:** `version` in `packages/flutter/pubspec.yaml`, and the `neba` entry in `packages/flutter/example/pubspec.lock` and `examples/flutter/pubspec.lock`, which follow the path dependency.
    - **Both:** the `## vNext (YYYY--)` section of the package's `CHANGELOG.md` renamed to `## X.Y.Z (YYYY-MM-DD)`, with a new, empty `## vNext (YYYY--)` above it. Push, and let CI pass on that commit.
 2. **Tag it** with the package's prefix and push the tag by name: `git tag react-vX.Y.Z` and `git push origin react-vX.Y.Z`, or `flutter-vX.Y.Z`. Never `git push --tags`.
-3. **`release.yml` runs on the tag.** It refuses a tag that does not name the manifest's version and a changelog section still called `vNext` or undated.
+3. **`release.yml` runs on the tag.** It refuses a tag that does not name the manifest's version and a changelog section still called `vNext` or undated. The same tag deploys the documentation site through [publish-documentation.yml](.github/workflows/publish-documentation.yml), so the site moves when a package does.
    - The `react` job writes the tagged commit into `package.json` as `gitHead`, packs the package with `npm pack`, runs `npm run size` and `npm run compat` on that build, publishes the tarball to npm and attaches it to the GitHub release. A version with a pre-release part goes to npm under `next`.
    - The `flutter` jobs ask pub.dev whether it has the version, publish through the Dart team's reusable workflow, and attach the archive pub.dev serves, checked against the hash pub.dev records. Pushing a tag again repairs the release without publishing twice.
 
@@ -208,8 +208,8 @@ Every workflow runs in the folder it is about, and only when that folder changes
 - [run-test-react.yml](.github/workflows/run-test-react.yml) — `packages/react`: lint, typecheck, bundle size, browser support, the suite on three systems in three browsers, and once each on React 18 and on Zod 4. The React guide describes each job.
 - [run-test-flutter.yml](.github/workflows/run-test-flutter.yml) — `packages/flutter`: analyse and test on three systems, on the Flutter floor `pubspec.yaml` declares and on the latest stable release, and check the format on the latest alone, since each release's formatter lays a few lines out differently; and the gallery analysed, formatted and built for the web. It also runs when `packages/react/src/styles.css` changes, because the token parity test reads it.
 - [run-test-examples.yml](.github/workflows/run-test-examples.yml) — `examples/flutter`: analyse, format, and the flows on the host.
-- [run-test-docs.yml](.github/workflows/run-test-docs.yml) — on pull requests: the site's typecheck, lint, format check and build.
-- [publish-documentation.yml](.github/workflows/publish-documentation.yml) — builds the site on `main` and deploys it to GitHub Pages.
+- [run-test-docs.yml](.github/workflows/run-test-docs.yml) — on pull requests, and on pushes to `main` that touch what the site reads: the site's typecheck, lint, format check and build.
+- [publish-documentation.yml](.github/workflows/publish-documentation.yml) — builds the site and deploys it to GitHub Pages, on the push of a `react-v*` or `flutter-v*` tag, so the site describes what is released. A fix to the docs alone goes out with the next release, or with a run started by hand on `main`.
 - [release.yml](.github/workflows/release.yml) — [Releasing](#releasing).
 
 Every job carries a `timeout-minutes`, because GitHub's default is six hours and the failure that matters is a runner that stops answering rather than one that exits.

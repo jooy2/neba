@@ -3,6 +3,19 @@ name: run-test-docs
 on:
   pull_request:
     branches: [main]
+  # What the site reads, as publish-documentation.yml lists it: a push that
+  # skipped a pull request is checked as well as deployed.
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - packages/react/src/**
+      - packages/react/CHANGELOG.md
+      - packages/react/package.json
+      - packages/flutter/lib/**
+      - packages/flutter/example/**
+      - packages/flutter/CHANGELOG.md
+      - .github/workflows/run-test-docs.yml
   workflow_dispatch:
 
 concurrency:

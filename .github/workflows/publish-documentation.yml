@@ -1,23 +1,29 @@
 name: publish-documentation
 
 on:
-  # run every time a push occurs in the docs folder
+  # The site describes what a reader can install, so it is deployed when a
+  # package is released: on the push of a release tag. Deployed from `main`, it
+  # documented API no registry had yet. A fix to the docs alone waits for the
+  # next release, or for a run started by hand from the Actions tab.
   push:
-    branches: [main]
-    paths:
-      - docs/**
-      - packages/react/src/**
-      - packages/react/CHANGELOG.md
-      - packages/react/package.json
-      - packages/flutter/lib/**
-      - packages/flutter/example/**
-      - packages/flutter/CHANGELOG.md
-      - .github/workflows/publish-documentation.yml
+    tags:
+      - react-v*
+      - flutter-v*
   workflow_dispatch:
+
+# One deploy at a time, and none stopped halfway: two pushes in a row deploy in
+# order, and a deploy that has started writing to `gh-pages` finishes.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
   publish-documentation:
+    # A run started by hand deploys the ref it was started on, so it is held
+    # to `main` and the tags; a feature branch is not something to publish.
+    if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v5
