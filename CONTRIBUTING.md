@@ -37,7 +37,6 @@ A few things that are easy to trip over:
 - The site renders the React components from `packages/react/src`, so a component edit shows up in `npm run dev` without a rebuild, but the site needs `packages/react/node_modules` to resolve the library's own imports. Run `npm install` in `packages/react` first.
 - The Flutter tokens are the React stylesheet's, computed in Dart. A change to a value in `packages/react/src/styles.css` is a change to `packages/flutter/lib/src/theme/tokens.dart` in the same pull request, and `packages/flutter/test/theme/tokens_parity_test.dart` fails until both say the same thing.
 - `packages/flutter/lib/neba.dart` and `packages/flutter/example/lib/demos/registry.dart` are generated. After adding a widget or a demo, run `dart run tool/generate.dart` in `packages/flutter`.
-- The Flutter port is in progress, and [TODO.md](TODO.md) is its roadmap.
 
 ## How to contribute (Pull Requests)
 

@@ -2,7 +2,7 @@
 
 Guidance for AI agents working in `packages/flutter`, the Flutter package published to pub.dev as [`neba`](https://pub.dev/packages/neba). The repository's own guide is [../../CLAUDE.md](../../CLAUDE.md): what the repository holds, the documentation site, releasing and the commit conventions. Every path in this file is relative to `packages/flutter` unless it says otherwise.
 
-The package is a port of the React package in `../react`, not a second design. When the two disagree, the React package and [the design language](../../docs/ko/design/design-language.md) are right, and the port is what changes. [../../TODO.md](../../TODO.md) is the order the port is done in.
+The package is a port of the React package in `../react`, not a second design. When the two disagree, the React package and [the design language](../../docs/ko/design/design-language.md) are right, and the port is what changes.
 
 ## Layout
 
@@ -126,7 +126,7 @@ One component is one commit, `[dart] feat: port NebaX to Flutter, with its tests
 3. `test/components/{name}/neba_{name}_test.dart`, covering what the React test for the same component covers, asked the way Flutter asks it: a laid-out size instead of a class name, the `BoxDecoration` actually built instead of a CSS variable, semantics instead of ARIA. Pump it with `host()` from `test/support/host.dart`, never inside a `MaterialApp`.
 4. Demos under `example/lib/demos/{name}/`, one file per React demo, named after it: `docs/.vitepress/demos/button/variants.tsx` becomes `example/lib/demos/button/variants.dart` declaring `ButtonVariants`, registered as `button/variants`. The registry takes the class the path names and fails on a file that declares none, so a helper widget such as an icon can sit anywhere in the file. A demo that holds a photograph, a face or a logo takes a copy of the docs' own file under `example/assets/samples/`, at the same path it has under `docs/public/samples/`, and loads it with `Image.asset`; `example/test/samples_test.dart` fails when the two differ. Then `dart run tool/generate.dart` again, and quote the file under the page's preview in a `::: fw flutter` block; `cd ../../docs && npm run flutter:demos -- --force` rebuilds the previews to look at it.
 5. The component's documentation page in both locales: what differs between the packages inside `::: fw react` and `::: fw flutter`, the Flutter props table in `../../docs/.vitepress/data/props-flutter/{page}.ts`, and `flutter: true` in the frontmatter, which takes the "not in the Flutter package yet" note off the page. The root guide's Documentation section says how each works.
-6. An entry in `CHANGELOG.md` under `vNext`, and its box ticked in `../../TODO.md`.
+6. An entry in `CHANGELOG.md` under `vNext`.
 
 ## Tests
 

@@ -21,7 +21,7 @@ Guidance for AI agents working in `packages/react`, the React package published 
 
 Two TypeScript projects, each with its own config, because their compiler needs genuinely differ (the library emits declarations; the tests are `noEmit` and need DOM libs): `tsconfig.json` / `tsconfig.prod.json` for the library in `src/` (`prod` is what `npm run build` compiles), and `test/tsconfig.json` for the tests. `npm run typecheck` runs both. The documentation site is a third, in `../../docs`, and is type-checked from there.
 
-**The Flutter package in `../flutter` carries the same design language.** A change to a token in `src/styles.css` is a change to `../flutter/lib/src/theme/tokens.dart` too, and `../flutter/test/theme/tokens_parity_test.dart` reads this stylesheet and fails until both say the same thing. A change to a component's behaviour or props is a change to its Flutter port, once it has one; [../../TODO.md](../../TODO.md) says which components have been ported.
+**The Flutter package in `../flutter` carries the same design language.** A change to a token in `src/styles.css` is a change to `../flutter/lib/src/theme/tokens.dart` too, and `../flutter/test/theme/tokens_parity_test.dart` reads this stylesheet and fails until both say the same thing. A change to a component's behaviour or props is a change to its Flutter port, once it has one; a ported component's documentation page carries `flutter: true` in its frontmatter.
 
 ## Commands
 

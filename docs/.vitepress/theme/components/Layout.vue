@@ -23,7 +23,7 @@ import { localeOf, t } from '../../data/i18n';
  * `flutter: true` in its frontmatter.
  */
 const { Layout } = DefaultTheme;
-const { lang, page, frontmatter, theme } = useData();
+const { lang, page, frontmatter } = useData();
 const locale = computed(() => localeOf(lang.value));
 
 // `components/inputs/button.md` in the default locale, which is served from
@@ -32,11 +32,6 @@ const isComponentPage = computed(() =>
   /(^|\/)components\/[^/]+\/[^/]+\.md$/.test(page.value.relativePath)
 );
 const flutterPending = computed(() => isComponentPage.value && frontmatter.value.flutter !== true);
-const roadmap = computed(() => {
-  const github = theme.value.socialLinks?.find((link) => link.icon === 'github')?.link;
-
-  return github ? `${github}/blob/main/TODO.md` : null;
-});
 
 /**
  * Fits the outline to the framework the reader chose.
@@ -87,9 +82,6 @@ watch(framework, scheduleFit);
     <template #doc-before>
       <div v-if="flutterPending" class="neba-fw neba-flutter-pending" data-fw="flutter">
         {{ t(locale, 'flutterPending') }}
-        <a v-if="roadmap" :href="roadmap" target="_blank" rel="noopener noreferrer">
-          {{ t(locale, 'flutterPendingLink') }}
-        </a>
       </div>
     </template>
     <template #home-hero-info-before>

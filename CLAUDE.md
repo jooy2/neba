@@ -17,8 +17,6 @@ Guidance for Claude Code (and other AI agents) working in this repository.
 
 There is no install at the repository root and no root `package.json`. Each of the four is its own project, entered and run on its own.
 
-**The Flutter port is in progress.** [TODO.md](TODO.md) is the roadmap: the foundation, then the components, then their tests, then the sample app's tests, then real devices. Work through it in that order, tick an item off in the same commit as the work, and add what you find along the way rather than keeping it in a session.
-
 ## One design language
 
 [docs/ko/design/design-language.md](docs/ko/design/design-language.md) is the source of truth for how a Neba surface looks and behaves, and both packages answer to it. The React package states it in CSS (`packages/react/src/styles.css`) and the Flutter package computes the same tokens in Dart.
@@ -85,7 +83,7 @@ The groups are folders, and which one a component belongs in is decided by what 
 
 `layout` is separate from `surfaces` for that last reason: a Container is a gutter and a Grid is a width, and the moment either one had a surface it would stop being usable as the outermost thing on a page. Header, Footer and Sidebar sit here rather than in `surfaces` on the other half of the same argument — a Card is a sheet you put things on and could be anywhere, while a header is the top of the page and is only ever one thing.
 
-**The changelog is generated, not written.** Each package keeps its own `CHANGELOG.md` beside its manifest, where npm, pub.dev and anyone browsing the repo expects it. `docs/scripts/copy-changelog.mjs` writes the React one into `docs/{locale}/changelog.md` with the frontmatter the sidebar needs, and `npm run dev` and `npm run build` in `docs/` run it first. The copies are git-ignored; never edit them. The Flutter changelog joins the same page once the site can switch between the two packages, which is a step in [TODO.md](TODO.md).
+**The changelog is generated, not written.** Each package keeps its own `CHANGELOG.md` beside its manifest, where npm, pub.dev and anyone browsing the repo expects it. `docs/scripts/copy-changelog.mjs` writes both into `docs/{locale}/changelog.md` with the frontmatter the sidebar needs, and `npm run dev` and `npm run build` in `docs/` run it first. The copies are git-ignored; never edit them.
 
 Things that will bite:
 

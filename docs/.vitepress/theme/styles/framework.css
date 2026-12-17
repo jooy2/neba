@@ -103,11 +103,6 @@ html[data-fw='flutter'] .neba-framework-option[data-fw='flutter'] {
   line-height: 22px;
 }
 
-.neba-flutter-pending a {
-  color: var(--vp-c-brand-1);
-  font-weight: 500;
-}
-
 .vp-doc .neba-props-pending {
   margin: 0;
   padding: 12px 16px;
