@@ -4,7 +4,7 @@ Apps that use Neba UI the way a consumer does, rather than through the documenta
 
 ## Flutter (`examples/flutter`)
 
-A sample app for iOS, iPadOS and Android. It depends on `packages/flutter` and on the gallery in `packages/flutter/example` by path, so it shows the same demo files the documentation site shows, and the screens of a real app join them as the widgets they need are ported.
+A sample app for iOS, iPadOS and Android. It depends on `packages/flutter` and on the gallery in `packages/flutter/example` by path, so it shows the same demo files the documentation site shows, the three screens of a real app among them: a landing page, a dashboard and a sign-up flow.
 
 ```bash
 cd examples/flutter
@@ -33,4 +33,4 @@ emulator -avd <name> -no-window -no-audio
 
 `xcrun simctl boot` starts the simulator without opening the Simulator app, and `flutter devices` finds it either way. Shut it down afterwards with `xcrun simctl shutdown "iPhone 17"`, or `adb emu kill` for the emulator.
 
-A real iPhone or iPad needs a development team to sign the app: set it once in `ios/Runner.xcodeproj` in Xcode, or pass it with `FLUTTER_XCODE_DEVELOPMENT_TEAM`. A real Android device needs USB debugging turned on.
+The project names no development team, and a real iPhone or iPad needs one to sign the app. Pass yours with `FLUTTER_XCODE_DEVELOPMENT_TEAM=<team id> flutter run -d <device>`, which writes nothing into the project; a team chosen in Xcode is written into `ios/Runner.xcodeproj/project.pbxproj`, so leave that line out of a commit. A real Android device needs USB debugging turned on.
