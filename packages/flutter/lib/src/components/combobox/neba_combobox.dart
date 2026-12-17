@@ -444,6 +444,20 @@ class _NebaComboboxState<T> extends State<NebaCombobox<T>>
       if (after != null && after != before) {
         _later(() => _write(_labelOfValue(after)));
       }
+
+      // Handed back empty, it holds nothing: what the reader last chose was
+      // kept while the value was `null`, and reopening ticked it again. The
+      // field is emptied only while it still says the old choice, so a reader
+      // part-way through typing keeps what they typed.
+      if (before != null && after == null) {
+        _selection = <T>[];
+
+        if (_controller.text == _labelOfValue(before)) {
+          _later(() => _write(''));
+        }
+      }
+    } else if (oldWidget.values != null && widget.values == null) {
+      _selection = <T>[];
     }
 
     final bool wasOpen = oldWidget.open ?? _open;
@@ -833,6 +847,9 @@ class _NebaComboboxState<T> extends State<NebaCombobox<T>>
     ];
 
     if (widget.allowCustom && !_locked && _takesText && query.isNotEmpty) {
+      // Folded in case and not in accents: the list is narrowed accent-blind,
+      // so "cafe" finds "Café", but the two may be two values, as "resume"
+      // and "résumé" are, so the typed one is still offered.
       final String lower = query.toLowerCase();
       final bool known =
           items.any((NebaComboboxOption<T> option) {

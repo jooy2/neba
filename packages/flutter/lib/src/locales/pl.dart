@@ -122,6 +122,7 @@ const NebaLocale pl = NebaLocale(
       'summary': 'Punkty danych: {count}. Zakres: od {min} do {max}.',
       'summarySecondary': 'Na osi pomocniczej punkty danych: {count}. Zakres: od {min} do {max}.',
       'exportCsv': 'Eksportuj CSV',
+      'exportNamed': 'Eksportuj dane „{name}” do CSV',
     },
     'panes': <String, String>{'handle': 'Zmień rozmiar paneli'},
     'scroll': <String, String>{

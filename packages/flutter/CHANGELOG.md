@@ -8,6 +8,48 @@ The changes to `neba` on pub.dev, the Flutter package. The React package keeps i
 
 - **`NebaSelect.multiple`, and `indicator` and `closeOnSelect` on every `NebaSelect`.** `NebaSelect.multiple` holds a list of values: a press on an option adds it or takes it back, the list stays open while the list is built, and the trigger writes the chosen labels in the order they were chosen while keeping the width of its widest label. Its `value`, `defaultValue` and `onValueChange` speak in `List<T>`. `indicator` takes a `NebaSelectIndicator`, and `checkbox` or `radio` draws the control on every row instead of a tick on the chosen ones; a multiple select draws the checkbox by default. `closeOnSelect` decides whether a choice closes the list, as the React package's does.
 
+### Changed
+
+- **A chart's export button is named after the chart**, "Export Sessions as CSV", and stays "Export CSV" on a chart with no `label`. A page of several charts had buttons all called the same. The new `exportNamed` message is in the `chart` namespace of every language.
+- **A `NebaLineChart`, a `NebaAreaChart` and a `NebaBarChart` write the value axis' `label` into the hidden table's and the export's column headings**, after each series' name: `Web (Visits)`. A series on the `secondaryAxis` takes that axis' name, and a chart stacked to full leaves it out. The unit was otherwise only in the picture.
+- **A `NebaBarChart` or a `NebaAreaChart` stacked to full counts a negative value as no share.** It was a share below zero, drawn under the plot, and its size was added to the total, which shrank every other share. The tooltip, the table and the export still give the number passed.
+- **A `NebaProvider` inside another keeps the outer one's `colorScheme`, `light` and `dark` when it does not set them**, as it already kept its `defaults`. It started again from `NebaColorScheme.system` and the stock tokens, so a provider added only for compact defaults inside a dark app turned its subtree light. `colorScheme` is now nullable, and `null` means the outer provider's, or `system` under none.
+- **A toast with an `actionLabel` stays until it is closed, unless it names a `timeout` of its own.** It closed after the provider's 5 seconds, often before a reader using a screen reader or a keyboard could reach the action (WCAG 2.2.1). An `update` that gives a toast an action keeps it up too. Pass a `timeout` to keep the old behaviour.
+
+### Fixed
+
+- **A chart axis given a `min` above its `max` swaps the two**, as the React package does. Building the scale threw.
+- **A `NebaSources` row reads the number an `index` gives it**, which is what the text cites the source by. Every number was hidden from a screen reader, so a source cited as 4 in first place was read as the first of the list with nothing tying it to the citation. A number that is only the row's place is still not read twice.
+- **A `NebaGallery`'s viewer holds the picture's box before the file arrives**, from the item's `ratio`, or at the viewer's full height for an item without one, so the previous and next buttons no longer jump as each picture loads. It was sized by the file alone, and was the height of the buttons until the file arrived.
+- **A `NebaCodeBlock` lays its code out left to right on a right-to-left page**, with its line numbers and prompts, while the bar above it follows the page. The numbers went to the right of the code and a line's punctuation was laid out from the right.
+- **Ctrl+A in a `NebaDataTable` adds the rows on show to the selection, as the header tick does.** It replaced the selection with them, so a row chosen on another page was dropped.
+- **A `NebaTable` wider than its room scrolls sideways**, as the React package's table does. It squeezed its columns into the room instead and cut their text off. A table narrower than its room still fills it.
+- **The `arrow` of a `NebaTooltip`, a `NebaPopover` and a `NebaHoverCard` stands out of the popup on every side.** It came one pixel out of the popup's edge, as the React package placed it. It now stands its whole depth out on all four sides, overlapping the edge by one pixel.
+- **A `NebaCarousel` with `autoPlay` keeps turning under a parent that rebuilds more often than `interval`.** Every rebuild restarted the countdown, so the strip never moved.
+- **A controlled `NebaCarousel` goes back after a swipe its owner does not take.** The strip stayed on the slide the reader swiped to while the dots named the old one.
+- **A `NebaCarousel` shows the slide its `value` or `defaultValue` names from its first frame.** It drew the first slide for one frame and then jumped.
+- **A controlled widget handed back `null` shows nothing chosen.** `NebaSelect`, `NebaCombobox`, `NebaSegmentedButton`, `NebaRadioGroup`, `NebaBottomNavigation`, `NebaFloatingBottomNavigation` and a `NebaCalendar` in `multiple` or `range` mode fell back to what the reader last chose while the value was `null`, and a cleared combobox ticked its old option again on reopening.
+- **A `NebaTimePicker` or `NebaDateTimePicker` with `hour12: false` says the chosen time on a 24-hour clock** to a screen reader, where it said `14:30` as "2:30 PM".
+- **An overlay `NebaDrawer` stays above the soft keyboard**, as a `NebaDialog` does. A bottom drawer and the fields in it were under it.
+- **An arrow key with nowhere to go keeps the focus in a `NebaTreeView`.** Up on the first row, Down on the last, the forward arrow on a leaf and the back arrow on a top-level row were handed back, and a `WidgetsApp` moved the focus out of the tree.
+- **A `NebaEmpty` with `actions` leaves them out of its live region.** The buttons' labels were read out after the message.
+- **Typing in a `NebaDataTable` search calls `onPageChange(1)` only when it moves the table from another page.** It was called on every key, on page one and with `NebaDataTablePaging.scroll` too.
+- **A `NebaTable` with a `Text` `caption` is named by it** to a screen reader, as a `<caption>` names its table, where the caption was only a line of text above the rows.
+- **A `NebaRating` whose `precision` does not divide a star evenly cuts it into whole parts**, so `0.4` gives thirds, as the React package now does. The scores ran past `count`.
+- **A `NebaAnchor` is a navigation landmark around a list, with a link in each item**, as a `NebaBreadcrumb` is, where it was one named node.
+- **A `NebaGallery` item with an empty `alt` is named by its place alone**, where its tile was called " — Image 1 of 12", and its viewer is titled "Enlarge image", as a `NebaImage` preview is, where the sheet had an empty title.
+- **A `NebaCodeBlock`'s `rawToggle` is drawn only for a language it can colour**, where for plain text or an unknown language it was a button that changed nothing.
+- **Every child of a `NebaAnimateBlink`, and every piece of a `NebaAnimateSplit` that blinks, is held to the 334 ms floor**, where a negative `durationStep` flashed the later ones faster than three times a second.
+- **A `NebaStreamingText` draws a `Text.rich` child as it is, with the caret at its end**, where it was drawn again from its plain text and lost its styles, its recognizers and its widgets.
+- **A pinned `NebaToolbar` with `safeArea` keeps its ends clear of the side insets, and a fixed `NebaPill` is centred between them**, where a phone on its side put its notch over them.
+- **`nebaFormatFileSize` rounds before it settles the unit**, so 9,960 B is `10 kB` rather than `10.0 kB`, and 999,600 B is `1.0 MB` rather than `1000 kB`.
+- **A step through a `NebaGallery`'s viewer no longer rebuilds every tile on the wall behind it.** The picture the viewer is on is a listenable the viewer alone reads.
+- **A `NebaGaugeChart` reads a `value` that is not a finite number as no reading**, with a dash in the middle and nothing on the dial, and a `max` that is not above `min` shows the empty state rather than filling the arc backwards.
+- **A `NebaHeatmapChart` rebuilt under the pointer reads the new data.** The readout kept the old value, and a rebuild with fewer rows threw a `RangeError`.
+- **A `NebaDateRangePicker` preset that starts or ends outside `minDate` and `maxDate`, or on a day `shouldDisableDate` blocks, is disabled.** It applied a span the reader could not have chosen. A `NebaDateRangePreset.computed` is worked out when the popup is drawn and again when it is pressed.
+- **The Now button of a `NebaTimePicker` or a `NebaDateTimePicker` chooses a row the columns offer.** It wrote the exact time, so with a `minuteStep` of 15 it chose 14:37, a minute no column could show. It now rounds down, so it never chooses a time that has not come yet.
+- **A `NebaChatBubble` link preview's site, title and summary clear 4.5:1 on a `solid` bubble.** The site and the summary were faded to 70% and 80%, and the card was washed in the ink. The lines are now told apart by size and weight, a solid bubble's card has no wash, and the pointer strengthens its edge instead.
+
 ## 1.21.0 (2026-12-08)
 
 ### Added

@@ -3311,13 +3311,31 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
   /// a reader who is read the table cannot end up with two different files.
   List<List<Object?>> _exportRows(_ChartData data) {
     return <List<Object?>>[
-      <Object?>[widget.xAxis?.label ?? '', ...data.names],
+      <Object?>[widget.xAxis?.label ?? '', ..._columnNames(data)],
       for (int index = 0; index < data.labels.length; index++)
         <Object?>[
           data.labels[index],
           for (final List<NebaChartValue> row in data.given)
             index < row.length ? chartExported(row[index].value) : null,
         ],
+    ];
+  }
+
+  /// The series' names as the table and the file head their columns: each
+  /// with the name of the axis it is read against, which is usually the unit
+  /// and was otherwise only in the picture. Not on a chart stacked to full,
+  /// whose value axis names the shares it draws while the table and the file
+  /// keep the numbers the caller passed.
+  List<String> _columnNames(_ChartData data) {
+    final String? first = widget.stackedFull ? null : widget.yAxis?.label;
+    final String? second = widget.secondaryAxis?.label;
+
+    return <String>[
+      for (int series = 0; series < data.names.length; series++)
+        switch (data.onSecond(series) ? second : first) {
+          final String unit when unit.isNotEmpty => '${data.names[series]} ($unit)',
+          _ => data.names[series],
+        },
     ];
   }
 
@@ -3333,6 +3351,8 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
       data,
       caption,
       widget.xAxis?.label,
+      widget.yAxis?.label,
+      widget.secondaryAxis?.label,
       widget.references,
       own == null ? null : (widget.traceKey, widget.locale),
     );
@@ -3367,7 +3387,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
         else
           NebaChartDataTable(
             caption: caption,
-            columns: <String>[widget.xAxis?.label ?? '', ...data.names],
+            columns: <String>[widget.xAxis?.label ?? '', ..._columnNames(data)],
             points: data.given.fold<int>(
               0,
               (int sum, List<NebaChartValue> row) => sum + row.length,
@@ -3739,7 +3759,7 @@ class _NebaCartesianChartState<T> extends State<NebaCartesianChart<T>>
             brushed,
             rows: widget.exportRows ?? () => _exportRows(full),
             onExport: onExport,
-            label: words['exportCsv']!,
+            label: nebaChartExportLabel(words, widget.label),
             color: widget.color,
           )
         : brushed;
@@ -4161,6 +4181,14 @@ class _BrushPainter extends CustomPainter {
 /// React package writes the same number, and anything else as it is.
 Object? chartExported(Object? value) {
   return value is double && value.isFinite ? chartNumber(value) : value;
+}
+
+/// What a chart's export button is called: after the chart, when it has a
+/// [name], since a page of charts had a row of buttons all called the same.
+String nebaChartExportLabel(Map<String, String> words, String? name) {
+  return name == null || name.isEmpty
+      ? words['exportCsv']!
+      : fillNebaMessage(words['exportNamed']!, <String, String>{'name': name});
 }
 
 /// The button in a chart's top corner that hands its numbers over as CSV,

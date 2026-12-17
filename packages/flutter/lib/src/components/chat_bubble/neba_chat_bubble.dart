@@ -309,6 +309,7 @@ class _NebaChatBubbleState extends State<NebaChatBubble> {
                             ring: roles.ring,
                             ink: ink,
                             em: body,
+                            solid: variant == NebaVariant.solid,
                             locale: locale,
                           ),
                       ],
@@ -606,14 +607,21 @@ class _ReadPainter extends CustomPainter {
 }
 
 /// The unfurled link: an image, who published it, a title and two lines of
-/// summary, on a wash of the bubble's own ink so it reads on a filled bubble
-/// and a bare one alike.
+/// summary, inside an edge of the bubble's own ink so it shows on a filled
+/// bubble and a bare one alike. The three lines are told apart by size and
+/// weight alone, in the full ink.
+///
+/// On a bare bubble the card is washed in the ink too. On a [solid] one it is
+/// not: the ink there is already as far from the fill as the family allows,
+/// and a wash of it took the text under 4.5:1, so the text stands on the fill
+/// itself and the pointer strengthens the edge instead.
 class _LinkPreview extends StatelessWidget {
   const _LinkPreview({
     required this.preview,
     required this.ring,
     required this.ink,
     required this.em,
+    required this.solid,
     required this.locale,
   });
 
@@ -621,6 +629,10 @@ class _LinkPreview extends StatelessWidget {
   final Color ring;
   final Color ink;
   final double em;
+
+  /// Whether the bubble is filled, which leaves the card unwashed.
+  final bool solid;
+
   final Locale? locale;
 
   /// The height of the share image.
@@ -660,8 +672,8 @@ class _LinkPreview extends StatelessWidget {
               curve: NebaScale.ease,
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: _ink(interaction.hovered ? 0.12 : 0.07),
-                border: Border.all(color: _ink(0.18)),
+                color: solid ? null : _ink(interaction.hovered ? 0.12 : 0.07),
+                border: Border.all(color: _ink(solid && interaction.hovered ? 0.45 : 0.18)),
                 borderRadius: radius,
               ),
               child: Column(
@@ -683,7 +695,7 @@ class _LinkPreview extends StatelessWidget {
                       children: <Widget>[
                         if (site != null)
                           DefaultTextStyle.merge(
-                            style: TextStyle(fontSize: em * 0.85, color: _ink(0.7)),
+                            style: TextStyle(fontSize: em * 0.8),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             child: Row(
@@ -691,11 +703,7 @@ class _LinkPreview extends StatelessWidget {
                               spacing: 4,
                               children: <Widget>[
                                 ExcludeSemantics(
-                                  child: NebaGlyph(
-                                    NebaGlyphs.link,
-                                    size: em * 0.85,
-                                    color: _ink(0.7),
-                                  ),
+                                  child: NebaGlyph(NebaGlyphs.link, size: em * 0.8, color: ink),
                                 ),
                                 Flexible(child: site),
                               ],
@@ -708,7 +716,7 @@ class _LinkPreview extends StatelessWidget {
                           ),
                         if (description != null)
                           DefaultTextStyle.merge(
-                            style: TextStyle(fontSize: em * 0.9, color: _ink(0.8)),
+                            style: TextStyle(fontSize: em * 0.9),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             child: description,

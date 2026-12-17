@@ -4,7 +4,7 @@
 /// inside a cell shifts every column after it by one, and nobody notices
 /// until a spreadsheet somewhere is a column off. RFC 4180 is four rules, and
 /// all four are below. A DataTable writes its rows with it, and a chart's
-/// export is meant to.
+/// export its numbers.
 ///
 /// The package starts no download, so the text is all there is: a widget
 /// hands it to its caller.

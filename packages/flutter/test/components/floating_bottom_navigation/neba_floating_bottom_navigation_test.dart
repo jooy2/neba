@@ -258,6 +258,37 @@ void main() {
   });
 
   group('choosing a destination', () {
+    testWidgets('chooses nothing once a controlled value is handed back empty', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      String? chosen;
+      late StateSetter rebuild;
+
+      await pump(
+        tester,
+        StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            rebuild = setState;
+            return NebaFloatingBottomNavigation<String>(
+              value: chosen,
+              onValueChange: (String next) => setState(() => chosen = next),
+              children: two,
+            );
+          },
+        ),
+      );
+
+      await tester.tap(find.text('Search'));
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(item('Search')), isSemantics(isSelected: true));
+
+      rebuild(() => chosen = null);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(item('Search')), isSemantics(isSelected: false));
+      semantics.dispose();
+    });
+
     testWidgets('marks the current one', (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
 

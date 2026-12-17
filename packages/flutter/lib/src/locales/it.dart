@@ -130,6 +130,7 @@ const NebaLocale it = NebaLocale(
       'summarySecondary':
           'Sull’asse secondario, punti dati: {count}. Intervallo: da {min} a {max}.',
       'exportCsv': 'Esporta CSV',
+      'exportNamed': 'Esporta {name} come CSV',
     },
     'panes': <String, String>{'handle': 'Ridimensiona i riquadri'},
     'scroll': <String, String>{

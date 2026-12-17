@@ -278,6 +278,20 @@ class _NebaHeatmapChartState extends State<NebaHeatmapChart> with SingleTickerPr
   }
 
   @override
+  void didUpdateWidget(NebaHeatmapChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // A cell that is not in the new data is no longer being read. Left set, the
+    // readout named a row the series no longer had.
+    if (_active case final ({int row, int index}) at
+        when at.row >= widget.series.length || at.index >= chartCategoryCount(widget.series)) {
+      _active = null;
+      _outside.watch(false);
+      _emphasise();
+    }
+  }
+
+  @override
   void dispose() {
     _outside.dispose();
     _layout?.dispose();
@@ -857,31 +871,36 @@ class _NebaHeatmapChartState extends State<NebaHeatmapChart> with SingleTickerPr
     final TextDirection direction = Directionality.of(context);
     final NebaChartTooltip options = chartTooltipOptions(widget.tooltip);
 
-    // What is being read, off the cells the last layout drew.
+    // What is being read: the cell the last layout drew, for its colour, and
+    // its value read again from the data as it is now, which a rebuild may have
+    // changed under the pointer.
     _Cell? hovered;
+    NebaChartValue? current;
 
-    if (_active case final ({int row, int index}) at when !nothing) {
+    if (_active case final ({int row, int index}) at
+        when !nothing && at.row < values.length && at.index < values[at.row].length) {
       for (final _Cell cell in _cells) {
         if (cell.row == at.row && cell.index == at.index) {
           hovered = cell;
+          current = values[at.row][at.index];
           break;
         }
       }
     }
 
-    final String? heading = hovered == null
+    final String? heading = hovered == null || current == null
         ? null
-        : '${names[hovered.row]} · ${_nameOf(hovered.value, hovered.index, labels)}';
+        : '${names[hovered.row]} · ${_nameOf(current, hovered.index, labels)}';
     // One row with no name: the heading already says which cell it is.
-    final List<NebaChartTooltipItem> items = hovered == null
+    final List<NebaChartTooltipItem> items = hovered == null || current == null
         ? const <NebaChartTooltipItem>[]
         : <NebaChartTooltipItem>[
             NebaChartTooltipItem(
               seriesIndex: hovered.row,
               color: hovered.fill,
-              value: hovered.value.value ?? 0,
-              formatted: format(hovered.value.value ?? 0),
-              label: hovered.value.label,
+              value: current.value ?? 0,
+              formatted: format(current.value ?? 0),
+              label: current.label,
             ),
           ];
 
@@ -1014,7 +1033,7 @@ class _NebaHeatmapChartState extends State<NebaHeatmapChart> with SingleTickerPr
               ];
             },
             onExport: onExport,
-            label: words['exportCsv']!,
+            label: nebaChartExportLabel(words, widget.label),
             color: widget.color,
           )
         : readable;

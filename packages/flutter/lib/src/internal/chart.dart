@@ -251,6 +251,10 @@ List<NebaChartSeries> chartZeroGaps(List<NebaChartSeries> series) {
 /// rest filling the band, and the number the caller passed survives as the
 /// point's label, written through [format], so the tooltip and the table can
 /// still say it.
+///
+/// A negative value counts as none, as the React package counts it: a share
+/// of a whole cannot be less than nothing, and a band given a negative share
+/// was drawn below the plot. Its label still says the number given.
 List<List<NebaChartValue>> chartFullShares(
   List<List<NebaChartValue>> values,
   List<bool> visible,
@@ -270,7 +274,7 @@ List<List<NebaChartValue>> chartFullShares(
         totals.add(0);
       }
 
-      totals[category] += (row[category].value ?? 0).abs();
+      totals[category] += math.max(0, row[category].value ?? 0);
     }
   }
 
@@ -282,7 +286,7 @@ List<List<NebaChartValue>> chartFullShares(
             row[category].withValue(
               category >= totals.length || totals[category] == 0
                   ? 0
-                  : value / totals[category] * 100,
+                  : math.max(0, value) / totals[category] * 100,
               label: row[category].label ?? format(value),
             )
           else
@@ -660,6 +664,8 @@ NebaChartTimeScale chartTimeScale(
   double? max,
   int? tickCount,
 }) {
+  (:min, :max) = _orderedEnds(min, max);
+
   final int count = tickCount ?? 6;
   double low = min ?? extent?.min ?? _millis(DateTime(2000));
   double high = max ?? extent?.max ?? low + _day;
@@ -877,6 +883,18 @@ class NebaChartScale {
   }
 }
 
+/// The ends of an axis the right way round. A [min] above its [max] is a
+/// mistake rather than an axis that runs backwards, so the two are swapped, as
+/// the React package swaps them; drawn as given, the step was taken from a
+/// negative range and the scale threw.
+({double? min, double? max}) _orderedEnds(double? min, double? max) {
+  if (min != null && max != null && min > max) {
+    return (min: max, max: min);
+  }
+
+  return (min: min, max: max);
+}
+
 /// Where a value axis runs before it is rounded: the data or the pinned ends,
 /// with zero taken in and a flat series opened into a band.
 ({double low, double high}) _valueRange(
@@ -934,6 +952,8 @@ NebaChartScale chartValueScale(
   int? tickCount,
   bool includeZero = true,
 }) {
+  (:min, :max) = _orderedEnds(min, max);
+
   final int count = tickCount ?? 5;
   final ({double low, double high}) range = _valueRange(
     extent,
@@ -975,6 +995,8 @@ NebaChartScale chartAlignedScale(
   double? max,
   bool includeZero = true,
 }) {
+  (:min, :max) = _orderedEnds(min, max);
+
   final int count = math.max(1, intervals);
   final ({double low, double high}) range = _valueRange(
     extent,
@@ -1582,7 +1604,9 @@ int chartRampStep(
 
     final double share = (value - midpoint) / reach;
 
-    // Two steps each side of the neutral, which is the middle one.
+    // Two steps each side of the neutral, which is the middle one. `round`
+    // takes half a step away from zero, so a value and its mirror land on
+    // mirrored steps; the React package rounds the same way on purpose.
     return (2 + (share * 2).round()).clamp(0, 4);
   }
 

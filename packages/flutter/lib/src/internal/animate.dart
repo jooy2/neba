@@ -283,10 +283,15 @@ class NebaTiming {
 
   /// The same timing [order] steps down a stagger: [stagger] milliseconds
   /// later and [durationStep] longer for each step, never running for less
-  /// than nothing.
-  NebaTiming step(int order, {required double stagger, required double durationStep}) {
+  /// than [floor] milliseconds, which is nothing but under a blink.
+  NebaTiming step(
+    int order, {
+    required double stagger,
+    required double durationStep,
+    double floor = 0,
+  }) {
     return NebaTiming(
-      duration: math.max(0, duration + order * durationStep),
+      duration: math.max(floor, duration + order * durationStep),
       delay: delay + order * stagger,
       repeat: repeat,
       alternate: alternate,
@@ -846,6 +851,11 @@ class _NebaAnimateRunState extends State<NebaAnimateRun> with SingleTickerProvid
     }
 
     final int count = children.length;
+    // A blink is held to its floor piece by piece, so a negative step cannot
+    // flash a later piece faster than three times a second.
+    final double floor = widget.effect.keyframe == NebaKeyframe.blink
+        ? nebaMinBlinkDuration.inMicroseconds / 1000
+        : 0;
 
     return <NebaTiming>[
       for (int index = 0; index < count; index++)
@@ -853,6 +863,7 @@ class _NebaAnimateRunState extends State<NebaAnimateRun> with SingleTickerProvid
           widget.reverse ? count - 1 - index : index,
           stagger: widget.stagger,
           durationStep: widget.durationStep,
+          floor: floor,
         ),
     ];
   }

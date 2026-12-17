@@ -568,6 +568,64 @@ void main() {
       expect(find.text('Saved'), findsNothing);
     });
 
+    // WCAG 2.2.1: an action on a timer is one a slow reader may never reach.
+    testWidgets("stays up past the provider's timeout when it has an action", (
+      WidgetTester tester,
+    ) async {
+      final NebaToastActions actions = await pump(
+        tester,
+        timeout: const Duration(milliseconds: 60),
+      );
+
+      await raise(
+        tester,
+        actions,
+        const NebaToastOptions(title: Text('Deleted'), actionLabel: Text('Undo')),
+      );
+      await tester.pump(const Duration(seconds: 2));
+      await settle(tester);
+
+      expect(find.text('Undo'), findsOneWidget);
+    });
+
+    testWidgets('stays up once an update gives it an action', (WidgetTester tester) async {
+      final NebaToastActions actions = await pump(
+        tester,
+        timeout: const Duration(milliseconds: 600),
+      );
+
+      await raise(
+        tester,
+        actions,
+        const NebaToastOptions(id: 'job', title: Text('Deleted'), timeout: Duration(seconds: 1)),
+      );
+      actions.update('job', const NebaToastOptions(actionLabel: Text('Undo')));
+      await tester.pump(const Duration(seconds: 2));
+      await settle(tester);
+
+      expect(find.text('Undo'), findsOneWidget);
+    });
+
+    testWidgets('still closes on a timeout of its own when it has an action', (
+      WidgetTester tester,
+    ) async {
+      final NebaToastActions actions = await pump(tester);
+
+      await raise(
+        tester,
+        actions,
+        const NebaToastOptions(
+          title: Text('Deleted'),
+          actionLabel: Text('Undo'),
+          timeout: Duration(milliseconds: 200),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await settle(tester);
+
+      expect(find.text('Deleted'), findsNothing);
+    });
+
     testWidgets('stays up when its timeout is zero', (WidgetTester tester) async {
       final NebaToastActions actions = await pump(
         tester,

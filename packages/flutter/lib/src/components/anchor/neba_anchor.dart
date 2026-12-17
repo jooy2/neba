@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:neba/src/internal/focus_ring.dart';
@@ -352,10 +353,15 @@ class _NebaAnchorState extends State<NebaAnchor> {
       );
     }
 
+    // A navigation landmark holding a list, a link in each item, as the React
+    // package's `<nav>`, `<ul>` and `<li>` are read.
     Widget list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      children: <Widget>[for (final NebaAnchorItem item in widget.items) row(item)],
+      children: <Widget>[
+        for (final NebaAnchorItem item in widget.items)
+          Semantics(container: true, role: SemanticsRole.listItem, child: row(item)),
+      ],
     );
 
     if (rail) {
@@ -373,10 +379,16 @@ class _NebaAnchorState extends State<NebaAnchor> {
 
     return Semantics(
       container: true,
+      role: SemanticsRole.navigation,
       explicitChildNodes: true,
       label:
           widget.semanticLabel ?? nebaMessages(context, 'anchor', locale: widget.locale)['label'],
-      child: list,
+      child: Semantics(
+        container: true,
+        role: SemanticsRole.list,
+        explicitChildNodes: true,
+        child: list,
+      ),
     );
   }
 }

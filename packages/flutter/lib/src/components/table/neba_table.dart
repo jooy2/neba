@@ -475,7 +475,31 @@ class _NebaTableState<T> extends State<NebaTable<T>> {
       );
     }
 
+    // A table wider than its room scrolls sideways, as the React package's
+    // `overflow-x-auto` sheet does, rather than squeezing its columns until
+    // their text is cut off. It is never narrower than the room: the columns
+    // that share what is left still fill it. A column of rows stretched across
+    // the table, a sticky header's or the empty state's, is held to the
+    // table's own width, which nothing else would bound here.
+    final Widget laidOut = table;
+    final bool stretched = sticky || empty;
+
+    table = LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+            child: stretched ? IntrinsicWidth(child: laidOut) : laidOut,
+          ),
+        );
+      },
+    );
+
     final Widget? caption = widget.caption;
+    // A `Text` caption is the table's name, as a `<caption>` is, read once as
+    // the name rather than again as a line of text above the rows.
+    final String? name = caption is Text ? caption.data : null;
 
     final Widget sheet = NebaBox(
       variant: widget.variant,
@@ -497,9 +521,12 @@ class _NebaTableState<T> extends State<NebaTable<T>> {
             if (caption != null)
               Padding(
                 padding: cellPadding,
-                child: DefaultTextStyle.merge(
-                  style: TextStyle(fontSize: NebaScale.metaText[size], color: tokens.mutedFg),
-                  child: caption,
+                child: ExcludeSemantics(
+                  excluding: name != null,
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(fontSize: NebaScale.metaText[size], color: tokens.mutedFg),
+                    child: caption,
+                  ),
                 ),
               ),
             Flexible(fit: FlexFit.loose, child: table),
@@ -508,12 +535,16 @@ class _NebaTableState<T> extends State<NebaTable<T>> {
       ),
     );
 
+    final Widget named = name == null
+        ? sheet
+        : Semantics(container: true, label: name, child: sheet);
+
     // The sheet, edge and all, is held to the height, as a border box is.
     return maxHeight == null
-        ? sheet
+        ? named
         : ConstrainedBox(
             constraints: BoxConstraints(maxHeight: maxHeight),
-            child: sheet,
+            child: named,
           );
   }
 }

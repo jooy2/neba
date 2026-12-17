@@ -20,24 +20,30 @@ import 'package:neba/src/types.dart';
 /// [NebaPosition.static].
 bool nebaIsPinned(NebaPosition position) => position != NebaPosition.static;
 
-/// The screen's inset on [side] a pinned bar keeps clear of, a phone's notch
-/// or its home indicator: the padding `MediaQuery` reports where the bar is
-/// built, which is the React package's `env(safe-area-inset-*)`. Nothing
-/// when the bar is not pinned or [safeArea] is off, and nothing under a
-/// `SafeArea` that has already paid for it.
-double nebaSafeInset(
+/// The screen's insets a pinned bar keeps clear of, a phone's notch or its
+/// home indicator: the padding `MediaQuery` reports where the bar is built,
+/// which is the React package's `env(safe-area-inset-*)`, on [side] and on
+/// the two ends, which a phone on its side puts its notch under. Nothing when
+/// the bar is not pinned or [safeArea] is off, and nothing under a `SafeArea`
+/// that has already paid for it.
+EdgeInsets nebaSafeInsets(
   BuildContext context, {
   required NebaPosition position,
   required NebaSide side,
   required bool safeArea,
 }) {
   if (!safeArea || !nebaIsPinned(position)) {
-    return 0;
+    return EdgeInsets.zero;
   }
 
   final EdgeInsets padding = MediaQuery.paddingOf(context);
 
-  return side == NebaSide.bottom ? padding.bottom : padding.top;
+  return EdgeInsets.only(
+    left: padding.left,
+    right: padding.right,
+    top: side == NebaSide.bottom ? 0 : padding.top,
+    bottom: side == NebaSide.bottom ? padding.bottom : 0,
+  );
 }
 
 /// [child] where [position] puts it: in place, or, when it is

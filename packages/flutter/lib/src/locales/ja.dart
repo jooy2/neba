@@ -115,6 +115,7 @@ const NebaLocale ja = NebaLocale(
       'summary': 'データ点: {count}。範囲: {min}〜{max}。',
       'summarySecondary': '第2軸のデータ点: {count}。範囲: {min}〜{max}。',
       'exportCsv': 'CSVをエクスポート',
+      'exportNamed': '{name}をCSVでエクスポート',
     },
     'panes': <String, String>{'handle': 'ペインのサイズを変更'},
     'scroll': <String, String>{'label': 'スクロールできる領域', 'previous': '前へスクロール', 'next': '次へスクロール'},

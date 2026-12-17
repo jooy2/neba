@@ -157,7 +157,8 @@ class NebaTimePicker extends StatefulWidget {
   /// it.
   final bool clearable;
 
-  /// Offers the footer's shortcut to the time now.
+  /// Offers the footer's shortcut to the time now, rounded down to a row of
+  /// the columns.
   final bool showNowButton;
 
   /// Whether touching any column closes the clock. Off by default, unlike a
@@ -352,12 +353,21 @@ class _NebaTimePickerState extends State<NebaTimePicker> {
     final String Function(DateTime value) format =
         widget.format ?? (DateTime value) => names.write(clock, value);
     final DateTime? value = _current;
-    final DateTime now = DateTime.now();
+    // On a row of the columns, so Now chooses a time the reader could have
+    // scrolled to.
+    final DateTime now = NebaDate.stepTimeDown(
+      DateTime.now(),
+      hourStep: widget.hourStep,
+      minuteStep: widget.minuteStep,
+      secondStep: widget.secondStep,
+      hour12: widget.hour12 ?? names.hour12,
+      seconds: showSeconds,
+    );
     final DateTime nowValue = NebaDate.withTime(
       _day,
       hours: now.hour,
       minutes: now.minute,
-      seconds: showSeconds ? now.second : 0,
+      seconds: now.second,
     );
     final bool closeOnSelect = widget.closeOnSelect;
     final bool hasFooter = widget.showNowButton || widget.clearable || !closeOnSelect;

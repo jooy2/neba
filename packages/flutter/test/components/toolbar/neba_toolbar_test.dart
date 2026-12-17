@@ -169,6 +169,30 @@ void main() {
       expect(padBottom(tester, 'Start'), padding + 1 + 30);
     });
 
+    // Only the inset on its edge was taken, so a phone on its side put its
+    // notch over the bar's ends.
+    testWidgets('keeps the ends of a pinned bar clear of the side insets', (
+      WidgetTester tester,
+    ) async {
+      const EdgeInsets notch = EdgeInsets.only(left: 44, right: 30);
+      final double padding = NebaBox.padding[NebaDensity.standard]![NebaSize.md]!;
+
+      await pump(
+        tester,
+        const NebaToolbar(
+          position: NebaPosition.sticky,
+          start: <Widget>[Text('Start')],
+          end: <Widget>[Text('End')],
+        ),
+        padding: notch,
+      );
+
+      final Rect bar = tester.getRect(find.byType(NebaToolbar));
+
+      expect(tester.getRect(find.text('Start')).left, bar.left + padding + 1 + 44);
+      expect(tester.getRect(find.text('End')).right, bar.right - padding - 1 - 30);
+    });
+
     testWidgets('leaves the inset alone in the flow or when told to', (WidgetTester tester) async {
       const EdgeInsets notch = EdgeInsets.only(top: 20);
       final double padding = NebaBox.padding[NebaDensity.standard]![NebaSize.md]!;

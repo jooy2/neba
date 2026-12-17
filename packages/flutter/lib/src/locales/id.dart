@@ -126,6 +126,7 @@ const NebaLocale id = NebaLocale(
       'summary': 'Titik data: {count}. Rentang: {min} sampai {max}.',
       'summarySecondary': 'Pada sumbu kedua, titik data: {count}. Rentang: {min} sampai {max}.',
       'exportCsv': 'Ekspor CSV',
+      'exportNamed': 'Ekspor {name} sebagai CSV',
     },
     'panes': <String, String>{'handle': 'Ubah ukuran panel'},
     'scroll': <String, String>{

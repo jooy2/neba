@@ -354,6 +354,24 @@ void main() {
       expect(tester.widget<NebaLiveRegion>(find.byType(NebaLiveRegion)).role, SemanticsRole.status);
     });
 
+    // Around the whole state, the region read the buttons' labels out after
+    // the message.
+    testWidgets('leaves the actions out of it', (WidgetTester tester) async {
+      await pump(
+        tester,
+        NebaEmpty(
+          title: const Text('No projects'),
+          actions: <Widget>[NebaButton(onPressed: () {}, child: const Text('Create a project'))],
+        ),
+      );
+
+      final Finder region = find.byType(NebaLiveRegion);
+
+      expect(region, findsOneWidget);
+      expect(find.descendant(of: region, matching: find.text('No projects')), findsOneWidget);
+      expect(find.descendant(of: region, matching: find.text('Create a project')), findsNothing);
+    });
+
     testWidgets('gives up the live region when told to', (WidgetTester tester) async {
       await pump(tester, const NebaEmpty(role: SemanticsRole.none));
 

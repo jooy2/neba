@@ -74,6 +74,68 @@ void main() {
     await tester.pump();
   }
 
+  // A page of four charts had four buttons all called "Export CSV", and a
+  // reader moving by buttons could not tell which file each would hand over.
+  testWidgets('names the chart on its export button, and only when it has a name', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+
+    for (final String? label in <String?>['Sessions', null]) {
+      await pump(
+        tester,
+        NebaLineChart(
+          label: label,
+          categories: const <Object>['Jan', 'Feb'],
+          exportable: true,
+          onExport: (String _) {},
+          series: const <NebaChartSeries>[
+            NebaChartSeries(name: 'Web', data: <num>[10, 20]),
+          ],
+        ),
+      );
+
+      expect(
+        find.bySemanticsLabel(label == null ? 'Export CSV' : 'Export Sessions as CSV'),
+        findsOneWidget,
+      );
+    }
+
+    semantics.dispose();
+  });
+
+  // The unit was in the picture alone: the table and the file said `10` with
+  // nothing to say ten of what.
+  testWidgets("writes each value axis' name into its series' heading, in the table and the file", (
+    WidgetTester tester,
+  ) async {
+    final List<String> sent = <String>[];
+
+    await pump(
+      tester,
+      NebaLineChart(
+        categories: const <Object>['Jan', 'Feb'],
+        xAxis: const NebaChartAxis(label: 'Month'),
+        yAxis: const NebaChartAxis(label: 'Visits'),
+        secondaryAxis: const NebaChartAxis(label: 'Rate'),
+        exportable: true,
+        onExport: sent.add,
+        series: const <NebaChartSeries>[
+          NebaChartSeries(name: 'Web', data: <num>[10, 20]),
+          NebaChartSeries(name: 'Bounce', data: <num>[5, 15], axis: NebaChartSeriesAxis.secondary),
+        ],
+      ),
+    );
+
+    final NebaChartDataTable table = tester.widget(find.byType(NebaChartDataTable));
+
+    expect(table.columns, <String>['Month', 'Web (Visits)', 'Bounce (Rate)']);
+
+    await tester.tap(find.byType(NebaChartExport));
+
+    expect(sent.single.split('\r\n').first, '\uFEFFMonth,Web (Visits),Bounce (Rate)');
+  });
+
   group('rendering', () {
     testWidgets('draws one line per shown series, and no band', (WidgetTester tester) async {
       await pump(

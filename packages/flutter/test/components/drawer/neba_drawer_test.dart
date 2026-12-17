@@ -19,10 +19,11 @@ void main() {
   final NebaTokens tokens = NebaTokens.light();
 
   /// [child] in an 800 × 600 window with an overlay to open into, and
-  /// [padding] as the screen's insets.
+  /// [padding] and [viewInsets] as the screen's insets and the keyboard.
   Widget scene(
     Widget child, {
     EdgeInsets padding = EdgeInsets.zero,
+    EdgeInsets viewInsets = EdgeInsets.zero,
     bool disableAnimations = false,
     double width = 800,
   }) {
@@ -30,6 +31,7 @@ void main() {
       data: MediaQueryData(
         size: Size(width, 600),
         padding: padding,
+        viewInsets: viewInsets,
         disableAnimations: disableAnimations,
       ),
       child: Directionality(
@@ -516,6 +518,31 @@ void main() {
           // The edge facing the page keeps its hairline and no inset.
           expect(body.left - sheet.left, 1 + inset, reason: side.name);
         }
+      }
+    });
+
+    // The keyboard covered a bottom drawer and the fields in it.
+    testWidgets('stays above the keyboard', (WidgetTester tester) async {
+      for (final NebaSide side in NebaSide.values) {
+        await tester.pumpWidget(
+          scene(
+            NebaDrawer(
+              side: side,
+              open: true,
+              showClose: false,
+              child: Column(
+                children: <Widget>[
+                  const Text('Body'),
+                  for (int i = 0; i < 40; i++) Text('Line $i'),
+                ],
+              ),
+            ),
+            viewInsets: const EdgeInsets.only(bottom: 300),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.getRect(panel()).bottom, lessThanOrEqualTo(300), reason: side.name);
       }
     });
 

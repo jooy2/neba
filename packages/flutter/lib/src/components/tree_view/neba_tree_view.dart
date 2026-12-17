@@ -518,9 +518,12 @@ class _NebaTreeViewState<T> extends State<NebaTreeView<T>> {
     final LogicalKeyboardKey pressed = event.logicalKey;
     final bool open = item.isBranch && _expanded.contains(key);
 
+    // Every arrow is the tree's, even one with nowhere to go: handed back, a
+    // `WidgetsApp` reads it as a move of the focus and takes it out of the
+    // tree, where the browser's tree stays put.
     KeyEventResult move(int to, {required bool down}) {
       if (to < 0 || to >= rows.length) {
-        return KeyEventResult.ignored;
+        return KeyEventResult.handled;
       }
 
       _moveTo(rows[to], down: down);
@@ -546,7 +549,7 @@ class _NebaTreeViewState<T> extends State<NebaTreeView<T>> {
 
     if (pressed == forward) {
       if (!item.isBranch) {
-        return KeyEventResult.ignored;
+        return KeyEventResult.handled;
       }
 
       if (!open) {
@@ -575,7 +578,7 @@ class _NebaTreeViewState<T> extends State<NebaTreeView<T>> {
       final _Shown<T>? parent = row.parent;
 
       if (parent == null) {
-        return KeyEventResult.ignored;
+        return KeyEventResult.handled;
       }
 
       return move(rows.indexOf(parent), down: false);

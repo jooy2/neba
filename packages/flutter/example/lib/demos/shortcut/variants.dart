@@ -30,6 +30,15 @@ class ShortcutVariants extends StatelessWidget {
             for (final NebaSize size in NebaSize.values) NebaShortcut(keys: 'Mod+K', size: size),
           ],
         ),
+        const Wrap(
+          spacing: 16,
+          runSpacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            NebaShortcut(keys: 'Mod+Shift+P', os: NebaShortcutOS.mac, separator: Text('+')),
+            NebaShortcut(keys: 'Ctrl+Alt+Delete', os: NebaShortcutOS.windows, separator: Text('·')),
+          ],
+        ),
       ],
     );
   }

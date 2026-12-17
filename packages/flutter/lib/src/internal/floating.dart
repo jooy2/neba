@@ -403,14 +403,18 @@ NebaFloatingPlacement nebaPlaceFloating({
     rect = rect.translate(alongX ? nudge : 0, alongX ? 0 : nudge);
   }
 
-  // The wedge's box against the facing edge of the padding box, a pixel
-  // outward (`bottom: -1px` and the rest), then turned about its centre.
+  // The wedge's box against the facing edge of the padding box, as the
+  // React package's `popupArrowClasses` places it: its whole depth outward
+  // less the pixel it overlaps by, then turned about its centre. Turned a
+  // quarter, the box is still laid out across, so on a side edge it moves out
+  // by three quarters of its width: half for its turned depth and a quarter
+  // for the turn about its centre.
   final double inner = (alongX ? rect.height : rect.width) - 2 * border;
   final Rect box = switch (finalSide) {
-    NebaSide.top => Rect.fromLTWH(border + along, border + inner + 1 - height, width, height),
-    NebaSide.bottom => Rect.fromLTWH(border + along, border - 1, width, height),
-    NebaSide.left => Rect.fromLTWH(border + inner + 1 - width, border + along, width, height),
-    NebaSide.right => Rect.fromLTWH(border - 1, border + along, width, height),
+    NebaSide.top => Rect.fromLTWH(border + along, border + inner - 1, width, height),
+    NebaSide.bottom => Rect.fromLTWH(border + along, border + 1 - height, width, height),
+    NebaSide.left => Rect.fromLTWH(border + inner - 1 - width / 4, border + along, width, height),
+    NebaSide.right => Rect.fromLTWH(border + 1 - width * 3 / 4, border + along, width, height),
   };
   final double turn = switch (finalSide) {
     NebaSide.top => 0,

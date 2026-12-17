@@ -100,13 +100,24 @@ String nebaFormatFileSize(int bytes) {
   const List<String> units = <String>['kB', 'MB', 'GB', 'TB'];
   double value = bytes / 1000;
   int unit = 0;
+  double shown = _roundedSize(value);
 
-  while (value >= 1000 && unit < units.length - 1) {
+  // Rounded before the unit is settled, so 999,600 B is `1.0 MB` rather than
+  // `1000 kB`.
+  while (shown >= 1000 && unit < units.length - 1) {
     value /= 1000;
     unit += 1;
+    shown = _roundedSize(value);
   }
 
-  return '${value < 10 ? value.toStringAsFixed(1) : value.round()} ${units[unit]}';
+  // Formatted from the rounded number, so 9,960 B is `10 kB` rather than
+  // `10.0 kB`.
+  return '${shown < 10 ? shown.toStringAsFixed(1) : shown.round()} ${units[unit]}';
+}
+
+/// One decimal under ten, whole numbers from there.
+double _roundedSize(double value) {
+  return value < 10 ? (value * 10).roundToDouble() / 10 : value.roundToDouble();
 }
 
 /// Whether [file] matches an `accept` string: `.ext`, `type/subtype` or

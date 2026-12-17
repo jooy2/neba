@@ -192,51 +192,70 @@ class NebaEmpty extends StatelessWidget {
     final double bodySize = NebaScale.sheetBodyText[size]!;
     final TextStyle ambient = DefaultTextStyle.of(context).style;
 
+    final SemanticsRole region = role ?? SemanticsRole.status;
+    final bool acting = actions.isNotEmpty;
+
+    final List<Widget> message = <Widget>[
+      if (glyph != null)
+        IconTheme.merge(
+          data: IconThemeData(color: tokens.mutedFg, size: scale * 1.2),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: tokens.mutedFg, fontSize: scale),
+            child: glyph,
+          ),
+        ),
+      if (heading != null || child != null)
+        // No wider than a comfortable line: a centred sentence running the
+        // width of a page starts its second line where the eye has to hunt.
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: _prose(ambient)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: NebaScale.sheetHeaderGap[size]!,
+            children: <Widget>[
+              if (heading != null)
+                DefaultTextStyle.merge(
+                  style: TextStyle(
+                    fontSize: titleSize,
+                    height: NebaScale.sheetTitleLeading[size]! / titleSize,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.center,
+                  child: heading,
+                ),
+              if (child != null)
+                DefaultTextStyle.merge(
+                  style: TextStyle(
+                    fontSize: bodySize,
+                    height: NebaScale.sheetBodyLeading[size]! / bodySize,
+                    color: heading != null ? tokens.mutedFg : null,
+                  ),
+                  textAlign: TextAlign.center,
+                  child: child,
+                ),
+            ],
+          ),
+        ),
+    ];
+
     final Widget content = Column(
       mainAxisSize: MainAxisSize.min,
       spacing: NebaScale.sheetSectionGap[size]!,
       children: <Widget>[
-        if (glyph != null)
-          IconTheme.merge(
-            data: IconThemeData(color: tokens.mutedFg, size: scale * 1.2),
-            child: DefaultTextStyle.merge(
-              style: TextStyle(color: tokens.mutedFg, fontSize: scale),
-              child: glyph,
-            ),
-          ),
-        if (heading != null || child != null)
-          // No wider than a comfortable line: a centred sentence running the
-          // width of a page starts its second line where the eye has to hunt.
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: _prose(ambient)),
+        // With an action, the live region is the message alone: around the
+        // whole state it read the buttons' labels out after it.
+        if (acting && message.isNotEmpty)
+          NebaLiveRegion(
+            role: region,
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              spacing: NebaScale.sheetHeaderGap[size]!,
-              children: <Widget>[
-                if (heading != null)
-                  DefaultTextStyle.merge(
-                    style: TextStyle(
-                      fontSize: titleSize,
-                      height: NebaScale.sheetTitleLeading[size]! / titleSize,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    textAlign: TextAlign.center,
-                    child: heading,
-                  ),
-                if (child != null)
-                  DefaultTextStyle.merge(
-                    style: TextStyle(
-                      fontSize: bodySize,
-                      height: NebaScale.sheetBodyLeading[size]! / bodySize,
-                      color: heading != null ? tokens.mutedFg : null,
-                    ),
-                    textAlign: TextAlign.center,
-                    child: child,
-                  ),
-              ],
+              spacing: NebaScale.sheetSectionGap[size]!,
+              children: message,
             ),
-          ),
-        if (actions.isNotEmpty)
+          )
+        else
+          ...message,
+        if (acting)
           Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -281,10 +300,8 @@ class NebaEmpty extends StatelessWidget {
       NebaVariant.text => laid,
     };
 
-    Widget empty = NebaLiveRegion(
-      role: role ?? SemanticsRole.status,
-      child: NebaRing(borderRadius: radius, child: sheet),
-    );
+    final Widget ringed = NebaRing(borderRadius: radius, child: sheet);
+    Widget empty = acting ? ringed : NebaLiveRegion(role: region, child: ringed);
 
     final NebaTransition? transition = this.transition;
 

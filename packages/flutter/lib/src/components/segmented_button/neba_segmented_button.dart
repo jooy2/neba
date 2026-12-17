@@ -142,6 +142,17 @@ class _NebaSegmentedButtonState<T> extends State<NebaSegmentedButton<T>> {
   T? get _current => widget.value ?? _value;
 
   @override
+  void didUpdateWidget(NebaSegmentedButton<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // A controlled value handed back empty clears the choice, rather than
+    // falling back to what the reader last chose while the value was `null`.
+    if (oldWidget.value != null && widget.value == null) {
+      _value = null;
+    }
+  }
+
+  @override
   void dispose() {
     for (final FocusNode node in _nodes) {
       node.removeListener(_handleFocus);

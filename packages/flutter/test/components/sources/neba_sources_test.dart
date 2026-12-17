@@ -113,6 +113,31 @@ void main() {
       expect(numbers(tester), <int>[4, 9]);
     });
 
+    // Every number was left out, so a source cited as [4] in first place was
+    // read as the first of one with nothing to tie it to the citation.
+    testWidgets("reads a number only where it is not the row's place", (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      await pump(
+        tester,
+        const NebaSources(
+          defaultOpen: true,
+          items: <NebaSourceItem>[
+            NebaSourceItem(title: Text('First'), index: 1),
+            NebaSourceItem(title: Text('Cited as four'), index: 4),
+            NebaSourceItem(title: Text('Third')),
+          ],
+        ),
+      );
+
+      String read(String title) => tester.getSemantics(find.text(title)).label;
+
+      expect(read('First'), isNot(contains('1')));
+      expect(read('Cited as four'), startsWith('4'));
+      expect(read('Third'), isNot(contains('3')));
+      semantics.dispose();
+    });
+
     testWidgets('drops the numbers when it is asked to', (WidgetTester tester) async {
       await pump(tester, NebaSources(items: items(), defaultOpen: true, numbered: false));
 

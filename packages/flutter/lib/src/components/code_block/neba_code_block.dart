@@ -786,7 +786,14 @@ class _NebaCodeBlockState extends State<NebaCodeBlock> {
         messages['code']!;
 
     final bool showsLanguage = widget.showLanguage && name != null;
-    final bool showsRaw = widget.rawToggle && widget.highlight;
+    // Only for a block that can be coloured: for a language nothing here
+    // knows, or for plain text, the toggle was a button that changed nothing.
+    final bool showsRaw =
+        widget.rawToggle &&
+        widget.highlight &&
+        name != null &&
+        name != 'plaintext' &&
+        nebaCodeColours(name);
     final bool bar =
         widget.toolbar && (showsLanguage || widget.copyable || showsRaw || title != null);
 
@@ -933,6 +940,10 @@ class _NebaCodeBlockState extends State<NebaCodeBlock> {
         child: body,
       ),
     );
+
+    // Code reads left to right on any page, and its numbers and prompts with
+    // it; the bar above follows the page.
+    body = Directionality(textDirection: TextDirection.ltr, child: body);
 
     final double? maxHeight = widget.maxHeight;
 

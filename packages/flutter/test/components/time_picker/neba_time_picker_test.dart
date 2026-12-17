@@ -14,6 +14,7 @@ import 'package:neba/src/internal/calendar.dart';
 import 'package:neba/src/internal/date.dart';
 import 'package:neba/src/internal/field.dart';
 import 'package:neba/src/internal/interaction.dart';
+import 'package:neba/src/internal/live_region.dart';
 import 'package:neba/src/internal/messages.dart';
 import 'package:neba/src/internal/notch.dart';
 import 'package:neba/src/internal/surface.dart';
@@ -300,6 +301,22 @@ void main() {
       expect(row('Hour', '00'), findsOneWidget);
     });
 
+    // What a screen reader hears under the columns kept the language's
+    // 12-hour pattern, so a 24-hour dial was read out as "2:30 PM".
+    testWidgets('says the chosen time on the dial the columns are drawn on', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, NebaTimePicker(defaultValue: halfTwo, hour12: false));
+      await open(tester);
+
+      final Finder said = find.descendant(
+        of: find.descendant(of: find.byType(NebaTimeGrid), matching: find.byType(NebaLiveRegion)),
+        matching: find.byType(Semantics),
+      );
+
+      expect(tester.widget<Semantics>(said.last).properties.label, '14:30');
+    });
+
     testWidgets('adds the seconds, and thins a column out by its step', (
       WidgetTester tester,
     ) async {
@@ -529,6 +546,27 @@ void main() {
       expect(chosen?.hour, now.hour);
       expect(chosen?.second, 0);
       expect(clockOpen(), isFalse);
+    });
+
+    testWidgets('takes the time now rounded down to the rows the columns offer', (
+      WidgetTester tester,
+    ) async {
+      DateTime? chosen;
+
+      await pump(
+        tester,
+        NebaTimePicker(minuteStep: 15, onValueChange: (DateTime? value) => chosen = value),
+      );
+      await open(tester);
+
+      final DateTime before = DateTime.now();
+      await tester.tap(find.text('Now'));
+      await settle(tester);
+
+      expect(chosen!.minute % 15, 0);
+      expect(chosen!.second, 0);
+      expect(chosen!.isAfter(before.add(const Duration(seconds: 1))), isFalse);
+      expect(before.difference(chosen!).inMinutes, lessThan(16));
     });
   });
 

@@ -804,6 +804,47 @@ void main() {
       expect(find.text('Image 1 of 3'), findsOneWidget);
     });
 
+    // An empty alt named the tile " — Image 1 of 2" and left the sheet with
+    // an empty title.
+    testWidgets('names a picture with an empty alt by its place, and the sheet by what it does', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      final List<NebaGalleryItem> quiet = <NebaGalleryItem>[
+        for (final String name in <String>['a', 'b'])
+          NebaGalleryItem(image: _Picture(name), alt: ''),
+      ];
+
+      await pump(tester, NebaGallery(items: quiet, preview: true, columns: 2));
+
+      expect(find.bySemanticsLabel('Image 1 of 2'), findsOneWidget);
+
+      await open(tester, 'a');
+
+      expect(
+        find.descendant(of: find.byType(NebaViewerSheet), matching: find.text('Enlarge image')),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    // A step was a setState on the whole gallery, which built every tile on
+    // the wall again behind the viewer.
+    testWidgets('steps through the viewer without building the wall again', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, NebaGallery(items: three, preview: true, columns: 3));
+      await open(tester, 'a');
+
+      final NebaImage before = tester.widget<NebaImage>(tile('c').first);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(find.text('Image 2 of 3'), findsOneWidget);
+
+      expect(identical(tester.widget<NebaImage>(tile('c').first), before), isTrue);
+    });
+
     testWidgets('moves between pictures on the arrow keys, and stops at the ends', (
       WidgetTester tester,
     ) async {
@@ -868,6 +909,45 @@ void main() {
       expect(find.text('Image 3 of 3'), findsOneWidget);
       expect(tester.widget<NebaIconButton>(next).disabled, isTrue);
       expect(tester.widget<NebaIconButton>(next).focusableWhenDisabled, isTrue);
+    });
+
+    // Only the turned picture had a box before it arrived, so the arrows
+    // centred on the frame jumped as each picture loaded.
+    testWidgets('holds a box of the shape a picture is shown in before it arrives', (
+      WidgetTester tester,
+    ) async {
+      final List<NebaGalleryItem> shaped = <NebaGalleryItem>[
+        _item('a', ratio: 1.5),
+        _item('b', ratio: 2, rotate: 90),
+      ];
+
+      await pump(tester, NebaGallery(items: shaped, preview: true, columns: 2));
+      await open(tester, 'a');
+
+      Size box = tester.getSize(find.byType(NebaViewerPicture));
+
+      expect(box.width / box.height, moreOrLessEquals(1.5));
+      expect(box.width, greaterThan(100));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      box = tester.getSize(find.byType(NebaViewerPicture));
+
+      expect(box.width / box.height, moreOrLessEquals(0.5));
+      expect(box.height, lessThanOrEqualTo(900 * 0.7));
+    });
+
+    testWidgets('holds the frame at its full height for a picture with no ratio', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, NebaGallery(items: three, preview: true, columns: 3));
+      await open(tester, 'a');
+
+      final Finder frame = find
+          .ancestor(of: find.byType(NebaViewerPicture), matching: find.byType(Stack))
+          .first;
+
+      expect(tester.getSize(frame).height, moreOrLessEquals(900 * 0.7));
     });
 
     testWidgets('opens the larger file when the item has one, turned as it is', (

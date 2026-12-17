@@ -180,22 +180,24 @@ void main() {
       );
       final List<Offset> wedge = placement.arrow!;
 
-      // Pointing up, its tip on the sheet's top edge, its base five pixels in:
-      // where `top: -1px` puts it inside a bordered popup.
-      expect(wedge[1], const Offset(50, 0));
-      expect(wedge[0], const Offset(55, 5));
-      expect(wedge[2], const Offset(45, 5));
+      // Pointing up, its base a pixel inside the padding box, which starts
+      // under the 1-pixel border, and its tip its whole depth out from there
+      // less that pixel: where `popupArrowClasses` puts it.
+      expect(wedge[1], offsetMoreOrLessEquals(const Offset(50, -3)));
+      expect(wedge[0], offsetMoreOrLessEquals(const Offset(55, 2)));
+      expect(wedge[2], offsetMoreOrLessEquals(const Offset(45, 2)));
       expect(placement.rect.left + wedge[1].dx, anchor.center.dx);
     });
 
-    test('pokes a pixel out of a borderless plate', () {
+    test('stands its depth out of a borderless plate, less the pixel it overlaps by', () {
       final NebaFloatingPlacement placement = place(
         side: NebaSide.top,
         popup: const Size(100, 28),
         arrow: const NebaFloatingArrow(size: 8, fill: Color(0xFFFFFFFF)),
       );
 
-      expect(placement.arrow![1].dy, 29);
+      expect(placement.arrow![1].dy, moreOrLessEquals(28 + 4 - 1));
+      expect(placement.arrow![0].dy, moreOrLessEquals(28 - 1));
     });
 
     test('measures a wedge on a side edge by its height, as the browser does', () {
@@ -206,10 +208,13 @@ void main() {
       );
       final List<Offset> wedge = placement.arrow!;
 
-      // Pointing left, over the anchor's centre, wholly inside the sheet.
+      // Pointing left, over the anchor's centre, and out of the sheet as far
+      // as it stands out of a top or a bottom edge: turned a quarter, its box
+      // is still laid out across, which the place has to make up for.
       expect(wedge[1].dy + placement.rect.top, moreOrLessEquals(anchor.center.dy));
-      expect(wedge[1].dx, lessThan(wedge[0].dx));
-      expect(wedge.every((Offset point) => point.dx >= 0), isTrue);
+      expect(wedge[1].dx, moreOrLessEquals(-3));
+      expect(wedge[0].dx, moreOrLessEquals(2));
+      expect(wedge[2].dx, moreOrLessEquals(2));
     });
 
     test('keeps the arrow padding from the corners', () {

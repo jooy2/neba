@@ -129,6 +129,7 @@ const NebaLocale ru = NebaLocale(
       'summary': 'Точек данных: {count}. Диапазон: от {min} до {max}.',
       'summarySecondary': 'На второй оси точек данных: {count}. Диапазон: от {min} до {max}.',
       'exportCsv': 'Экспорт CSV',
+      'exportNamed': 'Экспорт «{name}» в CSV',
     },
     'panes': <String, String>{'handle': 'Изменить размер панелей'},
     'scroll': <String, String>{

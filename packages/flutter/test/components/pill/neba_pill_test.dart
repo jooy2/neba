@@ -179,6 +179,28 @@ void main() {
       expect(pill.center.dx, closeTo(overlay.center.dx, 0.5));
       expect(pill.width, lessThan(overlay.width));
     });
+
+    // A phone on its side puts a notch at one end, and a fixed lozenge is
+    // centred between the two insets rather than across the whole window.
+    testWidgets('centres a fixed pill between the side insets', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        host(
+          MediaQuery(
+            data: const MediaQueryData(size: Size(800, 600), padding: EdgeInsets.only(left: 60)),
+            child: Overlay.wrap(
+              child: const NebaPill(position: NebaPosition.fixed, title: Text('Building')),
+            ),
+          ),
+        ),
+      );
+
+      final Rect overlay = tester.getRect(find.byType(Overlay));
+
+      expect(
+        tester.getRect(find.byType(NebaSheet)).center.dx,
+        closeTo(overlay.left + 60 + (overlay.width - 60) / 2, 0.5),
+      );
+    });
   });
 
   group('details', () {

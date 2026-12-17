@@ -75,6 +75,39 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  // The floor held the base duration only, so a negative step flashed every
+  // later child faster than it.
+  testWidgets('holds every child it staggers to the same floor', (WidgetTester tester) async {
+    await _pump(
+      tester,
+      const NebaAnimateBlink(
+        duration: Duration(milliseconds: 400),
+        durationStep: Duration(milliseconds: -100),
+        children: <Widget>[
+          SizedBox(key: Key('a'), width: 10, height: 10),
+          SizedBox(key: Key('b'), width: 10, height: 10),
+          SizedBox(key: Key('c'), width: 10, height: 10),
+        ],
+      ),
+    );
+
+    double opacityOf(String key) {
+      return tester
+          .widget<Opacity>(
+            find.ancestor(of: find.byKey(Key(key)), matching: find.byType(Opacity)).first,
+          )
+          .opacity;
+    }
+
+    // Halfway through a 334-millisecond blink, where a 200-millisecond one
+    // would already be on its way back.
+    await tester.pump(const Duration(milliseconds: 167));
+    expect(opacityOf('b'), closeTo(0, 0.01));
+    expect(opacityOf('c'), closeTo(0, 0.01));
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('dips to the floor it was given rather than to nothing', (WidgetTester tester) async {
     await _pump(tester, const NebaAnimateBlink(min: 0.4, child: _content));
 

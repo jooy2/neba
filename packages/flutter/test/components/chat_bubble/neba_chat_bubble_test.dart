@@ -418,6 +418,50 @@ void main() {
       expect(tester.getRect(find.text('The nook')).top, greaterThan(media.bottom));
     });
 
+    testWidgets('writes every line of a preview in the full ink, unwashed on a solid bubble', (
+      WidgetTester tester,
+    ) async {
+      Color colorOf(String text) => tester
+          .widget<RichText>(find.descendant(of: find.text(text), matching: find.byType(RichText)))
+          .text
+          .style!
+          .color!;
+      BoxDecoration cardOf() =>
+          tester
+                  .widget<AnimatedContainer>(
+                    find
+                        .ancestor(
+                          of: find.text('example.com'),
+                          matching: find.byType(AnimatedContainer),
+                        )
+                        .first,
+                  )
+                  .decoration!
+              as BoxDecoration;
+
+      for (final NebaVariant variant in NebaVariant.values) {
+        await pump(
+          tester,
+          NebaChatBubble(
+            key: ValueKey<NebaVariant>(variant),
+            variant: variant,
+            preview: NebaChatBubbleLinkPreview(
+              url: Uri.parse('https://example.com/rfc-14'),
+              site: const Text('example.com'),
+              title: const Text('RFC 14'),
+              description: const Text('Why a surface is a sheet.'),
+            ),
+            child: const Text('Read this first'),
+          ),
+        );
+
+        // Faded, the site and the summary came to under 3:1 on a solid bubble.
+        expect(colorOf('example.com'), colorOf('RFC 14'), reason: '$variant');
+        expect(colorOf('Why a surface is a sheet.'), colorOf('RFC 14'), reason: '$variant');
+        expect(cardOf().color == null, variant == NebaVariant.solid, reason: '$variant');
+      }
+    });
+
     testWidgets('unfurls a link into a card read as a link', (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
       int presses = 0;
@@ -493,7 +537,44 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('washes the card in the bubble ink, more under the pointer', (
+    testWidgets('washes the card in the ink on a bare bubble, more under the pointer', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        NebaChatBubble(
+          variant: NebaVariant.outline,
+          preview: NebaChatBubbleLinkPreview(
+            url: Uri.parse('https://example.com'),
+            onPressed: () {},
+            title: const Text('Page'),
+          ),
+        ),
+      );
+      final Color ink = tester
+          .widget<RichText>(find.descendant(of: find.text('Page'), matching: find.byType(RichText)))
+          .text
+          .style!
+          .color!;
+
+      final Finder container = find
+          .descendant(of: find.byType(NebaFocusRing), matching: find.byType(AnimatedContainer))
+          .first;
+
+      BoxDecoration card() =>
+          tester.widget<AnimatedContainer>(container).decoration! as BoxDecoration;
+
+      expect(card().color, ink.withValues(alpha: ink.a * 0.07));
+
+      final TestGesture mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: tester.getCenter(find.text('Page')));
+      await tester.pumpAndSettle();
+
+      expect(card().color, ink.withValues(alpha: ink.a * 0.12));
+      await mouse.removePointer();
+    });
+
+    testWidgets('strengthens the edge of an unwashed card on a solid bubble under the pointer', (
       WidgetTester tester,
     ) async {
       await pump(
@@ -515,14 +596,17 @@ void main() {
 
       BoxDecoration card() =>
           tester.widget<AnimatedContainer>(container).decoration! as BoxDecoration;
+      Color edge() => (card().border! as Border).top.color;
 
-      expect(card().color, ink.withValues(alpha: ink.a * 0.07));
+      expect(card().color, isNull);
+      expect(edge(), ink.withValues(alpha: ink.a * 0.18));
 
       final TestGesture mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: tester.getCenter(find.text('Page')));
       await tester.pumpAndSettle();
 
-      expect(card().color, ink.withValues(alpha: ink.a * 0.12));
+      expect(card().color, isNull);
+      expect(edge(), ink.withValues(alpha: ink.a * 0.45));
       await mouse.removePointer();
     });
   });

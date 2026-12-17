@@ -20,7 +20,7 @@ class GaugeChartHero extends StatelessWidget {
             child: NebaGaugeChart(
               variant: NebaVariant.outline,
               label: 'CPU',
-              caption: const Text('CPU'),
+              caption: const Text('of 8 cores'),
               value: 0.38,
               format: _percent,
               max: 1,
@@ -31,7 +31,7 @@ class GaugeChartHero extends StatelessWidget {
             child: const NebaGaugeChart(
               variant: NebaVariant.outline,
               label: 'Memory',
-              caption: Text('Memory'),
+              caption: Text('GB in use'),
               value: 82,
               thresholds: <NebaThreshold>[
                 NebaThreshold(from: 70, color: NebaColor.warning),
@@ -41,11 +41,13 @@ class GaugeChartHero extends StatelessWidget {
           ),
           NebaGrid(
             span: third,
-            child: const NebaGaugeChart(
+            child: NebaGaugeChart(
               variant: NebaVariant.outline,
               label: 'Disk',
-              caption: Text('Disk'),
-              value: 96,
+              caption: const Text('full'),
+              value: 0.96,
+              format: _percent,
+              max: 1,
               color: NebaColor.danger,
             ),
           ),

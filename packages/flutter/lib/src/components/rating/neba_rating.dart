@@ -126,14 +126,22 @@ class _NebaRatingState extends State<NebaRating> {
 
   double get _value => widget.value ?? _own;
   int get _stars => math.max(1, widget.count);
-  double get _step => widget.precision > 0 && widget.precision <= 1 ? widget.precision : 1;
+
+  /// How many parts a star is chosen in: a `precision` that is not one over a
+  /// whole number is taken to the nearest that is, so `0.4` is thirds and the
+  /// last score is still the last star, as the React package counts them.
+  int get _steps {
+    final double precision = widget.precision > 0 && widget.precision <= 1 ? widget.precision : 1;
+
+    return math.max(1, (1 / precision).round());
+  }
 
   /// Every score the rating can give, in order.
   List<double> get _scores {
-    final int steps = (1 / _step).round();
+    final int steps = _steps;
 
     return <double>[
-      for (int k = 1; k <= _stars * steps; k++) double.parse((k * _step).toStringAsFixed(4)),
+      for (int k = 1; k <= _stars * steps; k++) double.parse((k / steps).toStringAsFixed(4)),
     ];
   }
 
@@ -215,8 +223,7 @@ class _NebaRatingState extends State<NebaRating> {
     final double side = NebaScale.iconSize[size]!;
     final double gap = NebaScale.gap[size]!;
     final int stars = _stars;
-    final double step = _step;
-    final int steps = (1 / step).round();
+    final int steps = _steps;
     final double value = _value;
     final double shown = math.max(0, math.min(stars.toDouble(), _hovered ?? value));
     final bool disabled = _disabled;

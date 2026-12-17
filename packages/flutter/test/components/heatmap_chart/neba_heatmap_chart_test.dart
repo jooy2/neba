@@ -908,6 +908,45 @@ void main() {
       expect(find.byType(NebaChartTooltipPanel), findsOneWidget);
     });
 
+    testWidgets('lets go of a cell its new data no longer has, and reads a changed one afresh', (
+      WidgetTester tester,
+    ) async {
+      await pump(tester, const NebaHeatmapChart(height: 200, categories: _hours, series: _traffic));
+
+      final TestGesture pointer = await mouse(tester);
+
+      await pointer.moveTo(onScreen(tester, _cells(tester)[8].rect!.center));
+      await tester.pump();
+      expect(_readout(tester), 'Wed · 00, 3');
+
+      await pump(
+        tester,
+        const NebaHeatmapChart(
+          height: 200,
+          categories: _hours,
+          series: <NebaChartSeries>[
+            NebaChartSeries(name: 'Mon', data: <num>[1, 20, 40, 8]),
+            NebaChartSeries(name: 'Tue', data: <num>[2, 24, 48, 9]),
+            NebaChartSeries(name: 'Wed', data: <num>[7, 28, 56, 11]),
+          ],
+        ),
+      );
+      expect(_readout(tester), 'Wed · 00, 7');
+
+      await pump(
+        tester,
+        const NebaHeatmapChart(
+          height: 200,
+          categories: _hours,
+          series: <NebaChartSeries>[
+            NebaChartSeries(name: 'Mon', data: <num>[1, 20, 40, 8]),
+          ],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byType(NebaChartTooltipPanel), findsNothing);
+    });
+
     testWidgets('lays no cell out again as the pointer moves from one to the next', (
       WidgetTester tester,
     ) async {

@@ -153,7 +153,7 @@ class NebaCarousel extends StatefulWidget {
 
 class _NebaCarouselState extends State<NebaCarousel> with WidgetsBindingObserver {
   late int _own = widget.defaultValue;
-  final ScrollController _strip = ScrollController();
+  late final _StripController _strip;
   double _width = 0;
   Timer? _timer;
   bool _hovered = false;
@@ -173,6 +173,7 @@ class _NebaCarouselState extends State<NebaCarousel> with WidgetsBindingObserver
   @override
   void initState() {
     super.initState();
+    _strip = _StripController(() => _index * _width);
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -193,7 +194,16 @@ class _NebaCarouselState extends State<NebaCarousel> with WidgetsBindingObserver
     }
 
     _watchPage();
-    _schedule();
+
+    // Only what changes the countdown restarts it. A parent that rebuilds more
+    // often than `interval`, as one with a clock in it does, would otherwise
+    // hold the strip still for good.
+    if (widget.autoPlay != oldWidget.autoPlay ||
+        widget.interval != oldWidget.interval ||
+        widget.children.length != oldWidget.children.length ||
+        widget.value != oldWidget.value) {
+      _schedule();
+    }
   }
 
   @override
@@ -344,6 +354,16 @@ class _NebaCarouselState extends State<NebaCarousel> with WidgetsBindingObserver
 
     if (!fromSwipe) {
       _show(wrapped);
+    } else if (widget.value != null) {
+      // A controlled carousel moves only when its owner says so. If the owner
+      // has not taken the swipe by the next frame, the strip goes back to the
+      // slide the dots still name.
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted && widget.value != null && _index == was) {
+          _show(_index);
+        }
+      });
+      WidgetsBinding.instance.ensureVisualUpdate();
     }
 
     _schedule();
@@ -647,4 +667,17 @@ class _NebaCarouselState extends State<NebaCarousel> with WidgetsBindingObserver
       ),
     );
   }
+}
+
+/// The strip's controller, which starts on the slide being shown rather than
+/// at the first. The strip is attached in the frame its width is first
+/// measured, so the offset is read then, and the first frame already shows
+/// [NebaCarousel.value] or [NebaCarousel.defaultValue].
+class _StripController extends ScrollController {
+  _StripController(this._start);
+
+  final double Function() _start;
+
+  @override
+  double get initialScrollOffset => _start();
 }

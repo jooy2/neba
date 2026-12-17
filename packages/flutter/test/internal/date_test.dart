@@ -130,6 +130,31 @@ void main() {
       expect(NebaDate.clamp(at, min, max), at);
       expect(NebaDate.clamp(at, null, null), at);
     });
+
+    test('stepTimeDown rounds each clock field down to its step', () {
+      final DateTime at = DateTime(2026, 7, 27, 14, 37, 59);
+
+      DateTime step({
+        int hourStep = 1,
+        int minuteStep = 1,
+        int secondStep = 1,
+        bool hour12 = false,
+        bool seconds = true,
+      }) => NebaDate.stepTimeDown(
+        at,
+        hourStep: hourStep,
+        minuteStep: minuteStep,
+        secondStep: secondStep,
+        hour12: hour12,
+        seconds: seconds,
+      );
+
+      expect(step(), at);
+      expect(step(hourStep: 5, minuteStep: 15, secondStep: 10), DateTime(2026, 7, 27, 10, 30, 50));
+      // The dial offers 12, 5 and 10 in both halves, so 14:00 is 12:00 PM.
+      expect(step(hourStep: 5, hour12: true), DateTime(2026, 7, 27, 12, 37, 59));
+      expect(step(seconds: false), DateTime(2026, 7, 27, 14, 37));
+    });
   });
 
   group('nebaWeekStart', () {

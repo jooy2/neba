@@ -115,6 +115,7 @@ const NebaLocale zhHans = NebaLocale(
       'summary': '数据点：{count} 个。范围：{min} 至 {max}。',
       'summarySecondary': '次坐标轴数据点：{count} 个。范围：{min} 至 {max}。',
       'exportCsv': '导出 CSV',
+      'exportNamed': '将{name}导出为 CSV',
     },
     'panes': <String, String>{'handle': '调整窗格大小'},
     'scroll': <String, String>{'label': '可滚动内容', 'previous': '向前滚动', 'next': '向后滚动'},

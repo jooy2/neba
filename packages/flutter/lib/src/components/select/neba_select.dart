@@ -399,6 +399,16 @@ class _NebaSelectState<T> extends State<NebaSelect<T>> {
     if (_highlight != null && _highlight! >= widget.items.length) {
       _highlight = null;
     }
+
+    // A controlled select handed back empty is cleared rather than left with
+    // what the reader last chose, which was kept while the value was `null`.
+    if (oldWidget.value != null && widget.value == null) {
+      _value = null;
+    }
+
+    if (oldWidget.values != null && widget.values == null) {
+      _values = <T>[];
+    }
   }
 
   @override

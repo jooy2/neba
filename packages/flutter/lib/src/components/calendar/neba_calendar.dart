@@ -316,8 +316,17 @@ class _NebaCalendarState extends State<NebaCalendar> {
     super.didUpdateWidget(oldWidget);
 
     // A caller that held a day and now holds none has emptied the calendar.
+    // The same holds for a set of days and a span, each on its own.
     if (oldWidget.value != null && widget.value == null) {
       _value = null;
+    }
+
+    if (oldWidget.values != null && widget.values == null) {
+      _values = const <DateTime>[];
+    }
+
+    if (oldWidget.range != null && widget.range == null) {
+      _range = const NebaCalendarRange();
     }
   }
 

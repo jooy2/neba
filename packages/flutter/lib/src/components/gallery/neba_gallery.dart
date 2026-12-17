@@ -288,8 +288,10 @@ class NebaGallery extends StatefulWidget {
 }
 
 class _NebaGalleryState extends State<NebaGallery> {
-  /// Which picture the viewer shows, or `null` while it is closed.
-  int? _openAt;
+  /// Which picture the viewer shows, or `null` while it is closed. A
+  /// listenable rather than state, so a step through the viewer rebuilds the
+  /// viewer and not every tile behind it.
+  final ValueNotifier<int?> _openAt = ValueNotifier<int?>(null);
 
   /// The picture the viewer last showed, kept while it fades out.
   int _shownAt = 0;
@@ -318,6 +320,7 @@ class _NebaGalleryState extends State<NebaGallery> {
   @override
   void dispose() {
     RendererBinding.instance.mouseTracker.removeListener(_onMouse);
+    _openAt.dispose();
     super.dispose();
   }
 
@@ -333,26 +336,20 @@ class _NebaGalleryState extends State<NebaGallery> {
     widget.onItemSelect?.call(widget.items[index], index);
 
     if (widget.preview) {
-      setState(() {
-        _openAt = index;
-        _shownAt = index;
-      });
+      _shownAt = index;
+      _openAt.value = index;
     }
   }
 
   void _go(int to) {
-    if (to >= 0 && to < widget.items.length && _openAt != null) {
-      setState(() {
-        _openAt = to;
-        _shownAt = to;
-      });
+    if (to >= 0 && to < widget.items.length && _openAt.value != null) {
+      _shownAt = to;
+      _openAt.value = to;
     }
   }
 
   void _close() {
-    if (_openAt != null) {
-      setState(() => _openAt = null);
-    }
+    _openAt.value = null;
   }
 
   int _columns(BuildContext context) {
@@ -428,13 +425,21 @@ class _NebaGalleryState extends State<NebaGallery> {
       return list;
     }
 
-    return NebaModalLayer(
-      open: _openAt != null,
-      onDismiss: _close,
-      builder: (BuildContext context, Animation<double> arrival) {
-        return _viewer(context, arrival, messages);
-      },
+    // The wall is built once here and handed through, so the builder below,
+    // which runs on every step of the viewer, never builds it again.
+    return ValueListenableBuilder<int?>(
+      valueListenable: _openAt,
       child: list,
+      builder: (BuildContext context, int? openAt, Widget? list) {
+        return NebaModalLayer(
+          open: openAt != null,
+          onDismiss: _close,
+          builder: (BuildContext context, Animation<double> arrival) {
+            return _viewer(context, arrival, messages);
+          },
+          child: list!,
+        );
+      },
     );
   }
 
@@ -446,16 +451,19 @@ class _NebaGalleryState extends State<NebaGallery> {
     }
 
     final NebaTokens tokens = NebaTheme.of(context);
-    final int index = math.min(_openAt ?? _shownAt, items.length - 1);
+    final int index = math.min(_openAt.value ?? _shownAt, items.length - 1);
     final NebaGalleryItem item = items[index];
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
     final bool several = items.length > 1;
-    final String name = item.title ?? item.alt;
+    final Map<String, String> image = nebaMessages(context, 'image', locale: widget.locale);
+    final String spoken = item.title ?? item.alt;
+    // A picture with an empty alt still titles the sheet, as an Image's
+    // preview does: an empty title left the dialog with no name.
+    final String name = spoken.isEmpty ? image['preview']! : spoken;
     final String counter = fillNebaMessage(messages['item']!, <String, String>{
       'index': '${index + 1}',
       'total': '${items.length}',
     });
-    final Map<String, String> image = nebaMessages(context, 'image', locale: widget.locale);
 
     Widget arrow({required bool forward}) {
       final bool inert = forward ? index >= items.length - 1 : index <= 0;
@@ -474,34 +482,50 @@ class _NebaGalleryState extends State<NebaGallery> {
       );
     }
 
+    // The box is held before the picture arrives, so the arrows centred on it
+    // do not jump when it does. With a ratio it is the shape the picture is
+    // shown in, turned or not, as wide as the sheet allows and no taller than
+    // the picture may be. Without one the frame is that height, and the
+    // picture keeps its own shape inside it.
+    final double tallest = MediaQuery.sizeOf(context).height * nebaViewerPictureHeight;
+    final double? held = item.ratio == null ? null : _shownRatio(item, 1);
+
+    Widget picture = NebaViewerPicture(
+      // Keyed on the picture, so moving to the next one starts its own arrival rather than
+      // showing the last file under a new heading.
+      key: ValueKey<Object>(item.id ?? item.image),
+      image: item.full ?? item.image,
+      alt: item.alt,
+      unavailableLabel: image['unavailable']!,
+      quarters: nebaQuarters(item.rotate),
+      flip: item.flip,
+      filter: widget.filter.matrix,
+      watermark: widget.watermark,
+      protect: widget.protect,
+      borderRadius: BorderRadius.circular(tokens.radius[NebaSize.md]!),
+    );
+
+    if (held != null) {
+      picture = ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: tallest),
+        child: AspectRatio(aspectRatio: held, child: picture),
+      );
+    }
+
     final Widget body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: <Widget>[
-        // At least as tall as the arrows, so they can be pressed before the
-        // picture is in, or when it never arrives.
+        // At least as tall as the arrows, so they can be pressed when the
+        // picture never arrives.
         ConstrainedBox(
-          constraints: BoxConstraints(minHeight: NebaScale.controlHeight[NebaSize.md]!),
+          constraints: BoxConstraints(
+            minHeight: held == null ? tallest : NebaScale.controlHeight[NebaSize.md]!,
+          ),
           child: Stack(
             alignment: Alignment.center,
             children: <Widget>[
-              Center(
-                child: NebaViewerPicture(
-                  // Keyed on the picture, so moving to the next one starts its
-                  // own arrival rather than showing the last file under a new
-                  // heading.
-                  key: ValueKey<Object>(item.id ?? item.image),
-                  image: item.full ?? item.image,
-                  alt: item.alt,
-                  unavailableLabel: image['unavailable']!,
-                  quarters: nebaQuarters(item.rotate),
-                  flip: item.flip,
-                  filter: widget.filter.matrix,
-                  watermark: widget.watermark,
-                  protect: widget.protect,
-                  borderRadius: BorderRadius.circular(tokens.radius[NebaSize.md]!),
-                ),
-              ),
+              Center(child: picture),
               if (several)
                 Positioned(
                   left: 4,
@@ -520,7 +544,7 @@ class _NebaGalleryState extends State<NebaGallery> {
             // Said when it changes, so an arrow key says where it landed and
             // what the picture is to a reader who cannot see it.
             child: Semantics(
-              label: '$name, $counter',
+              label: spoken.isEmpty ? counter : '$spoken, $counter',
               child: ExcludeSemantics(
                 child: Text(
                   counter,
@@ -721,8 +745,11 @@ class _Tile extends StatelessWidget {
       // Named by the caption drawn on it and its place in the set when there
       // is one, so a voice-control user can say the words on the tile to
       // press it, and by the picture's own alt when there is none.
+      // By its place alone for an empty alt, rather than " — Image 1 of 12".
       final String name = shown
           ? '${item.title ?? item.description} $place'
+          : item.alt.isEmpty
+          ? place
           : '${item.alt} — $place';
 
       tile = FocusTraversalOrder(

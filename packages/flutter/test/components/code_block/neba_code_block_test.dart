@@ -254,6 +254,16 @@ void main() {
       expect(find.bySemanticsLabel('Raw'), findsOneWidget);
     });
 
+    // For a language nothing colours, or plain text, the toggle was a button
+    // that changed nothing.
+    testWidgets('draws no raw toggle for a language it cannot colour', (WidgetTester tester) async {
+      for (final String? language in <String?>['klingon', 'text', null]) {
+        await pump(tester, NebaCodeBlock(code: source, language: language, rawToggle: true));
+
+        expect(find.bySemanticsLabel('Raw'), findsNothing, reason: language);
+      }
+    });
+
     testWidgets('drops the colouring while the raw toggle is pressed', (WidgetTester tester) async {
       await pump(tester, const NebaCodeBlock(code: source, language: 'ts', rawToggle: true));
 
@@ -360,6 +370,42 @@ void main() {
       await pump(tester, const NebaCodeBlock(code: source, lineNumbers: true));
 
       expect(tester.widgetList<Text>(gutter()).map((Text t) => t.data), <String>['1', '2']);
+    });
+
+    // On a right-to-left page the numbers went to the right of the code and the
+    // code itself was laid out from the right.
+    testWidgets('lays the lines out left to right and leaves the bar to the page', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          Overlay.wrap(
+            child: const Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                width: 480,
+                child: NebaCodeBlock(code: source, title: Text('answer.ts'), lineNumbers: true),
+              ),
+            ),
+          ),
+          textDirection: TextDirection.rtl,
+        ),
+      );
+
+      final Rect block = tester.getRect(find.byType(NebaCodeBlock));
+      final Rect number = tester.getRect(gutter().first);
+
+      expect(number.left - block.left, lessThan(block.right - number.right));
+      expect(
+        number.right,
+        lessThanOrEqualTo(
+          tester.getRect(find.textContaining('answer = 42', findRichText: true)).left,
+        ),
+      );
+      expect(
+        tester.getRect(find.text('answer.ts')).right - block.left,
+        greaterThan(block.width / 2),
+      );
     });
 
     testWidgets('starts an excerpt where it actually starts', (WidgetTester tester) async {

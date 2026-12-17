@@ -306,13 +306,24 @@ class NebaPill extends StatelessWidget {
     Widget pill = NebaRing(borderRadius: radius, child: sheet);
 
     if (nebaIsPinned(position)) {
-      final double edge =
-          edgeDistance + nebaSafeInset(context, position: position, side: side, safeArea: safeArea);
+      final EdgeInsets insets = nebaSafeInsets(
+        context,
+        position: position,
+        side: side,
+        safeArea: safeArea,
+      );
 
+      // A fixed lozenge is centred between the side insets, so a wide one
+      // stops short of a notch on a phone turned on its side; a sticky one
+      // sits in the flow, which its page already holds clear of them.
       pill = Padding(
-        padding: side == NebaSide.bottom
-            ? EdgeInsets.only(bottom: edge)
-            : EdgeInsets.only(top: edge),
+        padding:
+            (side == NebaSide.bottom
+                ? EdgeInsets.only(bottom: edgeDistance)
+                : EdgeInsets.only(top: edgeDistance)) +
+            (position == NebaPosition.fixed
+                ? insets
+                : EdgeInsets.only(top: insets.top, bottom: insets.bottom)),
         child: pill,
       );
     }

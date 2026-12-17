@@ -129,6 +129,7 @@ const NebaLocale nl = NebaLocale(
       'summary': 'Datapunten: {count}. Bereik: {min} tot {max}.',
       'summarySecondary': 'Op de tweede as datapunten: {count}. Bereik: {min} tot {max}.',
       'exportCsv': 'CSV exporteren',
+      'exportNamed': '{name} als CSV exporteren',
     },
     'panes': <String, String>{'handle': 'Grootte van deelvensters wijzigen'},
     'scroll': <String, String>{

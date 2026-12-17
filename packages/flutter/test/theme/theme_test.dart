@@ -108,6 +108,43 @@ void main() {
       expect(NebaTheme.defaultsOf(context).density, NebaDensity.compact);
     });
 
+    // A nested provider started again from `system` and the stock tokens, so a
+    // panel given compact defaults inside a dark app came out light.
+    testWidgets('keeps the scheme and the tokens an outer provider set and it did not', (
+      WidgetTester tester,
+    ) async {
+      final NebaTokens brand = NebaTokens.dark().withFamily(
+        NebaColor.primary,
+        NebaTokens.dark().families[NebaColor.primary]!.copyWith(accent: const Color(0xFF00897B)),
+      );
+      final BuildContext context = await contextIn(
+        tester,
+        (Widget child) => NebaProvider(
+          colorScheme: NebaColorScheme.dark,
+          dark: brand,
+          child: NebaProvider(
+            defaults: const NebaDefaults(density: NebaDensity.compact),
+            child: child,
+          ),
+        ),
+      );
+
+      expect(NebaTheme.of(context).brightness, Brightness.dark);
+      expect(NebaTheme.of(context).roles(NebaColor.primary).accent, const Color(0xFF00897B));
+    });
+
+    testWidgets('lets a nested provider pin a scheme of its own', (WidgetTester tester) async {
+      final BuildContext context = await contextIn(
+        tester,
+        (Widget child) => NebaProvider(
+          colorScheme: NebaColorScheme.dark,
+          child: NebaProvider(colorScheme: NebaColorScheme.light, child: child),
+        ),
+      );
+
+      expect(NebaTheme.of(context).brightness, Brightness.light);
+    });
+
     testWidgets('sets the direction only when asked to', (WidgetTester tester) async {
       final BuildContext rtl = await contextIn(
         tester,

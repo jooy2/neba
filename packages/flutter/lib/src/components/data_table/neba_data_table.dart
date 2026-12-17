@@ -930,6 +930,8 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
   final _Memo<List<_Entry<T>>> _pagedMemo = _Memo<List<_Entry<T>>>();
   final _Memo<Map<Object, int>> _pageIndexMemo = _Memo<Map<Object, int>>();
   final _Memo<Set<Object>> _selectedKeysMemo = _Memo<Set<Object>>();
+  final _Memo<List<Object>> _pagedKeysMemo = _Memo<List<Object>>();
+  final _Memo<int> _chosenHereMemo = _Memo<int>();
   final _Memo<List<_Line<T>>> _linesMemo = _Memo<List<_Line<T>>>();
   final _Memo<Map<Key, int>> _lineIndexMemo = _Memo<Map<Key, int>>();
 
@@ -1229,7 +1231,9 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
     _pageIndex = _pageIndexMemo.of(<Object?>[_paged], () {
       return <Object, int>{for (int i = 0; i < _paged.length; i++) _paged[i].key: i};
     });
-    _pagedKeys = <Object>[for (final _Entry<T> entry in _paged) entry.key];
+    _pagedKeys = _pagedKeysMemo.of(<Object?>[_paged], () {
+      return <Object>[for (final _Entry<T> entry in _paged) entry.key];
+    });
 
     final List<Object> selected = widget.selected ?? _selectedState;
 
@@ -1397,8 +1401,11 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
     }
 
     // A query that cuts the table to three pages takes the reader with it, or
-    // page 14 answers a search with nothing.
-    _goToPage(1);
+    // page 14 answers a search with nothing. Only from another page, and only
+    // where there are pages: an owner heard `onPageChange(1)` on every key.
+    if (widget.paging == NebaDataTablePaging.pages && (widget.page ?? _pageState) != 1) {
+      _goToPage(1);
+    }
     widget.onSearchChange?.call(next);
   }
 
@@ -1489,16 +1496,20 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
     _commitSelection(additive ? <Object>{..._selectedKeys, ...run} : run);
   }
 
+  /// How many of the rows showing are chosen: worked out again only when the
+  /// rows or the choice change, rather than on every build.
   int get _chosenHere {
-    int count = 0;
+    return _chosenHereMemo.of(<Object?>[_pagedKeys, _selectedKeys], () {
+      int count = 0;
 
-    for (final Object key in _pagedKeys) {
-      if (_selectedKeys.contains(key)) {
-        count++;
+      for (final Object key in _pagedKeys) {
+        if (_selectedKeys.contains(key)) {
+          count++;
+        }
       }
-    }
 
-    return count;
+      return count;
+    });
   }
 
   /// The header tick: every row on the page, or none of them, leaving rows
@@ -1758,7 +1769,9 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
         return KeyEventResult.ignored;
       }
 
-      _commitSelection(_pagedKeys);
+      // Adds the rows on show, as the header tick does, so a row chosen on
+      // another page stays chosen.
+      _commitSelection(<Object>{..._selectedKeys, ..._pagedKeys});
     } else if (key == LogicalKeyboardKey.escape) {
       if (!_selects) {
         return KeyEventResult.ignored;

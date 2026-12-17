@@ -26,8 +26,8 @@ import 'package:neba/src/types.dart';
 /// streams is cut into words, and a word already on screen never fades
 /// again. Text that was there before a stream started, or that replaces it
 /// while nothing streams, is drawn as it is, and so is a word once its fade
-/// is over. Any other widget is drawn untouched, with the caret and the floor
-/// still around it.
+/// is over. A [Text.rich] is drawn untouched with the caret at its end, and
+/// any other widget untouched with the caret and the floor still around it.
 ///
 /// It is deliberately not a live region: an answer that announced itself on
 /// every token would be unusable. Announcing a finished answer is the app's
@@ -152,7 +152,9 @@ class _NebaStreamingTextState extends State<NebaStreamingText> with TickerProvid
   String? get _text {
     final Widget? child = widget.child;
 
-    return child is Text ? child.data ?? child.textSpan?.toPlainText() : null;
+    // A plain Text only. A Text.rich read as its plain text was drawn again
+    // from that text, which lost its styles, its recognizers and its widgets.
+    return child is Text ? child.data : null;
   }
 
   @override
@@ -412,6 +414,17 @@ class _NebaStreamingTextState extends State<NebaStreamingText> with TickerProvid
       }
 
       content = nebaRetext(child, TextSpan(children: spans));
+    } else if (child is Text && child.textSpan != null && caret != null) {
+      // A rich text is drawn as it is, with the caret at the end of its line.
+      content = nebaRetext(
+        child,
+        TextSpan(
+          children: <InlineSpan>[
+            child.textSpan!,
+            WidgetSpan(alignment: PlaceholderAlignment.middle, child: caret),
+          ],
+        ),
+      );
     } else if (caret != null) {
       content = Wrap(crossAxisAlignment: WrapCrossAlignment.end, children: <Widget>[?child, caret]);
     } else {

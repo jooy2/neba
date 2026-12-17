@@ -149,6 +149,17 @@ class _NebaRadioGroupState<T> extends State<NebaRadioGroup<T>> {
 
   T? get _current => widget.value ?? _value;
 
+  @override
+  void didUpdateWidget(NebaRadioGroup<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // A controlled value handed back empty clears the choice, rather than
+    // falling back to what the reader last chose while the value was `null`.
+    if (oldWidget.value != null && widget.value == null) {
+      _value = null;
+    }
+  }
+
   void _choose(T value) {
     if (_disabled || value == _current) {
       return;

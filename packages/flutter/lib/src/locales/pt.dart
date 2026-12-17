@@ -127,6 +127,7 @@ const NebaLocale pt = NebaLocale(
       'summarySecondary':
           'No eixo secundário, pontos de dados: {count}. Intervalo: de {min} a {max}.',
       'exportCsv': 'Exportar CSV',
+      'exportNamed': 'Exportar {name} como CSV',
     },
     'panes': <String, String>{'handle': 'Redimensionar painéis'},
     'scroll': <String, String>{

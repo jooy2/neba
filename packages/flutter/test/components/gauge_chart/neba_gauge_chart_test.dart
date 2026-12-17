@@ -220,6 +220,35 @@ void main() {
       expect(find.text('No scale'), findsOneWidget);
       expect(_dial(), findsNothing);
     });
+
+    testWidgets('shows the empty state when the scale runs backwards', (WidgetTester tester) async {
+      await pump(
+        tester,
+        const NebaGaugeChart(value: 50, min: 100, max: 0, empty: Text('No scale')),
+      );
+
+      expect(find.text('No scale'), findsOneWidget);
+      expect(_dial(), findsNothing);
+    });
+
+    testWidgets('reads a value that is not a finite number as no reading', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      for (final double value in <double>[double.infinity, double.nan]) {
+        await pump(tester, NebaGaugeChart(value: value, label: 'CPU'));
+
+        expect(find.text('—'), findsOneWidget);
+        expect(_count(tester, #drawPath), 1);
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('CPU')),
+          matchesSemantics(label: 'CPU', isImage: true),
+        );
+      }
+
+      semantics.dispose();
+    });
   });
 
   group('thresholds', () {

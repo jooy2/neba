@@ -18,6 +18,8 @@ class PageLayoutHero extends StatelessWidget {
         borderRadius: BorderRadius.circular(tokens.radius[NebaSize.md]!),
       ),
       child: NebaPageLayout(
+        // A preview, not the page, so not the screen's main region.
+        main: false,
         height: NebaPageLayoutHeight.auto,
         scroll: NebaPageLayoutScroll.content,
         collapseBelow: NebaBreakpoint.sm,

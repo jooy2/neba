@@ -115,6 +115,7 @@ const NebaLocale zhHant = NebaLocale(
       'summary': '資料點：{count} 個。範圍：{min} 至 {max}。',
       'summarySecondary': '副座標軸資料點：{count} 個。範圍：{min} 至 {max}。',
       'exportCsv': '匯出 CSV',
+      'exportNamed': '將{name}匯出為 CSV',
     },
     'panes': <String, String>{'handle': '調整窗格大小'},
     'scroll': <String, String>{'label': '可捲動內容', 'previous': '向前捲動', 'next': '向後捲動'},

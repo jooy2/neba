@@ -628,5 +628,15 @@ void main() {
       expect(nebaFormatFileSize(1400000), '1.4 MB');
       expect(nebaFormatFileSize(5 * 1000 * 1000 * 1000 * 1000 * 1000), '5000 TB');
     });
+
+    // The unit was chosen before the number was rounded, which wrote 9,960 B
+    // as `10.0 kB` and 999,600 B as `1000 kB`.
+    test('rounds before it settles the unit', () {
+      expect(nebaFormatFileSize(9949), '9.9 kB');
+      expect(nebaFormatFileSize(9960), '10 kB');
+      expect(nebaFormatFileSize(999499), '999 kB');
+      expect(nebaFormatFileSize(999600), '1.0 MB');
+      expect(nebaFormatFileSize(999600000), '1.0 GB');
+    });
   });
 }

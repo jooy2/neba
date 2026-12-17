@@ -1,8 +1,10 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neba/neba.dart';
 
 import '../../support/host.dart';
+import '../../support/semantics.dart';
 
 void main() {
   final List<GlobalKey> keys = List<GlobalKey>.generate(4, (int i) => GlobalKey(debugLabel: 's$i'));
@@ -174,6 +176,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel('On this page'), findsOneWidget);
+
+    // A navigation landmark around a list, each link in an item of it, as
+    // NebaBreadcrumb is read.
+    final SemanticsNode nav = tester.getSemantics(find.bySemanticsLabel('On this page'));
+    expect(nav, hasRole(SemanticsRole.navigation));
+
+    final List<SemanticsNode> lists = <SemanticsNode>[];
+    nav.visitChildren((SemanticsNode child) {
+      lists.add(child);
+      return true;
+    });
+    expect(lists.single, hasRole(SemanticsRole.list));
+
+    final List<SemanticsNode> items = <SemanticsNode>[];
+    lists.single.visitChildren((SemanticsNode child) {
+      items.add(child);
+      return true;
+    });
+    expect(items, isNotEmpty);
+    expect(items, everyElement(hasRole(SemanticsRole.listItem)));
     expect(
       tester.getSemantics(find.text('row Install')),
       matchesSemantics(

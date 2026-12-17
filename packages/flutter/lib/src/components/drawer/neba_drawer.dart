@@ -339,7 +339,11 @@ class _NebaDrawerState extends State<NebaDrawer> {
 
   /// The overlay drawer, travelling in from its edge as it arrives.
   Widget _arriving(BuildContext context, Animation<double> arrival) {
-    final Size window = MediaQuery.sizeOf(context);
+    // The soft keyboard takes the bottom of the window, and the drawer stays
+    // above it, as a dialog does: a bottom drawer's fields were under it.
+    final double keyboard = nebaModalMedia(context).viewInsets.bottom;
+    final Size whole = MediaQuery.sizeOf(context);
+    final Size window = Size(whole.width, math.max(0, whole.height - keyboard));
     final NebaSize size = _size(context);
     final NebaSide side = widget.side;
     final bool along = side == NebaSide.left || side == NebaSide.right;
@@ -391,14 +395,17 @@ class _NebaDrawerState extends State<NebaDrawer> {
       NebaSide.bottom => Alignment.bottomCenter,
     };
 
-    return Align(
-      alignment: edge,
-      child: AnimatedBuilder(
-        animation: arrival,
-        builder: (BuildContext context, Widget? panel) {
-          return FractionalTranslation(translation: away * (1 - arrival.value), child: panel);
-        },
-        child: sized,
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: Align(
+        alignment: edge,
+        child: AnimatedBuilder(
+          animation: arrival,
+          builder: (BuildContext context, Widget? panel) {
+            return FractionalTranslation(translation: away * (1 - arrival.value), child: panel);
+          },
+          child: sized,
+        ),
       ),
     );
   }

@@ -68,6 +68,47 @@ void main() {
     expect(pages, <int>[6, 5]);
   });
 
+  testWidgets('follows a controlled page, and asks rather than moves on a press', (
+    WidgetTester tester,
+  ) async {
+    final List<int> pages = <int>[];
+
+    await pump(tester, NebaPagination(count: 10, page: 5, onPageChange: pages.add));
+
+    await tester.tap(find.text('6'));
+    await tester.pump();
+    expect(pages, <int>[6]);
+    // Its owner has not taken the page, so it stays where it was told.
+    expect(shown(tester), <String>['1', '…', '4', '5', '6', '…', '10']);
+
+    await pump(tester, NebaPagination(count: 10, page: 8, onPageChange: pages.add));
+    expect(shown(tester), <String>['1', '…', '6', '7', '8', '9', '10']);
+  });
+
+  testWidgets('takes no press anywhere while disabled', (WidgetTester tester) async {
+    final List<int> pages = <int>[];
+
+    await pump(tester, NebaPagination(count: 5, disabled: true, onPageChange: pages.add));
+
+    expect(
+      tester.widgetList<NebaButton>(find.byType(NebaButton)).every((NebaButton b) => b.disabled!),
+      isTrue,
+    );
+
+    await tester.tap(find.text('3'));
+    await tester.tap(find.bySemanticsLabel('Next page'));
+    await tester.pump();
+    expect(pages, isEmpty);
+  });
+
+  testWidgets('draws only the pages without its arrows', (WidgetTester tester) async {
+    await pump(tester, const NebaPagination(count: 5, showArrows: false));
+
+    expect(find.bySemanticsLabel('Previous page'), findsNothing);
+    expect(find.bySemanticsLabel('Next page'), findsNothing);
+    expect(find.byType(NebaButton), findsNWidgets(5));
+  });
+
   testWidgets('fills the current page and leaves the rest in the variant', (
     WidgetTester tester,
   ) async {

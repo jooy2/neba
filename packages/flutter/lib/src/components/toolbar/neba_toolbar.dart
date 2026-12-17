@@ -127,7 +127,12 @@ class NebaToolbar extends StatelessWidget {
         ? BorderRadius.zero
         : BorderRadius.circular(tokens.radius[size]!);
     final double padding = NebaBox.padding[density]![size]!;
-    final double inset = nebaSafeInset(context, position: position, side: side, safeArea: safeArea);
+    final EdgeInsets insets = nebaSafeInsets(
+      context,
+      position: position,
+      side: side,
+      safeArea: safeArea,
+    );
 
     Widget slot(List<Widget> widgets, {MainAxisSize width = MainAxisSize.min}) {
       return Row(mainAxisSize: width, spacing: 8, children: widgets);
@@ -136,12 +141,7 @@ class NebaToolbar extends StatelessWidget {
     Widget bar = DefaultTextStyle.merge(
       style: TextStyle(color: tokens.fg),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          padding,
-          padding + (bottom ? 0 : inset),
-          padding,
-          padding + (bottom ? inset : 0),
-        ),
+        padding: EdgeInsets.all(padding) + insets,
         child: Row(
           spacing: NebaScale.sheetSectionGap[size]!,
           children: <Widget>[

@@ -35,6 +35,74 @@ void main() {
         as BoxDecoration;
   }
 
+  group('wider than its room', () {
+    const List<NebaTableColumn<_Record>> wide = <NebaTableColumn<_Record>>[
+      NebaTableColumn<_Record>(key: 'name', width: 300),
+      NebaTableColumn<_Record>(key: 'role', width: 300),
+      NebaTableColumn<_Record>(key: 'commits', width: 300),
+    ];
+
+    ScrollPosition sideways(WidgetTester tester) {
+      return tester
+          .state<ScrollableState>(
+            find.byWidgetPredicate(
+              (Widget widget) =>
+                  widget is Scrollable && widget.axisDirection == AxisDirection.right,
+            ),
+          )
+          .position;
+    }
+
+    // It squeezed its columns into the room instead, and cut their text off.
+    testWidgets('scrolls sideways to its last column', (WidgetTester tester) async {
+      await pump(tester, NebaTable<_Record>(headers: wide, items: _rows));
+
+      expect(tester.getSize(find.byType(Table)).width, 900);
+      expect(sideways(tester).maxScrollExtent, greaterThan(0));
+
+      await tester.drag(find.text('Nadia'), const Offset(-600, 0));
+      await tester.pumpAndSettle();
+
+      final Rect frame = tester.getRect(find.byType(NebaTable<_Record>));
+
+      expect(tester.getRect(find.text('214')).right, lessThanOrEqualTo(frame.right));
+    });
+
+    testWidgets('scrolls a sticky header with its rows', (WidgetTester tester) async {
+      await pump(
+        tester,
+        NebaTable<_Record>(headers: wide, items: _rows, stickyHeader: true, maxHeight: 200),
+      );
+
+      expect(sideways(tester).maxScrollExtent, greaterThan(0));
+
+      final double before = tester.getRect(find.text('commits')).left;
+
+      await tester.drag(find.text('Nadia'), const Offset(-200, 0));
+      await tester.pumpAndSettle();
+
+      final double moved = before - tester.getRect(find.text('commits')).left;
+
+      expect(moved, greaterThan(0));
+      expect(before - tester.getRect(find.text('214')).left, moved);
+    });
+
+    testWidgets('still fills a room wider than its columns', (WidgetTester tester) async {
+      await pump(tester, NebaTable<_Record>(headers: _columns, items: _rows));
+
+      expect(tester.getSize(find.byType(Table)).width, sideways(tester).viewportDimension);
+      expect(sideways(tester).maxScrollExtent, 0);
+      expect(sideways(tester).viewportDimension, greaterThan(490));
+    });
+
+    testWidgets('fills the room when it is empty', (WidgetTester tester) async {
+      await pump(tester, NebaTable<_Record>(headers: _columns, items: const <_Record>[]));
+
+      expect(tester.getSize(find.byType(Table)).width, sideways(tester).viewportDimension);
+      expect(sideways(tester).viewportDimension, greaterThan(490));
+    });
+  });
+
   testWidgets('reads a cell from a map row by its key, and builds one by its builder', (
     WidgetTester tester,
   ) async {
@@ -142,6 +210,30 @@ void main() {
       (rowOf(tester, 3).border! as Border).top.color,
       tokensOf(tester).roles(NebaColor.primary).ring,
     );
+  });
+
+  // A `<caption>` names its table; the caption was only a line of text above
+  // the rows.
+  testWidgets('is named by a Text caption, read once', (WidgetTester tester) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+
+    await pump(
+      tester,
+      NebaTable<_Record>(headers: _columns, items: _rows, caption: const Text('Team')),
+    );
+
+    expect(find.bySemanticsLabel('Team'), findsOneWidget);
+
+    SemanticsNode? up = tester.getSemantics(find.text('Anya'));
+    bool named = false;
+
+    while (up != null) {
+      named = named || up.getSemanticsData().label == 'Team';
+      up = up.parent;
+    }
+
+    expect(named, isTrue);
+    semantics.dispose();
   });
 
   testWidgets('lets a screen reader press each row, and offers no press on the table', (

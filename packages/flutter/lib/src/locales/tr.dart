@@ -126,6 +126,7 @@ const NebaLocale tr = NebaLocale(
       'summary': 'Veri noktası: {count}. Aralık: {min} ile {max} arası.',
       'summarySecondary': 'İkincil eksende veri noktası: {count}. Aralık: {min} ile {max} arası.',
       'exportCsv': 'CSV dışa aktar',
+      'exportNamed': '{name} verilerini CSV olarak dışa aktar',
     },
     'panes': <String, String>{'handle': 'Bölmeleri yeniden boyutlandır'},
     'scroll': <String, String>{

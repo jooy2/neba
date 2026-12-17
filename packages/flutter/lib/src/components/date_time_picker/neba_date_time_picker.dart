@@ -165,7 +165,8 @@ class NebaDateTimePicker extends StatefulWidget {
   /// it.
   final bool clearable;
 
-  /// Offers the footer's shortcut to this moment.
+  /// Offers the footer's shortcut to this moment, rounded down to a row of
+  /// the columns.
   final bool showNowButton;
 
   /// Whether choosing a day closes the popup. Off by default, unlike a date
@@ -384,8 +385,16 @@ class _NebaDateTimePickerState extends State<NebaDateTimePicker> {
     final String Function(DateTime value) format =
         widget.format ?? (DateTime value) => names.write(moment, value);
     final DateTime? value = _current;
-    final DateTime now = DateTime.now();
-    final DateTime nowValue = NebaDate.withTime(now, seconds: widget.showSeconds ? null : 0);
+    // On a row of the columns, so Now chooses a moment the reader could have
+    // scrolled to.
+    final DateTime nowValue = NebaDate.stepTimeDown(
+      DateTime.now(),
+      hourStep: widget.hourStep,
+      minuteStep: widget.minuteStep,
+      secondStep: widget.secondStep,
+      hour12: widget.hour12 ?? names.hour12,
+      seconds: widget.showSeconds,
+    );
     final bool nowBlocked =
         NebaDate.isDayOutside(nowValue, widget.minDate, widget.maxDate) ||
         (widget.shouldDisableDate?.call(nowValue) ?? false) ||

@@ -115,7 +115,8 @@ class NebaGaugeChart extends StatelessWidget {
   /// the middle is read as the text it is.
   final String? label;
 
-  /// What is drawn when the scale has no range.
+  /// What is drawn when the scale has no range: a [max] that is not above
+  /// [min].
   final Widget? empty;
 
   /// The sheet's weight. Defaults to `NebaProvider`'s, then
@@ -151,11 +152,11 @@ class NebaGaugeChart extends StatelessWidget {
     final String Function(double value) write = own == null
         ? nebaFormatCompact
         : (double value) => own(chartNumber(value));
-    final double? value = this.value;
+    // `NaN` and an infinity are not readings: the dial draws nothing for them
+    // and says a dash, as it does for `null`.
+    final double? value = _known;
     final double range = max - min;
-    final double? fraction = value == null || value.isNaN || range == 0
-        ? null
-        : ((value - min) / range).clamp(0, 1).toDouble();
+    final double? fraction = progressFraction(value, min, max);
     final NebaColor family = value == null ? color : thresholdColor(value, color, thresholds);
     final double plotHeight = height ?? chartPlotHeights[size]!;
     final double fontSize = MediaQuery.textScalerOf(context).scale(chartFontSizes[size]!);
@@ -190,7 +191,9 @@ class NebaGaugeChart extends StatelessWidget {
             reading: reading,
           );
 
-          if (range == 0 || dial.outer <= 0) {
+          // A scale that runs nowhere, or backwards, has nothing to draw a
+          // reading on.
+          if (!(range > 0) || dial.outer <= 0) {
             return NebaChartEmpty(empty: empty, size: size, locale: locale);
           }
 
@@ -299,20 +302,27 @@ class NebaGaugeChart extends StatelessWidget {
     );
   }
 
+  /// [value] when it is a finite number, and `null` otherwise.
+  double? get _known {
+    final double? value = this.value;
+
+    return value != null && value.isFinite ? value : null;
+  }
+
   /// Named, the dial is a meter: one node whose value is the reading and the
   /// caption, as a `NebaMeter`'s is. With no reading there is no value to
   /// give, and it is a named picture of nothing. Unnamed it is a plain box,
   /// and the reading in the middle is read as the text it is.
   Widget _semantics(Widget dial, String Function(double value) write, String? reading) {
     final String? label = this.label;
-    final double? value = this.value;
+    final double? value = _known;
     final Widget? caption = this.caption;
 
     if (label == null) {
       return dial;
     }
 
-    if (value == null || value.isNaN || max == min) {
+    if (progressFraction(value, min, max) == null || value == null) {
       return Semantics(
         container: true,
         image: true,

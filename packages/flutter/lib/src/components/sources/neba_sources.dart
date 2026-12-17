@@ -257,6 +257,7 @@ class _NebaSourcesState extends State<NebaSources> with NebaFoldState<NebaSource
                 _Row(
                   item: widget.items[at],
                   number: widget.items[at].index ?? at + 1,
+                  place: at + 1,
                   numbered: widget.numbered,
                   size: size,
                   roles: roles,
@@ -305,6 +306,7 @@ class _Row extends StatelessWidget {
   const _Row({
     required this.item,
     required this.number,
+    required this.place,
     required this.numbered,
     required this.size,
     required this.roles,
@@ -314,6 +316,7 @@ class _Row extends StatelessWidget {
 
   final NebaSourceItem item;
   final int number;
+  final int place;
   final bool numbered;
   final NebaSize size;
   final NebaColorRoles roles;
@@ -355,8 +358,11 @@ class _Row extends StatelessWidget {
         spacing: 8,
         children: <Widget>[
           if (numbered)
-            // The number is drawn for the eye; the row is read by its title.
+            // The list already says where a row is, so its place is not read
+            // twice; a number of its own is what the text cites it by and has
+            // to be heard.
             ExcludeSemantics(
+              excluding: number == place,
               child: NebaCitationMark(index: number, roles: roles),
             ),
           if (icon != null)

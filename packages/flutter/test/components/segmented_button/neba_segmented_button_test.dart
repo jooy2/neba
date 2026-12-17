@@ -220,6 +220,37 @@ void main() {
       expect(tileRect(tester), tester.getRect(segment('Day')));
     });
 
+    testWidgets('chooses nothing once a controlled value is handed back empty', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      String? chosen;
+      late StateSetter rebuild;
+
+      await pump(
+        tester,
+        StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            rebuild = setState;
+            return NebaSegmentedButton<String>(
+              value: chosen,
+              onValueChange: (String? next) => setState(() => chosen = next),
+              children: three,
+            );
+          },
+        ),
+      );
+
+      await tester.tap(find.text('Week'));
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(segment('Week')), isSemantics(isChecked: true));
+
+      rebuild(() => chosen = null);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(segment('Week')), isSemantics(isChecked: false));
+      semantics.dispose();
+    });
+
     testWidgets('follows a controlled value it is given', (WidgetTester tester) async {
       await pump(tester, const NebaSegmentedButton<String>(value: 'day', children: three));
       await pump(tester, const NebaSegmentedButton<String>(value: 'month', children: three));

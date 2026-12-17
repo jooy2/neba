@@ -510,6 +510,35 @@ void main() {
   });
 
   group('multiple', () {
+    testWidgets('empties when the caller goes from a set of days to none', (
+      WidgetTester tester,
+    ) async {
+      List<DateTime>? held;
+      late StateSetter rebuild;
+
+      await pump(
+        tester,
+        StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            rebuild = setState;
+            return NebaCalendar.multiple(
+              defaultMonth: july,
+              value: held,
+              onValueChange: (List<DateTime> next) => setState(() => held = next),
+            );
+          },
+        ),
+      );
+      await tester.tap(cell('Monday, July 6, 2026'));
+      await tester.pumpAndSettle();
+      expect(fillOf(tester, 'Monday, July 6, 2026'), primary.fill);
+
+      rebuild(() => held = null);
+      await tester.pumpAndSettle();
+
+      expect(fillOf(tester, 'Monday, July 6, 2026'), isNot(primary.fill));
+    });
+
     testWidgets('collects the days that were pressed, and takes one back out', (
       WidgetTester tester,
     ) async {
@@ -537,6 +566,36 @@ void main() {
   });
 
   group('range', () {
+    testWidgets('empties when the caller goes from a span to none', (WidgetTester tester) async {
+      NebaCalendarRange? span;
+      late StateSetter rebuild;
+
+      await pump(
+        tester,
+        StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            rebuild = setState;
+            return NebaCalendar.range(
+              defaultMonth: july,
+              value: span,
+              onValueChange: (NebaCalendarRange next) => setState(() => span = next),
+            );
+          },
+        ),
+      );
+      await tester.tap(cell('Monday, July 6, 2026'));
+      await tester.pump();
+      await tester.tap(cell('Friday, July 10, 2026'));
+      await tester.pumpAndSettle();
+      expect(fillOf(tester, 'Friday, July 10, 2026'), primary.fill);
+
+      rebuild(() => span = null);
+      await tester.pumpAndSettle();
+
+      expect(fillOf(tester, 'Monday, July 6, 2026'), isNot(primary.fill));
+      expect(fillOf(tester, 'Friday, July 10, 2026'), isNot(primary.fill));
+    });
+
     testWidgets('fills the near end and then the far one, banding the days between', (
       WidgetTester tester,
     ) async {

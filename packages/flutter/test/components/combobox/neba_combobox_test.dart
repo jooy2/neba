@@ -368,6 +368,41 @@ void main() {
       expect(textOf(tester), 'Svelte');
     });
 
+    testWidgets('holds nothing once a controlled value is handed back empty', (
+      WidgetTester tester,
+    ) async {
+      String? chosen;
+      late StateSetter rebuild;
+
+      await pump(
+        tester,
+        StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            rebuild = setState;
+            return NebaCombobox<String>(
+              items: frameworks,
+              value: chosen,
+              onValueChange: (String? next) => setState(() => chosen = next),
+            );
+          },
+        ),
+      );
+
+      await tester.tap(find.byType(EditableText), kind: PointerDeviceKind.mouse);
+      await settle(tester);
+      await tester.tap(row('Vue'), kind: PointerDeviceKind.mouse);
+      await settle(tester);
+      expect(textOf(tester), 'Vue');
+
+      rebuild(() => chosen = null);
+      await settle(tester);
+      expect(textOf(tester), isEmpty);
+
+      await tester.tap(find.byType(EditableText), kind: PointerDeviceKind.mouse);
+      await settle(tester);
+      expect(rowOf(tester, 'Vue').selected, isFalse);
+    });
+
     testWidgets('does not open, and takes no focus, when disabled', (WidgetTester tester) async {
       await pump(tester, const NebaCombobox<String>(items: frameworks, disabled: true));
 
@@ -496,6 +531,28 @@ void main() {
       await tester.enterText(find.byType(EditableText), 'NG');
       await settle(tester);
       expect(rows(tester), <String>['Angular']);
+    });
+
+    // Case is folded and accents are not: "cafe" and "Café" may be two values,
+    // as "resume" and "résumé" are, while "café" is the option again.
+    testWidgets('offers a value that differs from an option only by its accents', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        const NebaCombobox<String>(
+          items: <NebaComboboxOption<String>>[
+            NebaComboboxOption<String>(value: 'café', label: 'Café'),
+          ],
+        ),
+      );
+      await type(tester, 'cafe');
+
+      expect(rows(tester), <String>['Café', 'Add “cafe”']);
+
+      await type(tester, 'CAFÉ');
+
+      expect(rows(tester), <String>['Café']);
     });
 
     testWidgets('does not offer a value that has already been chosen', (WidgetTester tester) async {

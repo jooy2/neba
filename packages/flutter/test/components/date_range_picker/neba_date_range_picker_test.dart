@@ -439,9 +439,11 @@ void main() {
       expect(popupOpen(), isFalse);
     });
 
-    testWidgets('works a computed preset out when it is pressed', (WidgetTester tester) async {
+    testWidgets('works a computed preset out again when it is pressed', (
+      WidgetTester tester,
+    ) async {
       final List<NebaDateRange> reported = <NebaDateRange>[];
-      int built = 0;
+      int first = 1;
 
       await pump(
         tester,
@@ -451,23 +453,111 @@ void main() {
           presets: <NebaDateRangePreset>[
             NebaDateRangePreset.computed(
               label: const Text('Last 7 days'),
-              value: () {
-                built++;
-                return NebaDateRange(start: DateTime(2026, 7, 1), end: DateTime(2026, 7, 7));
-              },
+              value: () =>
+                  NebaDateRange(start: DateTime(2026, 7, first), end: DateTime(2026, 7, first + 6)),
             ),
           ],
         ),
       );
       await open(tester);
 
-      expect(built, 0);
-
+      // Today moved on while the popup was open.
+      first = 3;
       await tester.tap(find.text('Last 7 days'));
       await settle(tester);
 
-      expect(built, 1);
+      expect(reported, <NebaDateRange>[
+        NebaDateRange(start: DateTime(2026, 7, 3), end: DateTime(2026, 7, 9)),
+      ]);
+    });
+
+    testWidgets('disables a preset that starts or ends outside the bounds or on a blocked day', (
+      WidgetTester tester,
+    ) async {
+      final List<NebaDateRange> reported = <NebaDateRange>[];
+
+      await pump(
+        tester,
+        NebaDateRangePicker(
+          defaultMonth: july,
+          minDate: DateTime(2026, 7, 1),
+          maxDate: DateTime(2026, 7, 31),
+          shouldDisableDate: (DateTime date) => date.day == 15,
+          onValueChange: reported.add,
+          closeOnSelect: false,
+          presets: <NebaDateRangePreset>[
+            NebaDateRangePreset(
+              label: const Text('Late June'),
+              value: NebaDateRange(start: DateTime(2026, 6, 25), end: DateTime(2026, 7, 2)),
+            ),
+            NebaDateRangePreset(
+              label: const Text('Into August'),
+              value: NebaDateRange(start: DateTime(2026, 7, 28), end: DateTime(2026, 8, 3)),
+            ),
+            NebaDateRangePreset(
+              label: const Text('From the 15th'),
+              value: NebaDateRange(start: DateTime(2026, 7, 15), end: DateTime(2026, 7, 20)),
+            ),
+            NebaDateRangePreset(
+              label: const Text('Across the 15th'),
+              value: NebaDateRange(start: DateTime(2026, 7, 10), end: DateTime(2026, 7, 20)),
+            ),
+          ],
+        ),
+      );
+      await open(tester);
+
+      bool enabled(String label) =>
+          tester
+              .widget<NebaButton>(
+                find.ancestor(of: find.text(label), matching: find.byType(NebaButton)),
+              )
+              .disabled !=
+          true;
+
+      expect(enabled('Late June'), isFalse);
+      expect(enabled('Into August'), isFalse);
+      expect(enabled('From the 15th'), isFalse);
+      // A blocked day between the two ends is passed over, as it is when the
+      // ends are pressed by hand.
+      expect(enabled('Across the 15th'), isTrue);
+
+      await tester.tap(find.text('Into August'));
+      await settle(tester);
+      expect(reported, isEmpty);
+
+      await tester.tap(find.text('Across the 15th'));
+      await settle(tester);
       expect(reported, hasLength(1));
+    });
+
+    testWidgets('applies nothing when a preset has moved past a bound since the popup drew it', (
+      WidgetTester tester,
+    ) async {
+      final List<NebaDateRange> reported = <NebaDateRange>[];
+      int end = 20;
+
+      await pump(
+        tester,
+        NebaDateRangePicker(
+          defaultMonth: july,
+          maxDate: DateTime(2026, 7, 31),
+          onValueChange: reported.add,
+          presets: <NebaDateRangePreset>[
+            NebaDateRangePreset.computed(
+              label: const Text('Until then'),
+              value: () => NebaDateRange(start: DateTime(2026, 7, 10), end: DateTime(2026, 7, end)),
+            ),
+          ],
+        ),
+      );
+      await open(tester);
+
+      end = 40;
+      await tester.tap(find.text('Until then'));
+      await settle(tester);
+
+      expect(reported, isEmpty);
     });
 
     testWidgets('rules the presets off from the calendars, as tall as they are', (

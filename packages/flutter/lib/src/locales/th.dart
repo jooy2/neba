@@ -126,6 +126,7 @@ const NebaLocale th = NebaLocale(
       'summary': 'จุดข้อมูล: {count} ช่วง: {min} ถึง {max}',
       'summarySecondary': 'แกนรอง จุดข้อมูล: {count} ช่วง: {min} ถึง {max}',
       'exportCsv': 'ส่งออก CSV',
+      'exportNamed': 'ส่งออก {name} เป็น CSV',
     },
     'panes': <String, String>{'handle': 'ปรับขนาดแผง'},
     'scroll': <String, String>{

@@ -21,6 +21,30 @@ double _length(Path path) {
 }
 
 void main() {
+  // A `min` above its `max` threw: the step was taken from a negative range.
+  // The React package drew no ticks; both now read the ends the right way round.
+  test('swaps the ends of an axis given them the wrong way round', () {
+    final NebaChartScale swapped = chartValueScale(null, min: 100, max: 0);
+    final NebaChartScale ordered = chartValueScale(null, min: 0, max: 100);
+
+    expect(
+      <Object>[swapped.min, swapped.max, swapped.ticks],
+      <Object>[ordered.min, ordered.max, ordered.ticks],
+    );
+    expect(
+      chartAlignedScale(null, 4, min: 100, max: 0).ticks,
+      chartAlignedScale(null, 4, min: 0, max: 100).ticks,
+    );
+
+    final double start = DateTime(2026).millisecondsSinceEpoch.toDouble();
+    final double end = DateTime(2026, 3).millisecondsSinceEpoch.toDouble();
+
+    expect(
+      chartTimeScale(null, min: end, max: start).ticks,
+      chartTimeScale(null, min: start, max: end).ticks,
+    );
+  });
+
   group('chartValueScale', () {
     test('rounds the top outward to a tick, so the tallest mark stops short of the frame', () {
       final NebaChartScale scale = chartValueScale((min: 0, max: 4830));
@@ -287,6 +311,23 @@ void main() {
   });
 
   group('chartFullShares', () {
+    // A negative value was a negative share, drawn below the plot, and counted
+    // into the total by its size, which shrank every other share.
+    test('counts a negative value as none, and keeps it as the label', () {
+      final List<List<NebaChartValue>> shares = chartFullShares(
+        _rows(<List<double?>>[
+          <double?>[-1],
+          <double?>[3],
+        ]),
+        <bool>[true, true],
+        (double value) => '#$value',
+      );
+
+      expect(shares[0][0].value, 0);
+      expect(shares[0][0].label, '#-1.0');
+      expect(shares[1][0].value, 100);
+    });
+
     test('shares each category out of a hundred and keeps the original as the label', () {
       final List<List<NebaChartValue>> shares = chartFullShares(
         _rows(<List<double?>>[
@@ -646,6 +687,15 @@ void main() {
       expect(chartRampStep(40, -2, 40, diverging: true), 4);
       expect(chartRampStep(0, 0, 100, diverging: true, midpoint: 50), 0);
       expect(chartRampStep(50, 0, 100, diverging: true, midpoint: 50), 2);
+    });
+
+    // The React package took a half up, so -25 stayed on the neutral there
+    // while it left it here. Both now take it away from zero.
+    test('puts a value and its mirror on mirrored steps', () {
+      expect(chartRampStep(25, -100, 100, diverging: true), 3);
+      expect(chartRampStep(-25, -100, 100, diverging: true), 1);
+      expect(chartRampStep(75, -100, 100, diverging: true), 4);
+      expect(chartRampStep(-75, -100, 100, diverging: true), 0);
     });
 
     test('packs tiles whose areas are their shares, largest first, into the whole box', () {

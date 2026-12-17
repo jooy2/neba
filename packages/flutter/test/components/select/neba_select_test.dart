@@ -346,6 +346,40 @@ void main() {
       expect(find.text('Starter'), findsOneWidget);
     });
 
+    testWidgets('clears what it shows when a controlled value is handed back empty', (
+      WidgetTester tester,
+    ) async {
+      String? chosen;
+      late StateSetter rebuild;
+
+      await pump(
+        tester,
+        StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            rebuild = setState;
+            return NebaSelect<String>(
+              items: plans,
+              label: const Text('Plan'),
+              placeholder: const Text('Pick one'),
+              value: chosen,
+              onValueChange: (String next) => setState(() => chosen = next),
+            );
+          },
+        ),
+      );
+
+      await open(tester);
+      await tester.tap(row('Team'));
+      await settle(tester);
+      expect(find.text('Team'), findsOneWidget);
+
+      rebuild(() => chosen = null);
+      await settle(tester);
+
+      expect(find.text('Team'), findsNothing);
+      expect(find.text('Pick one'), findsOneWidget);
+    });
+
     testWidgets('starts open with defaultOpen', (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
 

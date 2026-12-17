@@ -746,6 +746,29 @@ void main() {
       expect(_layout(tester).values.first.single.value, 20);
     });
 
+    // The value axis of a chart stacked to full names the shares it draws,
+    // and the table holds the caller's numbers, so the name would mislabel them.
+    testWidgets('leaves the value axis name out of the headings when stacking to full', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        const NebaBarChart(
+          stacked: NebaChartStacking.full,
+          yAxis: NebaChartAxis(label: 'Share'),
+          categories: <Object>['Jan'],
+          series: <NebaChartSeries>[
+            NebaChartSeries(name: 'New', data: <num>[40]),
+            NebaChartSeries(name: 'Renewed', data: <num>[160]),
+          ],
+        ),
+      );
+
+      final NebaChartDataTable table = tester.widget(find.byType(NebaChartDataTable));
+
+      expect(table.columns, <String>['', 'New', 'Renewed']);
+    });
+
     testWidgets("writes the caller's numbers through format when stacking to full", (
       WidgetTester tester,
     ) async {

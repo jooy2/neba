@@ -129,7 +129,12 @@ class NebaToastOptions {
 
   /// How long before the toast closes itself. [Duration.zero] keeps it up
   /// until it is closed, which is the right answer for anything the reader
-  /// has to act on. Defaults to the provider's.
+  /// has to act on.
+  ///
+  /// Left out, it is the provider's, except on a toast with an [actionLabel],
+  /// which stays until it is closed: an action that leaves on a timer is one
+  /// a slow reader or a screen reader user may never reach (WCAG 2.2.1). A
+  /// timeout given here still applies to it.
   final Duration? timeout;
 
   /// [NebaToastPriority.high] interrupts a screen reader, and
@@ -184,7 +189,9 @@ NebaToastOptions _merged(NebaToastOptions previous, NebaToastOptions next) {
     variant: next.variant ?? previous.variant,
     icon: next.icon ?? previous.icon,
     showIcon: next.showIcon ?? previous.showIcon,
-    timeout: next.timeout ?? previous.timeout,
+    // An update that gives the toast an action keeps it up, as raising it
+    // with one would have, unless it names a timeout too.
+    timeout: next.timeout ?? (action ? null : previous.timeout),
     // A new colour with no priority beside it brings its own, as a toast
     // raised in it would.
     priority: next.priority ?? (next.color == null ? previous.priority : null),
@@ -200,7 +207,8 @@ NebaToastOptions _merged(NebaToastOptions previous, NebaToastOptions next) {
 /// colour, the surface, the glyph and the action are [next]'s, as the React
 /// package writes them in one piece. After a promise the timeout is [next]'s
 /// too, so a toast that waited on one takes the provider's unless it names
-/// its own.
+/// its own, and so is the timeout of a [next] with an action, which keeps it
+/// up unless it names one.
 NebaToastOptions _replaced(
   NebaToastOptions previous,
   NebaToastOptions next, {
@@ -214,7 +222,7 @@ NebaToastOptions _replaced(
     variant: next.variant,
     icon: next.icon,
     showIcon: next.showIcon,
-    timeout: settled ? next.timeout : next.timeout ?? previous.timeout,
+    timeout: settled || next.actionLabel != null ? next.timeout : next.timeout ?? previous.timeout,
     priority: next.priority,
     actionLabel: next.actionLabel,
     onAction: next.onAction,
@@ -358,7 +366,8 @@ class NebaToastProvider extends StatefulWidget {
   final NebaToastPosition position;
 
   /// How long a toast lasts unless it says otherwise. [Duration.zero] keeps
-  /// every toast up until it is closed.
+  /// every toast up until it is closed. A toast with an action and no
+  /// timeout of its own stays up whatever this says.
   final Duration timeout;
 
   /// How many toasts are shown at once. The rest are kept and shown as the
@@ -742,7 +751,7 @@ class _ToastStore extends ChangeNotifier {
     _entries = List<_Entry>.of(_entries)
       ..[index] = previous.copyWith(options: _merged(previous.options, options));
 
-    if (options.timeout != null) {
+    if (options.timeout != null || options.actionLabel != null) {
       _schedule(id);
     }
 
@@ -917,7 +926,9 @@ class _ToastStore extends ChangeNotifier {
     }
 
     final _Entry entry = _entries[index];
-    final Duration delay = entry.options.timeout ?? timeout;
+    // A toast with an action and no timeout of its own stays up.
+    final Duration delay =
+        entry.options.timeout ?? (entry.options.actionLabel == null ? timeout : Duration.zero);
 
     if (entry.ending || entry.loading || delay <= Duration.zero) {
       return;

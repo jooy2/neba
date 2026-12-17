@@ -739,7 +739,7 @@ class _NebaPieChartState extends State<NebaPieChart> with SingleTickerProviderSt
                 <Object?>[slices[index].name ?? '', chartExported(values[index].value)],
             ],
             onExport: onExport,
-            label: words['exportCsv']!,
+            label: nebaChartExportLabel(words, widget.label),
             color: widget.color,
           )
         : readable;

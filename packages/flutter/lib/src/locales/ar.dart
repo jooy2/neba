@@ -126,6 +126,7 @@ const NebaLocale ar = NebaLocale(
       'summary': 'نقاط البيانات: {count}. النطاق: من {min} إلى {max}.',
       'summarySecondary': 'على المحور الثانوي، نقاط البيانات: {count}. النطاق: من {min} إلى {max}.',
       'exportCsv': 'تصدير CSV',
+      'exportNamed': 'تصدير {name} بتنسيق CSV',
     },
     'panes': <String, String>{'handle': 'تغيير حجم الأجزاء'},
     'scroll': <String, String>{

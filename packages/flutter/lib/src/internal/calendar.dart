@@ -1488,9 +1488,14 @@ class NebaTimeGrid extends StatelessWidget {
             child: NebaLiveRegion(
               role: SemanticsRole.status,
               child: Semantics(
+                // On the dial the columns are drawn on, or a 24-hour clock is
+                // read out as "9:30 PM".
                 label: value == null
                     ? ''
-                    : names.write(showSeconds ? names.timeWithSeconds : names.time, value),
+                    : names.write(
+                        nebaTimePattern(names, hour12: hour12, seconds: showSeconds),
+                        value,
+                      ),
                 child: const SizedBox.square(dimension: 1),
               ),
             ),

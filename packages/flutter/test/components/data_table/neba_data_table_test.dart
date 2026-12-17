@@ -683,6 +683,36 @@ void main() {
       expect(find.text('1–10 of 11'), findsOneWidget);
     });
 
+    // Every key typed into the search called `onPageChange(1)`, on page one
+    // and in a table with no pages at all.
+    testWidgets('leaves the page alone for a search on page one or with no pages', (
+      WidgetTester tester,
+    ) async {
+      final List<int> pages = <int>[];
+
+      for (final NebaDataTablePaging paging in NebaDataTablePaging.values) {
+        await pump(
+          tester,
+          NebaDataTable<_Row>(
+            key: ValueKey<NebaDataTablePaging>(paging),
+            headers: _rowColumns,
+            items: _numbered(30),
+            searchable: true,
+            paging: paging,
+            defaultPageSize: 10,
+            onPageChange: pages.add,
+          ),
+        );
+
+        await tester.enterText(find.byType(EditableText), 'row');
+        await tester.pump();
+        await tester.enterText(find.byType(EditableText), 'row 2');
+        await tester.pump();
+      }
+
+      expect(pages, isEmpty);
+    });
+
     testWidgets('folds its rows between frames once it is drawn, and only once', (
       WidgetTester tester,
     ) async {
@@ -1373,6 +1403,37 @@ void main() {
 
       await key(tester, LogicalKeyboardKey.escape);
       expect(keys.last, isEmpty);
+    });
+
+    // It replaced the selection with the page, where the header tick adds the
+    // page to it: a row chosen on page 1 was dropped by Ctrl+A on page 2.
+    testWidgets('adds the page to the selection with Ctrl+A, as the header tick does', (
+      WidgetTester tester,
+    ) async {
+      final List<List<Object>> keys = <List<Object>>[];
+
+      await pump(
+        tester,
+        NebaDataTable<_Row>(
+          headers: _rowColumns,
+          items: _numbered(8),
+          rowKey: _idOf,
+          selectionMode: NebaDataTableSelectionMode.multiple,
+          paging: NebaDataTablePaging.pages,
+          defaultPageSize: 4,
+          defaultSelected: const <Object>[0],
+          onSelectedChange: (List<Object> selected, List<_Row> _) => keys.add(selected),
+        ),
+      );
+      await tester.tap(find.descendant(of: find.byType(NebaPagination), matching: find.text('2')));
+      await tester.pump();
+      await focusTable(tester);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await key(tester, LogicalKeyboardKey.keyA);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+
+      expect(keys.last, <Object>[0, 4, 5, 6, 7]);
     });
 
     testWidgets(

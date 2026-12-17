@@ -111,6 +111,26 @@ void main() {
     expect(shown, <int>[2, 1]);
   });
 
+  testWidgets('goes back after a swipe its owner does not take', (WidgetTester tester) async {
+    final List<int> asked = <int>[];
+
+    await pump(
+      tester,
+      NebaCarousel(
+        value: 0,
+        arrows: false,
+        onValueChange: asked.add,
+        children: <Widget>[slide('A'), slide('B'), slide('C')],
+      ),
+    );
+
+    await tester.fling(find.text('A'), const Offset(-300, 0), 1000);
+    await tester.pumpAndSettle();
+
+    expect(asked, <int>[1]);
+    expect(showing(tester, 'A'), isTrue);
+  });
+
   testWidgets('follows the value it is given', (WidgetTester tester) async {
     Widget carousel(int value) => NebaCarousel(
       value: value,
@@ -162,6 +182,178 @@ void main() {
     await tester.pumpAndSettle();
     expect(shown, <int>[1]);
     expect(find.bySemanticsLabel('Play slide show'), findsOneWidget);
+  });
+
+  testWidgets('keeps turning under a parent that rebuilds more often than the interval', (
+    WidgetTester tester,
+  ) async {
+    final List<int> shown = <int>[];
+    late StateSetter rebuild;
+
+    await pump(
+      tester,
+      StatefulBuilder(
+        builder: (BuildContext context, StateSetter setState) {
+          rebuild = setState;
+          return NebaCarousel(
+            autoPlay: true,
+            interval: const Duration(seconds: 1),
+            onValueChange: shown.add,
+            children: <Widget>[slide('A'), slide('B'), slide('C')],
+          );
+        },
+      ),
+    );
+
+    for (int tick = 0; tick < 6; tick += 1) {
+      rebuild(() {});
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    await tester.pumpAndSettle();
+
+    expect(shown, isNotEmpty);
+
+    await tester.tap(find.bySemanticsLabel('Pause slide show'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('neither turns nor offers a control for a reader who asked for less motion', (
+    WidgetTester tester,
+  ) async {
+    final List<int> shown = <int>[];
+
+    await tester.pumpWidget(
+      host(
+        Center(
+          child: SizedBox(
+            width: 400,
+            child: NebaCarousel(
+              autoPlay: true,
+              interval: const Duration(seconds: 1),
+              onValueChange: shown.add,
+              children: <Widget>[slide('A'), slide('B'), slide('C')],
+            ),
+          ),
+        ),
+        disableAnimations: true,
+      ),
+    );
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    expect(shown, isEmpty);
+    expect(find.bySemanticsLabel('Pause slide show'), findsNothing);
+    expect(find.bySemanticsLabel('Play slide show'), findsNothing);
+  });
+
+  testWidgets('holds while the focus is inside it, and turns again once it leaves', (
+    WidgetTester tester,
+  ) async {
+    final List<int> shown = <int>[];
+
+    await pump(
+      tester,
+      NebaCarousel(
+        autoPlay: true,
+        interval: const Duration(seconds: 1),
+        onValueChange: shown.add,
+        children: <Widget>[slide('A'), slide('B'), slide('C')],
+      ),
+    );
+
+    final FocusNode strip = Focus.of(tester.element(find.text('A')));
+
+    strip.requestFocus();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(shown, isEmpty);
+
+    strip.unfocus();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(shown, <int>[1]);
+
+    await tester.tap(find.bySemanticsLabel('Pause slide show'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('holds while the app is in the background, and turns again on its return', (
+    WidgetTester tester,
+  ) async {
+    final List<int> shown = <int>[];
+
+    await pump(
+      tester,
+      NebaCarousel(
+        autoPlay: true,
+        interval: const Duration(seconds: 1),
+        onValueChange: shown.add,
+        children: <Widget>[slide('A'), slide('B'), slide('C')],
+      ),
+    );
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(shown, isEmpty);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(shown, <int>[1]);
+
+    await tester.tap(find.bySemanticsLabel('Pause slide show'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('starts on its defaultValue', (WidgetTester tester) async {
+    await pump(
+      tester,
+      NebaCarousel(
+        defaultValue: 2,
+        arrows: false,
+        indicators: false,
+        children: <Widget>[slide('A'), slide('B'), slide('C')],
+      ),
+    );
+
+    expect(showing(tester, 'C'), isTrue);
+    expect(showing(tester, 'A'), isFalse);
+  });
+
+  testWidgets('shows its value from the first frame', (WidgetTester tester) async {
+    for (final NebaCarousel carousel in <NebaCarousel>[
+      NebaCarousel(
+        key: const Key('uncontrolled'),
+        defaultValue: 2,
+        arrows: false,
+        indicators: false,
+        children: <Widget>[slide('A'), slide('B'), slide('C')],
+      ),
+      NebaCarousel(
+        key: const Key('controlled'),
+        value: 1,
+        onValueChange: (int _) {},
+        arrows: false,
+        indicators: false,
+        children: <Widget>[slide('D'), slide('E'), slide('F')],
+      ),
+    ]) {
+      final String expected = carousel.value == null ? 'C' : 'E';
+      bool? drawn;
+
+      // Read as the first frame was drawn, before any callback of the
+      // carousel's own runs after it: slide 0 was drawn first, and the strip
+      // jumped to the slide in a callback after the frame.
+      tester.binding.addPostFrameCallback((Duration _) => drawn = showing(tester, expected));
+      await tester.pumpWidget(host(Center(child: SizedBox(width: 400, child: carousel))));
+
+      expect(drawn, isTrue, reason: expected);
+    }
   });
 
   testWidgets('holds while it is scrolled out of sight, and turns again in it', (

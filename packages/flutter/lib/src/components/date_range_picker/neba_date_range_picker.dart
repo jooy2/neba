@@ -38,9 +38,10 @@ class NebaDateRangePreset {
     : _value = value,
       _compute = null;
 
-  /// A shortcut to the span [value] works out when the shortcut is pressed,
-  /// which is what a span counted from today needs: one worked out when the
-  /// screen was built is wrong for anyone who leaves it open overnight.
+  /// A shortcut to the span [value] works out when the popup is drawn and
+  /// again when the shortcut is pressed, which is what a span counted from
+  /// today needs: one worked out when the screen was built is wrong for anyone
+  /// who leaves it open overnight.
   const NebaDateRangePreset.computed({required this.label, required NebaDateRange Function() value})
     : _value = null,
       _compute = value;
@@ -188,7 +189,9 @@ class NebaDateRangePicker extends StatefulWidget {
   final Widget? endPlaceholder;
 
   /// Shortcuts listed beside the calendars, or above the one calendar on a
-  /// window narrower than [NebaBreakpoint.sm].
+  /// window narrower than [NebaBreakpoint.sm]. A preset whose start or end is
+  /// outside [minDate] and [maxDate], or a day [shouldDisableDate] blocks, is
+  /// drawn disabled. Blocked days between the two ends do not disable it.
   final List<NebaDateRangePreset>? presets;
 
   /// Shows a × in the trigger and a Clear button in the footer that empty
@@ -366,9 +369,29 @@ class _NebaDateRangePickerState extends State<NebaDateRangePicker> {
     }
   }
 
+  /// Whether [day] is an end a reader could not have pressed. Only the ends
+  /// are asked: a span passes over a blocked day inside it, as it does when
+  /// the two ends are pressed by hand.
+  bool _blockedEnd(DateTime? day) {
+    if (day == null) {
+      return false;
+    }
+
+    return NebaDate.isDayOutside(day, widget.minDate, widget.maxDate) ||
+        (widget.shouldDisableDate?.call(NebaDate.startOfDay(day)) ?? false);
+  }
+
+  bool _presetBlocked(NebaDateRange range) => _blockedEnd(range.start) || _blockedEnd(range.end);
+
   void _applyPreset(NebaDateRangePreset preset) {
     final NebaDateRange range = preset.resolve();
     final DateTime? start = range.start;
+
+    // Worked out again on the press: a span counted from today may have moved
+    // past a bound since the popup drew it.
+    if (_presetBlocked(range)) {
+      return;
+    }
 
     setState(() {
       _anchor = null;
@@ -482,6 +505,7 @@ class _NebaDateRangePickerState extends State<NebaDateRangePicker> {
         color: family,
         roles: roles,
         presets: presets,
+        isBlocked: _presetBlocked,
         onPressed: _applyPreset,
         stacked: stacked,
       );
@@ -756,6 +780,7 @@ class _Presets extends StatelessWidget {
     required this.color,
     required this.roles,
     required this.presets,
+    required this.isBlocked,
     required this.onPressed,
     required this.stacked,
   });
@@ -764,6 +789,10 @@ class _Presets extends StatelessWidget {
   final NebaColor color;
   final NebaColorRoles roles;
   final List<NebaDateRangePreset> presets;
+
+  /// Whether a preset's span starts or ends where a reader could not press.
+  final bool Function(NebaDateRange range) isBlocked;
+
   final ValueChanged<NebaDateRangePreset> onPressed;
 
   /// A row above the month that wraps at its width, rather than a column
@@ -776,6 +805,7 @@ class _Presets extends StatelessWidget {
       for (final NebaDateRangePreset preset in presets)
         NebaButton(
           onPressed: () => onPressed(preset),
+          disabled: isBlocked(preset.resolve()),
           variant: NebaVariant.text,
           size: size,
           color: color,

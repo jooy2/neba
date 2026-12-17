@@ -211,6 +211,36 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('chooses nothing once a controlled value is handed back empty', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      String? chosen;
+      late StateSetter rebuild;
+
+      await pump(
+        tester,
+        StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            rebuild = setState;
+            return plans(
+              value: chosen,
+              onValueChange: (String? next) => setState(() => chosen = next),
+            );
+          },
+        ),
+      );
+
+      await tester.tap(find.text('Starter'));
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(option('Starter')), isSemantics(isChecked: true));
+
+      rebuild(() => chosen = null);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(option('Starter')), isSemantics(isChecked: false));
+      semantics.dispose();
+    });
+
     testWidgets('follows a controlled value', (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
 

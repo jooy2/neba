@@ -191,6 +191,31 @@ abstract final class NebaDate {
     );
   }
 
+  /// [date] with its time of day rounded down to a row of a picker's
+  /// columns, as `stepTimeDown` in the React package's `internal/date.ts`
+  /// does. Down rather than to the nearest, so a shortcut to now never lands
+  /// in the future or past an upper bound. The hours are stepped within each
+  /// half of a 12-hour dial, since that dial offers the same rows in the
+  /// morning and in the afternoon; without [seconds] they are `0`.
+  static DateTime stepTimeDown(
+    DateTime date, {
+    required int hourStep,
+    required int minuteStep,
+    required int secondStep,
+    required bool hour12,
+    required bool seconds,
+  }) {
+    int floorTo(int value, int step) => step > 1 ? value - value % step : value;
+    final int half = hour12 && date.hour >= 12 ? 12 : 0;
+
+    return withTime(
+      date,
+      hours: floorTo(date.hour - half, hourStep) + half,
+      minutes: floorTo(date.minute, minuteStep),
+      seconds: seconds ? floorTo(date.second, secondStep) : 0,
+    );
+  }
+
   /// [date] held inside [min] and [max], at whatever precision they carry.
   static DateTime clamp(DateTime date, DateTime? min, DateTime? max) {
     if (min != null && date.isBefore(min)) {

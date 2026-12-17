@@ -407,7 +407,7 @@ void main() {
       await pump(tester, chart(exportable: true, onExport: (String _) {}));
 
       final SemanticsData data = tester
-          .getSemantics(find.bySemanticsLabel('Export CSV'))
+          .getSemantics(find.bySemanticsLabel('Export Weekly active users as CSV'))
           .getSemanticsData();
       expect(data.flagsCollection.isButton, isTrue);
       expect(data.hasAction(SemanticsAction.tap), isTrue);

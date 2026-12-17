@@ -116,6 +116,7 @@ const Map<String, Map<String, String>> nebaEnglishMessages = <String, Map<String
     'summary': 'Data points: {count}. Range: {min} to {max}.',
     'summarySecondary': 'On the second axis, data points: {count}. Range: {min} to {max}.',
     'exportCsv': 'Export CSV',
+    'exportNamed': 'Export {name} as CSV',
   },
   'scroll': <String, String>{
     'label': 'Scrollable content',

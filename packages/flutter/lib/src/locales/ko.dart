@@ -115,6 +115,7 @@ const NebaLocale ko = NebaLocale(
       'summary': '데이터 {count}개. 범위: {min}~{max}.',
       'summarySecondary': '보조 축 데이터 {count}개. 범위: {min}~{max}.',
       'exportCsv': 'CSV 내보내기',
+      'exportNamed': '{name} 데이터를 CSV로 내보내기',
     },
     'panes': <String, String>{'handle': '패널 크기 조절'},
     'scroll': <String, String>{'label': '스크롤 영역', 'previous': '뒤로 스크롤', 'next': '앞으로 스크롤'},

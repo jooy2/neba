@@ -129,6 +129,7 @@ const NebaLocale vi = NebaLocale(
       'summary': 'Điểm dữ liệu: {count}. Phạm vi: từ {min} đến {max}.',
       'summarySecondary': 'Trên trục phụ, điểm dữ liệu: {count}. Phạm vi: từ {min} đến {max}.',
       'exportCsv': 'Xuất CSV',
+      'exportNamed': 'Xuất {name} dưới dạng CSV',
     },
     'panes': <String, String>{'handle': 'Đổi kích thước ngăn'},
     'scroll': <String, String>{

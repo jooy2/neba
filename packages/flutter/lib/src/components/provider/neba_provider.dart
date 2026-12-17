@@ -22,12 +22,13 @@ import 'package:neba/src/types.dart';
 /// )
 /// ```
 ///
-/// A provider inside another one keeps every default it does not set itself.
+/// A provider inside another one keeps everything it does not set itself:
+/// every default, the colour scheme, and the [light] and [dark] tokens.
 class NebaProvider extends StatelessWidget {
   /// Defaults and a colour scheme for [child].
   const NebaProvider({
     this.defaults = NebaDefaults.none,
-    this.colorScheme = NebaColorScheme.system,
+    this.colorScheme,
     this.light,
     this.dark,
     this.textDirection,
@@ -39,14 +40,16 @@ class NebaProvider extends StatelessWidget {
   final NebaDefaults defaults;
 
   /// Whether the colours follow the platform's brightness or are pinned.
-  final NebaColorScheme colorScheme;
+  /// Defaults to the provider above's, and to [NebaColorScheme.system] under
+  /// none.
+  final NebaColorScheme? colorScheme;
 
-  /// The light tokens, when a product brings its own colours. Defaults to
-  /// [NebaTokens.light].
+  /// The light tokens, when a product brings its own colours. Defaults to the
+  /// provider above's, and to [NebaTokens.light] under none.
   final NebaTokens? light;
 
-  /// The dark tokens, when a product brings its own colours. Defaults to
-  /// [NebaTokens.dark].
+  /// The dark tokens, when a product brings its own colours. Defaults to the
+  /// provider above's, and to [NebaTokens.dark] under none.
   final NebaTokens? dark;
 
   /// The writing direction of the subtree, or `null` to keep the one above.
@@ -55,9 +58,9 @@ class NebaProvider extends StatelessWidget {
   /// The subtree.
   final Widget child;
 
-  /// The brightness [colorScheme] resolves to in [context].
-  Brightness _brightnessOf(BuildContext context) {
-    switch (colorScheme) {
+  /// The brightness [scheme] resolves to in [context].
+  Brightness _brightnessOf(BuildContext context, NebaColorScheme scheme) {
+    switch (scheme) {
       case NebaColorScheme.light:
         return Brightness.light;
       case NebaColorScheme.dark:
@@ -69,14 +72,24 @@ class NebaProvider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Brightness brightness = _brightnessOf(context);
+    final _NebaProviderScope? outer = context
+        .dependOnInheritedWidgetOfExactType<_NebaProviderScope>();
+    final NebaColorScheme scheme = colorScheme ?? outer?.colorScheme ?? NebaColorScheme.system;
+    final NebaTokens? lightTokens = light ?? outer?.light;
+    final NebaTokens? darkTokens = dark ?? outer?.dark;
+    final Brightness brightness = _brightnessOf(context, scheme);
     final NebaTokens tokens = brightness == Brightness.dark
-        ? (dark ?? NebaTokens.dark())
-        : (light ?? NebaTokens.light());
-    final Widget themed = NebaTheme(
-      tokens: tokens,
-      defaults: NebaTheme.defaultsOf(context).merge(defaults),
-      child: child,
+        ? (darkTokens ?? NebaTokens.dark())
+        : (lightTokens ?? NebaTokens.light());
+    final Widget themed = _NebaProviderScope(
+      colorScheme: scheme,
+      light: lightTokens,
+      dark: darkTokens,
+      child: NebaTheme(
+        tokens: tokens,
+        defaults: NebaTheme.defaultsOf(context).merge(defaults),
+        child: child,
+      ),
     );
     final TextDirection? direction = textDirection;
 
@@ -85,5 +98,28 @@ class NebaProvider extends StatelessWidget {
     }
 
     return Directionality(textDirection: direction, child: themed);
+  }
+}
+
+/// What a provider settled on, for a provider inside it to keep what it does
+/// not set itself. The tokens a theme carries are already resolved to one
+/// brightness, so the scheme and both sets of tokens travel apart from them.
+class _NebaProviderScope extends InheritedWidget {
+  const _NebaProviderScope({
+    required this.colorScheme,
+    required this.light,
+    required this.dark,
+    required super.child,
+  });
+
+  final NebaColorScheme colorScheme;
+  final NebaTokens? light;
+  final NebaTokens? dark;
+
+  @override
+  bool updateShouldNotify(_NebaProviderScope oldWidget) {
+    return colorScheme != oldWidget.colorScheme ||
+        light != oldWidget.light ||
+        dark != oldWidget.dark;
   }
 }

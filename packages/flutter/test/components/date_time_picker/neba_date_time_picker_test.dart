@@ -430,6 +430,27 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('takes this moment rounded down to the rows the columns offer', (
+      WidgetTester tester,
+    ) async {
+      DateTime? chosen;
+
+      await pump(
+        tester,
+        NebaDateTimePicker(minuteStep: 15, onValueChange: (DateTime? value) => chosen = value),
+      );
+      await open(tester);
+
+      final DateTime before = DateTime.now();
+      await tester.tap(find.text('Now'));
+      await settle(tester);
+
+      expect(chosen!.minute % 15, 0);
+      expect(chosen!.second, 0);
+      expect(chosen!.isAfter(before.add(const Duration(seconds: 1))), isFalse);
+      expect(before.difference(chosen!).inMinutes, lessThan(16));
+    });
   });
 
   group('bounds', () {

@@ -73,6 +73,22 @@ void main() {
     expect(chosen, <double>[1.5, 2]);
   });
 
+  // Stepped by `0.4` itself, the scores ran on to 6 on five stars, where the
+  // React package's ran to 5.2.
+  testWidgets('cuts a star into whole parts for a precision that does not divide it', (
+    WidgetTester tester,
+  ) async {
+    final List<double> chosen = <double>[];
+
+    await pump(tester, NebaRating(count: 2, precision: 0.4, onValueChange: chosen.add));
+    // Two glyphs to a star, the empty one under the fill: the second star.
+    final Rect star = tester.getRect(find.byType(NebaGlyph).at(2));
+    await tester.tapAt(star.centerLeft + const Offset(1, 0));
+    await tester.tapAt(star.centerRight - const Offset(1, 0));
+
+    expect(chosen, <double>[1.3333, 2]);
+  });
+
   testWidgets('moves along on the arrow keys and wraps at the ends, as radios do', (
     WidgetTester tester,
   ) async {

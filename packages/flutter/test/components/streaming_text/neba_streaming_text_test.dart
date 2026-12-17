@@ -79,6 +79,44 @@ void main() {
     });
   });
 
+  // A Text.rich was read as its plain text and drawn again from it, which
+  // lost its styles and its widgets.
+  testWidgets('draws a rich text as it is, with the caret at its end', (WidgetTester tester) async {
+    const TextStyle bold = TextStyle(fontWeight: FontWeight.w700);
+
+    await pump(
+      tester,
+      const NebaStreamingText(
+        streaming: true,
+        child: Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              TextSpan(text: 'See '),
+              TextSpan(text: 'this', style: bold),
+              WidgetSpan(child: SizedBox(key: Key('badge'), width: 12, height: 12)),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('badge')), findsOneWidget);
+
+    final List<TextSpan> runs = <TextSpan>[];
+    paragraph(tester).text.visitChildren((InlineSpan span) {
+      if (span is TextSpan && span.text != null) {
+        runs.add(span);
+      }
+
+      return true;
+    });
+
+    expect(runs.map((TextSpan run) => run.text), <String>['See ', 'this']);
+    expect(runs.last.style, bold);
+    // The caret is the last thing on the line, inside the paragraph.
+    expect(find.byType(Wrap), findsNothing);
+  });
+
   group('the words', () {
     testWidgets('fades every word that streams in', (WidgetTester tester) async {
       await pump(tester, const NebaStreamingText(streaming: true, child: Text('')));

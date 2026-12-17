@@ -795,6 +795,61 @@ void main() {
       expect(stops(tester), <String>['src']);
     });
 
+    // An arrow with nowhere to go was handed back, and a `WidgetsApp` read it
+    // as a move of the focus out of the tree.
+    testWidgets('keeps the focus in the tree on an arrow with nowhere to go', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(size: Size(800, 600)),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Shortcuts(
+              shortcuts: WidgetsApp.defaultShortcuts,
+              child: Actions(
+                actions: WidgetsApp.defaultActions,
+                child: FocusScope(
+                  autofocus: true,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      NebaButton(onPressed: () {}, child: const Text('Before')),
+                      const SizedBox(width: 320, child: NebaTreeView<String>(children: sample)),
+                      NebaButton(onPressed: () {}, child: const Text('After')),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await focus(tester, 'src');
+
+      for (final LogicalKeyboardKey key in <LogicalKeyboardKey>[
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.arrowLeft,
+      ]) {
+        await tester.sendKeyEvent(key);
+        await tester.pump();
+        expect(focused(tester), 'src', reason: key.keyLabel);
+      }
+
+      await focus(tester, 'README.md');
+
+      for (final LogicalKeyboardKey key in <LogicalKeyboardKey>[
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.arrowLeft,
+      ]) {
+        await tester.sendKeyEvent(key);
+        await tester.pump();
+        expect(focused(tester), 'README.md', reason: key.keyLabel);
+      }
+    });
+
     testWidgets('moves to the next row whose label starts with a typed letter', (
       WidgetTester tester,
     ) async {

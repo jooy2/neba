@@ -339,6 +339,9 @@ class _NebaToggleState extends State<NebaToggle> {
       container: true,
       button: true,
       enabled: !disabled,
+      // The pressed state, as near as the framework comes: `toggled` would make
+      // it a switch, and the web build writes `selected` on a button as
+      // `aria-current`, having no `aria-pressed` at all.
       selected: pressed,
       label: semanticLabel,
       child: toggle,
