@@ -112,9 +112,9 @@ jobs:
       - name: Build and pack
         run: npm pack --pack-destination "$RUNNER_TEMP"
 
-      # The same two checks `run-test.yml` runs on `main`, on the build that is
-      # being attached. The tests are not run again: the tag goes on a commit
-      # whose `main` run has already passed them.
+      # The same two checks `run-test-react.yml` runs on `main`, on the build
+      # that is being attached. The tests are not run again: the tag goes on a
+      # commit whose `main` run has already passed them.
       - name: Check the bundle budgets
         run: npm run size
       - name: Check the minimum browser versions
