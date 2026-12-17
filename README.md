@@ -64,7 +64,7 @@ pnpm add neba
 Add one line to your app's CSS entry point:
 
 ```css
-@import "neba/styles.css";
+@import 'neba/styles.css';
 ```
 
 `neba/styles.css` is finished CSS: the design tokens, the compiled rules for every utility class the components use, and a small reset whose rules on elements are all specificity 0, so your own styles win. [Tailwind CSS](https://tailwindcss.com) v4 builds this package; it does not have to be installed in yours.
@@ -74,8 +74,8 @@ That is the whole setup. No provider is required at the root, no theme object, n
 If your project already runs Tailwind v4, import `neba/tailwind.css` instead: the token sheet, which registers the package as a style source so your own build generates the utilities in the same pass as your app's:
 
 ```css
-@import "tailwindcss";
-@import "neba/tailwind.css";
+@import 'tailwindcss';
+@import 'neba/tailwind.css';
 ```
 
 In a Vite project, run Tailwind through `@tailwindcss/vite`: under `@tailwindcss/postcss`, Vite inlines the import before Tailwind sees it, and the components' classes are not generated.
@@ -85,7 +85,7 @@ In a Vite project, run Tailwind through `@tailwindcss/vite`: under `@tailwindcss
 Import components from the package root:
 
 ```tsx
-import { Button, Card, TextField } from "neba";
+import { Button, Card, TextField } from 'neba';
 
 export default function SignIn() {
   return (
@@ -108,8 +108,8 @@ A few components provide context and are mounted once, near the root, only if yo
 Every component is also its own entry point, named after its folder:
 
 ```tsx
-import { Button } from "neba/button";
-import { TextField } from "neba/text-field";
+import { Button } from 'neba/button';
+import { TextField } from 'neba/text-field';
 ```
 
 Both forms produce the same bundle. The root barrel is the one to reach for; the subpath is there for a build that would rather not parse three hundred modules to keep five, and as an escape hatch for a bundler that does not honour `sideEffects`.
@@ -121,9 +121,9 @@ Neba writes very little text of its own (a Button says what you hand it) but a f
 Those ship in English. Eighteen other languages are included in the package and none of them is in your bundle until you say so:
 
 ```tsx
-import { registerMessages, ko } from "neba/locales";
+import { registerMessages, ko } from 'neba/locales';
 
-registerMessages("ko", ko);
+registerMessages('ko', ko);
 ```
 
 Call it once, at module scope, before your first render. Then a `locale` prop translates:
@@ -139,10 +139,10 @@ Anything the platform already knows (month names, weekday names, AM/PM, number a
 ### One place for your defaults
 
 ```tsx
-import { NebaProvider } from "neba";
+import { NebaProvider } from 'neba';
 
 <NebaProvider
-  defaults={{ size: "sm", density: "compact", locale: "ko" }}
+  defaults={{ size: 'sm', density: 'compact', locale: 'ko' }}
   defaultColorScheme="system"
 >
   <App />
@@ -156,12 +156,12 @@ Optional, and every component works without it. It fills in `size`, `density`, `
 The hooks the components already run on, from `neba/hooks` (or from the package root):
 
 ```tsx
-import { useDisclosure, useBreakpoint, useShortcut } from "neba/hooks";
+import { useDisclosure, useBreakpoint, useShortcut } from 'neba/hooks';
 
 const { open, onOpen, setOpen } = useDisclosure();
-const desktop = useBreakpoint("lg");
+const desktop = useBreakpoint('lg');
 
-useShortcut("Mod+K", onOpen);
+useShortcut('Mod+K', onOpen);
 ```
 
 `useDisclosure`, `useMediaQuery`, `useBreakpoint`, `useCurrentBreakpoint`, `useBreakpointValue`, `usePrefersReducedMotion`, `useElementSize`, `useOnScreen`, `useShortcut`. Everything here is machinery the library needed for itself: there is no general-purpose hook collection, and there is not going to be one. Full notes in [the hooks guide](https://neba.cdget.com/guide/hooks).
