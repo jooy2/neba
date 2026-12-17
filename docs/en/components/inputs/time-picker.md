@@ -55,7 +55,7 @@ Native `<div>` attributes pass through to the root. Only `color`, `defaultValue`
 
 AM, PM, how a time is written and whether the locale reads a 12-hour dial come from the locale's `NebaDateNames`, the table [Calendar](./calendar) names its months from: English is built in, and a language registered from `package:neba/locales.dart` brings its own. Names of the app's own go to `registerNebaDateNames`, with `{dialHour}`, `{hour}`, `{paddedHour}`, `{minute}`, `{second}` and `{dayPeriod}` in their patterns.
 
-The trigger writes the time in the locale's pattern whatever `hour12` says, as it does in React. Pass a `format` to write a 24-hour time beside a 24-hour dial in a 12-hour language.
+The trigger writes the time on the dial the columns are drawn on, as it does in React: `hour12: false` in a 12-hour language writes a 24-hour time there too. A `format` of your own replaces that.
 
 :::
 
@@ -127,7 +127,7 @@ The trigger writes the time in the locale's pattern whatever `hour12` says, as i
 
 ### showNowButton and clearable
 
-`showNowButton` adds a button that jumps to the current time; `clearable` adds one that empties the value.
+`showNowButton` adds a button that jumps to the current time; `clearable` adds one that empties the value. The current time is rounded down to a row of the columns, so with `minuteStep` of 15 it chooses 14:30 at 14:37, and it never chooses a time that has not come yet.
 
 ## Accessibility
 

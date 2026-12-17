@@ -18,13 +18,23 @@ export default {
     }),
     from('PageLayout', 'sidebar', { type: `${WIDGET}?` }),
     from('PageLayout', 'endSidebar', { type: `${WIDGET}?` }),
+    // The React rows add that a `fixed` bar spans the window whatever the
+    // span says, which is the browser's and not true of the widgets.
     from('PageLayout', 'headerSpan', {
       type: 'NebaPageLayoutSpan',
-      default: 'NebaPageLayoutSpan.full'
+      default: 'NebaPageLayoutSpan.full',
+      description: {
+        ko: 'header와 sidebar 중 어느 쪽이 위쪽 모서리를 차지하는지. full은 헤더가 전체 너비를 가로지르고 사이드바가 그 아래에서 시작하는 웹사이트 배치, content는 사이드바가 창 높이를 다 쓰고 헤더가 그 사이에 놓이는 애플리케이션 배치',
+        en: 'Which of the header and the sidebars takes the top corner. full spans the whole width with the sidebars beginning underneath it, as a website does; content runs the sidebars the full height with the header between them, as an application does'
+      }
     }),
     from('PageLayout', 'footerSpan', {
       type: 'NebaPageLayoutSpan',
-      default: 'NebaPageLayoutSpan.full'
+      default: 'NebaPageLayoutSpan.full',
+      description: {
+        ko: 'footer에도 같은 것을 정하며, header와 따로 답할 수 있습니다. 전체 높이 레일을 쓰는 대시보드도 저작권 줄은 대개 콘텐츠 아래에 두기 때문입니다',
+        en: 'The same question for the footer, and worth answering separately: a dashboard with a full-height rail still usually wants its copyright line under the content rather than under the rail'
+      }
     }),
     from('PageLayout', 'scroll', {
       type: 'NebaPageLayoutScroll',

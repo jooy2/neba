@@ -24,6 +24,6 @@ export default {
         en: "all writes each slice's share on it, only where the text fits with room on both sides; one that does not fit is dropped rather than clipped. A pie reads none and all only"
       }
     }),
-    ...chartBaseRows('PieChart')
+    ...chartBaseRows('PieChart', { legend: 'slices' })
   ]
 } satisfies Record<string, PropRow[]>;

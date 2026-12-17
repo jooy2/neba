@@ -151,7 +151,7 @@ There is no `container`: the list finds the scroll view the headings are in by t
 
 ::: fw flutter
 
-- The list is one node named "On this page" in the `locale`'s words, or by `semanticLabel`, holding a link per row.
+- The list is a navigation node named "On this page" in the `locale`'s words, or by `semanticLabel`, around a list with a link in each item.
 - The marked row is selected, which is as close as Flutter semantics comes to `aria-current="location"`.
 - A heading whose key is on no widget cannot be tracked, and its row scrolls nowhere.
 

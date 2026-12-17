@@ -57,14 +57,13 @@ export default {
         en: 'Whether the link leaves the app, said to a screen reader as "(opens in a new tab)"'
       }
     },
-    {
-      name: 'locale',
+    from('AppLogo', 'locale', {
       type: 'Locale?',
       description: {
         ko: '새 창 안내를 쓸 언어',
         en: 'The language the new-tab notice is written in'
       }
-    },
+    }),
     {
       name: 'focusNode',
       type: 'FocusNode?',

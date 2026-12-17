@@ -70,7 +70,7 @@ const NebaAreaChart(
 
 ### stacked
 
-<Fw react="`false`는" flutter="`off`는" /> 밴드를 겹쳐 그려 "각각 얼마인가"에 답합니다. <Fw react="`true`는" flutter="`on`은" /> 쌓아서 위쪽 가장자리가 합계가 됩니다. <Fw react="`'full'`은" flutter="`full`은" /> 각 category를 100%로 정규화하므로 차트가 크기가 아니라 비중에 대한 것이 됩니다. 값 축이 백분율로 바뀌고 그렇다고 표시하며, tooltip에는 원래 숫자가 남습니다.
+<Fw react="`false`는" flutter="`off`는" /> 밴드를 겹쳐 그려 "각각 얼마인가"에 답합니다. <Fw react="`true`는" flutter="`on`은" /> 쌓아서 위쪽 가장자리가 합계가 됩니다. <Fw react="`'full'`은" flutter="`full`은" /> 각 category를 100%로 정규화하므로 차트가 크기가 아니라 비중에 대한 것이 됩니다. 값 축이 백분율로 바뀌고 그렇다고 표시하며, tooltip에는 원래 숫자가 남습니다. 전체 안에 0보다 작은 부분은 없으므로 음수 값의 비중은 0으로 셉니다. tooltip과 표, 내보낸 파일에는 여전히 넘긴 숫자가 그대로 들어갑니다.
 
 <Demo src="area-chart/stacked">
 

@@ -7,7 +7,7 @@ export default function PageLayoutTwoSidebars() {
         height="auto"
         scroll="content"
         collapseBelow="none"
-        mainId="page-layout-contents"
+        main={false}
         header={<Header>Reference</Header>}
         sidebar={
           <Sidebar label="Sections" width={150}>

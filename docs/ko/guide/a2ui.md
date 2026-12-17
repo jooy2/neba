@@ -27,7 +27,7 @@ https://neba.cdget.com/a2ui/catalog.json
 
 [A2UI](https://a2ui.org)는 에이전트가 인터페이스를 JSON으로 서술하고 **호스트**가 자기 디자인 시스템으로 그것을 그리는 프로토콜입니다. 에이전트는 마크업도 CSS도 쓰지 않습니다. ID가 붙은 컴포넌트의 평평한 맵을 쓰고, 렌더러가 그 하나하나를 자기 디자인 시스템의 이름으로 바꿉니다.
 
-카탈로그는 양쪽이 어휘를 맞추는 방법입니다. `catalogId`와 `components`, 렌더러가 실행할 `functions`, 그리고 독자가 아니라 모델을 위해 쓰인 `instructions`가 들어 있는 JSON Schema 파일 하나입니다. 레지스트리는 없습니다. `catalogId`는 URL처럼 생겼을 뿐인 식별자이고, 스펙은 그것이 어디를 가리킬 필요가 없다고 말합니다. 이 파일은 그래도 가리키며, 자기가 속한 minor 버전을 이름에 담습니다. `neba` 1.19의 카탈로그는 `https://neba.cdget.com/a2ui/1.19/catalog.json`이고 그 주소에서 제공되며, `/a2ui/catalog.json`은 언제나 최신입니다. 에이전트에게는 설치한 어댑터와 맞는 사본을 건네세요. `neba/a2ui/catalog.json`이나 그 minor의 URL입니다. 다른 minor의 id를 지정한 화면은, 쓰인 적 없는 스키마로 그려지는 대신 어댑터가 거부합니다.
+카탈로그는 양쪽이 어휘를 맞추는 방법입니다. `catalogId`와 `components`, 렌더러가 실행할 `functions`, 그리고 독자가 아니라 모델을 위해 쓰인 `instructions`가 들어 있는 JSON Schema 파일 하나입니다. 레지스트리는 없습니다. `catalogId`는 URL처럼 생겼을 뿐인 식별자이고, 스펙은 그것이 어디를 가리킬 필요가 없다고 말합니다. 이 파일은 그래도 가리키며, 자기가 속한 minor 버전을 이름에 담습니다. `neba` 1.19의 카탈로그는 `https://neba.cdget.com/a2ui/1.19/catalog.json`이고 그 주소에서 제공되며, `/a2ui/catalog.json`은 언제나 가장 최근에 출시된 버전입니다. 에이전트에게는 설치한 어댑터와 맞는 사본을 건네세요. `neba/a2ui/catalog.json`이나 그 minor의 URL입니다. 다른 minor의 id를 지정한 화면은, 쓰인 적 없는 스키마로 그려지는 대신 어댑터가 거부합니다.
 
 ## 반쪽만 가져가도 됩니다
 
@@ -65,6 +65,20 @@ processor.processMessages(whateverTheAgentSent);
 일은 렌더러가 합니다. 에이전트가 리터럴로 썼든 데이터 모델의 경로로 썼든 함수 호출로 썼든, 컴포넌트에 도착할 때는 이미 값으로 풀려 있습니다. 필드에 입력한 것은 값이 경로에 바인딩되어 있으면 데이터 모델에 되돌아가고, 리터럴이나 아무 값도 받지 않은 필드는 입력은 받되 자기 안에만 둡니다. 액션은 context까지 모아진 함수로 도착하며, `checks` 규칙은 데이터가 바뀔 때마다 다시 평가됩니다. 이 패키지가 보태는 것은 이름 바꾸기입니다. `Alert`의 `child`는 children이 되고 `Select`의 `options`는 `items`가 되고, `multiple` Select의 `values`는 `value`가 됩니다. 그리고 실패한 check의 메시지를 필드가 자기 오류를 그리는 자리에 넣습니다.
 
 컴포넌트의 `accessibility`는 root에 이름이 없을 수 있는 곳에서만 읽습니다. `Flex`와 `Card`에서는 `label`이 root를 그 이름의 `group`으로 만들고, `Button`에서는 `text`가 없을 때만 이름이 됩니다. 버튼에 적힌 글자와 다른 이름은 음성으로 조작하는 사람이 부를 수 없기 때문입니다. `description`은 `Flex`, `Card`, `Button`, `Image`의 설명이 됩니다. 나머지 컴포넌트는 필드의 `label`, `Chip`의 글자, `Image`의 필수 `alt`처럼 그리는 prop으로 이미 이름을 얻으므로 이 값을 무시합니다.
+
+`Image`와 `Avatar`의 `src`는 에이전트가 쓰고, `<img>`는 그려지는 순간 받은 주소에서 그림을 가져옵니다. 그래서 어댑터는 `http`, `https`, 상대 주소, 인라인 `data:image/`에서만 그림을 불러오고, 그 밖의 주소는 그림 없이 그립니다. `Image`는 비어 있고 `Avatar`는 이름의 머리글자를 보여 줍니다. `createNebaCatalog({ imageSource })`로 이 규칙을 직접 정할 수 있습니다. 함수는 `src`를 받아 불러올 주소를 돌려줍니다. 직접 운영하는 프록시 같은 다른 주소를 돌려줘도 되고, 거부하려면 `undefined`를 돌려줍니다. 기본 규칙은 `nebaImageSource`이므로 그 위에 조건을 더할 수 있습니다. 그림을 어느 호스트에서 받을지는 페이지가 정할 일이므로 Content Security Policy의 `img-src`도 함께 거세요.
+
+```ts
+import { createNebaCatalog, nebaImageSource } from 'neba/a2ui';
+
+const catalog = createNebaCatalog({
+  imageSource: (src) => {
+    const kept = nebaImageSource(src);
+
+    return kept && new URL(kept, location.href).host === 'images.example.com' ? kept : undefined;
+  }
+});
+```
 
 렌더러가 바인딩하는 Zod 스키마는 두 번 쓰지 않고 **로드 시점에 `catalog.json`에서 유도합니다.** 그게 핵심입니다. 손으로 쓴 거울은 언젠가 어긋나고, 어긋나는 쪽은 에이전트가 들어 본 적 없는 쪽입니다. 모델은 JSON이 허용하는 것을 정확히 쓰는데 렌더러가 그것을 거부하게 됩니다.
 

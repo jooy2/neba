@@ -32,7 +32,7 @@ export function cartesianRows(component: string): PropRow[] {
  */
 export function chartBaseRows(
   component: string,
-  options: { legend?: boolean; format?: boolean } = {}
+  options: { legend?: boolean | 'slices'; format?: boolean } = {}
 ): PropRow[] {
   return [
     variantRow(component, 'NebaVariant.text'),
@@ -80,10 +80,16 @@ export function chartBaseRows(
       : [
           from(component, 'legend', {
             type: 'Object?',
-            description: {
-              ko: 'true, false, 또는 NebaChartLegend. series가 둘 이상이면 자동으로 나오고 하나면 나오지 않습니다. 색 하나짜리 범례는 제목을 반복할 뿐입니다',
-              en: 'true, false or a NebaChartLegend. Shown automatically from two series up and left off below that: a legend with one swatch restates the title'
-            }
+            description:
+              options.legend === 'slices'
+                ? {
+                    ko: 'true, false, 또는 NebaChartLegend. 조각마다 한 줄씩 나오며, 조각이 둘 이상이면 나오고 하나면 나오지 않습니다. 색 하나짜리 범례는 제목을 반복할 뿐입니다',
+                    en: 'true, false or a NebaChartLegend. One row per slice, shown from two slices up and left off below that: a legend with one swatch restates the title'
+                  }
+                : {
+                    ko: 'true, false, 또는 NebaChartLegend. series가 둘 이상이면 자동으로 나오고 하나면 나오지 않습니다. 색 하나짜리 범례는 제목을 반복할 뿐입니다',
+                    en: 'true, false or a NebaChartLegend. Shown automatically from two series up and left off below that: a legend with one swatch restates the title'
+                  }
           })
         ]),
     from(component, 'tooltip', {

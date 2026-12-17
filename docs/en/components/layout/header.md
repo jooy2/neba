@@ -88,7 +88,7 @@ Where the middle slot sits. `start` (the default) packs it against the brand. `c
 
 ::: fw react
 
-`sticky`, the default, holds the bar against the top of the window while leaving it in the flow, so nothing has to be padded out of its way. `fixed` takes it out of the flow, and a [PageLayout](./page-layout) reserves its height. `static` lets it scroll away.
+`sticky`, the default, holds the bar against the top of the window while leaving it in the flow, so nothing has to be padded out of its way. `fixed` takes it out of the flow, and a [PageLayout](./page-layout) reserves its height; it then spans the window whatever `headerSpan` says, so a bar held over the content column alone is a `sticky` one. `static` lets it scroll away.
 
 :::
 

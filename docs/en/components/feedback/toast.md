@@ -134,6 +134,8 @@ Where the stack is pinned, given as one `NebaToastPosition` that combines the ve
 
 `timeout` is how long before the toast closes itself. Give a toast the reader has to act on <Fw react="timeout: 0" flutter="timeout: Duration.zero" code /> so it does not leave on its own. `actionLabel` and `onAction` add a single button to it.
 
+A toast with an `actionLabel` and no `timeout` of its own stays until it is closed, whatever the provider's `timeout` says, so the reader has time to reach the action. Give it a `timeout` when it should still close on its own.
+
 Toasts past `limit` wait out of sight, and their timers run while they wait, so a toast that waits longer than its `timeout` closes without ever having been shown. Give a toast that must be seen <Fw react="timeout: 0" flutter="timeout: Duration.zero" code />, or raise `limit`.
 
 <Demo src="toast/action" minHeight="280">

@@ -924,8 +924,7 @@ const GROUPS: Group[] = [
               height="auto"
               scroll="content"
               collapseBelow="none"
-              skipLink={false}
-              mainId="gallery-page-layout"
+              main={false}
               header={
                 <Header
                   size="xs"

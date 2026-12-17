@@ -18,6 +18,11 @@ export default function ShortcutVariants() {
           <Shortcut key={size} size={size} keys="Mod+K" />
         ))}
       </div>
+
+      <div className="flex flex-wrap items-center gap-4">
+        <Shortcut keys="Mod+Shift+P" os="mac" separator="+" />
+        <Shortcut keys="Ctrl+Alt+Delete" os="windows" separator="·" />
+      </div>
     </div>
   );
 }

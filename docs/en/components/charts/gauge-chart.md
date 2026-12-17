@@ -15,7 +15,7 @@ flutter: true
 ```tsx
 import { GaugeChart } from 'neba';
 
-<GaugeChart label="Memory" caption="Memory" value={82} />;
+<GaugeChart label="Memory" caption="GB in use" value={82} />;
 ```
 
 :::
@@ -25,7 +25,7 @@ import { GaugeChart } from 'neba';
 ```dart
 import 'package:neba/neba.dart';
 
-const NebaGaugeChart(label: 'Memory', caption: Text('Memory'), value: 82);
+const NebaGaugeChart(label: 'Memory', caption: Text('GB in use'), value: 82);
 ```
 
 :::
@@ -54,7 +54,7 @@ It is not a [PieChart](./pie-chart) with <Fw react='`shape="semi"`' flutter="`Ne
 
 ### value · min · max
 
-`value` of `null` draws the dial with nothing on it and a dash in the middle.
+`value` of `null` draws the dial with nothing on it and a dash in the middle, and so does a `value` that is not a finite number. `min` and `max` are the two ends of the scale, and a reading outside them fills the dial to the nearer end. A `max` that is not above `min` leaves no scale to read against, and the dial shows its empty state.
 
 ### thresholds
 

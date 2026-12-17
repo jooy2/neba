@@ -19,6 +19,7 @@ export default function PageLayoutHero() {
         height="auto"
         scroll="content"
         collapseBelow="sm"
+        main={false}
         header={
           <Header
             brand={

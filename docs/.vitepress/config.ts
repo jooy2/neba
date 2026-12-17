@@ -234,11 +234,12 @@ function summaryOf(filePath: string): string | undefined {
   }
 
   // Frontmatter off, then the first block that is prose: not the title, not a
-  // fenced example, not one of the Vue components a page is built out of.
+  // fenced example, not one of the Vue components a page is built out of. A
+  // paragraph that opens on inline code is prose, so only a fence is skipped.
   for (const block of source.replace(/^---\r?\n[\s\S]*?\r?\n---/, '').split(/\n\s*\n/)) {
     const trimmed = block.trim();
 
-    if (!trimmed || /^[#<`:|>-]/.test(trimmed)) {
+    if (!trimmed || /^(?:[#<:|>-]|```|~~~)/.test(trimmed)) {
       continue;
     }
 
@@ -299,6 +300,10 @@ function transformHead({ pageData, siteData, title, description }: TransformCont
   const ogLocale = (of: string) => langTagOf(siteData, of).replace('-', '_');
 
   const head: HeadConfig[] = [
+    // VitePress writes its own description tag with the text unescaped, so a
+    // lede with a `"` in it ended the attribute early. It leaves its own out
+    // when the head already has one, and a tag here is escaped like every other.
+    ['meta', { name: 'description', content: description }],
     ['link', { rel: 'canonical', href: url }],
     ['meta', { property: 'og:url', content: url }],
     ['meta', { property: 'og:title', content: title }],
@@ -408,6 +413,48 @@ function frameworkBlocks(md: MarkdownRenderer): void {
       return `<div class="neba-fw" data-fw="${wanted.join(' ')}">\n`;
     }
   });
+}
+
+/**
+ * Where `public/llms.txt` and the component pages disagree: a page it has no
+ * line for, or a line for a page that is not there.
+ *
+ * The file has no generator and nothing renders it, so a component added
+ * without its line is missing from the one list an agent reads, and no other
+ * part of the build would say so. The root locale's folders are the pages.
+ */
+function llmsDrift(): string[] {
+  const listed = new Set(
+    Array.from(
+      readFileSync(resolve(srcDir, 'public', 'llms.txt'), 'utf8').matchAll(
+        /\]\(https?:\/\/[^/)]+\/components\/([\w-]+\/[\w-]+)\)/g
+      ),
+      (match) => match[1]
+    )
+  );
+  const pages = new Set<string>();
+  const components = resolve(srcDir, 'en', 'components');
+
+  for (const group of readdirSync(components, { withFileTypes: true })) {
+    if (!group.isDirectory()) {
+      continue;
+    }
+
+    for (const page of readdirSync(resolve(components, group.name))) {
+      if (page.endsWith('.md')) {
+        pages.add(`${group.name}/${page.slice(0, -'.md'.length)}`);
+      }
+    }
+  }
+
+  return [
+    ...[...pages]
+      .filter((page) => !listed.has(page))
+      .map((page) => `no line for /components/${page}`),
+    ...[...listed]
+      .filter((page) => !pages.has(page))
+      .map((page) => `a line for /components/${page}, which is not a page`)
+  ];
 }
 
 /**
@@ -622,6 +669,16 @@ const vitePressConfig: UserConfig = {
         'These containers do not open or close where the page means them to, so one ' +
           "framework's half of the page swallows what follows it or never closes:\n" +
           containers.map((one) => `  ${one}`).join('\n')
+      );
+    }
+
+    const drift = llmsDrift();
+
+    if (drift.length > 0) {
+      throw new Error(
+        'public/llms.txt and the component pages disagree, and the file is the list an ' +
+          'agent reads to find out what the library has:\n' +
+          drift.map((one) => `  ${one}`).join('\n')
       );
     }
 

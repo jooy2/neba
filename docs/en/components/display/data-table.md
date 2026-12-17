@@ -104,7 +104,7 @@ Keep `headers`, `rowKey`, `filter` and `manual` outside `build`: a top-level `fi
 
 ::: fw react
 
-`render` decides what a reader sees; `value` decides what the sort and the search see. Without `render`, a `Date` is written as a date in the table's `locale`, a boolean as `true` or `false`, and anything else as it is. Give a boolean column `render` for words a reader would use, such as "Yes" or a Chip. A column that draws a Chip needs `render`, and it needs `value` as well the moment it is sortable.
+`render` decides what a reader sees; `value` decides what the sort and the search see, and a cell without `render` writes it. Without either, the cell is `row[key]`. Without `render`, a `Date` is written as a date in the table's `locale`, a boolean as `true` or `false`, and anything else as it is. Give a boolean column `render` for words a reader would use, such as "Yes" or a Chip. A column that draws a Chip needs `render`, and it needs `value` as well the moment it is sortable.
 
 :::
 
@@ -170,12 +170,12 @@ Every row is `rowHeight` tall, and cells truncate rather than wrap. Raise `rowHe
 | <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + arrows | move without choosing |
 | <kbd>Shift</kbd> + arrows | extend the run |
 | <kbd>Space</kbd> | choose the row the focus is on; with <kbd>Ctrl</kbd>/<kbd>⌘</kbd>, toggle it |
-| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>A</kbd> | every displayed row |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>A</kbd> | add every displayed row, as the header tick does |
 | <kbd>Esc</kbd> | drops every row |
 | <kbd>Enter</kbd>, double-click | `onRowActivate` |
 | <kbd>F2</kbd> | edits the first editable cell of the active row |
 
-`checkboxes` adds a tick column and a header tick that chooses every displayed row at once. `onSelectedChange` reports the keys and the rows behind them, including rows on pages that are not on screen.
+`checkboxes` adds a tick column and a header tick that chooses every displayed row at once. The tick and <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>A</kbd> both add to the selection, so rows chosen on another page stay chosen. `onSelectedChange` reports the keys and the rows behind them, including rows on pages that are not on screen.
 
 ::: fw flutter
 

@@ -140,7 +140,7 @@ The gap between the options, on the spacing scale: `4` is 16 logical pixels. A h
 
 ### disabled · readOnly
 
-Both can be set on the group or on an individual `Radio`. On the group, they reach every option.
+Both can be set on the group or on an individual `Radio`. On the group, they reach every option. A `disabled` group disables every option whatever the option says, while an option's own `readOnly` beats the group's, so <Fw react="readOnly={false}" flutter="readOnly: false" code /> keeps one option changeable in a read-only group.
 
 <Demo src="radio-group/states">
 

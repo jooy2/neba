@@ -86,7 +86,7 @@ The chart sits on a [Box](../surfaces/box), as a [LineChart](./line-chart#props)
 
 ### stacked
 
-Grouped bars answer "which series is bigger here". Stacked bars answer "what is this total made of". <Fw react="`'full'`" flutter="`full`" /> normalises every bar to the same length, which asks about the mix instead: the value axis becomes a percentage, and the tooltip keeps the original number.
+Grouped bars answer "which series is bigger here". Stacked bars answer "what is this total made of". <Fw react="`'full'`" flutter="`full`" /> normalises every bar to the same length, which asks about the mix instead: the value axis becomes a percentage, and the tooltip keeps the original number. A negative value counts as no share, since a whole has no part below nothing; the tooltip, the table and an export still give the number passed.
 
 They are different questions and a chart should be asked only one at a time.
 

@@ -164,7 +164,7 @@ const NebaAppLogo(name: 'Neba', image: AssetImage('assets/logo.png'));
 
 ::: fw react
 
-`href`는 전체를 링크로 만듭니다. [Header](../layout/header)의 로고는 거의 언제나 그렇습니다. 이 탭을 벗어나는 `target`을 주면 직접 쓴 `rel`에 `rel="noopener noreferrer"`가 합쳐집니다. `height`는 `size` 대신 정확한 픽셀 값이나 CSS 길이를 씁니다. `render`는 요소를 바꿉니다. 제품 이름이 곧 페이지 제목인 페이지라면 `render={<h1 />}`을, 라우터를 쓴다면 그 링크 컴포넌트를 넘기면 됩니다.
+`href`는 전체를 링크로 만듭니다. [Header](../layout/header)의 로고는 거의 언제나 그렇습니다. 이 탭을 벗어나는 `target`을 주면 직접 쓴 `rel`에 `rel="noopener noreferrer"`가 합쳐집니다. `height`는 `size` 대신 정확한 픽셀 값이나 CSS 길이를 씁니다. `render`는 요소를 바꿉니다. 제품 이름이 곧 페이지 제목인 페이지라면 `render={<h1 />}`을, 라우터를 쓴다면 그 링크 컴포넌트를 넘기면 됩니다. 라우터의 링크를 넘길 때도 `href="/" render={<Link to="/" />}`처럼 `href`를 함께 주세요. 로고의 focus ring과 새 탭 안내 문장은 `href`가 있을 때 붙습니다.
 
 :::
 

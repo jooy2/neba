@@ -77,6 +77,8 @@ Pass `previousValue` and the change against the current value is calculated and 
 
 The delta changes shape as well as colour: a rising arrow, a falling one, a short dash when nothing moved. Direction is never carried by colour alone.
 
+A `previousValue` of `0` leaves no proportion to write, so `percent` and `both` show the difference alone. With <Fw react='delta="none"' flutter="delta: NebaStatisticDelta.none" code /> it still shows nothing.
+
 ### icon · unit · caption · align
 
 `icon` sits before the label and `unit` after the figure. <Fw react="`children`" flutter="`child`" /> is the slot under the figure, for a [ProgressLinear](../feedback/progress-linear) against a target or a [Sparkline](./sparkline). <Fw react='align="center"' flutter="align: NebaAlign.center" code /> is for a row of tiles laid out as one band.
@@ -123,8 +125,6 @@ const NebaStatistic(label: Text('Median build'), value: '3m 12s');
 ```
 
 :::
-
-A `previousValue` of `0` makes the proportion undefined, so the absolute difference is shown regardless of the `delta` setting.
 
 ### locale
 

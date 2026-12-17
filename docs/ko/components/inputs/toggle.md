@@ -163,7 +163,7 @@ const NebaToggle(defaultPressed: true, child: Text('Bold'));
 
 ::: fw flutter
 
-- 화면 낭독기에는 버튼으로 읽히며, 켜져 있는지도 함께 알립니다.
+- 화면 낭독기에는 버튼으로 읽히며, 켜져 있는지도 함께 알립니다. iOS와 Android에서는 선택된 버튼으로 읽힙니다. Flutter의 웹 빌드에는 눌린 상태를 나타낼 방법이 없어서, 브라우저는 이 토글을 `aria-pressed`가 아니라 `aria-current="true"`인 버튼으로 읽고, 상태도 "눌림"이 아니라 "현재 항목"으로 알립니다.
 - 아이콘만 있는 토글에는 `semanticLabel`이 필요합니다. 이름을 가져올 텍스트가 없습니다.
 
 :::

@@ -414,6 +414,10 @@ Adds a small button in the corner that hands the chart's data to `onExport` as C
 
 :::
 
+The button is named after the chart's `label`, "Export Sessions as CSV", and is "Export CSV" on a chart with none, so a page of several charts has buttons a reader can tell apart.
+
+A value axis' `label` is written after each series' name in the table's and the file's column headings, since it is usually the unit: a series called Web on an axis labelled Visits is headed `Web (Visits)`, and a series on the `secondaryAxis` takes that axis' name. The file takes the name only when it is text. A chart stacked to full leaves it out, because its axis names the shares while the columns hold the numbers passed.
+
 <Demo src="line-chart/export">
 
 ::: fw react

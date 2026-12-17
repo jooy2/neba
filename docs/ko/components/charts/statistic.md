@@ -77,6 +77,8 @@ const NebaStatistic(
 
 변화량은 색과 함께 모양도 바뀝니다. 오를 때는 상승 화살표, 내릴 때는 하락 화살표, 변화가 없을 때는 짧은 선입니다. 색만으로 방향을 표현하지 않습니다.
 
+`previousValue`가 `0`이면 비율을 쓸 수 없으므로 `percent`와 `both`는 차이만 보여 줍니다. <Fw react='delta="none"' flutter="delta: NebaStatisticDelta.none" code />이면 여전히 아무것도 보이지 않습니다.
+
 ### icon · unit · caption · align
 
 `icon`은 라벨 앞, `unit`은 수치 뒤에 놓입니다. <Fw react="`children`은" flutter="`child`는" /> 수치 아래 자리로, 목표 대비 [ProgressLinear](../feedback/progress-linear)나 [Sparkline](./sparkline)을 넣을 수 있습니다. <Fw react='align="center"' flutter="align: NebaAlign.center" code />는 여러 타일을 한 줄로 늘어놓을 때 씁니다.
@@ -123,8 +125,6 @@ const NebaStatistic(label: Text('빌드 중앙값'), value: '3m 12s');
 ```
 
 :::
-
-`previousValue`가 `0`이면 비율을 계산할 수 없으므로, `delta` 설정과 무관하게 차이 값만 표시합니다.
 
 ### locale
 

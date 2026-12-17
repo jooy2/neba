@@ -56,7 +56,7 @@ const NebaFooter(child: Text('© 2026 Neba'));
 
 ::: fw react
 
-기본값은 `static`이라 footer는 문서 끝에 놓이고 스크롤해서 닿습니다. `sticky`는 창 아래에 붙이고, `fixed`는 흐름에서 빼냅니다. [PageLayout](./page-layout) 안에서는 `fixed` footer의 높이만큼 자리가 비워지므로 마지막 문단 위에 겹치지 않습니다.
+기본값은 `static`이라 footer는 문서 끝에 놓이고 스크롤해서 닿습니다. `sticky`는 창 아래에 붙이고, `fixed`는 흐름에서 빼냅니다. [PageLayout](./page-layout) 안에서는 `fixed` footer의 높이만큼 자리가 비워지므로 마지막 문단 위에 겹치지 않습니다. 이 footer는 `footerSpan`과 상관없이 창 전체 너비를 덮으므로, 콘텐츠 열 아래에만 붙여 두려면 `sticky`를 쓰세요.
 
 :::
 

@@ -34,8 +34,8 @@ export default {
       type: 'Duration',
       default: 'Duration(milliseconds: 5000)',
       description: {
-        ko: '기본 유지 시간. Duration.zero면 닫을 때까지 남습니다',
-        en: 'How long a toast lasts by default. Duration.zero keeps it up until it is closed'
+        ko: '기본 유지 시간. Duration.zero면 닫을 때까지 남습니다. actionLabel이 있고 timeout을 따로 주지 않은 토스트는 이 값과 상관없이 남습니다',
+        en: 'How long a toast lasts by default. Duration.zero keeps it up until it is closed. A toast with an actionLabel and no timeout of its own stays up whatever this says'
       }
     }),
     from('ToastProvider', 'limit', { type: 'int' }),
@@ -80,8 +80,8 @@ export default {
     from('useToast().add', 'timeout', {
       type: 'Duration?',
       description: {
-        ko: '이 토스트의 유지 시간. Duration.zero는 읽고 나서 조치가 필요한 메시지에 씁니다',
-        en: 'How long this one lasts. Duration.zero is the right answer for anything the reader has to act on'
+        ko: '이 토스트의 유지 시간. Duration.zero는 읽고 나서 조치가 필요한 메시지에 씁니다. 생략하면 provider의 값을 따르고, actionLabel이 있으면 닫을 때까지 남습니다',
+        en: "How long this one lasts. Duration.zero is the right answer for anything the reader has to act on. Left out, it is the provider's, or until it is closed on a toast with an actionLabel"
       }
     }),
     from('useToast().add', 'priority', { type: 'NebaToastPriority?' }),

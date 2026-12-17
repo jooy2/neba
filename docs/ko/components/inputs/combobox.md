@@ -132,6 +132,8 @@ const NebaComboboxOption<String>(
 
 `allowCustom`은 기본값이 켜짐입니다. 입력한 글자가 목록 맨 끝에 별도 행으로 제안되므로, Enter나 <Fw react="클릭" flutter="누르기" />, 방향키 모두 다른 행과 같은 방식으로 닿습니다. focus가 빠질 때 조용히 확정되지는 않습니다.
 
+이미 어떤 옵션의 라벨이나 값과 같은 글자라면 이 행은 나오지 않으며, 대소문자는 구분하지 않습니다. 악센트는 구분합니다. 목록을 좁힐 때는 악센트를 무시하지만 여기서는 아닙니다. `Café`라는 옵션이 있을 때 `cafe`를 입력하면 `Café`도 보이고 `cafe`도 새 값으로 제안되며, `CAFÉ`를 입력하면 아무것도 제안되지 않습니다.
+
 값이 닫힌 집합이라면 <Fw react="allowCustom={false}" flutter="allowCustom: false" code />로 끄세요. 이때 일치하는 항목이 없으면 `emptyMessage`가 표시됩니다.
 
 ::: fw flutter

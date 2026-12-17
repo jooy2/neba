@@ -825,7 +825,8 @@ const CHART_NULLS = "'gap' | 'connect' | 'zero'";
 function chartBaseProps(options: {
   height: string;
   size?: string;
-  legend?: false;
+  /** `slices` is a pie's, whose legend lists slices rather than series. */
+  legend?: false | 'slices';
   format?: false;
 }): PropRow[] {
   return [
@@ -894,15 +895,25 @@ function chartBaseProps(options: {
     ...(options.legend === false
       ? []
       : [
-          {
-            name: 'legend',
-            type: 'boolean | NebaChartLegend',
-            default: 'series ≥ 2',
-            description: {
-              ko: 'series가 둘 이상이면 자동으로 나오고 하나면 나오지 않습니다. 색 하나짜리 범례는 제목을 반복할 뿐입니다',
-              en: 'Shown automatically from two series up and left off below that: a legend with one swatch restates the title'
-            }
-          }
+          options.legend === 'slices'
+            ? {
+                name: 'legend',
+                type: 'boolean | NebaChartLegend',
+                default: 'slices ≥ 2',
+                description: {
+                  ko: '조각마다 한 줄씩 나옵니다. 조각이 둘 이상이면 나오고 하나면 나오지 않습니다. 색 하나짜리 범례는 제목을 반복할 뿐입니다',
+                  en: 'One row per slice. Shown from two slices up and left off below that: a legend with one swatch restates the title'
+                }
+              }
+            : {
+                name: 'legend',
+                type: 'boolean | NebaChartLegend',
+                default: 'series ≥ 2',
+                description: {
+                  ko: 'series가 둘 이상이면 자동으로 나오고 하나면 나오지 않습니다. 색 하나짜리 범례는 제목을 반복할 뿐입니다',
+                  en: 'Shown automatically from two series up and left off below that: a legend with one swatch restates the title'
+                }
+              }
         ]),
     {
       name: 'tooltip',
@@ -1276,7 +1287,10 @@ export const propTables: Record<string, PropRow[]> = {
     {
       name: 'max',
       type: 'number',
-      description: { ko: '축이 끝나는 값', en: 'Where the scale ends' }
+      description: {
+        ko: '축이 끝나는 값. min보다 작으면 둘을 바꿔 읽습니다',
+        en: 'Where the scale ends. One below min is read the other way round, with the two swapped'
+      }
     },
     {
       name: 'tickCount',
@@ -1614,6 +1628,14 @@ export const propTables: Record<string, PropRow[]> = {
         en: 'The radius of the largest bubble, in pixels. Everything else is scaled under it by area, not by radius: encode z as a radius and a value twice as large draws a mark four times the size'
       }
     },
+    {
+      name: 'references',
+      type: 'NebaChartReference[]',
+      description: {
+        ko: "데이터에 없는 값 위에 긋는 선과 띠. 목표나 허용 범위 같은 것입니다. 기본은 y 값 위이고, axis: 'category'면 x 값 위에 섭니다. 축의 범위가 이 값까지 넓어집니다",
+        en: "Lines and bands drawn across the plot at values the data has none of: a target, a tolerance. They sit on the y scale, or on the x scale with axis: 'category', and the scale widens to hold them"
+      }
+    },
     ...chartBaseProps({ height: 'size' })
   ],
 
@@ -1767,7 +1789,10 @@ export const propTables: Record<string, PropRow[]> = {
     {
       name: 'max',
       type: 'Date | number',
-      description: { ko: '시간 축이 끝나는 지점', en: 'Where the time axis ends' }
+      description: {
+        ko: '시간 축이 끝나는 지점. min보다 앞이면 둘을 바꿔 읽습니다',
+        en: 'Where the time axis ends. One before min is read the other way round, with the two swapped'
+      }
     },
     {
       name: 'xAxis',
@@ -1801,6 +1826,14 @@ export const propTables: Record<string, PropRow[]> = {
       description: {
         ko: 'span의 양쪽 끝을 둥글게. BarChart와 달리 양쪽 다입니다. span은 0에서 자라지 않으므로 기준이 되는 끝이 없습니다',
         en: 'Cuts the corners off a span. Both ends, unlike a BarChart: a span grows from nothing, so neither end is a baseline'
+      }
+    },
+    {
+      name: 'references',
+      type: 'NebaChartReference[]',
+      description: {
+        ko: '시간 축 위의 한 순간에 긋는 선과 띠. 마감이나 오늘 같은 것입니다. value는 밀리초 단위의 타임스탬프이고, span 밖에 있으면 시간 축이 그 순간까지 넓어집니다',
+        en: 'Lines and bands drawn across the plot at a moment on the time axis: a deadline, today. value is a timestamp in milliseconds, and a moment past the spans widens the axis to hold it'
       }
     },
     ...chartBaseProps({ height: 'size', legend: false, format: false })
@@ -1877,7 +1910,7 @@ export const propTables: Record<string, PropRow[]> = {
         en: "Writes each slice's share on it, only where the text fits with room on both sides. One that does not fit is dropped rather than clipped"
       }
     },
-    ...chartBaseProps({ height: 'size' })
+    ...chartBaseProps({ height: 'size', legend: 'slices' })
   ],
 
   Sparkline: [
@@ -2291,8 +2324,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: "'full' | 'content'",
       default: "'full'",
       description: {
-        ko: 'header와 sidebar 중 어느 쪽이 위쪽 모서리를 차지하는지. full은 헤더가 전체 너비를 가로지르고 사이드바가 그 아래에서 시작하는 웹사이트 배치, content는 사이드바가 창 높이를 다 쓰고 헤더가 그 사이에 놓이는 애플리케이션 배치',
-        en: 'Which of the header and the sidebars takes the top corner. full spans the whole width with the sidebars beginning underneath it(a website; content runs the sidebars the full height with the header between them) an application'
+        ko: 'header와 sidebar 중 어느 쪽이 위쪽 모서리를 차지하는지. full은 헤더가 전체 너비를 가로지르고 사이드바가 그 아래에서 시작하는 웹사이트 배치, content는 사이드바가 창 높이를 다 쓰고 헤더가 그 사이에 놓이는 애플리케이션 배치. fixed인 헤더는 이 값과 상관없이 창 전체 너비를 덮습니다',
+        en: 'Which of the header and the sidebars takes the top corner. full spans the whole width with the sidebars beginning underneath it, as a website does; content runs the sidebars the full height with the header between them, as an application does. A fixed header spans the window whatever this says'
       }
     },
     {
@@ -2300,8 +2333,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: "'full' | 'content'",
       default: "'full'",
       description: {
-        ko: 'footer에도 같은 것을 정하며, header와 따로 답할 수 있습니다. 전체 높이 레일을 쓰는 대시보드도 저작권 줄은 대개 콘텐츠 아래에 두기 때문입니다',
-        en: 'The same question for the footer, and worth answering separately: a dashboard with a full-height rail still usually wants its copyright line under the content rather than under the rail'
+        ko: 'footer에도 같은 것을 정하며, header와 따로 답할 수 있습니다. 전체 높이 레일을 쓰는 대시보드도 저작권 줄은 대개 콘텐츠 아래에 두기 때문입니다. fixed인 footer는 이 값과 상관없이 창 전체 너비를 덮습니다',
+        en: 'The same question for the footer, and worth answering separately: a dashboard with a full-height rail still usually wants its copyright line under the content rather than under the rail. A fixed footer spans the window whatever this says'
       }
     },
     {
@@ -2929,6 +2962,14 @@ export const propTables: Record<string, PropRow[]> = {
       description: {
         ko: '전체를 링크로 만듭니다. 헤더의 로고는 거의 언제나 첫 페이지로 돌아가는 길입니다',
         en: 'Makes the whole lockup a link. A logo in a header is nearly always the way back to the front page'
+      }
+    },
+    {
+      name: 'locale',
+      type: 'string',
+      description: {
+        ko: '새 탭에서 열리는 링크에 screen reader용으로 붙는 문장의 언어. BCP 47 태그(ko, pt-BR, zh-Hant). 모르는 태그는 영어로 돌아갑니다',
+        en: 'Which language the line a screen reader hears on a link that opens a new tab is written in: a BCP 47 tag. Unsupported tags fall back to English'
       }
     },
     {
@@ -5066,7 +5107,7 @@ export const propTables: Record<string, PropRow[]> = {
       default: '180',
       description: {
         ko: '계기판이 도는 각도. 12시를 중심으로 대칭으로 열립니다. 180은 반원, 270은 계기, 360은 고리입니다',
-        en: 'How far round the dial goes, in degrees, opened symmetrically about twelve o clock. 180 is a half-dial, 270 the instrument shape, 360 a ring'
+        en: 'How far round the dial goes, in degrees, opened symmetrically about twelve o’clock. 180 is a half-dial, 270 the instrument shape, 360 a ring'
       }
     },
     {
@@ -5155,8 +5196,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'label',
       type: 'string',
       description: {
-        ko: '접근성 이름. 있으면 계기판 전체가 하나의 role="img"가 됩니다',
-        en: 'The accessible name. Given one, the dial is one role="img"'
+        ko: '접근성 이름. 있으면 계기판 전체가 role="meter" 하나가 되어 값과 범위 양 끝을 읽힙니다. 읽은 값이 없으면 role="img"입니다. 없으면 가운데의 숫자가 그대로 텍스트로 읽힙니다',
+        en: 'The accessible name. Given one, the dial is one role="meter" that states the value and both ends of the scale, or a role="img" while there is no reading. Without one, the number in the middle is read as the text it is'
       }
     },
     {
@@ -6128,8 +6169,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'boolean',
       default: 'true',
       description: {
-        ko: '푸터에 지금으로 가는 단축 버튼',
-        en: 'Offers the shortcut to the current time in the footer'
+        ko: '푸터에 지금으로 가는 단축 버튼. 지금 시각을 열에 있는 행으로 내림해 고릅니다',
+        en: 'Offers the shortcut to the current time in the footer, rounded down to a row of the columns'
       }
     },
     ...pickerProps({
@@ -6175,8 +6216,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'boolean',
       default: 'true',
       description: {
-        ko: '푸터에 지금으로 가는 단축 버튼',
-        en: 'Offers the shortcut to this moment in the footer'
+        ko: '푸터에 지금으로 가는 단축 버튼. 지금 시각을 열에 있는 행으로 내림해 고릅니다',
+        en: 'Offers the shortcut to this moment in the footer, rounded down to a row of the columns'
       }
     },
     ...pickerProps({
@@ -6245,8 +6286,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'presets',
       type: 'readonly DateRangePreset[]',
       description: {
-        ko: '달력 옆에 놓이는 단축 범위들, "최근 7일", "이번 달". sm breakpoint보다 좁은 창에서는 달력 위에 한 줄로 놓입니다. value가 함수면 눌린 시점에 계산됩니다',
-        en: 'Shortcuts listed beside the calendars: "Last 7 days", "This month". On a window narrower than the sm breakpoint they are a row above the calendar. A function value is computed when it is pressed'
+        ko: '달력 옆에 놓이는 단축 범위들, "최근 7일", "이번 달". sm breakpoint보다 좁은 창에서는 달력 위에 한 줄로 놓입니다. value가 함수면 팝업을 그릴 때와 누를 때 계산됩니다. 시작이나 끝이 범위 밖이거나 막힌 날인 프리셋은 비활성입니다',
+        en: 'Shortcuts listed beside the calendars: "Last 7 days", "This month". On a window narrower than the sm breakpoint they are a row above the calendar. A function value is worked out when the popup draws and again when it is pressed. A preset that starts or ends outside the bounds or on a blocked day is disabled'
       }
     },
     ...pickerProps({
@@ -6326,6 +6367,30 @@ export const propTables: Record<string, PropRow[]> = {
       description: {
         ko: 'Shift를 누른 방향키와 Page Up, Page Down이 thumb을 움직이는 양',
         en: 'What Shift with an arrow key, Page Up and Page Down move a thumb by'
+      }
+    },
+    {
+      name: 'format',
+      type: 'Intl.NumberFormatOptions',
+      description: {
+        ko: '값을 쓰는 방식. showValue가 그리는 줄과 screen reader가 읽는 값에 쓰입니다. 단위, 통화, 백분율을 Intl.NumberFormat의 옵션으로 줍니다',
+        en: 'How a value is written, for the row showValue draws and for what a screen reader hears: a unit, a currency or a percentage, as Intl.NumberFormat options'
+      }
+    },
+    {
+      name: 'locale',
+      type: 'Intl.LocalesArgument',
+      description: {
+        ko: 'format이 숫자를 쓰는 언어이자, 범위의 양 끝을 읽어 줄 때 쓰는 말의 언어. BCP 47 태그(ko, pt-BR)입니다. 없으면 브라우저의 언어로 숫자를 쓰고 영어로 말합니다',
+        en: "The language format writes numbers in, and the one a range's two ends are named in for a screen reader: a BCP 47 tag. Without it numbers follow the browser and the words are English"
+      }
+    },
+    {
+      name: 'name',
+      type: 'string',
+      description: {
+        ko: '폼을 제출할 때 값이 실리는 이름. range는 thumb마다 같은 이름으로 하나씩 실립니다',
+        en: 'The name the value is submitted under in a form. A range submits one entry per thumb under it'
       }
     },
     {
@@ -7175,7 +7240,10 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'exportable',
       type: 'boolean',
       default: 'true',
-      description: { ko: '내보내기에서 이 열을 뺍니다', en: 'Leaves this column out of an export' }
+      description: {
+        ko: '내보내기가 이 열을 쓸지 여부. false면 이 열을 뺍니다',
+        en: 'Whether an export writes this column; false leaves it out'
+      }
     },
     {
       name: 'key',
@@ -7254,8 +7322,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: '(row) => unknown',
       default: 'row[key]',
       description: {
-        ko: '셀 뒤의 값, 정렬되고 검색되는 것',
-        en: 'The value behind the cell: what is sorted, and what the search is matched against'
+        ko: '셀 뒤의 값. 정렬되고 검색되며, render 없는 셀에 쓰입니다',
+        en: 'The value behind the cell: what is sorted, what the search is matched against, and what a cell without a render writes'
       }
     },
     {
@@ -7582,8 +7650,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'number',
       default: '5000',
       description: {
-        ko: '기본 유지 시간(ms). 0이면 닫을 때까지 남습니다',
-        en: 'How long a toast lasts by default, in ms. 0 keeps it up until it is closed'
+        ko: '기본 유지 시간(ms). 0이면 닫을 때까지 남습니다. actionLabel이 있고 timeout을 따로 주지 않은 토스트는 이 값과 상관없이 남습니다',
+        en: 'How long a toast lasts by default, in ms. 0 keeps it up until it is closed. A toast with an actionLabel and no timeout of its own stays up whatever this says'
       }
     },
     {
@@ -7661,8 +7729,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'timeout',
       type: 'number',
       description: {
-        ko: '이 토스트의 유지 시간(ms). 0은 읽고 나서 조치가 필요한 메시지에 씁니다',
-        en: 'How long this one lasts, in ms. 0 is the right answer for anything the reader has to act on'
+        ko: '이 토스트의 유지 시간(ms). 0은 읽고 나서 조치가 필요한 메시지에 씁니다. 생략하면 provider의 값을 따르고, actionLabel이 있으면 닫을 때까지 남습니다',
+        en: "How long this one lasts, in ms. 0 is the right answer for anything the reader has to act on. Left out, it is the provider's, or until it is closed on a toast with an actionLabel"
       }
     },
     {
@@ -7677,8 +7745,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'actionLabel',
       type: 'ReactNode',
       description: {
-        ko: '액션 버튼의 라벨. 넘기면 버튼이 생깁니다',
-        en: 'The label of the action button. Passing it is what makes it appear'
+        ko: '액션 버튼의 라벨. 넘기면 버튼이 생기고, timeout을 따로 주지 않으면 닫을 때까지 남습니다',
+        en: 'The label of the action button. Passing it is what makes it appear, and keeps the toast up until it is closed unless it has a timeout of its own'
       }
     },
     {
@@ -9062,8 +9130,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'name',
       type: 'string',
       description: {
-        ko: '폼 제출 시의 필드 이름',
-        en: 'Identifies the field when a form is submitted'
+        ko: '폼 제출 시의 필드 이름. Form 안에서는 onSubmit이 이 이름으로 파일을 File[]로 받고, errors의 같은 이름 항목이 상자 아래에 보입니다',
+        en: "Identifies the field when a form is submitted. Inside a Form, onSubmit receives the files under it as a File[], and an entry under it in the Form's errors is shown under the box"
       }
     },
     {
@@ -10179,8 +10247,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'boolean',
       default: 'true',
       description: {
-        ko: 'fixed나 sticky일 때 가장자리까지의 거리에 화면의 safe-area inset을 더합니다',
-        en: 'On a fixed or sticky pill, adds the screen safe-area inset to its distance from the edge'
+        ko: 'fixed나 sticky일 때 가장자리까지의 거리에 화면의 safe-area inset을 더합니다. fixed는 좌우 inset 사이의 가운데에 놓입니다',
+        en: 'On a fixed or sticky pill, adds the screen safe-area inset to its distance from the edge. A fixed one is centred between the side insets'
       }
     },
     {
@@ -10247,8 +10315,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'boolean',
       default: 'true',
       description: {
-        ko: 'fixed나 sticky일 때 붙은 쪽 가장자리에 화면의 safe-area inset을 더해 휴대폰의 홈 인디케이터와 노치를 피합니다',
-        en: 'On a fixed or sticky bar, adds the screen safe-area inset on the edge it is held against, clearing a phone home indicator and notch'
+        ko: 'fixed나 sticky일 때 붙은 쪽 가장자리와 양 끝에 화면의 safe-area inset을 더해 휴대폰의 홈 인디케이터와 노치를 피합니다',
+        en: 'On a fixed or sticky bar, adds the screen safe-area insets on the edge it is held against and at its two ends, clearing a phone home indicator and notch'
       }
     },
     {
@@ -12727,8 +12795,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'locale',
       type: 'string',
       description: {
-        ko: '크게 보기 화면의 버튼이 쓰이는 언어. BCP 47 태그',
-        en: "Which language the viewer's buttons are named in: a BCP 47 tag"
+        ko: '갤러리가 스스로 쓰는 말의 언어. BCP 47 태그입니다. 목록의 이름, 타일마다의 "n번째 이미지" 이름, 크게 보기 화면의 이전, 다음, 닫기 버튼과 alt 없는 사진의 제목에 쓰입니다',
+        en: "The language of the gallery's own words, as a BCP 47 tag: the list's name, each tile's place in it, the viewer's previous, next and close buttons, and the title of a photo with no alt"
       }
     },
     {
@@ -13005,8 +13073,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'locale',
       type: 'string',
       description: {
-        ko: '파일이 도착하지 못하고 alt도 비었을 때 쓰는 한 문장의 언어. BCP 47 태그',
-        en: 'The language of the one sentence used when the file fails and alt is empty. A BCP 47 tag'
+        ko: '그림이 스스로 쓰는 말의 언어. BCP 47 태그입니다. alt가 비었을 때 실패한 파일 자리에 쓰는 문장, 크게 보기 버튼의 이름과 미리보기의 제목, 닫기 버튼의 이름에 쓰입니다',
+        en: "The language of the picture's own words, as a BCP 47 tag: the sentence a failed file is replaced with when alt is empty, the preview button's name, the preview's title and its close button's name"
       }
     },
     {
@@ -15540,8 +15608,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'boolean',
       default: 'false',
       description: {
-        ko: '하이라이팅을 걷어내고 문자를 있는 그대로 보여주는 토글. highlight가 꺼져 있으면 아무 의미가 없습니다',
-        en: 'The toggle that drops the colouring and shows the characters as they are. It means nothing at all when highlight is off'
+        ko: '하이라이팅을 걷어내고 문자를 있는 그대로 보여주는 토글. highlight가 꺼져 있거나 색을 입힐 수 없는 언어, 일반 텍스트에서는 그려지지 않습니다',
+        en: 'The toggle that drops the colouring and shows the characters as they are. It is not drawn when highlight is off, or for plain text or a language nothing can colour'
       }
     },
     {

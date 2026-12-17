@@ -140,7 +140,7 @@ option 사이의 간격입니다. 간격 스케일이라 `4`는 16 논리 픽셀
 
 ### disabled · readOnly
 
-그룹 전체에도, 개별 `Radio`에도 지정할 수 있습니다. 그룹에 지정하면 모든 선택지에 전달됩니다.
+그룹 전체에도, 개별 `Radio`에도 지정할 수 있습니다. 그룹에 지정하면 모든 선택지에 전달됩니다. 그룹이 `disabled`이면 선택지의 값과 상관없이 모든 선택지가 비활성화되지만, `readOnly`는 선택지 자신의 값이 그룹의 값보다 우선합니다. 그래서 읽기 전용 그룹 안에서도 <Fw react="readOnly={false}" flutter="readOnly: false" code />를 준 선택지는 바꿀 수 있습니다.
 
 <Demo src="radio-group/states">
 

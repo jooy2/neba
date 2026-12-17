@@ -16,7 +16,7 @@ export default function PageLayoutCollapse() {
         height="auto"
         scroll="content"
         collapseBelow="xl"
-        mainId="page-layout-collapse"
+        main={false}
         header={
           <Header
             brand={

@@ -70,7 +70,7 @@ The chart sits on a [Box](../surfaces/box), as a [LineChart](./line-chart#props)
 
 ### stacked
 
-<Fw react="`false`" flutter="`off`" /> overlays the bands, which answers "how big is each". <Fw react="`true`" flutter="`on`" /> stacks them, so the top edge is the total. <Fw react="`'full'`" flutter="`full`" /> normalises every category to 100%, which makes the chart about the mix and stops it being about the size: the value axis becomes a percentage and says so, and the tooltip keeps the original number.
+<Fw react="`false`" flutter="`off`" /> overlays the bands, which answers "how big is each". <Fw react="`true`" flutter="`on`" /> stacks them, so the top edge is the total. <Fw react="`'full'`" flutter="`full`" /> normalises every category to 100%, which makes the chart about the mix and stops it being about the size: the value axis becomes a percentage and says so, and the tooltip keeps the original number. A negative value counts as no share, since a whole has no part below nothing; the tooltip, the table and an export still give the number passed.
 
 <Demo src="area-chart/stacked">
 

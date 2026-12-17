@@ -215,6 +215,6 @@ NebaProvider(
 )
 ```
 
-A nested provider's `colorScheme` applies to its own subtree and nothing else, so a panel that previews the dark theme is a `NebaProvider(colorScheme: NebaColorScheme.dark)` around the panel.
+A nested provider's `colorScheme` applies to its own subtree and nothing else, so a panel that previews the dark theme is a `NebaProvider(colorScheme: NebaColorScheme.dark)` around the panel. A nested provider that does not set `colorScheme`, `light` or `dark` keeps the outer provider's, so a compact toolbar inside a dark app with its own colours stays dark and keeps them.
 
 :::

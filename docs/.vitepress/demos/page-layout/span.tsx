@@ -29,7 +29,7 @@ export default function PageLayoutSpan() {
           scroll="content"
           collapseBelow="none"
           headerSpan={span}
-          mainId="page-layout-span"
+          main={false}
           header={<Header brand={<AppLogo name="Neba" src="/128x128.png" showName size="sm" />} />}
           sidebar={
             <Sidebar label="Sections" width={160}>

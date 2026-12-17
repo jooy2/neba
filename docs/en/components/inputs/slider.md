@@ -36,6 +36,12 @@ NebaSlider(label: const Text('Volume'), defaultValue: 65, showValue: true);
 
 `onValueChange` fires throughout the drag; `onValueCommitted` fires once, when the value settles. Put the network request on the latter.
 
+::: fw react
+
+The rest of Base UI's slider root passes through as well: `form`, `minStepsBetweenValues`, `thumbAlignment` and `thumbCollisionBehavior`.
+
+:::
+
 ::: fw flutter
 
 `value` is a `double`, and with `onValueChange` it makes a controlled slider; leave it out and the slider keeps its own value, starting from `defaultValue`. A range is its own constructor, `NebaSlider.range`, which takes `values`, `defaultValues`, `onValuesChange` and `onValuesCommitted` as lists, since Dart has no `number | number[]`. `label` and `description` are widgets, usually a `Text`.

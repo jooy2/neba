@@ -7,12 +7,12 @@ import { Highlight, Typography } from 'neba';
 export default function HighlightNested() {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      <Highlight query="surface" color="primary">
-        <Typography level="body">
+      <Typography level="body">
+        <Highlight query="surface" color="primary">
           A <strong>surface</strong> is a sheet, and a <em>surface</em> that moves is a key. The{' '}
           <strong>surface</strong> keeps its edge either way.
-        </Typography>
-      </Highlight>
+        </Highlight>
+      </Typography>
     </div>
   );
 }

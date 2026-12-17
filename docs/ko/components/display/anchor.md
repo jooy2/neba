@@ -151,7 +151,7 @@ scrollport 상단에서 얼마나 내려온 지점을 "제목에 도달했다"�
 
 ::: fw flutter
 
-- 목록은 `locale`의 언어로 쓴 기본 이름(한국어로는 "이 페이지의 내용"), 또는 `semanticLabel`을 이름으로 가진 하나의 노드이고, 행마다 링크가 하나씩 들어 있습니다.
+- 목록은 `locale`의 언어로 쓴 기본 이름(한국어로는 "이 페이지의 내용"), 또는 `semanticLabel`을 이름으로 가진 navigation 노드입니다. 그 안에 list가 있고, list item마다 링크가 하나씩 들어 있습니다.
 - 표시된 행은 선택된 상태가 됩니다. Flutter semantics에서 `aria-current="location"`에 가장 가까운 표현입니다.
 - 어떤 위젯에도 붙지 않은 key의 제목은 추적할 수 없고, 그 행은 아무 데도 스크롤하지 않습니다.
 

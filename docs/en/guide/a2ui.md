@@ -27,7 +27,7 @@ https://neba.cdget.com/a2ui/catalog.json
 
 [A2UI](https://a2ui.org) is a protocol for an agent describing an interface as JSON that the **host** renders with the host's own design system. The agent never writes markup and never writes CSS: it writes a flat map of components with IDs, and the renderer turns each one into whatever that design system calls it.
 
-A catalog is how the two sides agree on the vocabulary. It is a single JSON Schema file with a `catalogId`, a set of `components`, a set of `functions` the renderer will execute, and `instructions` written for the model rather than for a reader. There is no registry: the `catalogId` is an identifier that only looks like a URL, and the spec says it does not have to point at anything. This one does anyway, and it names the minor version it belongs to: the catalog in `neba` 1.19 is `https://neba.cdget.com/a2ui/1.19/catalog.json`, served at that address, while `/a2ui/catalog.json` is always the latest. Hand an agent the copy that matches the adapter you have installed — `neba/a2ui/catalog.json`, or your minor's URL. A surface that names another minor's id is refused by the adapter rather than drawn against a schema it was not written for.
+A catalog is how the two sides agree on the vocabulary. It is a single JSON Schema file with a `catalogId`, a set of `components`, a set of `functions` the renderer will execute, and `instructions` written for the model rather than for a reader. There is no registry: the `catalogId` is an identifier that only looks like a URL, and the spec says it does not have to point at anything. This one does anyway, and it names the minor version it belongs to: the catalog in `neba` 1.19 is `https://neba.cdget.com/a2ui/1.19/catalog.json`, served at that address, while `/a2ui/catalog.json` is always the latest release. Hand an agent the copy that matches the adapter you have installed — `neba/a2ui/catalog.json`, or your minor's URL. A surface that names another minor's id is refused by the adapter rather than drawn against a schema it was not written for.
 
 ## Two halves, and you can take one
 
@@ -65,6 +65,20 @@ That is the whole of it. The adapter registers the eighteen components and the f
 The renderer does the work: a prop the agent wrote as a literal, as a path into the data model or as a function call arrives at the component already resolved; a field's edits are written back to the data model when its value is bound to a path, and a field given a literal or nothing still takes the reader's input but keeps it to itself; an action arrives as a function with its context gathered; a `checks` rule is evaluated as the data changes. What this package adds is the rename — `Alert`'s `child` is its children, `Select`'s `options` are its `items` and a multiple one's `values` its `value` — and putting a failed check's message where the field draws its own error.
 
 A component's `accessibility` is read where a root can go without a name. On a `Flex` and a `Card`, `label` makes the root a `group` by that name; on a `Button` it names the button only when it has no `text`, since a name that differs from the text on it is one a voice user cannot say. `description` describes a `Flex`, a `Card`, a `Button` and an `Image`. Every other component already names itself from a prop it draws — a field's `label`, a `Chip`'s text, an `Image`'s required `alt` — and ignores it.
+
+An `Image`'s and an `Avatar`'s `src` is written by the agent, and an `<img>` fetches whatever it is given as soon as it is drawn. So the adapter loads a picture only from `http`, `https`, a relative address or an inline `data:image/`, and draws the component without its picture otherwise: an `Image` stays empty and an `Avatar` shows the name's initials. `createNebaCatalog({ imageSource })` replaces that rule with your own. It is handed the `src` and returns the address to load, which may be another one such as a proxy of yours, or `undefined` to refuse it; `nebaImageSource` is the default, for a rule that adds to it. Which hosts a picture may come from is the page's to say, so give the page a Content Security Policy `img-src` as well.
+
+```ts
+import { createNebaCatalog, nebaImageSource } from 'neba/a2ui';
+
+const catalog = createNebaCatalog({
+  imageSource: (src) => {
+    const kept = nebaImageSource(src);
+
+    return kept && new URL(kept, location.href).host === 'images.example.com' ? kept : undefined;
+  }
+});
+```
 
 The Zod schemas the renderer binds against are **derived from `catalog.json` at load time** rather than written a second time. That is the point: a hand-written mirror is a mirror that drifts, and the copy that drifts is the one the agent was never told about — a model writing exactly what the JSON allows, and a renderer rejecting it.
 

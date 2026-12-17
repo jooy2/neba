@@ -136,7 +136,7 @@ NebaShow(above: NebaBreakpoint.md, child: sidebar);
 
 children은 언제나 렌더되고, 바뀌는 것은 `display`입니다. 그래서 브라우저가 그리는 첫 프레임부터 답이 맞고, 서버에서도 같은 답이 나옵니다.
 
-어떤 너비 아래에서는 아예 _실행되면 안 되는_ 것(fetch를 하거나 지도를 mount하는 컴포넌트)은 CSS가 내릴 수 없는 결정이며, 그것은 `useBreakpoint`가 합니다. 서버에서도 클라이언트의 첫 렌더에서도 `false`이므로, 이것이 제어하는 것은 hydration 이후에 도착합니다.
+어떤 너비 아래에서는 아예 _실행되면 안 되는_ 것(fetch를 하거나 지도를 mount하는 컴포넌트)은 CSS가 내릴 수 없는 결정이며, 그것은 `useBreakpoint`가 합니다. 서버와, 서버가 보낸 페이지를 hydrate하는 렌더에서는 `false`이므로, 서버에서 렌더한 페이지라면 이것이 제어하는 것은 hydration 이후에 도착합니다. 브라우저에서만 렌더하는 페이지는 첫 렌더부터 실제 값을 받습니다.
 
 ```tsx
 import { useBreakpoint } from 'neba';

@@ -132,7 +132,7 @@ The gap between the checkboxes, on the spacing scale: `4` is 16 logical pixels. 
 
 ### disabled · readOnly · error
 
-`disabled` and `readOnly` can be set on the group or on one Checkbox. On the group, they reach every option. `error` is shown under the set and turns every Checkbox in it to the `danger` family.
+`disabled` and `readOnly` can be set on the group or on one Checkbox. On the group, they reach every option. A `disabled` group disables every Checkbox whatever the Checkbox says, while a Checkbox's own `readOnly` beats the group's, so <Fw react="readOnly={false}" flutter="readOnly: false" code /> keeps one option changeable in a read-only group. `error` is shown under the set and turns every Checkbox in it to the `danger` family.
 
 <Demo src="checkbox-group/states">
 

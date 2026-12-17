@@ -39,7 +39,7 @@ export default {
     from('TimelineChart', 'max', { type: 'Object?' }),
     from('TimelineChart', 'xAxis', { type: 'NebaChartAxis?' }),
     from('TimelineChart', 'yAxis', { type: 'NebaChartAxis?' }),
-    from('LineChart', 'references', { type: 'List<NebaChartReference>?' }),
+    from('TimelineChart', 'references', { type: 'List<NebaChartReference>?' }),
     from('TimelineChart', 'barSize', { type: 'double?' }),
     from('TimelineChart', 'rounded', { type: 'bool' }),
     ...chartBaseRows('TimelineChart', { legend: false, format: false })

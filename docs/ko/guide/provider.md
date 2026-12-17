@@ -215,6 +215,6 @@ NebaProvider(
 )
 ```
 
-중첩 provider의 `colorScheme`은 자기 하위 트리에만 적용됩니다. 다크 테마를 미리 보여 주는 패널이라면 그 패널을 `NebaProvider(colorScheme: NebaColorScheme.dark)`로 감싸면 됩니다.
+중첩 provider의 `colorScheme`은 자기 하위 트리에만 적용됩니다. 다크 테마를 미리 보여 주는 패널이라면 그 패널을 `NebaProvider(colorScheme: NebaColorScheme.dark)`로 감싸면 됩니다. `colorScheme`, `light`, `dark`를 주지 않은 중첩 provider는 바깥 provider의 값을 그대로 씁니다. 그래서 자체 색을 쓰는 다크 앱 안의 compact 툴바도 다크 테마와 그 색을 유지합니다.
 
 :::

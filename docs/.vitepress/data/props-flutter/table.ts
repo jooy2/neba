@@ -7,7 +7,13 @@ export default {
     from('Table', 'color', { type: 'NebaColor', default: 'NebaColor.primary' }),
     densityRow('Table'),
     from('Table', 'elevation', { type: 'NebaElevation', default: '0' }),
-    from('Table', 'headers', { type: 'List<NebaTableColumn<T>>' }),
+    from('Table', 'headers', {
+      type: 'List<NebaTableColumn<T>>',
+      description: {
+        ko: '열 정의. key·label·width·align·builder를 가집니다',
+        en: 'The columns: key, label, width, align and builder'
+      }
+    }),
     from('Table', 'items', { type: 'List<T>' }),
     renamed('Table', 'getRowKey', 'rowKey', {
       type: 'LocalKey Function(T row, int index)?',
@@ -16,7 +22,13 @@ export default {
         en: 'A row’s key, which keeps its state with it when sorting or filtering moves the rows. Left out, the position is the key'
       }
     }),
-    from('Table', 'caption', { type: 'Widget?' }),
+    from('Table', 'caption', {
+      type: 'Widget?',
+      description: {
+        ko: '표 위의 설명. Text이면 표의 이름으로도 읽힙니다',
+        en: 'Shown above the table, and read as its name when it is a Text'
+      }
+    }),
     from('Table', 'empty', { type: 'Widget?' }),
     from('Table', 'striped', { type: 'bool' }),
     from('Table', 'hoverable', { type: 'bool' }),

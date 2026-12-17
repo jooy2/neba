@@ -257,7 +257,7 @@ The zoom is a scale of the photograph alone, inside a frame that clips it: the o
 
 ### preview
 
-Opens the picture full size, with the rest of the set an arrow key away. `←` and `→` move the way the arrow points, so under RTL `←` is the next picture; `Esc` closes, and the counter under the picture is announced when it changes.
+Opens the picture full size, with the rest of the set an arrow key away. `←` and `→` move the way the arrow points, so under RTL `←` is the next picture; `Esc` closes, and the counter under the picture is announced when it changes. The picture's box is held before the file arrives, so the arrows stay where they are: an item with a `ratio` gets a box of that shape, as wide as the sheet and at most 70% of the window tall, and an item without one gets a frame that full height with the picture centred in it.
 
 ::: fw react
 

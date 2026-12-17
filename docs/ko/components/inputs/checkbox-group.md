@@ -132,7 +132,7 @@ const NebaCheckboxGroup(
 
 ### disabled · readOnly · error
 
-`disabled`와 `readOnly`는 group에도, 개별 Checkbox에도 지정할 수 있습니다. group에 지정하면 모든 선택지에 전달됩니다. `error`는 묶음 아래에 표시되고, 안의 모든 Checkbox를 `danger` 계열로 바꿉니다.
+`disabled`와 `readOnly`는 group에도, 개별 Checkbox에도 지정할 수 있습니다. group에 지정하면 모든 선택지에 전달됩니다. group이 `disabled`이면 Checkbox의 값과 상관없이 모두 비활성화되지만, `readOnly`는 Checkbox 자신의 값이 group의 값보다 우선합니다. 그래서 읽기 전용 group 안에서도 <Fw react="readOnly={false}" flutter="readOnly: false" code />를 준 Checkbox는 바꿀 수 있습니다. `error`는 묶음 아래에 표시되고, 안의 모든 Checkbox를 `danger` 계열로 바꿉니다.
 
 <Demo src="checkbox-group/states">
 

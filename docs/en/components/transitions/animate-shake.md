@@ -43,7 +43,7 @@ NebaAnimateShake(
 
 Unlike every other effect here it defaults to <Fw react='`trigger="manual"`' flutter="`NebaAnimateTrigger.manual`" />: a shake that runs on <Fw react="mount" flutter="its first build" /> is decoration, and decoration that moves is what a reader learns to ignore. Bind `play` to a count of the failures. Each new number replays the shake without <Fw react="remounting" flutter="rebuilding" /> what is inside it, so the second wrong answer moves as much as the first and the focus stays where it was.
 
-There is no `mode`. It starts and ends where the element sits, so a run that is interrupted leaves nothing off its mark, and never give it a `repeat`.
+There is no `mode`. It starts and ends where the element sits, so a run that is interrupted leaves nothing off its mark. Leave `repeat` at its default of `1`: a shake is a one-off reply to what the reader just did, and one that keeps going stops saying anything.
 
 ## Examples
 

@@ -55,6 +55,8 @@ NebaFilePicker(
 
 `<div>`의 native 속성은 root로 전달됩니다. `color` · `defaultValue` · `title`은 위 표와 이름이 겹쳐 제외되고, `children`도 picker가 직접 그리므로 제외됩니다. `id`는 root가 아니라 영역 버튼에 붙습니다.
 
+[Form](./form) 안에서는 `name`을 가진 field로 동작합니다. `onSubmit`은 파일을 `File[]`로 받고, 파일이 하나뿐이거나 없어도 배열입니다. `required`인데 비어 있으면 submit이 막히고 focus가 picker로 옵니다. `errors`에 같은 `name`으로 들어온 오류는 상자 아래에 보이다가 파일이 바뀌면 사라집니다.
+
 :::
 
 ::: fw flutter

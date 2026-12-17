@@ -49,7 +49,7 @@ Only the `header` and the `footer` handed to it are measured as its bars. A [Hea
 
 A `fixed` Header handed to it as `header` has its room reserved from the first render, at the bar's minimum height for its `size`, so a server-rendered page does not drop by the header's height when it loads. The measured height takes over once the page has loaded. A header wrapped in a component of your own has its room reserved only once it has been measured.
 
-The children go inside a real `<main>`, which is what `mainId` names and what the skip link jumps to. A layout that is not the page, such as an app shell previewed inside the page's own layout, passes `main={false}` to put them in a plain `<div>` with no `id` and no skip link. On a [Mockup](../surfaces/mockup)'s screen that is the default.
+The children go inside a real `<main>`, which is what `mainId` names and what the skip link jumps to. A layout that is not the page, such as an app shell previewed inside the page's own layout, passes `main={false}` to put them in a plain `<div>` with no `id` and no skip link. On a [Mockup](../surfaces/mockup)'s screen that is the default. The previews on this page pass it because each one sits inside this page's own `<main>`; a layout that is the whole page, as an app's own is, leaves it out.
 
 :::
 
@@ -80,6 +80,12 @@ On a phone, each region is handed the system insets of the screen edges it touch
 ### headerSpan
 
 Which of the header and the sidebars takes the top corner. `full` (the default) spans the bar across the whole width with the sidebars beginning underneath it; `content` runs the sidebars the full height of the window and puts the bar between them. `footerSpan` answers the same question separately.
+
+::: fw react
+
+A `content` span applies to a `sticky` or a `static` bar. A `fixed` bar is out of the flow and always spans the window, over the sidebars, so a bar held over the content column alone is a `sticky` one.
+
+:::
 
 <Demo src="page-layout/span" minHeight="380">
 
@@ -119,7 +125,7 @@ Below this width both sidebars stop being columns and become drawers. A [Sidebar
 
 ### Two sidebars
 
-`sidebar` is the leading column and `endSidebar` the trailing one. Each is a [Sidebar](./sidebar) with its own width, its own drawer and its own trigger, and neither needs a `side` prop: the slot decides. Give both a `label`, or a screen reader offers two regions called "complementary".
+`sidebar` is the leading column and `endSidebar` the trailing one. Each is a [Sidebar](./sidebar) with its own width, its own drawer and its own trigger, and neither needs a `side` prop: the slot decides. Give both a `label`, or a screen reader offers two regions with the same name, the `locale`'s word for "Sidebar".
 
 <Demo src="page-layout/two-sidebars" minHeight="320">
 

@@ -414,6 +414,10 @@ plot 너비로는 읽을 수 없을 만큼 긴 series에 씁니다. 1년 치 시
 
 :::
 
+버튼 이름에는 차트의 `label`이 들어가 "Export Sessions as CSV"가 되고, `label`이 없는 차트에서는 "Export CSV"입니다. 그래서 차트가 여러 개인 페이지에서도 버튼을 서로 구별할 수 있습니다.
+
+값 축의 `label`은 대개 단위이므로 표와 파일의 열 머리에서 각 series 이름 뒤에 붙습니다. Visits 축의 Web series는 `Web (Visits)`가 되고, `secondaryAxis`에 놓인 series는 그 축의 이름을 받습니다. 파일에는 이름이 텍스트일 때만 들어갑니다. 전체를 100으로 쌓은 차트는 축이 비중을 가리키는데 열에는 넘긴 숫자가 들어 있으므로 붙이지 않습니다.
+
 <Demo src="line-chart/export">
 
 ::: fw react

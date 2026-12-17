@@ -55,6 +55,8 @@ NebaFilePicker(
 
 Native `<div>` attributes pass through to the root. `color`, `defaultValue` and `title` are excluded, since the table above spells them differently, and so is `children`, since the picker draws its own. `id` goes to the zone button rather than the root.
 
+Inside a [Form](./form), the picker is a field under its `name`: `onSubmit` receives its files as a `File[]`, with one file or none, a `required` picker left empty holds the submit and takes the focus, and an entry under its `name` in `errors` is shown under the box until the files change.
+
 :::
 
 ::: fw flutter

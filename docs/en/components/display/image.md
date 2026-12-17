@@ -422,7 +422,7 @@ It is a matrix rather than any `ColorFilter` because a matrix eases: a `filter` 
 
 How the picture is mounted. A silhouette on its own (`frame="circle"`), or the whole arrangement written out: `shape`, `corner`, `border`, `borderColor`, `mat`, `background`, `elevation` and `feather`.
 
-The line is drawn as an inset shadow rather than a `border`, which is what lets it follow a rounded corner or a circle and what keeps it out of the layout. On a cut corner the diagonal is left without a line. `mat` is the one part that takes room: it is the mount between the line and the picture.
+The line is not a `border`. It is drawn over the picture along the outer edge of the mount, so it stays out of the layout and follows every edge of the silhouette, the diagonal of a cut corner included. `mat` is the one part that takes room: it is the mount between the line and the picture.
 
 :::
 

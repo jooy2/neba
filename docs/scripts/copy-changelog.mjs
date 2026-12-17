@@ -34,6 +34,13 @@ const titles = {
   ko: '변경 기록'
 };
 
+// The page's own summary. Without one, the description is the first prose
+// paragraph, which is somewhere inside the latest release.
+const descriptions = {
+  en: 'Every release of the React package and the Flutter package, with what each one added, changed and fixed.',
+  ko: 'React 패키지와 Flutter 패키지의 모든 릴리스와, 릴리스마다 추가, 변경, 수정된 내용입니다.'
+};
+
 /**
  * Marks the inline code spans Vue would otherwise read as an interpolation.
  *
@@ -96,7 +103,7 @@ for (const [locale, title] of Object.entries(titles)) {
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(
     target,
-    `---\ntitle: ${title}\norder: 1\neditLink: false\n---\n\n# ${title}\n\n${body}\n`,
+    `---\ntitle: ${title}\ndescription: ${JSON.stringify(descriptions[locale])}\norder: 1\neditLink: false\n---\n\n# ${title}\n\n${body}\n`,
     'utf8'
   );
 }

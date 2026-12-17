@@ -134,6 +134,8 @@ const { add } = useToastActions();
 
 `timeout`은 자동으로 닫히기까지의 시간입니다. 사용자가 조치를 취해야 하는 Toast에는 <Fw react="`timeout: 0`을" flutter="`timeout: Duration.zero`를" /> 주어 자동으로 닫히지 않게 하세요. `actionLabel`과 `onAction`은 Toast 안에 버튼 하나를 붙입니다.
 
+`actionLabel`이 있고 `timeout`을 따로 주지 않은 Toast는 provider의 `timeout`과 상관없이 닫을 때까지 남습니다. 사용자가 액션에 닿을 시간을 주기 위해서입니다. 그래도 저절로 닫혀야 한다면 `timeout`을 주세요.
+
 `limit`을 넘은 Toast는 보이지 않는 곳에서 기다리는데, 기다리는 동안에도 타이머가 흐르므로 `timeout`보다 오래 기다린 Toast는 한 번도 보이지 않고 닫힙니다. 꼭 보여야 하는 Toast에는 <Fw react="`timeout: 0`을" flutter="`timeout: Duration.zero`를" /> 주거나 `limit`을 늘리세요.
 
 <Demo src="toast/action" minHeight="280">

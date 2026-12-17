@@ -36,6 +36,12 @@ NebaSlider(label: const Text('볼륨'), defaultValue: 65, showValue: true);
 
 `onValueChange`는 끄는 동안 계속 호출되고, `onValueCommitted`는 값이 확정될 때 한 번만 호출됩니다. 네트워크 요청은 후자에 거세요.
 
+::: fw react
+
+Base UI slider root의 나머지 prop도 그대로 전달됩니다. `form`, `minStepsBetweenValues`, `thumbAlignment`, `thumbCollisionBehavior`가 그렇습니다.
+
+:::
+
 ::: fw flutter
 
 `value`는 `double`이고, `onValueChange`와 함께 주면 controlled slider가 됩니다. 주지 않으면 slider가 `defaultValue`에서 시작하는 자기 값을 둡니다. Dart에는 `number | number[]`가 없으므로 범위는 따로 `NebaSlider.range` 생성자로 만들고, 이쪽은 `values`, `defaultValues`, `onValuesChange`, `onValuesCommitted`를 목록으로 받습니다. `label`과 `description`은 위젯이며 보통 `Text`를 넘깁니다.

@@ -86,7 +86,7 @@ children은 세로 열로 놓이고<Fw flutter=" form의 너비만큼 늘어나�
 
 ::: fw react
 
-모든 field가 유효할 때만 호출되며, 각 field의 `name`을 키로 하는 값 객체를 받습니다. picker도 다른 field와 같습니다. DatePicker, TimePicker, DateTimePicker, ColorPicker는 제출하는 문자열을, DateRangePicker와 `multiple`인 TreeSelect는 배열을 넘깁니다. `onSubmit`을 주면 네이티브 submit 이벤트가 막혀 페이지가 이동하지 않습니다. 빼면 같은 검증을 거친 뒤 submit이 그대로 진행되어, React 19에서는 함수 `action`이, 모든 버전에서는 `action`에 적은 URL이 실행됩니다.
+모든 field가 유효할 때만 호출되며, 각 field의 `name`을 키로 하는 값 객체를 받습니다. picker도 다른 field와 같습니다. DatePicker, TimePicker, DateTimePicker, ColorPicker는 제출하는 문자열을, DateRangePicker와 `multiple`인 TreeSelect는 배열을 넘깁니다. FilePicker는 파일이 여러 개든 하나든 없든 `File[]`를 넘깁니다. `onSubmit`을 주면 네이티브 submit 이벤트가 막혀 페이지가 이동하지 않습니다. 빼면 같은 검증을 거친 뒤 submit이 그대로 진행되어, React 19에서는 함수 `action`이, 모든 버전에서는 `action`에 적은 URL이 실행됩니다.
 
 :::
 

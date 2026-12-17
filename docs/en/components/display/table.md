@@ -112,7 +112,7 @@ With `builder` you build the cell yourself; without it, a row that is a `Map` ha
 
 ::: fw flutter
 
-`width` fixes the column at that many logical pixels. The columns without one share the rest by their content, as a table laid out by the browser does.
+`width` fixes the column at that many logical pixels. The columns without one share the rest by their content, as a table laid out by the browser does. A table whose columns need more room than it has scrolls sideways inside its sheet, as the React table does.
 
 :::
 

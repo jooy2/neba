@@ -55,7 +55,7 @@ NebaTimePicker(
 
 오전과 오후의 이름, 시각을 쓰는 방식, 그 언어가 12시간 다이얼을 쓰는지는 [Calendar](./calendar)가 월 이름을 가져오는 locale의 `NebaDateNames`에서 옵니다. 영어는 들어 있고, `package:neba/locales.dart`에서 등록한 언어는 자기 이름과 패턴을 함께 가져옵니다. 앱이 직접 정한 이름은 `{dialHour}`, `{hour}`, `{paddedHour}`, `{minute}`, `{second}`, `{dayPeriod}`를 넣은 패턴으로 `registerNebaDateNames`에 등록합니다.
 
-트리거는 `hour12`와 상관없이 locale의 패턴으로 시각을 씁니다. React도 같습니다. 12시간 언어에서 24시간 다이얼 옆에 24시간 표기를 쓰려면 `format`을 넘깁니다.
+트리거는 React처럼 열이 그려진 다이얼로 시각을 씁니다. 12시간 언어에서 `hour12: false`를 주면 트리거에도 24시간 표기가 나옵니다. 직접 넘긴 `format`은 이것을 대신합니다.
 
 :::
 
@@ -127,7 +127,7 @@ NebaTimePicker(
 
 ### showNowButton과 clearable
 
-`showNowButton`은 현재 시각으로 이동하는 버튼을, `clearable`은 값을 비우는 버튼을 붙입니다.
+`showNowButton`은 현재 시각으로 이동하는 버튼을, `clearable`은 값을 비우는 버튼을 붙입니다. 현재 시각은 열에 있는 행으로 내림합니다. `minuteStep`이 15이면 14시 37분에 14시 30분을 고르고, 아직 오지 않은 시각은 고르지 않습니다.
 
 ## 접근성
 

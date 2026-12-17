@@ -15,7 +15,7 @@ flutter: true
 ```tsx
 import { GaugeChart } from 'neba';
 
-<GaugeChart label="Memory" caption="Memory" value={82} />;
+<GaugeChart label="Memory" caption="GB in use" value={82} />;
 ```
 
 :::
@@ -25,7 +25,7 @@ import { GaugeChart } from 'neba';
 ```dart
 import 'package:neba/neba.dart';
 
-const NebaGaugeChart(label: 'Memory', caption: Text('Memory'), value: 82);
+const NebaGaugeChart(label: 'Memory', caption: Text('GB in use'), value: 82);
 ```
 
 :::
@@ -54,7 +54,7 @@ const NebaGaugeChart(label: 'Memory', caption: Text('Memory'), value: 82);
 
 ### value · min · max
 
-`value`가 `null`이면 아무것도 얹히지 않은 계기판과 가운데의 대시를 그립니다.
+`value`가 `null`이면 아무것도 얹히지 않은 계기판과 가운데의 대시를 그리며, 유한한 수가 아닌 `value`도 같습니다. `min`과 `max`는 눈금의 두 끝이고, 그 밖의 값은 가까운 끝까지 채웁니다. `max`가 `min`보다 크지 않으면 읽을 눈금이 없으므로 계기판은 빈 상태를 보여 줍니다.
 
 ### thresholds
 

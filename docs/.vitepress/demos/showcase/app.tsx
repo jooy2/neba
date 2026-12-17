@@ -764,8 +764,7 @@ function ShowcaseBody() {
               height="auto"
               scroll="content"
               collapseBelow="sm"
-              skipLink={false}
-              mainId="showcase-page-layout"
+              main={false}
               header={
                 <Header
                   size="sm"

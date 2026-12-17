@@ -132,6 +132,8 @@ Backspace on an empty input moves focus to the last chip.
 
 `allowCustom` is on by default. The typed text is offered as its own row at the end of the list, so Enter, a <Fw react="click" flutter="press" /> and the arrow keys all reach it the way they reach every other row. It is never committed quietly on blur.
 
+The row is not offered for text an option already answers to, as its label or its value, in any case. Accents are not folded there, although the list is narrowed without them: with an option `Café`, typing `cafe` shows `Café` and also offers `cafe` as a new value, while `CAFÉ` offers nothing.
+
 Turn it off with <Fw react="allowCustom={false}" flutter="allowCustom: false" code /> for a closed set of values; then `emptyMessage` is shown when nothing matches.
 
 ::: fw flutter

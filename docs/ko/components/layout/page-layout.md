@@ -49,7 +49,7 @@ NebaPageLayout(
 
 `header`로 바로 넘긴 `fixed` Header는 첫 렌더부터 그 `size`의 최소 높이만큼 자리를 확보하므로, 서버에서 렌더한 페이지가 로드될 때 header 높이만큼 내려앉지 않습니다. 페이지가 로드되면 잰 높이가 그 자리를 이어받습니다. 직접 만든 컴포넌트로 감싼 header는 높이를 잰 뒤에야 자리가 확보됩니다.
 
-children은 실제 `<main>` 안에 놓입니다. `mainId`가 그 요소의 id이며 skip link가 향하는 곳입니다. 페이지 자체가 아닌 레이아웃, 예를 들어 페이지의 레이아웃 안에서 미리 보여 주는 앱 셸은 `main={false}`를 넘겨 id도 skip link도 없는 평범한 `<div>`에 넣습니다. [Mockup](../surfaces/mockup)의 화면 안에서는 이것이 기본값입니다.
+children은 실제 `<main>` 안에 놓입니다. `mainId`가 그 요소의 id이며 skip link가 향하는 곳입니다. 페이지 자체가 아닌 레이아웃, 예를 들어 페이지의 레이아웃 안에서 미리 보여 주는 앱 셸은 `main={false}`를 넘겨 id도 skip link도 없는 평범한 `<div>`에 넣습니다. [Mockup](../surfaces/mockup)의 화면 안에서는 이것이 기본값입니다. 이 페이지의 미리보기는 모두 문서 자체의 `<main>` 안에 있어서 이 값을 넘깁니다. 앱 자신의 레이아웃처럼 페이지 전체가 되는 레이아웃은 넘기지 않습니다.
 
 :::
 
@@ -80,6 +80,12 @@ child는 main 영역이고, skip link는 focus를 그리로 옮깁니다. Flutte
 ### headerSpan
 
 header와 사이드바 중 어느 쪽이 위쪽 모서리를 차지하는지 정합니다. 기본값 `full`은 바가 전체 너비를 가로지르고 사이드바가 그 아래에서 시작하며, `content`는 사이드바가 창 높이를 다 쓰고 바가 그 사이에 놓입니다. `footerSpan`이 footer에 대해 같은 질문에 따로 답합니다.
+
+::: fw react
+
+`content`는 `sticky`나 `static`인 바에만 적용됩니다. `fixed`인 바는 흐름에서 빠져 언제나 창 전체 너비를 덮으므로 사이드바 위에도 걸칩니다. 콘텐츠 열 위에만 붙여 두고 싶다면 `sticky`를 쓰세요.
+
+:::
 
 <Demo src="page-layout/span" minHeight="380">
 
@@ -119,7 +125,7 @@ header와 사이드바 중 어느 쪽이 위쪽 모서리를 차지하는지 정
 
 ### 사이드바 두 개
 
-`sidebar`가 앞쪽 열, `endSidebar`가 뒤쪽 열입니다. 각각 자기 너비와 자기 drawer, 자기 trigger를 가진 [Sidebar](./sidebar)이며 `side`를 쓸 필요가 없습니다. 어느 자리에 넣었는지가 정해 줍니다. 둘 다에 `label`을 주세요. 그러지 않으면 스크린 리더가 "complementary"라는 영역 두 개를 내놓습니다.
+`sidebar`가 앞쪽 열, `endSidebar`가 뒤쪽 열입니다. 각각 자기 너비와 자기 drawer, 자기 trigger를 가진 [Sidebar](./sidebar)이며 `side`를 쓸 필요가 없습니다. 어느 자리에 넣었는지가 정해 줍니다. 둘 다에 `label`을 주세요. 그러지 않으면 스크린 리더가 같은 이름, 곧 `locale`의 "사이드바"에 해당하는 단어로 된 영역 두 개를 내놓습니다.
 
 <Demo src="page-layout/two-sidebars" minHeight="320">
 

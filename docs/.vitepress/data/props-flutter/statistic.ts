@@ -45,6 +45,7 @@ export default {
     from('Statistic', 'color', { type: 'NebaColor', default: 'NebaColor.primary' }),
     densityRow('Statistic'),
     from('Statistic', 'elevation', { type: 'NebaElevation', default: '0' }),
+    from('Box', 'padded', { type: 'bool' }),
     renamed('Statistic', 'children', 'child', { type: `${WIDGET}?` }),
     transitionRow('Statistic', 'const NebaTransition.zoom()')
   ]

@@ -163,7 +163,7 @@ With no <Fw react="`children`" flutter="`child`" /> the toggle goes square aroun
 
 ::: fw flutter
 
-- It is a button to a screen reader, which also hears whether it is on.
+- It is a button to a screen reader, which also hears whether it is on: a selected button on iOS and Android. Flutter's web build has no pressed state to give it, so a browser reads it as a button with `aria-current="true"` rather than `aria-pressed`, and names the state "current" rather than "pressed".
 - An icon-only toggle needs a `semanticLabel`; there is no text to take a name from.
 
 :::

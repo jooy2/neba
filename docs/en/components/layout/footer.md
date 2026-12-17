@@ -56,7 +56,7 @@ It has no slots, so its child is laid out as you write it, across the footer's w
 
 ::: fw react
 
-`static` is the default, so the footer sits at the end of the document and is reached by scrolling to it. `sticky` holds it against the bottom of the window, and `fixed` takes it out of the flow. Inside a [PageLayout](./page-layout) a `fixed` footer's height is reserved, so it does not sit on top of the last paragraph.
+`static` is the default, so the footer sits at the end of the document and is reached by scrolling to it. `sticky` holds it against the bottom of the window, and `fixed` takes it out of the flow. Inside a [PageLayout](./page-layout) a `fixed` footer's height is reserved, so it does not sit on top of the last paragraph, and it spans the window whatever `footerSpan` says; a footer held under the content column alone is a `sticky` one.
 
 :::
 

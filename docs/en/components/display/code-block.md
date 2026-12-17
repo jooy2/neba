@@ -303,12 +303,14 @@ A shell symbol in front of every line that has something on it: `$`, `#`, `C:\>`
 
 ::: fw react
 
-- Code that is wider or taller than its box is a scrollable region with `tabIndex={0}` and a name, so a reader with no pointer to drag with can still scroll it. The name is the `title` when there is one, and the language otherwise. A block with nothing to scroll is neither, so a page of short snippets is not a page of landmarks and tab stops.
+- Code that is wider or taller than its box is a scrollable region with `tabIndex={0}` and a name, so a reader with no pointer to drag with can still scroll it. The name is an `aria-label` given to the block, then the `title`, then the language. A block with nothing to scroll is neither, so a page of short snippets is not a page of landmarks and tab stops.
 - Prompts and line numbers are generated content with empty alternative text, which keeps them from being read out as well as off the clipboard. A browser without the alternative-text syntax (Firefox before 128, Safari before 17.4) still reads them.
 - The copy button announces the result through a polite live region.
 - <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>A</kbd> inside the focused block selects the code and nothing else. Prompts and line numbers are left out of the selection, as they are left out of the clipboard.
 
 :::
+
+- The code, its line numbers and its prompts are laid out left to right on a right-to-left page too, since code reads that way in every language. The bar above them, with the title and the copy button, follows the page.
 
 ::: fw flutter
 

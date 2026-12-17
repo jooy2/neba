@@ -88,7 +88,7 @@ NebaHeader(
 
 ::: fw react
 
-기본값 `sticky`는 바를 흐름 안에 남겨 둔 채 창 위에 붙이므로, 다른 것을 밀어낼 필요가 없습니다. `fixed`는 흐름에서 빼내며 이때 [PageLayout](./page-layout)이 그 높이만큼 자리를 비워 둡니다. `static`이면 함께 스크롤되어 사라집니다.
+기본값 `sticky`는 바를 흐름 안에 남겨 둔 채 창 위에 붙이므로, 다른 것을 밀어낼 필요가 없습니다. `fixed`는 흐름에서 빼내며 이때 [PageLayout](./page-layout)이 그 높이만큼 자리를 비워 둡니다. 이 바는 `headerSpan`과 상관없이 창 전체 너비를 덮으므로, 콘텐츠 열 위에만 붙여 두려면 `sticky`를 쓰세요. `static`이면 함께 스크롤되어 사라집니다.
 
 :::
 

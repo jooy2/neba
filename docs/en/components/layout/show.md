@@ -136,7 +136,7 @@ A shown NebaShow builds its child where it stands, with nothing in between, so o
 
 The children are always rendered: what changes is `display`. That is what makes the answer right in the first frame the browser paints, and the same answer on a server.
 
-When something must not _run_ below a width, such as a component that fetches or mounts a map, CSS cannot make that decision. `useBreakpoint` is what makes it. It answers `false` on a server and on the first client render, so what it controls arrives after hydration.
+When something must not _run_ below a width, such as a component that fetches or mounts a map, CSS cannot make that decision. `useBreakpoint` is what makes it. It answers `false` on a server and in the render that hydrates the server's page, so on a server-rendered page what it controls arrives after hydration. A page rendered only in the browser has the real answer from its first render.
 
 ```tsx
 import { useBreakpoint } from 'neba';

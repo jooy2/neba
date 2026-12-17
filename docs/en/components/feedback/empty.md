@@ -250,7 +250,7 @@ The sheet is never dyed: `color` reaches the hairline and the focus ring and sto
 
 ::: fw react
 
-- The root is a `role="status"` live region. A screen reader announces a live region when what is inside it changes, and an Empty that appears in place of a list arrives already holding its message, which not every screen reader announces. When a list emptying under the reader has to be heard, keep one `role="status"` element on the page from the start and write the message into it. Pass `role={undefined}` for a state that is simply part of the page when it arrives.
+- The root is a `role="status"` live region, or with an `action` the icon, title and description alone, so the buttons' labels are not read out with the message. A screen reader announces a live region when what is inside it changes, and an Empty that appears in place of a list arrives already holding its message, which not every screen reader announces. When a list emptying under the reader has to be heard, keep one `role="status"` element on the page from the start and write the message into it. Pass `role={undefined}` for a state that is simply part of the page when it arrives.
 - The default glyph is `aria-hidden`. It names nothing the headline does not already say.
 - Reach for [Skeleton](./skeleton) while content is still on its way and Empty only once it is known that none is coming. Showing neither leaves a blank rectangle where the answer should be.
 
@@ -258,7 +258,7 @@ The sheet is never dyed: `color` reaches the hairline and the focus ring and sto
 
 ::: fw flutter
 
-- The state is a live region: `SemanticsRole.status` on the web and a live region on Android and iOS. A screen reader announces a live region when what is inside it changes, and an Empty that appears in place of a list arrives already holding its message, which not every screen reader announces. Pass `role: SemanticsRole.none` for a state that is simply part of the screen when it arrives.
+- The state is a live region: `SemanticsRole.status` on the web and a live region on Android and iOS. With `actions`, it is the icon, title and description alone, so the buttons' labels are not read out with the message. A screen reader announces a live region when what is inside it changes, and an Empty that appears in place of a list arrives already holding its message, which not every screen reader announces. Pass `role: SemanticsRole.none` for a state that is simply part of the screen when it arrives.
 - The default glyph says nothing to a screen reader. It names nothing the headline does not already say.
 - Reach for [Skeleton](./skeleton) while content is still on its way and Empty only once it is known that none is coming. Showing neither leaves a blank rectangle where the answer should be.
 

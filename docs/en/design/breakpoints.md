@@ -77,7 +77,7 @@ Both are available and they are not interchangeable.
 </Show>
 ```
 
-**`useBreakpoint` and `useBreakpointValue`** decide in JavaScript, and can do the one thing CSS cannot: not render something at all. They answer `false` and `xs` on a server and on the first client render, so what they control arrives after hydration. For a layout that means one flash; for a component that must not run at all, it is the behaviour you want.
+**`useBreakpoint` and `useBreakpointValue`** decide in JavaScript, and can do the one thing CSS cannot: not render something at all. They answer `false` and `xs` on a server and in the render that hydrates the server's page, so on a server-rendered page what they control arrives after hydration. A page rendered only in the browser has the real answer from its first render. For a layout that means one flash; for a component that must not run at all, it is the behaviour you want.
 
 ```tsx
 const columns = useBreakpointValue({ xs: 1, md: 3 }) ?? 1;

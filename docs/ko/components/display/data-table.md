@@ -104,7 +104,7 @@ NebaDataTable<Build>(
 
 ::: fw react
 
-`render`는 읽는 사람이 보는 것을 정하고, `value`는 정렬과 검색이 보는 것을 정합니다. `render`가 없으면 `Date`는 표의 `locale`로 쓴 날짜로, boolean은 `true`나 `false`로, 나머지는 그대로 쓰입니다. boolean 열에 "예" 같은 말이나 Chip을 보이려면 `render`를 주세요. Chip을 그리는 열에는 `render`가 필요하고, 그 열이 정렬 가능해지는 순간 `value`도 함께 필요합니다.
+`render`는 읽는 사람이 보는 것을 정하고, `value`는 정렬과 검색이 보는 것을 정하며 `render` 없는 셀에 그대로 쓰입니다. 둘 다 없으면 셀은 `row[key]`입니다. `render`가 없으면 `Date`는 표의 `locale`로 쓴 날짜로, boolean은 `true`나 `false`로, 나머지는 그대로 쓰입니다. boolean 열에 "예" 같은 말이나 Chip을 보이려면 `render`를 주세요. Chip을 그리는 열에는 `render`가 필요하고, 그 열이 정렬 가능해지는 순간 `value`도 함께 필요합니다.
 
 :::
 
@@ -170,12 +170,12 @@ NebaDataTable<Build>(
 | <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + 방향키 | 고르지 않고 이동만 |
 | <kbd>Shift</kbd> + 방향키 | 구간을 늘립니다 |
 | <kbd>Space</kbd> | focus가 있는 행을 고릅니다. <kbd>Ctrl</kbd>/<kbd>⌘</kbd>와 함께면 토글 |
-| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>A</kbd> | 표시된 모든 행 |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>A</kbd> | 머리행 체크박스처럼 표시된 모든 행을 더합니다 |
 | <kbd>Esc</kbd> | 전부 놓습니다 |
 | <kbd>Enter</kbd>, 더블클릭 | `onRowActivate` |
 | <kbd>F2</kbd> | 활성 행에서 편집할 수 있는 첫 셀을 편집합니다 |
 
-`checkboxes`는 체크박스 열과, 표시된 모든 행을 한 번에 고르는 머리행 체크박스를 답니다. `onSelectedChange`는 key와 그 뒤의 행을 함께 넘기며, 지금 화면에 없는 페이지의 행도 포함합니다.
+`checkboxes`는 체크박스 열과, 표시된 모든 행을 한 번에 고르는 머리행 체크박스를 답니다. 머리행 체크박스와 <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>A</kbd>는 둘 다 선택에 더하므로, 다른 페이지에서 고른 행은 그대로 남습니다. `onSelectedChange`는 key와 그 뒤의 행을 함께 넘기며, 지금 화면에 없는 페이지의 행도 포함합니다.
 
 ::: fw flutter
 

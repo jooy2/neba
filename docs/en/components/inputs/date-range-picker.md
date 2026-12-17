@@ -102,15 +102,17 @@ On a window narrower than the `sm` breakpoint the popup shows one month whatever
 
 Puts common spans beside the calendars as buttons. On a window narrower than the `sm` breakpoint they wrap in a row above the calendar instead.
 
+A preset whose range starts or ends outside `minDate` and `maxDate`, or on a day `shouldDisableDate` blocks, is disabled. Blocked days between its two ends do not disable it, just as they do not stop a range chosen with two presses.
+
 ::: fw react
 
-A preset's `value` may be a range object or a function returning one. Prefer the function: a range computed once at render time is wrong for anyone who left the tab open.
+A preset's `value` may be a range object or a function returning one. A function is called when the popup draws and again when the preset is pressed. Prefer it: a range computed once at render time is wrong for anyone who left the tab open.
 
 :::
 
 ::: fw flutter
 
-`NebaDateRangePreset` takes a fixed `value`, and `NebaDateRangePreset.computed` a function that works the range out when the preset is pressed. Prefer the second: a range computed once when the screen is built is wrong for anyone who left it open.
+`NebaDateRangePreset` takes a fixed `value`, and `NebaDateRangePreset.computed` a function that works the range out when the popup is drawn and again when the preset is pressed. Prefer the second: a range computed once when the screen is built is wrong for anyone who left it open.
 
 :::
 

@@ -13,7 +13,7 @@ export default {
     }),
     from('ScatterChart', 'xAxis', { type: 'NebaChartAxis?' }),
     from('ScatterChart', 'yAxis', { type: 'NebaChartAxis?' }),
-    from('LineChart', 'references', { type: 'List<NebaChartReference>?' }),
+    from('ScatterChart', 'references', { type: 'List<NebaChartReference>?' }),
     from('ScatterChart', 'shape', {
       type: 'NebaScatterShape',
       default: 'NebaScatterShape.auto'

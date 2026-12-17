@@ -157,7 +157,7 @@ An `href` is what a screen reader, and on the web the browser, is told the link 
 ::: fw react
 
 - An `<ol>` with `role="list"` spelled out, so Safari keeps the list semantics after Tailwind's reset takes the markers off.
-- The number beside a row is `aria-hidden`: it is a pointer for the eye, and the row is already in a numbered list.
+- The number beside a row is `aria-hidden` while it is the row's place: the row is already in a numbered list. A number an `index` gives it is read, since it is what the text cites the source by.
 - The heading is a real button when the list folds, wired to the panel by Base UI.
 - A folded list is in neither the tab order nor the accessibility tree. Unless `hiddenUntilFound` is off, the browser's own page search can still find a row in it and open the list.
 
@@ -166,7 +166,7 @@ An `href` is what a screen reader, and on the web the browser, is told the link 
 ::: fw flutter
 
 - The rows are a list and each row an item of it, to a screen reader.
-- The number beside a row is drawn and not read: it is a pointer for the eye, and the row is already in a list.
+- The number beside a row is drawn and not read while it is the row's place: the row is already in a list. A number an `index` gives it is read, since it is what the text cites the source by.
 - The heading is a button that is expanded or collapsed when the list folds, named by the heading and the count.
 - A folded list is in neither the focus order nor the semantics tree from the moment it starts folding.
 
