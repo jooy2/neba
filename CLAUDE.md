@@ -65,7 +65,7 @@ docs/{ko,en}/
   examples/concept-*.md     # one fictional screen per page (landing, dashboard, signup)
   design/*.md               # design language, colour, prop conventions, breakpoints
   browser-support.md        # minimum browser versions; a loose page, under Discover more
-  changelog.md              # generated from packages/react/CHANGELOG.md; git-ignored
+  changelog.md              # generated from both packages' CHANGELOG.md; git-ignored
 ```
 
 **The sidebar is four sections: Guide, Components, Design, Discover more** — with the component groups kept as headings inside Components. Almost none of that can be stated by the folder tree, so `arrangeSidebar` in `config.ts` reshapes the generated menu once per locale, and the comment above it is where each rule and its reason are written: the components index as a row of its own, Examples as a group inside Components with its own top-level URLs, the component groups kept and only what is inside them flattened, `agent` and `charts` placed rather than sorted, pages inside a group sorted by name rather than by `order`, and the headings `groupLabels` has to supply. Read it before changing the menu. One thing it does not say: `/examples/` has **no `index.md` on purpose**, since an index listing four whole-screen pages would be a row of links standing where the heading already is.
