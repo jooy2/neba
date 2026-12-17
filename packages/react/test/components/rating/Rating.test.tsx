@@ -29,6 +29,18 @@ describe('Rating', () => {
       expect(screen.getByRole('radio').elements()).toHaveLength(6);
     });
 
+    // Stepped by `0.4` itself, a star's last part scored past the star and the
+    // last star's past `count`.
+    it('cuts a star into whole parts for a precision that does not divide it', async () => {
+      const screen = await render(<Rating count={2} precision={0.4} />);
+      const scores = screen
+        .getByRole('radio')
+        .elements()
+        .map((radio) => Number((radio as HTMLInputElement).value));
+
+      expect(scores).toEqual([0.3333, 0.6667, 1, 1.3333, 1.6667, 2]);
+    });
+
     it('names the group, and every star in it', async () => {
       const screen = await render(<Rating count={5} />);
 

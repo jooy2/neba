@@ -16,6 +16,40 @@ const JULY_27 = new Date(2026, 6, 27);
 
 describe('DatePicker', () => {
   describe('rendering', () => {
+    it('names its popup by its label, or by the name it was given', async () => {
+      const screen = await render(
+        <>
+          <DatePicker locale={LOCALE} label="Ships on" />
+          <DatePicker locale={LOCALE} aria-label="Arrives on" />
+        </>
+      );
+
+      await screen.getByRole('button', { name: 'Ships on', exact: false }).click();
+      await expect.element(screen.getByRole('dialog', { name: 'Ships on' })).toBeInTheDocument();
+      await userEvent.keyboard('{Escape}');
+
+      await screen.getByRole('button', { name: 'Arrives on' }).click();
+      await expect.element(screen.getByRole('dialog', { name: 'Arrives on' })).toBeInTheDocument();
+    });
+
+    // A name written on the picker named its root, a `<div>` nobody reads,
+    // and left the trigger with none.
+    it('names its trigger with aria-label and aria-labelledby', async () => {
+      const screen = await render(
+        <>
+          <span id="picker-name">Picked</span>
+          <DatePicker aria-label="Chosen" />
+          <DatePicker aria-labelledby="picker-name" />
+        </>
+      );
+
+      await expect.element(screen.getByRole('button', { name: 'Chosen' })).toBeInTheDocument();
+      await expect.element(screen.getByRole('button', { name: 'Picked' })).toBeInTheDocument();
+      expect(
+        screen.container.querySelectorAll('div[aria-label], div[aria-labelledby]')
+      ).toHaveLength(0);
+    });
+
     it('renders a button named by its label', async () => {
       const screen = await render(<DatePicker locale={LOCALE} label="Ships on" />);
 

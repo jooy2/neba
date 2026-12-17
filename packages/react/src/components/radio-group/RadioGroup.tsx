@@ -201,7 +201,9 @@ export const Radio = React.forwardRef<HTMLElement, RadioProps>(function Radio(
 ) {
   const group = React.useContext(RadioGroupContext);
   const readOnly = props.readOnly ?? group.readOnly;
-  const disabled = disabledProp ?? group.disabled;
+  // Either one, as Base UI blocks it: an option that said `disabled={false}`
+  // in a disabled group was drawn live and took no press.
+  const disabled = Boolean(disabledProp) || group.disabled;
 
   return (
     <Field.Root disabled={disabled} className={cx('flex flex-col', className ?? '')} style={style}>

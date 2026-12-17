@@ -253,6 +253,10 @@ export function PickerShell({
   initialFocus = false,
   children,
   triggerRef,
+  // The trigger's, not the root's: on the root they named a `<div>` nobody
+  // reads, and a picker with no visible label had a trigger with no name.
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   ...props
 }: InternalShellProps) {
   const disabled = useFieldsetDisabled(disabledProp);
@@ -303,7 +307,8 @@ export function PickerShell({
         id={triggerId}
         ref={triggerRef}
         disabled={disabled}
-        aria-labelledby={label ? `${labelId} ${triggerId}` : undefined}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy ?? (label ? `${labelId} ${triggerId}` : undefined)}
         aria-describedby={describedBy}
         aria-required={required || undefined}
         aria-invalid={isInvalid || undefined}
@@ -426,6 +431,10 @@ export function PickerShell({
             align="start"
           >
             <Popover.Popup
+              // The popup is a dialog, and a dialog is named: by the field's
+              // label, or by the name the caller gave the picker.
+              aria-labelledby={ariaLabelledBy ?? (label ? labelId : undefined)}
+              aria-label={ariaLabelledBy || label ? undefined : ariaLabel}
               // Off unless the caller asks: a date picker's calendar takes the
               // focus into its grid itself, and Base UI's own move would land
               // on the popup element and run *after* the grid's, undoing it.

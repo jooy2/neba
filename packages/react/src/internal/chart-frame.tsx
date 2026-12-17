@@ -56,7 +56,13 @@ import { numberFormatter } from './format.js';
 import { useHydrated, useIntlLocale } from './media.js';
 import { observeResize } from './observe.js';
 import { WidthSizer, widestSamples } from './sizer.js';
-import { chartMessages, emptyMessages, fillMessage, useMessages } from './i18n.js';
+import {
+  chartMessages,
+  emptyMessages,
+  fillMessage,
+  useMessages,
+  type ChartMessages
+} from './i18n.js';
 import { whenIdle } from './idle.js';
 import { cx, hasContent, metaTextClasses, srOnlyClasses, transitionClasses } from './styles.js';
 import type {
@@ -429,6 +435,8 @@ export interface CartesianChartProps extends ChartBaseProps {
  * ------------------------------------------------------------------------- */
 
 interface Visibility {
+  /** Each series' `seriesKeys` entry, which the legend keys its rows by too. */
+  keys: string[];
   visible: boolean[];
   hovered: number | null;
   toggle: (index: number) => void;
@@ -506,6 +514,7 @@ function useVisibility(series: readonly NebaChartSeries[]): Visibility {
   }, []);
 
   return {
+    keys,
     visible,
     hovered,
     toggle,
@@ -669,7 +678,9 @@ function ChartLegendBar({
         );
 
         return (
-          <li key={one.name ?? index} className="min-w-0">
+          // Keyed as the legend remembers the series, since two may share a
+          // name and React would then keep only one of their rows.
+          <li key={visibility.keys[index] ?? index} className="min-w-0">
             {interactive ? (
               <button
                 type="button"
@@ -1149,6 +1160,8 @@ interface DataTableProps {
   format: (value: number) => string;
   /** One per series, on a chart whose two axes write their numbers differently. */
   formatFor?: (series: number) => (value: number) => string;
+  /** The name of the axis a series is read against, written after its own. */
+  unitFor?: (series: number) => React.ReactNode;
   locale?: string;
 }
 
@@ -1184,6 +1197,7 @@ const ChartDataTable = React.memo(function ChartDataTable({
   values,
   format,
   formatFor,
+  unitFor,
   locale
 }: DataTableProps) {
   const { shown, run } = useDeferredRows({
@@ -1191,6 +1205,9 @@ const ChartDataTable = React.memo(function ChartDataTable({
     points: values.reduce((total, row) => total + row.length, 0),
     columns: series.length + 1
   });
+  // Two series may share a name, and a column keyed by the name alone left
+  // React with one cell for the two of them.
+  const keys = React.useMemo(() => seriesKeys(series), [series]);
 
   const draw = React.useCallback(
     (from: number, to: number) =>
@@ -1207,11 +1224,11 @@ const ChartDataTable = React.memo(function ChartDataTable({
               // That is what keeps the caller's number reachable on a chart
               // stacked to `full`, where the value being *drawn* is a share.
               if (datum?.label !== undefined) {
-                return <td key={one.name ?? seriesIndex}>{datum.label}</td>;
+                return <td key={keys[seriesIndex]}>{datum.label}</td>;
               }
 
               return (
-                <td key={one.name ?? seriesIndex}>
+                <td key={keys[seriesIndex]}>
                   {datum?.value === null || datum?.value === undefined
                     ? ''
                     : (formatFor?.(seriesIndex) ?? format)(datum.value)}
@@ -1221,7 +1238,7 @@ const ChartDataTable = React.memo(function ChartDataTable({
           </tr>
         );
       }),
-    [categories, series, values, format, formatFor, locale]
+    [categories, series, keys, values, format, formatFor, locale]
   );
 
   return (
@@ -1234,11 +1251,16 @@ const ChartDataTable = React.memo(function ChartDataTable({
       <thead>
         <tr>
           <th scope="col">{corner ?? ''}</th>
-          {series.map((one, index) => (
-            <th key={one.name ?? index} scope="col">
-              {one.name ?? index + 1}
-            </th>
-          ))}
+          {series.map((one, index) => {
+            const unit = unitFor?.(index);
+
+            return (
+              <th key={keys[index]} scope="col">
+                {one.name ?? index + 1}
+                {unit === undefined || unit === null || unit === '' ? null : <> ({unit})</>}
+              </th>
+            );
+          })}
         </tr>
       </thead>
       <tbody>{tableRuns(shown, run, draw)}</tbody>
@@ -1285,6 +1307,11 @@ interface ExportProps {
  * chunk of its own behind the `import()` — so a page that never turns this on
  * downloads none of it, and one that does fetches it on the press.
  */
+/** What the export button is called: after the chart, when it has a name. */
+function exportLabel(words: ChartMessages, name: string | undefined): string {
+  return name ? fillMessage(words.exportNamed, { name }) : words.exportCsv;
+}
+
 function ChartExport({ rows, fileName, onExport, label }: ExportProps) {
   return (
     <button
@@ -2475,6 +2502,18 @@ export function CartesianChart(rawProps: CartesianProps) {
     [onSecond, secondaryTickFormat, formatValue]
   );
 
+  /* What a series' numbers are counted in, for the table's and the file's
+     column headings: the name of the axis it is read against, which is
+     usually the unit and was otherwise only in the picture. Not on a chart
+     stacked to full, whose value axis names the shares it draws while the
+     table and the file keep the numbers the caller passed. */
+  const valueLabel = stackedFull ? undefined : valueAxis?.label;
+  const secondaryLabel = secondaryAxis?.label;
+  const unitFor = React.useCallback(
+    (index: number) => (onSecond(index) ? secondaryLabel : valueLabel),
+    [onSecond, secondaryLabel, valueLabel]
+  );
+
   /* The room each legend row keeps for its number under `showValue`.
 
      The number used to appear only while a column was active, so every row
@@ -2564,7 +2603,12 @@ export function CartesianChart(rawProps: CartesianProps) {
       // An axis name may be an element, which a spreadsheet cell cannot hold,
       // so only a string one heads the column.
       typeof categoryAxis?.label === 'string' ? categoryAxis.label : '',
-      ...series.map((one, index) => one.name ?? `${index + 1}`)
+      ...series.map((one, index) => {
+        const name = one.name ?? `${index + 1}`;
+        const unit = unitFor(index);
+
+        return typeof unit === 'string' && unit !== '' ? `${name} (${unit})` : name;
+      })
     ],
     ...fullLabels.map((category, index) => [
       category,
@@ -2835,6 +2879,12 @@ export function CartesianChart(rawProps: CartesianProps) {
     } else if (event.key === 'End') {
       goTo(walkLength - 1);
     } else if (event.key === 'Escape') {
+      // Only a reading is dismissed; with none, Escape belongs to whatever the
+      // chart sits in, such as a dialog.
+      if (columnIndex === null && markIndex === null && pointerSeries === null) {
+        return;
+      }
+
       clearActive();
     } else {
       return;
@@ -3003,6 +3053,7 @@ export function CartesianChart(rawProps: CartesianProps) {
                 values={fullValues}
                 format={formatValue}
                 formatFor={twoAxes ? formatFor : undefined}
+                unitFor={unitFor}
                 locale={intlLocale}
               />
             )}
@@ -3029,7 +3080,7 @@ export function CartesianChart(rawProps: CartesianProps) {
           rows={ownExportRows ?? exportRows}
           fileName={exportFileName}
           onExport={onExport}
-          label={chartWords.exportCsv}
+          label={exportLabel(chartWords, label)}
         />
       ) : null}
 
@@ -3690,6 +3741,7 @@ const ChartAxes = React.memo(function ChartAxes({
 export {
   ChartDataTable,
   ChartExport,
+  exportLabel,
   ChartLegendBar,
   ChartScaleLegend,
   ChartStatus,

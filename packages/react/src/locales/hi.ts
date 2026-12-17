@@ -131,7 +131,8 @@ export const hi: NebaLocale = {
     end: 'अंत',
     summary: 'डेटा बिंदु: {count}. सीमा: {min} से {max} तक।',
     summarySecondary: 'दूसरे अक्ष पर डेटा बिंदु: {count}. सीमा: {min} से {max} तक।',
-    exportCsv: 'CSV निर्यात करें'
+    exportCsv: 'CSV निर्यात करें',
+    exportNamed: '{name} को CSV के रूप में निर्यात करें'
   },
   panes: { handle: 'पैन का आकार बदलें' },
   scroll: {

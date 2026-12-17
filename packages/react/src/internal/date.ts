@@ -311,6 +311,33 @@ export function withTime(
   return next;
 }
 
+/**
+ * `date`'s time of day rounded down to a row of a picker's columns, as the
+ * fields `withTime` takes. Down rather than to the nearest, so a shortcut to
+ * now never lands in the future or past an upper bound. The hours are stepped
+ * within each half of a 12-hour dial, since that dial offers the same rows in
+ * the morning and in the afternoon; without `seconds` they are `0`.
+ */
+export function stepTimeDown(
+  date: Date,
+  steps: {
+    hourStep: number;
+    minuteStep: number;
+    secondStep: number;
+    hour12: boolean;
+    seconds: boolean;
+  }
+): { hours: number; minutes: number; seconds: number } {
+  const floorTo = (value: number, step: number) => (step > 1 ? value - (value % step) : value);
+  const half = steps.hour12 && date.getHours() >= 12 ? 12 : 0;
+
+  return {
+    hours: floorTo(date.getHours() - half, steps.hourStep) + half,
+    minutes: floorTo(date.getMinutes(), steps.minuteStep),
+    seconds: steps.seconds ? floorTo(date.getSeconds(), steps.secondStep) : 0
+  };
+}
+
 /** `date`'s calendar day wearing `time`'s clock. */
 export function mergeDateAndTime(date: Date, time: Date): Date {
   return withTime(startOfDay(date), {

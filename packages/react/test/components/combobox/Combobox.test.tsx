@@ -288,6 +288,22 @@ describe('Combobox', () => {
       expect(screen.getByRole('option', { name: 'Add “Vue”' }).query()).toBeNull();
     });
 
+    // Case is folded and accents are not: "cafe" and "Café" may be two values,
+    // as "resume" and "résumé" are, while "café" is the option again.
+    it('offers a value that differs from an option only by its accents', async () => {
+      const screen = await render(
+        <Combobox items={[{ value: 'café', label: 'Café' }]} label="Place" />
+      );
+      const input = screen.getByRole('combobox');
+
+      await input.fill('cafe');
+      await expect.element(screen.getByRole('option', { name: 'Add “cafe”' })).toBeInTheDocument();
+
+      await input.fill('CAFÉ');
+      await expect.element(screen.getByRole('option', { name: 'Café' })).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: 'Add “CAFÉ”' }).query()).toBeNull();
+    });
+
     it('does not offer an option under another case, or spelled as its value', async () => {
       const screen = await render(
         <Combobox items={[{ value: 'ng', label: 'Angular' }]} label="Framework" />

@@ -33,6 +33,24 @@ async function openPanel(screen: Awaited<ReturnType<typeof render>>) {
 
 describe('ColorPicker', () => {
   describe('rendering', () => {
+    // A name written on the picker named its root, a `<div>` nobody reads,
+    // and left the trigger with none.
+    it('names its trigger with aria-label and aria-labelledby', async () => {
+      const screen = await render(
+        <>
+          <span id="picker-name">Picked</span>
+          <ColorPicker aria-label="Chosen" />
+          <ColorPicker aria-labelledby="picker-name" />
+        </>
+      );
+
+      await expect.element(screen.getByRole('button', { name: 'Chosen' })).toBeInTheDocument();
+      await expect.element(screen.getByRole('button', { name: 'Picked' })).toBeInTheDocument();
+      expect(
+        screen.container.querySelectorAll('div[aria-label], div[aria-labelledby]')
+      ).toHaveLength(0);
+    });
+
     it('renders a trigger showing the current colour', async () => {
       const screen = await render(<ColorPicker defaultValue="#ff0000" />);
 

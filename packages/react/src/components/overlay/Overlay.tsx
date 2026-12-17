@@ -57,8 +57,9 @@ export interface OverlayProps extends Omit<
   dismissible?: boolean;
   /**
    * Whether the page behind is taken away for the keyboard too. `'trap-focus'`
-   * leaves the page scrollable and clickable while still holding focus inside,
-   * which is what a `clear` overlay usually wants.
+   * leaves the page scrollable and clickable while still holding focus inside.
+   * The scrim then lets the pointer through as well, so it does not pair with
+   * a `clear` overlay, whose only job is to block the pointer.
    * @default true
    */
   modal?: boolean | 'trap-focus';

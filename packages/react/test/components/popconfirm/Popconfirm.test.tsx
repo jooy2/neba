@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
@@ -114,6 +115,46 @@ describe('Popconfirm', () => {
     finish();
 
     await expect.poll(() => screen.getByText('Delete this row?').query()).toBeNull();
+  });
+
+  // The close after the work ran even when Escape had already closed it, so a
+  // controlled owner heard `onOpenChange(false)` twice.
+  it('leaves a bubble closed while onConfirm ran closed', async () => {
+    let finish!: () => void;
+    const work = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const onOpenChange = vi.fn();
+
+    function Owned() {
+      const [open, setOpen] = React.useState(false);
+
+      return (
+        <Popconfirm
+          trigger={trigger}
+          title="Delete this row?"
+          open={open}
+          onOpenChange={(next) => {
+            onOpenChange(next);
+            setOpen(next);
+          }}
+          onConfirm={() => work}
+        />
+      );
+    }
+
+    const screen = await render(<Owned />);
+
+    await screen.getByRole('button', { name: 'Delete' }).click();
+    await screen.getByRole('button', { name: 'Confirm' }).click();
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => screen.getByText('Delete this row?').query()).toBeNull();
+
+    finish();
+    await work;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
   });
 
   // A rejection is the caller's error. The bubble stays open, the button is

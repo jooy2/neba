@@ -20,6 +20,12 @@ describe('Shortcut', () => {
       expect(screen.container.querySelectorAll('kbd')).toHaveLength(3);
     });
 
+    it('draws a key named like something on an object prototype as it was written', async () => {
+      const screen = await render(<Shortcut os="mac" keys={['constructor', '__proto__']} />);
+
+      expect(visibleText(screen.container)).toBe('constructor __proto__');
+    });
+
     it('splits the string form on plus signs', async () => {
       const screen = await render(<Shortcut os="windows" keys="Ctrl+K" />);
 

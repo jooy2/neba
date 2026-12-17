@@ -570,6 +570,26 @@ describe('Gallery', () => {
       ).toContain('var(--n-ring,var(--neba-primary-ring))');
     });
 
+    // An empty alt named the tile " — Image 1 of 2" and left the viewer with
+    // an empty title, so the dialog had no name.
+    it('names a picture with an empty alt by its place, and its viewer by what it does', async () => {
+      const screen = await render(
+        <Gallery
+          items={[
+            { src: `${OK}#1`, alt: '' },
+            { src: `${OK}#2`, alt: '' }
+          ]}
+          preview
+        />
+      );
+
+      await screen.getByRole('button', { name: 'Image 1 of 2' }).click();
+
+      await expect
+        .element(screen.getByRole('dialog', { name: 'Enlarge image' }))
+        .toBeInTheDocument();
+    });
+
     it('reports the item and its index', async () => {
       const onItemSelect = vi.fn();
       const screen = await render(<Gallery items={items} onItemSelect={onItemSelect} />);

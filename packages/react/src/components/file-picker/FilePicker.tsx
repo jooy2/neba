@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { Field } from '@base-ui/react/field';
 import { formatFileSize } from './formatFileSize.js';
 import { useLayoutEffectOnClient } from '../../internal/layout-effect.js';
 import { useDropZone } from '../../internal/drop.js';
@@ -113,7 +114,11 @@ export interface FilePickerProps
   readOnly?: boolean;
   /** Whether a file must be chosen before the form is submitted. */
   required?: boolean;
-  /** Identifies the field when a form is submitted. */
+  /**
+   * Identifies the field when a form is submitted. Inside a `Form`, the files
+   * reach `onSubmit` under it as a `File[]`, one file or none included, and an
+   * entry under it in the Form's `errors` is drawn under the box.
+   */
   name?: string;
   /**
    * The id of the zone's button rather than of the root, so a `<label>` written
@@ -282,6 +287,10 @@ export const FilePicker = React.forwardRef<HTMLInputElement, FilePickerProps>(
 
     const inputRef = React.useRef<HTMLInputElement>(null);
     React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement);
+    // The list last written into the input, and whether the `change` it is
+    // saying about that is in flight.
+    const synced = React.useRef<File[] | null>(null);
+    const echoing = React.useRef(false);
 
     const [uncontrolled, setUncontrolled] = React.useState<File[]>(() => [...(defaultValue ?? [])]);
     // The copy is what stops a caller's array being the one held here, and it has
@@ -297,6 +306,7 @@ export const FilePicker = React.forwardRef<HTMLInputElement, FilePickerProps>(
     const inert = disabled || readOnly;
     const descriptionId = React.useId();
     const labelId = React.useId();
+    const errorId = React.useId();
     const generatedZoneId = React.useId();
     const zoneId = id ?? generatedZoneId;
 
@@ -405,6 +415,18 @@ export const FilePicker = React.forwardRef<HTMLInputElement, FilePickerProps>(
 
         files.forEach((one) => transfer.items.add(one));
         input.files = transfer.files;
+
+        // A list that changed by a drop or a remove button changed the field
+        // without a `change` from the input, which is what tells the Form to
+        // check the field again and to drop an error it was handed for it. So
+        // the input says so, and the handler below lets its own word pass.
+        if (synced.current !== null && synced.current !== files) {
+          echoing.current = true;
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+          echoing.current = false;
+        }
+
+        synced.current = files;
       } catch {
         // A browser that will not let a script set an input's files. The list
         // and `onFilesChange` still have every file.
@@ -463,7 +485,13 @@ export const FilePicker = React.forwardRef<HTMLInputElement, FilePickerProps>(
       (disabled ? ' text-(--neba-disabled-fg)' : ' text-(--n-accent)');
 
     return (
-      <div
+      // A field a Base UI Form knows about, under `name`: the input below is
+      // its control, so a submit checks it and focuses it, and an entry in the
+      // Form's `errors` finds it.
+      <Field.Root
+        name={name}
+        disabled={disabled}
+        invalid={isInvalid}
         className={cx(
           'flex-col align-top',
           stackGapClasses[size],
@@ -507,7 +535,9 @@ export const FilePicker = React.forwardRef<HTMLInputElement, FilePickerProps>(
             // form are told apart by what each is for rather than both being
             // "Drop files here".
             aria-labelledby={hasContent(label) ? `${labelId} ${zoneId}` : undefined}
-            aria-describedby={hasContent(description) || hasError ? descriptionId : undefined}
+            aria-describedby={
+              (hasContent(description) || hasError ? descriptionId + ' ' : '') + errorId
+            }
             aria-invalid={isInvalid || undefined}
             className={zoneClassNames}
             onClick={browse}
@@ -535,10 +565,9 @@ export const FilePicker = React.forwardRef<HTMLInputElement, FilePickerProps>(
           browsers, and this one still has to be reachable to a form and to a
           `required` validation message.
         */}
-          <input
+          <Field.Control
             ref={inputRef}
             type="file"
-            name={name}
             accept={accept}
             multiple={multiple}
             required={required && files.length === 0}
@@ -547,8 +576,18 @@ export const FilePicker = React.forwardRef<HTMLInputElement, FilePickerProps>(
             disabled={disabled}
             tabIndex={-1}
             aria-hidden="true"
+            // A Form hands `onSubmit` what the input holds as a list, as
+            // `FormData.getAll` reads it, rather than the one path it reports.
+            data-neba-repeats=""
             className="absolute size-px overflow-hidden opacity-0 [clip-path:inset(50%)]"
-            onChange={(event) => add(Array.from(event.target.files ?? []))}
+            // A Form focuses the field a submit found empty; the box is what
+            // takes a file.
+            onFocus={() => zoneRef.current?.focus()}
+            onChange={(event) => {
+              if (!echoing.current) {
+                add(Array.from(event.target.files ?? []));
+              }
+            }}
           />
 
           {showList && files.length > 0 ? (
@@ -616,8 +655,13 @@ export const FilePicker = React.forwardRef<HTMLInputElement, FilePickerProps>(
           <span id={descriptionId} className={`${metaTextClasses[size]} text-(--n-accent)`}>
             {error}
           </span>
-        ) : null}
-      </div>
+        ) : (
+          // No message of our own, so whatever the field's validity has: the
+          // browser's text for a required picker left empty, or the entry a
+          // Form's `errors` put here. Nothing at all while the field is valid.
+          <Field.Error id={errorId} className={`${metaTextClasses[size]} text-(--n-accent)`} />
+        )}
+      </Field.Root>
     );
   }
 );

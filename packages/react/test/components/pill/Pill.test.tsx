@@ -69,6 +69,10 @@ describe('Pill', () => {
       expect(element).toHaveClass('fixed');
       // Its distance from the edge, plus the phone's home indicator.
       expect(element).toHaveClass('bottom-[calc(0.75rem_+_env(safe-area-inset-bottom))]');
+      // Centred between the side insets, which a phone on its side puts a
+      // notch in.
+      expect(element).toHaveClass('left-[env(safe-area-inset-left)]');
+      expect(element).toHaveClass('right-[env(safe-area-inset-right)]');
       // Centred with auto margins, never with a transform.
       expect(element).toHaveClass('mx-auto');
       expect(element.className).not.toContain('translate');

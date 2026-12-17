@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { Field } from '@base-ui/react/field';
 import { PickerShell } from '../../internal/picker.js';
 import { CheckIcon } from '../../internal/icons.js';
 import { colorMessages, fillMessage, useMessages } from '../../internal/i18n.js';
@@ -832,25 +833,27 @@ export const ColorPicker = React.forwardRef<HTMLDivElement, ColorPickerProps>(
     );
 
     /*
-     * What an inline picker submits, and what holds a form back while it is
-     * empty. The popup's shell draws both of these for itself; an inline
-     * picker draws no shell, so it draws them here — disabled with the picker,
-     * and the second left out of a picker nobody can fill in, as the shell
-     * leaves it out.
+     * The field a `Form` knows about, for an inline picker. The popup's shell
+     * draws its own; an inline picker draws no shell, so it draws this here.
+     * It is a real input a Base UI Form registers, as the shell's is: it
+     * carries the value under `name`, so it reaches `onSubmit` and a native
+     * submit alike, it is `required` when the picker is and holds the submit
+     * back while it is empty, and it is how `errors[name]` finds the picker.
+     * Disabled with the picker, which keeps it out of the form, and left out
+     * of validation when read-only, because nobody can fill that in. A submit
+     * that finds it invalid focuses it, and it hands the focus on to the
+     * square, which is the first thing that sets a colour.
      */
-    const hidden = name ? (
-      <input type="hidden" name={name} value={empty ? '' : written} disabled={disabled} />
-    ) : null;
-    const requiredProxy =
-      required && !inert ? (
-        <input
+    const formControl =
+      name || (required && !inert) ? (
+        <Field.Control
           aria-hidden="true"
           tabIndex={-1}
-          required
-          value={empty ? '' : 'chosen'}
-          onChange={() => {}}
-          // To the square, which is the first thing that sets a colour.
-          onInvalid={(event) =>
+          name={name}
+          value={empty ? '' : name ? written : 'chosen'}
+          required={required && !inert}
+          readOnly={readOnly}
+          onFocus={(event) =>
             event.currentTarget.parentElement
               ?.querySelector<HTMLElement>('[role="slider"]')
               ?.focus()
@@ -869,11 +872,13 @@ export const ColorPicker = React.forwardRef<HTMLDivElement, ColorPickerProps>(
         // A group named by the label and described by the note under it, so the
         // square, the rails and the field inside are heard as one picker rather
         // than as a hue slider with no context — twice, for two pickers.
-        <div
+        <Field.Root
           ref={ref}
           role="group"
           aria-labelledby={label ? labelId : undefined}
           aria-describedby={described || undefined}
+          disabled={disabled}
+          invalid={invalid ?? Boolean(error)}
           className={cx('relative flex flex-col', stackGapClasses[size], className)}
           style={{ ...surfaceSlots(family, elevation), ...style }}
           {...props}
@@ -906,17 +911,25 @@ export const ColorPicker = React.forwardRef<HTMLDivElement, ColorPickerProps>(
             <span id={errorId} className={cx(metaTextClasses[size], 'text-(--n-accent)')}>
               {error}
             </span>
-          ) : null}
+          ) : (
+            // What the field's own validation says, and an error a `Form` was
+            // handed under the picker's `name`. Drawn only while it is invalid.
+            <Field.Error className={cx(metaTextClasses[size], 'text-(--n-accent)')} />
+          )}
 
-          {hidden}
-          {requiredProxy}
-        </div>
+          {formControl}
+        </Field.Root>
       );
     }
 
+    // A name written on the picker is its trigger's, as the shell takes it.
+    const { 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy, ...rest } = props;
+
     return (
-      <div ref={ref} className={fullWidth ? 'w-full' : 'inline-block'} {...props}>
+      <div ref={ref} className={fullWidth ? 'w-full' : 'inline-block'} {...rest}>
         <PickerShell
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
           variant={variant}
           size={size}
           color={color}

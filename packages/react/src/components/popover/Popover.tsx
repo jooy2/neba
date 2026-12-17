@@ -20,6 +20,7 @@ import {
   surfaceClasses,
   surfaceSlots
 } from '../../internal/styles.js';
+import { popupArrowClasses } from '../../internal/popup-arrow.js';
 import type { NebaAlign, NebaSide, NebaSize, NebaStyleProps } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
 
@@ -276,15 +277,9 @@ export function Popover(rawProps: PopoverProps) {
             {arrow ? (
               <BaseUIPopover.Arrow
                 // Base UI positions the wedge and reports which side it ended up
-                // on. It is drawn pointing down once and turned to match — a
-                // rotation of a glyph, which is the one allowance the
-                // no-transform rule makes.
-                className={
-                  'data-[side=top]:bottom-[-1px] ' +
-                  'data-[side=bottom]:top-[-1px] data-[side=bottom]:rotate-180 ' +
-                  'data-[side=left]:right-[-1px] data-[side=left]:-rotate-90 ' +
-                  'data-[side=right]:left-[-1px] data-[side=right]:rotate-90'
-                }
+                // on; `popupArrowClasses` stands it out of that edge.
+                className={popupArrowClasses}
+                style={{ '--n-arrow': `${arrowSize}px` } as React.CSSProperties}
               >
                 <svg
                   width={arrowSize}

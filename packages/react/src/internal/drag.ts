@@ -2,10 +2,12 @@
  * Everything a pointer drag takes from outside itself, and the one function
  * that gives all of it back.
  *
- * Five components drag something: a Sidebar's edge, a Panes boundary, a
- * WindowPane by its bar or its corner, a ScrollZone's strip, and a DataTable's
- * column rule, its column headers and a run of its rows. The arithmetic differs
- * in every one of them and stays where it is. What was written six times and
+ * Five things drag something through it: a Sidebar's edge, a Panes boundary, a
+ * WindowPane by its bar or its corner, a chart brush's window and its handles,
+ * and a DataTable's column rule, its column headers and a run of its rows. A
+ * ScrollZone's strip takes only `drawnScale`, since it claims the pointer at
+ * its drag threshold rather than on the press. The arithmetic differs in every
+ * one of them and stays where it is. What was written six times and
  * had already drifted is the scaffold around it — three listeners, a
  * `dataset.dragging`, the document's text selection, and a teardown an unmount
  * can call.

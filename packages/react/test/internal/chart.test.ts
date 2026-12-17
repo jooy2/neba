@@ -13,7 +13,7 @@
  * array it was passed, and the palette is handed out in order and never cycled
  * within its own length.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   alignedScale,
   arcPath,
@@ -150,6 +150,16 @@ describe('rampStep', () => {
     expect(rampStep(-40, -40, 40, 'diverging')).toBe(0);
   });
 
+  // `Math.round` takes a half up, so -25 stayed on the neutral while +25 left
+  // it, and the Flutter package, whose `round` takes a half away from zero,
+  // coloured the same cell differently.
+  it('puts a value and its mirror on mirrored rungs', () => {
+    expect(rampStep(25, -100, 100, 'diverging')).toBe(3);
+    expect(rampStep(-25, -100, 100, 'diverging')).toBe(1);
+    expect(rampStep(75, -100, 100, 'diverging')).toBe(4);
+    expect(rampStep(-75, -100, 100, 'diverging')).toBe(0);
+  });
+
   // Flat, and flat on its own midpoint: there is no distance either side of the
   // neutral to scale, so every value is the neutral. A flat range away from the
   // midpoint still has reach, and reads at the end it is on.
@@ -256,6 +266,36 @@ describe('alignedScale', () => {
     expect(alignedScale({ min: 2, max: 4 }, 5, { min: 1 }).ticks[0]).toBe(1);
     expect(alignedScale({ min: 2, max: 4 }, 5, { max: 10 }).ticks[5]).toBe(10);
     expect(alignedScale({ min: 2, max: 4 }, 3, { min: 0, max: 9 }).ticks).toEqual([0, 3, 6, 9]);
+  });
+});
+
+// A `min` above its `max` drew a value axis with no ticks and a time axis one
+// day wide; the Flutter package threw on it.
+describe('an axis given its ends the wrong way round', () => {
+  it('swaps them, and says so once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const swapped = valueScale(null, { min: 100, max: 0 });
+    const ordered = valueScale(null, { min: 0, max: 100 });
+
+    expect([swapped.min, swapped.max, swapped.ticks]).toEqual([
+      ordered.min,
+      ordered.max,
+      ordered.ticks
+    ]);
+    expect(swapped.fraction(25)).toBe(0.25);
+    expect(alignedScale(null, 4, { min: 100, max: 0 }).ticks).toEqual(
+      alignedScale(null, 4, { min: 0, max: 100 }).ticks
+    );
+
+    const start = Date.parse('2026-01-01T00:00:00');
+    const end = Date.parse('2026-03-01T00:00:00');
+
+    expect(timeScale(null, { min: end, max: start }).ticks).toEqual(
+      timeScale(null, { min: start, max: end }).ticks
+    );
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
 });
 
@@ -771,6 +811,15 @@ describe('toFullShares', () => {
     const [a] = toFullShares([[{ value: 1 }], [{ value: 3 }]], [true, false], format);
 
     expect(a[0].value).toBe(100);
+  });
+
+  // A negative value was a negative share, drawn below the plot, and counted
+  // into the total by its size, which shrank every other share.
+  it('counts a negative value as none, and keeps it as the label', () => {
+    const [a, b] = toFullShares([[{ value: -1 }], [{ value: 3 }]], [true, true], format);
+
+    expect(a[0]).toEqual({ value: 0, label: '-1.0' });
+    expect(b[0]).toEqual({ value: 100, label: '3.0' });
   });
 
   it('keeps a gap a gap and a label the caller wrote', () => {

@@ -162,7 +162,11 @@ export function ConfirmProvider({ children, defaults }: ConfirmProviderProps) {
   // sheet one committed frame late, and the frame in between is a dialog with
   // no words in it. React re-runs this component before touching the DOM, so
   // nothing is painted twice.
-  if (current && current.options !== shown) {
+  //
+  // By id and not by its options: a caller that asks the same question twice
+  // passes the same object twice, and the second was neither drawn afresh nor
+  // given the focus.
+  if (current && current.id !== shownId) {
     setShown(current.options);
     setShownId(current.id);
   }

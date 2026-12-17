@@ -32,6 +32,7 @@ import {
   startOfDay,
   startOfMonth,
   startOfUnit,
+  stepTimeDown,
   endOfUnit,
   timeUnitRange,
   toISODate,
@@ -399,5 +400,38 @@ describe('localeWeekStart', () => {
 
   it('falls back to Sunday on a tag it cannot parse', () => {
     expect(localeWeekStart('not a locale')).toBe(0);
+  });
+});
+
+describe('stepTimeDown', () => {
+  const at = new Date(2026, 6, 27, 14, 37, 59);
+  const steps = { hourStep: 1, minuteStep: 1, secondStep: 1, hour12: false, seconds: true };
+
+  it('leaves a time alone when every step is one', () => {
+    expect(stepTimeDown(at, steps)).toEqual({ hours: 14, minutes: 37, seconds: 59 });
+  });
+
+  it('rounds each field down to its step, never up', () => {
+    expect(stepTimeDown(at, { ...steps, hourStep: 5, minuteStep: 15, secondStep: 10 })).toEqual({
+      hours: 10,
+      minutes: 30,
+      seconds: 50
+    });
+  });
+
+  it('steps the hours within each half of a 12-hour dial', () => {
+    // The dial offers 12, 5 and 10 in both halves, so 14:00 is 12:00 PM.
+    expect(stepTimeDown(at, { ...steps, hourStep: 5, hour12: true })).toEqual({
+      hours: 12,
+      minutes: 37,
+      seconds: 59
+    });
+    expect(
+      stepTimeDown(new Date(2026, 6, 27, 9, 5), { ...steps, hourStep: 5, hour12: true })
+    ).toEqual({ hours: 5, minutes: 5, seconds: 0 });
+  });
+
+  it('writes no seconds when the seconds are not shown', () => {
+    expect(stepTimeDown(at, { ...steps, seconds: false }).seconds).toBe(0);
   });
 });

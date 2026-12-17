@@ -13,25 +13,39 @@ const allowedSchemes = new Set(['http', 'https', 'mailto', 'tel']);
  * `href` at all. A relative URL, a `#fragment` and a `//host` have no scheme and
  * are kept.
  *
- * The scheme is read the way a browser reads it: leading spaces and control
- * characters are dropped, and a tab or a newline anywhere in it is ignored, so
- * ` java\tscript:` is caught along with `JavaScript:`.
+ * The scheme is read by `urlScheme`.
  */
 export function safeHref(href: string | undefined): string | undefined {
   if (href === undefined) {
     return undefined;
   }
 
+  const scheme = urlScheme(href);
+
+  return scheme === null || allowedSchemes.has(scheme.name) ? href : undefined;
+}
+
+/**
+ * A URL's scheme, lower-cased, with what follows its colon; `null` for an
+ * address with none, which resolves against the page.
+ *
+ * Read the way a browser reads it: leading spaces and control characters are
+ * dropped, and a tab or a newline anywhere in it is ignored, so
+ * ` java\tscript:` is caught along with `JavaScript:`.
+ */
+export function urlScheme(url: string): { name: string; rest: string } | null {
   let start = 0;
 
-  while (start < href.length && href.charCodeAt(start) <= 0x20) {
+  while (start < url.length && url.charCodeAt(start) <= 0x20) {
     start += 1;
   }
 
-  const read = href.slice(start).replace(/[\t\n\r]/g, '');
+  const read = url.slice(start).replace(/[\t\n\r]/g, '');
   const scheme = /^([a-z][a-z\d+.-]*):/i.exec(read);
 
-  return scheme === null || allowedSchemes.has(scheme[1].toLowerCase()) ? href : undefined;
+  return scheme === null
+    ? null
+    : { name: scheme[1].toLowerCase(), rest: read.slice(scheme[0].length) };
 }
 
 /**

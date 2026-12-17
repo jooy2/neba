@@ -884,6 +884,13 @@ export const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(function 
     // is why the handler is here rather than on the row drawn inside it.
     event.stopPropagation();
 
+    // The `<li>` holds its branch too, so a press in the branch's indent or
+    // between its rows reached this handler and shut and chose the parent. Only
+    // the row is this item's to answer for.
+    if (branchRef.current?.contains(event.target as Node)) {
+      return;
+    }
+
     if (disabled) {
       event.preventDefault();
       return;
@@ -912,9 +919,12 @@ export const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(function 
     iconClasses,
     // The ring is drawn on the row rather than on the `<li>` that actually has
     // focus: the `<li>` also contains the whole branch, so an outline on it
-    // would trace a box around everything below the row as well.
-    'group-focus-visible/tree-item:[outline:2px_solid_var(--n-ring)]',
-    'group-focus-visible/tree-item:outline-offset-[-2px]',
+    // would trace a box around everything below the row as well. And on the
+    // focused item's own row only, through the two elements between them: a
+    // group variant matches every row below the focused one, so a focused open
+    // branch ringed each row inside it too.
+    '[[role=treeitem]:focus-visible>div>&]:[outline:2px_solid_var(--n-ring)]',
+    '[[role=treeitem]:focus-visible>div>&]:outline-offset-[-2px]',
     // An if/else rather than stacked variants: two Tailwind classes of equal
     // specificity resolve by their order in the generated stylesheet.
     disabled
@@ -983,7 +993,7 @@ export const TreeItem = React.forwardRef<HTMLLIElement, TreeItemProps>(function 
       tabIndex={activeKey === key || first ? 0 : -1}
       // Not `outline-none`: that utility zeroes `--tw-outline-style`, the same
       // variable the row's own ring is drawn through.
-      className={cx('group/tree-item relative block [outline:none]', className)}
+      className={cx('relative block [outline:none]', className)}
       onClick={handleClick}
       {...props}
     >

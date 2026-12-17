@@ -9,12 +9,15 @@
  *
  * **A published catalog names its minor version.** Its `catalogId` is
  * `…/a2ui/<major>.<minor>/catalog.json`, written in here from `package.json`,
- * because the docs deploy from `main` and a bare URL could describe components
- * a host's installed adapter does not have yet. The adapter registers the same
+ * because a bare URL could describe components a host's installed adapter
+ * does not have yet. The adapter registers the same
  * id, so a surface written against another minor is refused by name rather
- * than validated against the wrong schema. The bare `/a2ui/catalog.json` stays
- * as the latest, carrying the id of the minor it is. The source keeps the bare
- * id, which is what the tests in this repository read.
+ * than validated against the wrong schema. The bare `/a2ui/catalog.json` is the
+ * latest *released* snapshot, carrying the id of the minor it is, so it always
+ * matches the newest adapter anyone can install; the source on `main` may
+ * already describe components that adapter does not have. Only a site with no
+ * snapshot at all serves the source there. The source keeps the bare id, which
+ * is what the tests in this repository read.
  *
  * The docs copies are generated rather than committed, for `copy-changelog.mjs`'
  * reason: two files that say the same thing say it until the day one of them
@@ -99,8 +102,6 @@ if (release) {
 } else if (docs) {
   const served = resolve(site, 'public/a2ui');
 
-  write(resolve(served, 'catalog.json'), stamped, 2);
-
   // Every released minor at its own path, the one `package.json` names
   // included: once it has a snapshot it has been released, and the source may
   // already be newer than what it shipped. Only a minor with no snapshot yet
@@ -108,6 +109,24 @@ if (release) {
   const snapshots = existsSync(releases)
     ? readdirSync(releases).filter((name) => /^\d+\.\d+\.json$/.test(name))
     : [];
+  // By number, not by name: `1.9` sorts after `1.10` as a string.
+  const newest = snapshots
+    .map((name) =>
+      name
+        .replace(/\.json$/, '')
+        .split('.')
+        .map(Number)
+    )
+    .sort(([majorA, minorA], [majorB, minorB]) => majorA - majorB || minorA - minorB)
+    .at(-1);
+
+  write(
+    resolve(served, 'catalog.json'),
+    newest
+      ? JSON.parse(readFileSync(resolve(releases, `${newest.join('.')}.json`), 'utf8'))
+      : stamped,
+    2
+  );
 
   for (const name of snapshots) {
     write(
@@ -124,7 +143,8 @@ if (release) {
   }
 
   console.log(
-    `a2ui: docs/public/a2ui/ — latest, ${snapshots.length} released snapshot(s)` +
+    `a2ui: docs/public/a2ui/ — latest ${newest ? newest.join('.') : `${minor} from the source`}, ` +
+      `${snapshots.length} released snapshot(s)` +
       (released ? '' : `, and ${minor} from the source`)
   );
 } else {

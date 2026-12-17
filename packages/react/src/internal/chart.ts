@@ -242,6 +242,32 @@ export function seriesColor(
 declare const process: { env: { NODE_ENV?: string } };
 
 const warnedCounts = new Set<number>();
+let warnedSwap = false;
+
+/**
+ * The ends of an axis the right way round.
+ *
+ * A `min` above its `max` is a mistake rather than a request for an axis that
+ * runs backwards: drawn as given, a value axis had no ticks and a time axis
+ * collapsed to one day. So the two are swapped, as the Flutter package swaps
+ * them, and a development build says so once.
+ */
+function orderedEnds<T extends { min?: number; max?: number }>(options: T): T {
+  const { min, max } = options;
+
+  if (min === undefined || max === undefined || min <= max) {
+    return options;
+  }
+
+  if (process.env.NODE_ENV !== 'production' && !warnedSwap) {
+    warnedSwap = true;
+    console.warn(
+      `Neba: a chart axis was given min ${min} above max ${max}, so the two were swapped. An axis always runs from its smaller end.`
+    );
+  }
+
+  return { ...options, min: max, max: min };
+}
 
 /**
  * Says so, once per count, when a chart is given more series than the palette
@@ -291,6 +317,10 @@ export interface ChartValue {
  * where it was. And the number the caller passed survives as the point's label,
  * written through the chart's own `format` and locale, because a chart stacked
  * to full that can only say percentages has thrown the data away.
+ *
+ * A negative value counts as none. A share of a whole cannot be less than
+ * nothing, and a band given a negative share was drawn below the plot; the
+ * label, and so the table and the file, still say the number given.
  */
 export function toFullShares(
   values: readonly (readonly ChartValue[])[],
@@ -305,7 +335,7 @@ export function toFullShares(
     }
 
     row.forEach((one, category) => {
-      totals[category] = (totals[category] ?? 0) + Math.abs(one.value ?? 0);
+      totals[category] = (totals[category] ?? 0) + Math.max(0, one.value ?? 0);
     });
   });
 
@@ -319,7 +349,7 @@ export function toFullShares(
 
       return {
         ...one,
-        value: total === 0 ? 0 : (one.value / total) * 100,
+        value: total === 0 ? 0 : (Math.max(0, one.value) / total) * 100,
         label: one.label ?? format(one.value)
       };
     })
@@ -678,6 +708,8 @@ export function valueScale(
     includeZero?: boolean;
   } = {}
 ): ValueScale {
+  options = orderedEnds(options);
+
   const { tickCount = 5 } = options;
   const { low, high } = valueRange(extent, options);
 
@@ -735,6 +767,8 @@ export function alignedScale(
   intervals: number,
   options: { min?: number; max?: number; includeZero?: boolean } = {}
 ): ValueScale {
+  options = orderedEnds(options);
+
   const count = Math.max(1, Math.round(intervals));
   const { low, high } = valueRange(extent, options);
   let step = niceStep((high - low) / count);
@@ -1007,6 +1041,8 @@ export function timeScale(
   extent: { min: number; max: number } | null,
   options: { min?: number; max?: number; tickCount?: number } = {}
 ): TimeScale {
+  options = orderedEnds(options);
+
   const { tickCount = 6 } = options;
 
   let low = options.min ?? extent?.min ?? Date.parse('2000-01-01T00:00:00');
@@ -1850,9 +1886,13 @@ export function rampStep(
     }
 
     const share = (value - midpoint) / reach;
+    // Half a rung rounds away from the neutral on both sides, as Dart's
+    // `round` does. `Math.round` takes a half up, so a value a quarter of the
+    // reach below the midpoint stayed neutral while its mirror above did not.
+    const rungs = Math.sign(share) * Math.round(Math.abs(share * 2));
 
     // Two rungs each side of the neutral, which is the middle rung.
-    return Math.min(4, Math.max(0, 2 + Math.round(share * 2)));
+    return Math.min(4, Math.max(0, 2 + rungs));
   }
 
   const span = max - min;

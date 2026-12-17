@@ -11,6 +11,7 @@ import {
   radiusClasses,
   surfaceClasses
 } from '../../internal/styles.js';
+import { popupArrowClasses } from '../../internal/popup-arrow.js';
 import type { NebaAlign, NebaSide, NebaSize, NebaStyleProps } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
 
@@ -241,15 +242,9 @@ export function Tooltip(rawProps: TooltipProps) {
             {arrow ? (
               <BaseUITooltip.Arrow
                 // Base UI positions the arrow and reports which side it ended
-                // up on. The wedge is drawn pointing down and turned to match —
-                // a rotation of a glyph, which is the same allowance the Select
-                // chevron takes. Nothing with text in it moves.
-                className={
-                  'data-[side=top]:bottom-[-1px] ' +
-                  'data-[side=bottom]:top-[-1px] data-[side=bottom]:rotate-180 ' +
-                  'data-[side=left]:right-[-1px] data-[side=left]:-rotate-90 ' +
-                  'data-[side=right]:left-[-1px] data-[side=right]:rotate-90'
-                }
+                // up on; `popupArrowClasses` stands it out of that edge.
+                className={popupArrowClasses}
+                style={{ '--n-arrow': `${arrowSize}px` } as React.CSSProperties}
               >
                 <svg
                   width={arrowSize}

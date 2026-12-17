@@ -691,6 +691,32 @@ describe('CodeBlock', () => {
       await expect.element(region).toHaveAttribute('tabindex', '0');
     });
 
+    // It landed on the root, which has no role, so the region kept its own name.
+    it("takes a caller's aria-label as the region's name", async () => {
+      const screen = await render(
+        <CodeBlock code={SOURCE} title="answer.ts" aria-label="The answer" maxHeight={8} />
+      );
+
+      await expect
+        .element(screen.getByRole('region', { name: 'The answer' }))
+        .toHaveAttribute('tabindex', '0');
+      expect(screen.container.querySelector('.neba-code')).not.toHaveAttribute('aria-label');
+    });
+
+    // On a right-to-left page the gutter moved to the right of the code and a
+    // line's punctuation was laid out the other way round.
+    it('lays its lines out left to right and leaves the bar to the page', async () => {
+      const screen = await render(
+        <div dir="rtl">
+          <CodeBlock code={SOURCE} title="answer.ts" lineNumbers />
+        </div>
+      );
+      const lines = screen.container.querySelector('pre')!;
+
+      expect(getComputedStyle(lines).direction).toBe('ltr');
+      expect(getComputedStyle(screen.getByText('answer.ts').element()).direction).toBe('rtl');
+    });
+
     it('falls back to the language, and then to the word for code', async () => {
       const screen = await render(<CodeBlock code={SOURCE} language="ts" maxHeight={8} />);
 
@@ -727,6 +753,23 @@ describe('CodeBlock', () => {
       await toggle.click();
 
       await expect.element(toggle).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    // For a language nothing can colour, the toggle was a button that changed
+    // nothing at all.
+    it('draws no raw toggle for a language it cannot colour', async () => {
+      const screen = await render(
+        <>
+          <CodeBlock code={SOURCE} language="klingon" rawToggle />
+          <CodeBlock code={SOURCE} language="text" rawToggle />
+          <CodeBlock code={SOURCE} rawToggle />
+        </>
+      );
+
+      await expect
+        .element(screen.getByRole('button', { name: 'Copy' }).first())
+        .toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Raw' }).query()).toBeNull();
     });
 
     it('says its own words in the locale it was given', async () => {

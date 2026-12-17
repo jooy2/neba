@@ -12,6 +12,7 @@ import { hydrateRoot } from 'react-dom/client';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
 import { Image } from 'neba';
+import { ko, registerMessages } from 'neba/locales';
 import { previewChunk } from '../../../src/components/image/Image.js';
 // One of the docs' own photographs, served over the network by the test server.
 import alpineLake from '../../../../../docs/public/samples/photos/alpine-lake-dawn.jpg?url';
@@ -125,6 +126,26 @@ describe('Image', () => {
     expect(commits).toBe(settled);
   });
 
+  // The effect read a cached file as loaded and said so, and the `load` that
+  // arrived after it said so again.
+  it('reports a file that loads twice as loaded once', async () => {
+    const onLoadingStatusChange = vi.fn();
+    const screen = await render(
+      <Image src={OK} alt="A ridge" onLoadingStatusChange={onLoadingStatusChange} />
+    );
+    const img = screen.getByRole('img', { name: 'A ridge' });
+
+    await vi.waitFor(() => expect(onLoadingStatusChange).toHaveBeenCalledWith('loaded'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    img.element().dispatchEvent(new Event('load'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(onLoadingStatusChange.mock.calls.filter(([status]) => status === 'loaded')).toHaveLength(
+      1
+    );
+  });
+
   it('reports and draws a fallback when it does not', async () => {
     const onLoadingStatusChange = vi.fn();
     const screen = await render(
@@ -152,6 +173,16 @@ describe('Image', () => {
     await screen.getByRole('button', { name: 'Enlarge image' }).click();
 
     await expect.element(screen.getByRole('dialog', { name: 'Enlarge image' })).toBeInTheDocument();
+  });
+
+  // The lazy dialog was not handed the `locale`, so its × stayed in English.
+  it("names the preview's close button in its locale", async () => {
+    registerMessages('ko', ko);
+    const screen = await render(<Image src={OK} alt="A ridge" preview locale="ko" />);
+
+    await screen.getByRole('button', { name: 'A ridge' }).click();
+
+    await expect.element(screen.getByRole('button', { name: '닫기' })).toBeInTheDocument();
   });
 
   // Named after the picture, the button said nothing about opening anything.

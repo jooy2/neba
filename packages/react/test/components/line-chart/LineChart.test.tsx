@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { hydrateRoot } from 'react-dom/client';
 import { render } from 'vitest-browser-react';
+import { userEvent } from 'vitest/browser';
 import { LineChart } from 'neba';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr'];
@@ -115,6 +116,31 @@ describe('LineChart', () => {
 
       await expect.element(screen.getByRole('img', { name: 'Sessions' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Web' }).query()).toBeNull();
+    });
+
+    // Rows and cells were keyed by the series' name, so two that shared one
+    // gave React two children with the same key.
+    it('keeps two series that share a name apart', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const screen = await render(
+        <LineChart
+          label="Sessions"
+          categories={MONTHS}
+          series={[
+            { name: 'Web', data: [1, 2] },
+            { name: 'Web', data: [3, 4] }
+          ]}
+        />
+      );
+
+      await expect.element(screen.getByRole('button', { name: 'Web' }).nth(1)).toBeInTheDocument();
+
+      const keyed = error.mock.calls.filter((call) =>
+        call.some((part) => String(part).includes('same key'))
+      );
+
+      error.mockRestore();
+      expect(keyed).toEqual([]);
     });
 
     it('lists every series from two up, pressed', async () => {
@@ -337,6 +363,32 @@ describe('LineChart', () => {
   });
 
   describe('tooltip', () => {
+    // Escape was taken with nothing to dismiss, so a dialog around a focused
+    // chart never heard it.
+    it('leaves Escape to what it sits in when nothing is being read', async () => {
+      const taken: boolean[] = [];
+      const screen = await render(
+        <div onKeyDown={(event) => taken.push(event.defaultPrevented)}>
+          <LineChart
+            label="Sessions"
+            categories={MONTHS}
+            series={[{ name: 'Web', data: [10, 20, 30, 40] }]}
+          />
+        </div>
+      );
+      const plot = screen.getByRole('img', { name: 'Sessions' });
+
+      await expect.element(plot).toBeInTheDocument();
+      await userEvent.unhover(plot);
+      plot.element().focus();
+
+      await userEvent.keyboard('{Escape}');
+      await userEvent.keyboard('{ArrowRight}');
+      await userEvent.keyboard('{Escape}');
+
+      expect(taken).toEqual([false, true, true]);
+    });
+
     it('opens on an arrow key and names the category', async () => {
       const screen = await render(
         <LineChart
@@ -1084,7 +1136,9 @@ describe('LineChart', () => {
       const start = screen.getByRole('slider').first();
 
       await expect.element(start).toHaveAttribute('aria-valuenow', '12');
-      await expect.element(screen.getByRole('button', { name: 'Export CSV' })).toBeInTheDocument();
+      await expect
+        .element(screen.getByRole('button', { name: 'Export Signups by day as CSV' }))
+        .toBeInTheDocument();
       expect(
         screen.getByRole('table', { name: 'Signups by day' }).element().querySelectorAll('tbody tr')
       ).toHaveLength(40);
@@ -1453,7 +1507,24 @@ describe('LineChart', () => {
       );
 
       await expect.element(screen.getByRole('img', { name: 'Sessions' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Export CSV' }).query()).toBeNull();
+      expect(screen.getByRole('button', { name: 'Export Sessions as CSV' }).query()).toBeNull();
+    });
+
+    // A dashboard of four charts had four buttons all called "Export CSV", and a
+    // reader moving by buttons could not tell which file each would write.
+    it('names the chart on its button, and only when it has a name', async () => {
+      const series = [{ name: 'Web', data: [10, 20, 30, 40] }];
+      const screen = await render(
+        <>
+          <LineChart label="Sessions" categories={MONTHS} exportable series={series} />
+          <LineChart categories={MONTHS} exportable series={series} />
+        </>
+      );
+
+      await expect
+        .element(screen.getByRole('button', { name: 'Export Sessions as CSV' }))
+        .toBeInTheDocument();
+      await expect.element(screen.getByRole('button', { name: 'Export CSV' })).toBeInTheDocument();
     });
 
     // The same numbers the hidden table holds, read out sideways: a reader who
@@ -1475,7 +1546,7 @@ describe('LineChart', () => {
         />
       );
 
-      await screen.getByRole('button', { name: 'Export CSV' }).click();
+      await screen.getByRole('button', { name: 'Export Sessions as CSV' }).click();
       await expect.poll(() => onExport.mock.calls.length).toBe(1);
 
       const csv = onExport.mock.calls[0][0] as string;
@@ -1500,12 +1571,46 @@ describe('LineChart', () => {
         />
       );
 
-      await screen.getByRole('button', { name: 'Export CSV' }).click();
+      await screen.getByRole('button', { name: 'Export Sessions as CSV' }).click();
       await expect.poll(() => onExport.mock.calls.length).toBe(1);
 
       const lines = (onExport.mock.calls[0][0] as string).replace('\uFEFF', '').split('\r\n');
 
       expect(lines[0]).toBe(',Web');
+    });
+
+    // The unit was in the picture alone: the table and the file said `10` with
+    // nothing to say ten of what.
+    it("writes each value axis' name into its series' heading, in the table and the file", async () => {
+      const onExport = vi.fn();
+      const screen = await render(
+        <LineChart
+          label="Sessions"
+          categories={MONTHS}
+          exportable
+          onExport={onExport}
+          xAxis={{ label: 'Month' }}
+          yAxis={{ label: 'Visits' }}
+          secondaryAxis={{ label: 'Rate' }}
+          series={[
+            { name: 'Web', data: [10, 20, 30, 40] },
+            { name: 'Bounce', data: [5, 15, 25, 35], axis: 'secondary' }
+          ]}
+        />
+      );
+      const table = screen.getByRole('table', { name: 'Sessions' });
+
+      await expect.element(table).toBeInTheDocument();
+      expect(
+        [...table.element().querySelectorAll('thead th')].map((cell) => cell.textContent)
+      ).toEqual(['Month', 'Web (Visits)', 'Bounce (Rate)']);
+
+      await screen.getByRole('button', { name: 'Export Sessions as CSV' }).click();
+      await expect.poll(() => onExport.mock.calls.length).toBe(1);
+
+      const lines = (onExport.mock.calls[0][0] as string).replace('\uFEFF', '').split('\r\n');
+
+      expect(lines[0]).toBe('Month,Web (Visits),Bounce (Rate)');
     });
 
     it('leaves a gap empty rather than writing it as a zero', async () => {
@@ -1520,7 +1625,7 @@ describe('LineChart', () => {
         />
       );
 
-      await screen.getByRole('button', { name: 'Export CSV' }).click();
+      await screen.getByRole('button', { name: 'Export Sessions as CSV' }).click();
       await expect.poll(() => onExport.mock.calls.length).toBe(1);
 
       const lines = (onExport.mock.calls[0][0] as string).replace('\uFEFF', '').split('\r\n');

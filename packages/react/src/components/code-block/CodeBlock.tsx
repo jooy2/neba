@@ -5,6 +5,7 @@ import { CheckIcon, CodeIcon, CopyIcon } from '../../internal/icons.js';
 import { codeMessages, useMessages } from '../../internal/i18n.js';
 import { observeResize, observeVisibility } from '../../internal/observe.js';
 import {
+  canColour,
   canonicalLanguage,
   highlight as highlightCode,
   plainLines,
@@ -409,6 +410,7 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
       onCopy,
       className,
       style,
+      'aria-label': ariaLabel,
       ...props
     } = useStyleDefaults(rawProps, ['size', 'density', 'locale']);
 
@@ -434,6 +436,10 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
     const source = React.useMemo(() => code.replace(/\r\n?/g, '\n').trimEnd(), [code]);
 
     const name = canonicalLanguage(language);
+    // The raw toggle only for a block that can be coloured: for a language
+    // nothing here knows, or for plain text, it was a button that changed
+    // nothing.
+    const toggles = rawToggle && highlight && name !== 'plaintext' && canColour(name);
 
     const [raw, setRaw] = React.useState(false);
     const [copied, setCopied] = React.useState<boolean | null>(null);
@@ -767,10 +773,15 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
         // A scrollable region has to be reachable by a keyboard that has no
         // pointer to drag with, and a focusable region has to have a name. One
         // that does not scroll is neither.
+        // A caller's `aria-label` names the region rather than the root, which
+        // has no role for a name to belong to.
         role={overflows ? 'region' : undefined}
-        aria-label={overflows && !namedByTitle ? regionName : undefined}
-        aria-labelledby={overflows && namedByTitle ? titleId : undefined}
+        aria-label={overflows ? (ariaLabel ?? (namedByTitle ? undefined : regionName)) : undefined}
+        aria-labelledby={overflows && ariaLabel === undefined && namedByTitle ? titleId : undefined}
         tabIndex={overflows ? 0 : undefined}
+        // Code reads left to right on any page, and its gutter and prompts
+        // with it; the bar above follows the page.
+        dir="ltr"
         onKeyDown={selectEverything}
         className={cx(
           'min-h-0 overflow-auto',
@@ -808,8 +819,7 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
       >
         {/* Only for something the bar will actually draw: `showLanguage` with no
           language and `rawToggle` with nothing coloured drew an empty bar. */}
-        {toolbar &&
-        ((showLanguage && name) || copyable || (rawToggle && highlight) || hasContent(title)) ? (
+        {toolbar && ((showLanguage && name) || copyable || toggles || hasContent(title)) ? (
           <div
             className={cx(
               'flex min-w-0 items-center gap-1 border-b [border-color:var(--n-code-rule)]',
@@ -840,7 +850,7 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
 
             <span className="flex-1" />
 
-            {rawToggle && highlight ? (
+            {toggles ? (
               <button
                 type="button"
                 aria-pressed={raw}

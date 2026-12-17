@@ -87,6 +87,42 @@ describe("a Gallery's tiles", () => {
     expect(getComputedStyle(picture).filter).toContain('grayscale');
   });
 
+  // A pressable tile and a tile with its caption below sat at the top of the
+  // cells they spanned, the frame as tall as the file rather than the cell.
+  it('fills the cells a quilted tile spans, pressable or captioned', async () => {
+    const screen = await render(
+      <div style={{ width: 320 }}>
+        <Gallery
+          layout="quilted"
+          columns={2}
+          rowHeight={100}
+          gap={8}
+          caption="below"
+          onItemSelect={() => {}}
+          items={[
+            { src: OK, alt: 'A ridge', rows: 2, title: 'Ridge' },
+            { src: OK, alt: 'A cliff' },
+            { src: OK, alt: 'A cove' }
+          ]}
+          label="Field notes"
+        />
+      </div>
+    );
+    const tile = screen.container.querySelector('li')!;
+    const press = tile.querySelector('button')!;
+    const frame = press.firstElementChild!;
+    const legend = frame.nextElementSibling!;
+
+    // Two rows of 100 and the gap between them.
+    expect(tile.getBoundingClientRect().height).toBeCloseTo(208, 0);
+    expect(press.getBoundingClientRect().height).toBeCloseTo(208, 0);
+    // The caption at the foot of the cell, and the frame taking the rest.
+    expect(
+      Math.abs(press.getBoundingClientRect().bottom - legend.getBoundingClientRect().bottom)
+    ).toBeLessThanOrEqual(2);
+    expect(frame.getBoundingClientRect().bottom).toBeCloseTo(legend.getBoundingClientRect().top, 0);
+  });
+
   // A box of no width still needs the gap in front of it, so the spacer went
   // onto a line of its own under a full last row.
   it('ends a justified wall on its last row when that row is exactly full', async () => {

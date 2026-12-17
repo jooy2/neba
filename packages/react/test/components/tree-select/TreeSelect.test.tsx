@@ -33,6 +33,24 @@ const REGIONS: TreeSelectItem[] = [
  * ancestors too. The TreeView suite reads the same way for the same reason.
  */
 describe('TreeSelect', () => {
+  // A name written on the picker named its root, a `<div>` nobody reads,
+  // and left the trigger with none.
+  it('names its trigger with aria-label and aria-labelledby', async () => {
+    const screen = await render(
+      <>
+        <span id="picker-name">Picked</span>
+        <TreeSelect items={REGIONS} aria-label="Chosen" />
+        <TreeSelect items={REGIONS} aria-labelledby="picker-name" />
+      </>
+    );
+
+    await expect.element(screen.getByRole('button', { name: 'Chosen' })).toBeInTheDocument();
+    await expect.element(screen.getByRole('button', { name: 'Picked' })).toBeInTheDocument();
+    expect(screen.container.querySelectorAll('div[aria-label], div[aria-labelledby]')).toHaveLength(
+      0
+    );
+  });
+
   it('renders a trigger named by its label, with nothing open', async () => {
     const screen = await render(<TreeSelect label="Region" items={REGIONS} />);
 

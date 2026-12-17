@@ -7,7 +7,7 @@ import type {
   BottomNavigationLabels,
   BottomNavigationValue
 } from '../../internal/bottom-navigation.js';
-import { safeHref, safeRel } from '../../internal/link.js';
+import { opensElsewhere, safeHref, safeRel } from '../../internal/link.js';
 import { NewTabNote } from '../../internal/new-tab.js';
 import {
   cx,
@@ -421,7 +421,21 @@ export const BottomNavigationItem = React.forwardRef<HTMLElement, BottomNavigati
         return;
       }
 
-      bar.change(value);
+      // A link opened in another tab or window, by its `target` or by a
+      // modifier, leaves this page where it is, so the bar's destination does
+      // not move either. Pagination draws the same line.
+      const elsewhere =
+        safeHref(hrefProp) !== undefined &&
+        (opensElsewhere(target) ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey);
+
+      if (!elsewhere) {
+        bar.change(value);
+      }
+
       onClick?.(event as React.MouseEvent<HTMLButtonElement>);
     };
 

@@ -16,7 +16,6 @@ import { useStyleDefaults } from '../../internal/defaults.js';
 import { useFieldsetDisabled } from '../../internal/fieldset.js';
 
 /** Which side of the track the label sits on. */
-/** Which side of the track the label sits on. */
 export type SwitchLabelSide = 'start' | 'end';
 
 /** @deprecated Use `SwitchLabelSide`. */
@@ -143,14 +142,29 @@ const trackBaseClasses =
   hitAreaClasses +
   ' [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] ' +
   'rounded-full ' +
-  // The thumb's offset has to be in the property list here, which it is not in the shared
-  // transition: this is the only component in the library where something
-  // actually moves. It is the thumb, it carries no text, and it is the whole
-  // point of the control.
+  // The track's own list: its fill, its edge and its shadow, the fill on the
+  // fill's slower release. The thumb moves along it in a transition of its own,
+  // on `inset-inline-start`: it carries no text, and it is the whole point of
+  // the control.
   '[transition-property:background-color,border-color,box-shadow] ' +
   '[transition-duration:var(--neba-duration-fill),var(--neba-duration),var(--neba-duration)] ' +
   '[transition-timing-function:var(--neba-ease)] ' +
   'focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-2';
+
+/**
+ * The off track where a reader asked for reduced transparency. The groove is a
+ * wash rather than a sheet, so with the blur gone a switch laid straight on a
+ * photograph or a paragraph showed it through the track. There the wash is
+ * laid on the page's surface as a layer of its own; the on track is a fill,
+ * which is already laid on it. Under the media query only, so that without the
+ * preference the track is exactly what it was.
+ */
+const offTrackBackingClasses =
+  '[@media(prefers-reduced-transparency:reduce)]:not-data-checked:bg-(--neba-backing) ' +
+  '[@media(prefers-reduced-transparency:reduce)]:not-data-checked:hover:bg-(--neba-backing) ' +
+  '[@media(prefers-reduced-transparency:reduce)]:not-data-checked:[background-blend-mode:overlay,normal,normal] ' +
+  '[@media(prefers-reduced-transparency:reduce)]:not-data-checked:[background-image:var(--neba-grain),var(--neba-sheen),linear-gradient(var(--neba-groove),var(--neba-groove))] ' +
+  '[@media(prefers-reduced-transparency:reduce)]:not-data-checked:hover:[background-image:var(--neba-grain),var(--neba-sheen),linear-gradient(var(--neba-groove-hover),var(--neba-groove-hover))]';
 
 /**
  * No plate on the track, for the reason a Checkbox's tick has none: a 1px white
@@ -167,21 +181,6 @@ const trackBaseClasses =
  * the light on. It is read straight off the token rather than through a slot,
  * because a groove is never dyed: the family arrives when the switch is on.
  */
-/**
- * The off track where a reader asked for reduced transparency. The groove is a
- * wash rather than a sheet, so with the blur gone a switch laid straight on a
- * photograph or a paragraph showed it through the track. There the wash is
- * laid on the page's surface as a layer of its own; the on track is a fill,
- * which is already laid on it. Under the media query only, so that without the
- * preference the track is exactly what it was.
- */
-const offTrackBackingClasses =
-  '[@media(prefers-reduced-transparency:reduce)]:not-data-checked:bg-(--neba-backing) ' +
-  '[@media(prefers-reduced-transparency:reduce)]:not-data-checked:hover:bg-(--neba-backing) ' +
-  '[@media(prefers-reduced-transparency:reduce)]:not-data-checked:[background-blend-mode:overlay,normal,normal] ' +
-  '[@media(prefers-reduced-transparency:reduce)]:not-data-checked:[background-image:var(--neba-grain),var(--neba-sheen),linear-gradient(var(--neba-groove),var(--neba-groove))] ' +
-  '[@media(prefers-reduced-transparency:reduce)]:not-data-checked:hover:[background-image:var(--neba-grain),var(--neba-sheen),linear-gradient(var(--neba-groove-hover),var(--neba-groove-hover))]';
-
 const restTrackClasses =
   surfaceClasses +
   ' cursor-pointer bg-(--neba-groove) [border-color:var(--n-line)] ' +

@@ -110,6 +110,21 @@ describe('Skeleton', () => {
       expect(bars[2]).toHaveClass('w-3/5');
     });
 
+    // `Infinity` threw building the stack, and a fraction drew no short line.
+    it('counts whole lines, and one for a number that is not finite', async () => {
+      const screen = await render(
+        <>
+          <Skeleton data-testid="fraction" lines={2.5} />
+          <Skeleton data-testid="endless" lines={Infinity} />
+        </>
+      );
+      const bars = Array.from(screen.getByTestId('fraction').element().children);
+
+      expect(bars).toHaveLength(2);
+      expect(bars[1]).toHaveClass('w-3/5');
+      expect(screen.getByTestId('endless').element().children).toHaveLength(0);
+    });
+
     it('is ignored by the other shapes', async () => {
       const screen = await render(<Skeleton data-testid="bar" shape="circle" lines={4} />);
 

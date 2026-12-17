@@ -131,7 +131,8 @@ export const pt: NebaLocale = {
     end: 'Fim',
     summary: 'Pontos de dados: {count}. Intervalo: de {min} a {max}.',
     summarySecondary: 'No eixo secundário, pontos de dados: {count}. Intervalo: de {min} a {max}.',
-    exportCsv: 'Exportar CSV'
+    exportCsv: 'Exportar CSV',
+    exportNamed: 'Exportar {name} como CSV'
   },
   panes: { handle: 'Redimensionar painéis' },
   scroll: { label: 'Conteúdo rolável', previous: 'Rolar para trás', next: 'Rolar para a frente' },

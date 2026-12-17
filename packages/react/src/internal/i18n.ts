@@ -613,6 +613,12 @@ export interface ChartMessages {
   summarySecondary: string;
   /** The button that writes the chart's data out as a file. */
   exportCsv: string;
+  /**
+   * The same button on a chart with a `label`, which it names: a dashboard of
+   * four charts had four buttons all called "Export CSV". `{name}` is replaced
+   * with the label.
+   */
+  exportNamed: string;
 }
 
 /** The `chart` namespace, as every chart reads it. */
@@ -625,7 +631,8 @@ export const chartMessages: MessageTable<ChartMessages> = {
     end: 'End',
     summary: 'Data points: {count}. Range: {min} to {max}.',
     summarySecondary: 'On the second axis, data points: {count}. Range: {min} to {max}.',
-    exportCsv: 'Export CSV'
+    exportCsv: 'Export CSV',
+    exportNamed: 'Export {name} as CSV'
   }
 };
 

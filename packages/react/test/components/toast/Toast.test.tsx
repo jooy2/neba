@@ -567,6 +567,69 @@ describe('Toast', () => {
   });
 
   describe('the action', () => {
+    // WCAG 2.2.1: an action on a timer is one a slow reader may never reach.
+    it('keeps a toast with an action up past the provider timeout', async () => {
+      const screen = await render(
+        <Harness timeout={60} options={{ title: 'Deleted', actionLabel: 'Undo' }} />
+      );
+
+      await screen.getByRole('button', { name: 'Raise' }).click();
+      await expect.element(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
+      await expect.element(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+    });
+
+    it('keeps a toast up once an update gives it an action', async () => {
+      function Updater() {
+        const toast = useToast();
+
+        return (
+          <>
+            <Button onClick={() => toast.add({ id: 'job', title: 'Deleted' })}>Raise</Button>
+            <Button onClick={() => toast.update('job', { actionLabel: 'Undo' })}>Offer</Button>
+          </>
+        );
+      }
+
+      // Long enough for the update to land before the toast's own timer runs
+      // out, and the wait after it long enough to outlast that timer.
+      const screen = await render(
+        <ToastProvider timeout={1000}>
+          <Updater />
+        </ToastProvider>
+      );
+
+      await screen.getByRole('button', { name: 'Raise' }).click();
+      await screen.getByRole('button', { name: 'Offer' }).click();
+      await expect.element(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+
+      await expect.element(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+    });
+
+    // The same awkwardness as 'dismisses itself once its timeout has run out'.
+    it('still closes a toast with an action on a timeout of its own', async () => {
+      const screen = await render(
+        <Harness options={{ title: 'Deleted', actionLabel: 'Undo', timeout: 200 }} />
+      );
+
+      await screen.getByRole('button', { name: 'Raise' }).click();
+
+      await expect
+        .poll(
+          () => {
+            window.dispatchEvent(new FocusEvent('focus'));
+
+            return screen.getByText('Deleted').query();
+          },
+          { timeout: 5000 }
+        )
+        .toBeNull();
+    });
+
     it('shows the action only when it is given a label', async () => {
       const screen = await render(<Harness options={{ title: 'Deleted', timeout: 0 }} />);
 

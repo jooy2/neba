@@ -104,6 +104,27 @@ describe('TreeView', () => {
   });
 
   describe('opening and shutting', () => {
+    // The press handler is on the `<li>`, which holds the branch too, so a
+    // click in the branch's indent shut the parent and chose it.
+    it('leaves the parent alone for a click in its branch rather than its row', async () => {
+      const onSelectedChange = vi.fn();
+      const screen = await render(
+        <Sample defaultExpanded={['src']} onSelectedChange={onSelectedChange} />
+      );
+
+      await expect.element(screen.getByText('index.ts')).toBeInTheDocument();
+
+      const branch = screen.container.querySelector('[role="group"]') as HTMLElement;
+
+      branch.click();
+
+      await expect.element(screen.getByText('index.ts')).toBeVisible();
+      expect(
+        screen.getByRole('treeitem', { name: 'src', exact: false }).first().element()
+      ).toHaveAttribute('aria-expanded', 'true');
+      expect(onSelectedChange).not.toHaveBeenCalled();
+    });
+
     it('opens a branch when its row is pressed', async () => {
       const screen = await render(<Sample />);
       const row = screen.getByRole('treeitem', { name: /src/ });

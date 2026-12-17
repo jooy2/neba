@@ -45,6 +45,28 @@ describe('Sources', () => {
       expect(screen.getByRole('listitem').element().textContent).toContain('4');
     });
 
+    // Every number was hidden, so a source cited as [4] in first place was read
+    // as the first of one with nothing to tie it to the citation.
+    it("reads a number only where it is not the row's place", async () => {
+      const screen = await render(
+        <Sources
+          items={[
+            { title: 'First', index: 1 },
+            { title: 'Cited as four', index: 4 },
+            { title: 'Third' }
+          ]}
+          defaultOpen
+        />
+      );
+      const marks = screen
+        .getByRole('listitem')
+        .elements()
+        .map((row) => row.firstElementChild as HTMLElement);
+
+      expect(marks.map((mark) => mark.getAttribute('aria-hidden'))).toEqual(['true', null, 'true']);
+      expect(marks[1].textContent).toBe('4');
+    });
+
     it('drops the numbers when it is asked to', async () => {
       const screen = await render(<Sources items={ITEMS} numbered={false} defaultOpen />);
 

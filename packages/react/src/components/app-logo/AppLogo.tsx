@@ -131,12 +131,22 @@ export interface AppLogoProps extends Omit<React.ComponentPropsWithoutRef<'a'>, 
    * the same thing with one more element in it.
    */
   href?: string;
+  /**
+   * Which language the line for a screen reader is written in — a BCP 47 tag
+   * such as `ko`, `pt-BR` or `zh-Hant`. Unsupported tags fall back to English.
+   *
+   * Only a `target` that opens another tab produces that line, so this changes
+   * nothing for a logo that does not.
+   */
+  locale?: string;
   /** Anything else the `<img>` needs — `loading`, `decoding`, `crossOrigin`. */
   imageProps?: Omit<React.ComponentPropsWithoutRef<'img'>, 'src' | 'srcSet' | 'alt'>;
   /**
    * Renders something other than a `<span>` — or than the `<a>` an `href` makes
-   * it. `render={<Link to="/" />}` for a router's own link, `render={<h1 />}`
-   * for the one page where the product's name is the page's heading.
+   * it. `href="/" render={<Link to="/" />}` for a router's own link, with the
+   * `href` kept, since the focus ring and the new-tab line come with it;
+   * `render={<h1 />}` for the one page where the product's name is the page's
+   * heading.
    */
   render?: useRender.RenderProp;
   /**
@@ -259,13 +269,14 @@ export const AppLogo = React.forwardRef<HTMLElement, AppLogoProps>(function AppL
     href: hrefProp,
     target,
     rel: relProp,
+    locale,
     imageProps,
     render,
     className,
     style,
     children,
     ...props
-  } = useStyleDefaults(rawProps, ['size', 'variant']);
+  } = useStyleDefaults(rawProps, ['size', 'variant', 'locale']);
 
   const tile = shape !== 'bare';
   const artwork = hasContent(children) ? children : src ? 'image' : null;
@@ -406,7 +417,7 @@ export const AppLogo = React.forwardRef<HTMLElement, AppLogoProps>(function AppL
           ) : null}
 
           {needsClippedName ? <span className={srOnlyClasses}>{label}</span> : null}
-          {href ? <NewTabNote target={target} /> : null}
+          {href ? <NewTabNote target={target} locale={locale} /> : null}
         </>
       ),
       ...props

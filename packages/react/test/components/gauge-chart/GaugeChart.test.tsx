@@ -106,6 +106,28 @@ describe('GaugeChart', () => {
 
       await expect.element(screen.getByRole('img', { name: 'CPU' })).toBeInTheDocument();
     });
+
+    // `Infinity` filled the dial and was announced as the meter's value, and
+    // `NaN` was written out as "NaN".
+    it('reads a value that is not a finite number as no reading', async () => {
+      for (const value of [Number.POSITIVE_INFINITY, Number.NaN]) {
+        const screen = await render(<Tile value={value} label="CPU" />);
+
+        await expect.element(screen.getByText('—')).toBeInTheDocument();
+        await expect.element(screen.getByRole('img', { name: 'CPU' })).toBeInTheDocument();
+        expect(screen.getByRole('img').element().querySelectorAll('path')).toHaveLength(1);
+        expect(screen.container.querySelector('[role="meter"]')).toBeNull();
+
+        await screen.unmount();
+      }
+    });
+
+    it('shows its empty state for a max that is not above min', async () => {
+      const screen = await render(<Tile value={50} min={100} max={0} label="CPU" />);
+
+      await expect.element(screen.getByText('Nothing here')).toBeInTheDocument();
+      expect(screen.container.querySelector('[role="meter"]')).toBeNull();
+    });
   });
 
   describe('thresholds', () => {

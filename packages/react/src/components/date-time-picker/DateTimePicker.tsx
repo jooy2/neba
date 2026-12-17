@@ -33,6 +33,7 @@ import {
   toMonthOf,
   today,
   withPlaceholder,
+  stepTimeDown,
   withTime,
   type TimeUnit
 } from '../../internal/date.js';
@@ -76,7 +77,10 @@ export interface DateTimePickerProps extends PickerShellProps {
   secondStep?: number;
   placeholder?: React.ReactNode;
   clearable?: boolean;
-  /** Offers the shortcut to this moment in the footer. @default true */
+  /**
+   * Offers the shortcut to this moment in the footer, rounded down to a row
+   * of the columns. @default true
+   */
   showNowButton?: boolean;
   /**
    * Closes the popup as soon as a day is chosen. `false` here and `true` on
@@ -240,10 +244,13 @@ export const DateTimePicker = React.forwardRef<HTMLButtonElement, DateTimePicker
       }
     };
 
+    // On a row of the columns, so Now chooses a moment the reader could have
+    // scrolled to.
     const nowMoment = new Date();
-    const nowValue = withTime(nowMoment, {
-      seconds: showSeconds ? nowMoment.getSeconds() : 0
-    });
+    const nowValue = withTime(
+      nowMoment,
+      stepTimeDown(nowMoment, { hourStep, minuteStep, secondStep, hour12, seconds: showSeconds })
+    );
     const nowBlocked =
       isDayOutside(nowValue, minDate, maxDate) ||
       (shouldDisableDate?.(nowValue) ?? false) ||

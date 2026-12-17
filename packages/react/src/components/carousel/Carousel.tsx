@@ -142,6 +142,45 @@ const dotGapValues: Record<NebaSize, string> = {
 };
 
 /**
+ * Scrolls the strip to a slide, and raises `settling` for as long as a smooth
+ * scroll of our own may still be travelling. Returns what clears its timer.
+ *
+ * The strip is scrolled rather than the slide scrolled into view, because
+ * `scrollIntoView` moves every scroll container above the slide as well — the
+ * page included, so a reader who had scrolled past an autoplaying strip was
+ * pulled back up to it on every turn. Every slide is exactly the width of the
+ * frame, which is what makes the offset a multiple of it; RTL counts backwards
+ * from zero.
+ */
+const scrollStrip = ({
+  track,
+  settling,
+  at,
+  instant
+}: {
+  track: HTMLDivElement | null;
+  settling: React.RefObject<boolean>;
+  at: number;
+  instant: boolean;
+}) => {
+  if (track) {
+    const sign = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+
+    track.scrollTo({
+      left: sign * at * track.clientWidth,
+      ...(instant ? { behavior: 'instant' as ScrollBehavior } : null)
+    });
+  }
+
+  settling.current = true;
+  const timer = window.setTimeout(() => {
+    settling.current = false;
+  }, 700);
+
+  return () => window.clearTimeout(timer);
+};
+
+/**
  * A strip of slides, one of which is in view.
  *
  * The mechanism is a scroll container with CSS scroll snapping, and everything
@@ -234,6 +273,9 @@ export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
     // scroll events thrown on the way from slide 0 to slide 2 would each be read
     // as the reader landing on slide 1.
     const settling = React.useRef(false);
+    // The last swipe and the one already answered; see the effect that reads them.
+    const [swipe, setSwipe] = React.useState<{ to: number } | null>(null);
+    const answered = React.useRef<{ to: number } | null>(null);
     // Three ways of not advancing, and they have to stay apart. The pointer and
     // the focus each hold the strip for as long as they are inside it, and one
     // leaving must not let it go while the other is still there — a mouse brushing
@@ -256,6 +298,9 @@ export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
 
         fromScroll.current = viaScroll;
 
+        if (viaScroll) {
+          setSwipe({ to: wrapped });
+        }
         if (value === undefined) {
           setUncontrolled(wrapped);
         }
@@ -265,6 +310,16 @@ export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
       },
       [count, loop, value, index, onValueChange]
     );
+
+    // The timer reads the latest `go` through this rather than listing it: `go`
+    // is rebuilt whenever an inline `onValueChange` is, so a parent rendering
+    // more often than `interval` restarted the countdown every time and the strip
+    // never turned.
+    const goRef = React.useRef(go);
+
+    React.useEffect(() => {
+      goRef.current = go;
+    });
 
     React.useEffect(() => {
       if (fromScroll.current) {
@@ -283,30 +338,33 @@ export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
         return;
       }
 
-      // The strip is scrolled rather than the slide scrolled into view, because
-      // `scrollIntoView` moves every scroll container above the slide as well —
-      // the page included, so a reader who had scrolled past an autoplaying
-      // strip was pulled back up to it on every turn. Every slide is exactly the
-      // width of the frame, which is what makes the offset a multiple of it; RTL
-      // counts backwards from zero.
-      const track = trackRef.current;
+      return scrollStrip({ track: trackRef.current, settling, at: index, instant: first });
+    }, [index]);
 
-      if (track) {
-        const sign = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
-
-        track.scrollTo({
-          left: sign * index * track.clientWidth,
-          ...(first ? { behavior: 'instant' as ScrollBehavior } : null)
-        });
+    /*
+     * A swipe the owner did not take. A controlled carousel moves only when its
+     * `value` does, so a swipe it refuses changes no index and the effect above
+     * never runs: the strip stayed on the slide the reader swiped to while the
+     * dots and the live region named the old one, and `fromScroll` stayed up and
+     * swallowed the owner's next change. Once the answer is in, the strip goes
+     * back. `answered` keeps a swipe from being handled twice when the index
+     * moves later for another reason.
+     */
+    React.useEffect(() => {
+      if (swipe === null || answered.current === swipe) {
+        return undefined;
       }
 
-      settling.current = true;
-      const timer = window.setTimeout(() => {
-        settling.current = false;
-      }, 700);
+      answered.current = swipe;
 
-      return () => window.clearTimeout(timer);
-    }, [index]);
+      if (swipe.to === index) {
+        return undefined;
+      }
+
+      fromScroll.current = false;
+
+      return scrollStrip({ track: trackRef.current, settling, at: index, instant: false });
+    }, [swipe, index]);
 
     /**
      * Where the strip has settled, read off the scroll offset rather than measured
@@ -378,11 +436,11 @@ export const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
         if (document.hidden) {
           return;
         }
-        go(index + 1);
+        goRef.current(index + 1);
       }, interval);
 
       return () => window.clearInterval(timer);
-    }, [autoPlay, stopped, paused, reduced, offscreen, count, interval, index, go]);
+    }, [autoPlay, stopped, paused, reduced, offscreen, count, interval, index]);
 
     const atStart = index <= 0;
     const atEnd = index >= count - 1;

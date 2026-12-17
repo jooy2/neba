@@ -528,7 +528,7 @@ describe('PieChart', () => {
         />
       );
 
-      await screen.getByRole('button', { name: 'Export CSV' }).click();
+      await screen.getByRole('button', { name: 'Export Balance as CSV' }).click();
       await expect.poll(() => onExport.mock.calls.length).toBe(1);
 
       const lines = (onExport.mock.calls[0][0] as string).replace('\uFEFF', '').split('\r\n');

@@ -131,7 +131,8 @@ export const ar: NebaLocale = {
     end: 'النهاية',
     summary: 'نقاط البيانات: {count}. النطاق: من {min} إلى {max}.',
     summarySecondary: 'على المحور الثانوي، نقاط البيانات: {count}. النطاق: من {min} إلى {max}.',
-    exportCsv: 'تصدير CSV'
+    exportCsv: 'تصدير CSV',
+    exportNamed: 'تصدير {name} بتنسيق CSV'
   },
   panes: { handle: 'تغيير حجم الأجزاء' },
   scroll: { label: 'محتوى قابل للتمرير', previous: 'التمرير للخلف', next: 'التمرير للأمام' },

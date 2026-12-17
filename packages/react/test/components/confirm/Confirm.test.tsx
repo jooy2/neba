@@ -199,6 +199,41 @@ describe('ConfirmProvider', () => {
     await vi.waitFor(() => expect(answers).toEqual(['first:true', 'second:false']));
   });
 
+  it('opens a second asking of the same question afresh, on its confirming button', async () => {
+    const question = { title: 'Discard the draft?' };
+
+    function Twice() {
+      const confirm = useConfirm();
+
+      return (
+        <Button
+          onClick={() => {
+            void confirm(question);
+            void confirm(question);
+          }}
+        >
+          Ask
+        </Button>
+      );
+    }
+
+    const screen = await render(
+      <ConfirmProvider>
+        <Twice />
+      </ConfirmProvider>
+    );
+
+    await screen.getByRole('button', { name: 'Ask' }).click();
+    await expect.element(screen.getByRole('button', { name: 'Confirm' })).toHaveFocus();
+
+    const cancel = screen.getByRole('button', { name: 'Cancel' }).element() as HTMLElement;
+
+    cancel.focus();
+    press(screen.getByRole('button', { name: 'Confirm' }).element() as HTMLElement);
+
+    await expect.element(screen.getByRole('button', { name: 'Confirm' })).toHaveFocus();
+  });
+
   // The queue went with the provider, and every `await confirm(…)` still in it
   // waited for ever.
   it('answers every waiting question false when the provider unmounts', async () => {

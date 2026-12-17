@@ -1715,7 +1715,10 @@ export function TimeGrid({
           : dateFormatter(locale, {
               hour: 'numeric',
               minute: '2-digit',
-              ...(showSeconds ? { second: '2-digit' as const } : {})
+              ...(showSeconds ? { second: '2-digit' as const } : {}),
+              // On the dial the columns are drawn on, or a 24-hour clock is
+              // read out as "9:30 PM".
+              hour12
             }).format(value)}
       </span>
     </div>

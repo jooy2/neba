@@ -23,6 +23,7 @@ import {
   addMonths,
   compareDay,
   formatDate,
+  isDayOutside,
   isValidDate,
   localeWeekStart,
   startOfDay,
@@ -95,7 +96,10 @@ export interface DateRangePickerProps extends PickerShellProps {
   endPlaceholder?: React.ReactNode;
   /**
    * Shortcuts listed beside the calendars — "Last 7 days", "This month" — or
-   * above the one calendar on a window narrower than the `sm` breakpoint.
+   * above the one calendar on a window narrower than the `sm` breakpoint. A
+   * preset whose start or end is outside `minDate` and `maxDate`, or a day
+   * `shouldDisableDate` blocks, is drawn disabled. Blocked days between the two
+   * ends do not disable it.
    */
   presets?: readonly DateRangePreset[];
   clearable?: boolean;
@@ -325,8 +329,23 @@ export const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePick
       }
     };
 
+    // An end a reader could not have pressed. Only the ends: a range is a span,
+    // and a blocked day inside it is one the span passes over, as it is when
+    // the two ends are pressed by hand.
+    const blockedEnd = (day: Date | null) =>
+      isValidDate(day) &&
+      (isDayOutside(day, minDate, maxDate) || (shouldDisableDate?.(startOfDay(day)) ?? false));
+    const rangeOf = (preset: DateRangePreset) =>
+      typeof preset.value === 'function' ? preset.value() : preset.value;
+    const presetBlocked = (range: DateRange) => blockedEnd(range.start) || blockedEnd(range.end);
+
     const applyPreset = (preset: DateRangePreset) => {
-      const range = typeof preset.value === 'function' ? preset.value() : preset.value;
+      const range = rangeOf(preset);
+      // Worked out again on the press: a range counted from today may have
+      // moved past a bound since the popup drew it.
+      if (presetBlocked(range)) {
+        return;
+      }
       setAnchor(null);
       commit(range);
       if (isValidDate(range.start)) {
@@ -457,6 +476,7 @@ export const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePick
                     color={color}
                     density="compact"
                     className="justify-start whitespace-nowrap"
+                    disabled={presetBlocked(rangeOf(preset))}
                     onClick={() => applyPreset(preset)}
                   >
                     {preset.label}

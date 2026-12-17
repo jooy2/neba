@@ -131,7 +131,8 @@ export const vi: NebaLocale = {
     end: 'Kết thúc',
     summary: 'Điểm dữ liệu: {count}. Phạm vi: từ {min} đến {max}.',
     summarySecondary: 'Trên trục phụ, điểm dữ liệu: {count}. Phạm vi: từ {min} đến {max}.',
-    exportCsv: 'Xuất CSV'
+    exportCsv: 'Xuất CSV',
+    exportNamed: 'Xuất {name} dưới dạng CSV'
   },
   panes: { handle: 'Đổi kích thước ngăn' },
   scroll: { label: 'Nội dung cuộn được', previous: 'Cuộn lùi lại', next: 'Cuộn tới' },

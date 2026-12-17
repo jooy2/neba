@@ -60,20 +60,6 @@ export interface FormProps extends Omit<React.ComponentPropsWithoutRef<'form'>, 
 }
 
 /**
- * A `<form>` that knows which of its fields is wrong.
- *
- * On its own, a page of [TextField](./text-field)s validates one field at a
- * time and a failed submit leaves the reader to find the red one. What this
- * adds is the part that has to be owned above the fields: a submit collects
- * every field's validity at once, focuses the first one that failed, and
- * `errors` puts a server's answer back on the field it belongs to rather than
- * in a banner at the top.
- *
- * It is not a form *library*. There is no schema, no resolver and no field
- * array here — a project that wants those keeps them and hands the result to
- * `errors`, which is the seam this is built around.
- */
-/**
  * The values a field carries a list under, as the list.
  *
  * Base UI keys `values` by the fields registered with it, one value each, and a
@@ -81,7 +67,9 @@ export interface FormProps extends Omit<React.ComponentPropsWithoutRef<'form'>, 
  * with several inputs under it. The picker marks the input it registers, a
  * Transfer, which registers nothing, marks the hidden inputs it draws, and the
  * name either carries is read back from the form as `FormData.getAll` reads it,
- * so what `onSubmit` is handed agrees with what a native submit sends.
+ * so what `onSubmit` is handed agrees with what a native submit sends. A
+ * FilePicker's input is read by its `files` instead, because `FormData` writes
+ * an empty file input as one nameless file rather than as none.
  */
 function withRepeated(
   values: Record<string, unknown>,
@@ -103,12 +91,27 @@ function withRepeated(
   const next = { ...values };
 
   for (const input of marked) {
-    next[input.name] = data.getAll(input.name);
+    next[input.name] =
+      input.type === 'file' ? Array.from(input.files ?? []) : data.getAll(input.name);
   }
 
   return next;
 }
 
+/**
+ * A `<form>` that knows which of its fields is wrong.
+ *
+ * On its own, a page of [TextField](./text-field)s validates one field at a
+ * time and a failed submit leaves the reader to find the red one. What this
+ * adds is the part that has to be owned above the fields: a submit collects
+ * every field's validity at once, focuses the first one that failed, and
+ * `errors` puts a server's answer back on the field it belongs to rather than
+ * in a banner at the top.
+ *
+ * It is not a form *library*. There is no schema, no resolver and no field
+ * array here — a project that wants those keeps them and hands the result to
+ * `errors`, which is the seam this is built around.
+ */
 export const Form = React.forwardRef<HTMLFormElement, FormProps>(function Form(rawProps, ref) {
   const {
     validationMode = 'onSubmit',

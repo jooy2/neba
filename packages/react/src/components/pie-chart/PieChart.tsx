@@ -4,6 +4,7 @@ import * as React from 'react';
 import {
   ChartDataTable,
   ChartExport,
+  exportLabel,
   ChartLegendBar,
   ChartStatus,
   ChartSummary,
@@ -373,7 +374,7 @@ export function PieChart(rawProps: PieChartProps) {
           rows={exportRows}
           fileName={exportFileName}
           onExport={onExport}
-          label={chartWords.exportCsv}
+          label={exportLabel(chartWords, label)}
         />
       ) : null}
 

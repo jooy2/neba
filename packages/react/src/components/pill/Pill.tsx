@@ -223,7 +223,11 @@ const positionClasses: Record<NebaPosition, Record<'top' | 'bottom', string>> = 
   }
 };
 
-/** The same, with the screen's inset added to the distance from the edge. */
+/**
+ * The same, with the screen's inset added to the distance from the edge, and a
+ * fixed lozenge centred between the side insets, so a wide one stops short of
+ * a notch on a phone turned on its side.
+ */
 const safePositionClasses: Record<NebaPosition, Record<'top' | 'bottom', string>> = {
   static: { top: '', bottom: '' },
   sticky: {
@@ -231,9 +235,9 @@ const safePositionClasses: Record<NebaPosition, Record<'top' | 'bottom', string>
     bottom: 'sticky bottom-[calc(0.75rem_+_env(safe-area-inset-bottom))] z-20'
   },
   fixed: {
-    top: 'fixed inset-x-0 top-[calc(0.75rem_+_env(safe-area-inset-top))] z-30 mx-auto w-fit',
+    top: 'fixed right-[env(safe-area-inset-right)] left-[env(safe-area-inset-left)] top-[calc(0.75rem_+_env(safe-area-inset-top))] z-30 mx-auto w-fit',
     bottom:
-      'fixed inset-x-0 bottom-[calc(0.75rem_+_env(safe-area-inset-bottom))] z-30 mx-auto w-fit'
+      'fixed right-[env(safe-area-inset-right)] left-[env(safe-area-inset-left)] bottom-[calc(0.75rem_+_env(safe-area-inset-bottom))] z-30 mx-auto w-fit'
   }
 };
 

@@ -377,10 +377,13 @@ export const ScrollZone = React.forwardRef<HTMLDivElement, ScrollZoneProps>(
       const edge = horizontal ? (rtl ? 'right' : 'left') : 'top';
       const sign = rtl ? -1 : 1;
       const origin = el.getBoundingClientRect()[edge];
+      // The rects are as drawn and a scroll is in the strip's own pixels, so
+      // inside a scaled ancestor a step moved a fraction of an item.
+      const scale = drawnScale(el)[horizontal ? 'x' : 'y'];
 
       const starts: number[] = [];
       for (const child of Array.from(track.children) as HTMLElement[]) {
-        const start = Math.round((child.getBoundingClientRect()[edge] - origin) * sign);
+        const start = Math.round(((child.getBoundingClientRect()[edge] - origin) * sign) / scale);
         if (!starts.includes(start)) starts.push(start);
       }
 

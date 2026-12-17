@@ -221,7 +221,13 @@ export const Sources = React.forwardRef<HTMLDivElement, SourcesProps>(
               className={cx('flex min-w-0 items-baseline gap-2', classNames?.item ?? '')}
             >
               {numbered ? (
-                <span aria-hidden="true" className={citationMarkClasses}>
+                <span
+                  // The list already says where a row is, so its place is
+                  // not read twice; a number of its own is what the text
+                  // cites it by and has to be heard.
+                  aria-hidden={number === at + 1 ? 'true' : undefined}
+                  className={citationMarkClasses}
+                >
                   {number}
                 </span>
               ) : null}

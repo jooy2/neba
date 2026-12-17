@@ -520,7 +520,9 @@ export function Combobox<Multiple extends boolean | undefined = false>(
   const offersCustom = allowCustom && !readOnly && !disabled;
 
   /* Every label and value an option already answers to, folded once per list
-     rather than once per render. Asking the list itself meant lowering the case
+     rather than once per render. Folded in case and not in accents: the list is
+     narrowed accent-blind, so "cafe" finds "Café", but the two may be two
+     values, as "resume" and "résumé" are, so the typed one is still offered. Asking the list itself meant lowering the case
      of every option on every render — every keystroke, every highlighted row —
      and doing it for a field that would never offer the row at all. */
   const known = React.useMemo(() => {

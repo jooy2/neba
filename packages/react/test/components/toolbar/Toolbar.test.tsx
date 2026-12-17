@@ -114,6 +114,9 @@ describe('Toolbar', () => {
       const element = screen.getByTestId('bar').element() as HTMLElement;
 
       expect(element.getAttribute('style')).toContain('env(safe-area-inset-bottom)');
+      // And its two ends, which a phone on its side puts its notch under.
+      expect(element.style.paddingLeft).toContain('env(safe-area-inset-left)');
+      expect(element.style.paddingRight).toContain('env(safe-area-inset-right)');
 
       await screen.rerender(<Toolbar data-testid="bar">Title</Toolbar>);
 

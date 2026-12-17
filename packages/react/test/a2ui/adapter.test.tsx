@@ -17,7 +17,12 @@ import { render } from 'vitest-browser-react';
 import { BASIC_FUNCTIONS as functionsV09 } from '@a2ui/web_core/v0_9';
 import { BASIC_FUNCTIONS as functionsV10, MessageProcessor } from '@a2ui/web_core/v1_0';
 import { A2uiSurface, type ReactComponentImplementation } from '@a2ui/react/v0_9';
-import { createNebaCatalog, nebaCatalogId } from '../../src/a2ui/index.js';
+import {
+  createNebaCatalog,
+  nebaCatalogId,
+  nebaImageSource,
+  type NebaImageSource
+} from '../../src/a2ui/index.js';
 import {
   componentSchema,
   type CatalogSchema,
@@ -53,10 +58,11 @@ function surfaceOf(
   components: readonly Record<string, unknown>[],
   data: Record<string, unknown> = {},
   onAction?: (action: unknown) => void,
-  protocolVersion: ProtocolVersion = 'v1.0'
+  protocolVersion: ProtocolVersion = 'v1.0',
+  imageSource?: NebaImageSource
 ) {
   const processor = new MessageProcessor<ReactComponentImplementation>(
-    [createNebaCatalog({ protocolVersion })],
+    [createNebaCatalog({ protocolVersion, imageSource })],
     onAction === undefined ? undefined : (action) => onAction(action)
   );
   const version = wireVersion[protocolVersion];
@@ -830,6 +836,77 @@ describe('the A2UI adapter', () => {
   // `openUrl` is declared as needing a user activation and nothing enforced
   // it: a call written into any string ran when the component bound, and a
   // surface could open a page the moment it was drawn.
+  // An agent's `src` reached the `<img>` as it was written, so a surface could
+  // make the page fetch from any scheme the browser knows.
+  describe('loads a picture only from where it may', () => {
+    it('keeps http, https, a relative address and an inline image, and nothing else', () => {
+      for (const kept of [
+        'https://example.com/a.jpg',
+        'http://example.com/a.jpg',
+        '/samples/photos/a.jpg',
+        '//example.com/a.jpg',
+        'data:image/png;base64,AAAA'
+      ]) {
+        expect(nebaImageSource(kept)).toBe(kept);
+      }
+
+      for (const dropped of [
+        'file:///etc/hosts',
+        'javascript:alert(1)',
+        ' Java\tScript:alert(1)',
+        'data:text/html,<p>hi</p>',
+        'blob:https://example.com/0'
+      ]) {
+        expect(nebaImageSource(dropped)).toBeUndefined();
+      }
+    });
+
+    it.each(versions)(
+      'draws an Image and an Avatar without a refused picture, in %s',
+      async (version) => {
+        const { surface } = surfaceOf(
+          [
+            { id: 'root', component: 'Flex', children: ['photo', 'face'] },
+            { id: 'photo', component: 'Image', src: 'file:///photo.jpg', alt: 'A parcel' },
+            { id: 'face', component: 'Avatar', src: 'file:///face.jpg', name: 'Ada Lovelace' }
+          ],
+          {},
+          undefined,
+          version
+        );
+        const screen = await render(<A2uiSurface surface={surface} />);
+
+        await expect.element(screen.getByText('AL')).toBeInTheDocument();
+        expect(
+          [...screen.container.querySelectorAll('img')].map((img) => img.getAttribute('src') ?? '')
+        ).toEqual(['']);
+      }
+    );
+
+    it.each(versions)('loads a picture from where imageSource says, in %s', async (version) => {
+      const proxy: NebaImageSource = (src) =>
+        `https://images.example.com/?u=${encodeURIComponent(src)}`;
+      const { surface } = surfaceOf(
+        [
+          { id: 'root', component: 'Flex', children: ['photo', 'face'] },
+          { id: 'photo', component: 'Image', src: 'https://agent.example/a.jpg', alt: 'A parcel' },
+          { id: 'face', component: 'Avatar', src: 'https://agent.example/b.jpg', name: 'Ada' }
+        ],
+        {},
+        undefined,
+        version,
+        proxy
+      );
+      const screen = await render(<A2uiSurface surface={surface} />);
+
+      await expect
+        .poll(() =>
+          [...screen.container.querySelectorAll('img')].map((img) => img.getAttribute('src'))
+        )
+        .toEqual([proxy('https://agent.example/a.jpg'), proxy('https://agent.example/b.jpg')]);
+    });
+  });
+
   describe('opens an address only when the reader acts', () => {
     it('does not open one from a binding', async () => {
       // A press earlier in the run leaves the page activated for a few seconds,

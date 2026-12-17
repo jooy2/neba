@@ -233,8 +233,9 @@ export const Empty = React.forwardRef<HTMLDivElement, EmptyProps>(function Empty
   );
 
   const ownStyle = { ...surfaceSlots(color, elevation), ...animation.style };
+  const acting = hasContent(action);
 
-  const content = (
+  const message = (
     <>
       {hasContent(glyph) ? (
         <span
@@ -264,12 +265,27 @@ export const Empty = React.forwardRef<HTMLDivElement, EmptyProps>(function Empty
           ) : null}
         </div>
       ) : null}
-
-      {hasContent(action) ? (
-        <div className="flex flex-wrap items-center justify-center gap-2">{action}</div>
-      ) : null}
     </>
   );
+
+  // With an action, the live region is the message alone: around the whole
+  // state it read the buttons' labels out after it.
+  const content = acting ? (
+    <>
+      {hasContent(glyph) || titled || hasContent(children) ? (
+        <div
+          role={liveRole}
+          className={`flex flex-col items-center ${sheetSectionGapClasses[size]}`}
+        >
+          {message}
+        </div>
+      ) : null}
+      <div className="flex flex-wrap items-center justify-center gap-2">{action}</div>
+    </>
+  ) : (
+    message
+  );
+  const rootRole = acting ? undefined : liveRole;
 
   return useRender({
     render,
@@ -279,7 +295,7 @@ export const Empty = React.forwardRef<HTMLDivElement, EmptyProps>(function Empty
           className,
           style,
           children: (
-            <div role={liveRole} className={ownClassNames} style={ownStyle}>
+            <div role={rootRole} className={ownClassNames} style={ownStyle}>
               {content}
             </div>
           ),
@@ -291,7 +307,7 @@ export const Empty = React.forwardRef<HTMLDivElement, EmptyProps>(function Empty
           // to it. Announced rather than interrupting, because "no results" is
           // the answer to a question that was just asked. `role={undefined}`
           // turns it off for a state that is simply part of the page on arrival.
-          role: liveRole,
+          role: rootRole,
           className: cx(ownClassNames, className ?? ''),
           style: { ...ownStyle, ...style },
           children: content,

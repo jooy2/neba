@@ -6,6 +6,7 @@ import {
   ColorPicker,
   DatePicker,
   DateRangePicker,
+  FilePicker,
   Form,
   TextField,
   TreeSelect,
@@ -228,6 +229,122 @@ describe('Form', () => {
       );
 
       await expect.element(screen.getByText('No flights that day.')).toBeInTheDocument();
+    });
+
+    // An inline picker draws no shell, and drew no field a Form registers: its
+    // value was missing from onSubmit, a required one let the form submit, and
+    // an error under its name never showed.
+    it('takes an inline ColorPicker into the form', async () => {
+      const onSubmit = vi.fn();
+      const screen = await render(
+        <Form aria-label="Tag" onSubmit={onSubmit}>
+          <ColorPicker inline label="Tag" name="tag" defaultValue="#336699" />
+          <Button type="submit">Save</Button>
+        </Form>
+      );
+
+      await screen.getByRole('button', { name: 'Save' }).click();
+
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      expect(onSubmit.mock.calls[0][0]).toMatchObject({ tag: '#336699' });
+    });
+
+    it('shows an error from outside on the inline ColorPicker it names', async () => {
+      const screen = await render(
+        <Form aria-label="Tag" errors={{ tag: 'Too close to the page.' }}>
+          <ColorPicker inline label="Tag" name="tag" defaultValue="#eeeeee" />
+        </Form>
+      );
+
+      await expect.element(screen.getByText('Too close to the page.')).toBeInTheDocument();
+    });
+
+    it('holds the submit while a required inline ColorPicker is empty, and focuses it', async () => {
+      const onSubmit = vi.fn();
+      const screen = await render(
+        <Form aria-label="Tag" onSubmit={onSubmit}>
+          <ColorPicker inline label="Tag" name="tag" required value="" onValueChange={() => {}} />
+          <Button type="submit">Save</Button>
+        </Form>
+      );
+
+      await screen.getByRole('button', { name: 'Save' }).click();
+
+      expect(onSubmit).not.toHaveBeenCalled();
+      await vi.waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('slider'));
+    });
+
+    // A FilePicker drew a file input and registered nothing, so its files were
+    // missing from onSubmit, a required one let the form submit, and an error
+    // under its name never showed.
+    describe('a FilePicker', () => {
+      const notes = new File(['notes'], 'notes.txt', { type: 'text/plain' });
+      const plan = new File(['plan'], 'plan.txt', { type: 'text/plain' });
+
+      it('hands its files to onSubmit as a list, one file or none included', async () => {
+        const onSubmit = vi.fn();
+        const screen = await render(
+          <Form aria-label="Upload" onSubmit={onSubmit}>
+            <FilePicker
+              label="Attachments"
+              name="attachments"
+              multiple
+              defaultValue={[notes, plan]}
+            />
+            <FilePicker label="Cover" name="cover" defaultValue={[notes]} />
+            <FilePicker label="Extra" name="extra" />
+            <Button type="submit">Send</Button>
+          </Form>
+        );
+
+        await screen.getByRole('button', { name: 'Send' }).click();
+
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+        const values = onSubmit.mock.calls[0][0];
+        expect((values.attachments as File[]).map((file) => file.name)).toEqual([
+          'notes.txt',
+          'plan.txt'
+        ]);
+        expect((values.cover as File[]).map((file) => file.name)).toEqual(['notes.txt']);
+        expect(values.extra).toEqual([]);
+      });
+
+      it('holds the submit while a required one is empty, and focuses its box', async () => {
+        const onSubmit = vi.fn();
+        const screen = await render(
+          <Form aria-label="Upload" onSubmit={onSubmit}>
+            <FilePicker label="Attachments" name="attachments" required />
+            <Button type="submit">Send</Button>
+          </Form>
+        );
+
+        await screen.getByRole('button', { name: 'Send' }).click();
+
+        expect(onSubmit).not.toHaveBeenCalled();
+        await expect.element(screen.getByRole('button', { name: /^Attachments/ })).toHaveFocus();
+      });
+
+      it('shows an error from outside under the box, and drops it once the files change', async () => {
+        const screen = await render(
+          <Form aria-label="Upload" errors={{ attachments: 'The scanner found a virus.' }}>
+            <FilePicker
+              label="Attachments"
+              name="attachments"
+              multiple
+              defaultValue={[notes, plan]}
+            />
+          </Form>
+        );
+
+        await expect.element(screen.getByText('The scanner found a virus.')).toBeInTheDocument();
+        await expect
+          .element(screen.getByRole('button', { name: /^Attachments/ }))
+          .toHaveAccessibleDescription('The scanner found a virus.');
+
+        await screen.getByRole('button', { name: 'Remove notes.txt' }).click();
+
+        await expect.poll(() => screen.getByText('The scanner found a virus.').query()).toBeNull();
+      });
     });
 
     it('still submits the same fields natively', async () => {

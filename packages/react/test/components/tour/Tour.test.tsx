@@ -186,6 +186,45 @@ describe('Tour', () => {
       await expect.poll(card).toBeGreaterThan(400);
     });
 
+    it('centres the card of a step with no target', async () => {
+      const screen = await render(
+        <Tour defaultOpen steps={[{ title: 'Welcome', content: 'Nothing to point at.' }]} />
+      );
+      const centre = () => {
+        const rect = screen.getByRole('dialog').element().getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      };
+
+      await expect.poll(() => Math.abs(centre().x - window.innerWidth / 2)).toBeLessThan(2);
+      await expect.poll(() => Math.abs(centre().y - window.innerHeight / 2)).toBeLessThan(2);
+    });
+
+    it('centres the card again on the way back to a step with no target', async () => {
+      const screen = await render(
+        <div>
+          <button id="tour-corner" type="button" style={{ position: 'absolute', top: 0, left: 0 }}>
+            Corner
+          </button>
+          <Tour
+            defaultOpen
+            steps={[{ title: 'Welcome' }, { target: '#tour-corner', title: 'Corner' }]}
+          />
+        </div>
+      );
+      const top = () => screen.getByRole('dialog').element().getBoundingClientRect().top;
+
+      await screen.getByRole('button', { name: 'Next' }).click();
+      await expect.poll(top).toBeLessThan(100);
+
+      await screen.getByRole('button', { name: 'Previous' }).click();
+      await expect
+        .poll(() => {
+          const rect = screen.getByRole('dialog').element().getBoundingClientRect();
+          return Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2);
+        })
+        .toBeLessThan(2);
+    });
+
     it('does not re-render for a scroll that leaves its target where it was', async () => {
       let commits = 0;
       const screen = await render(

@@ -3207,7 +3207,7 @@
  *
  * The opacity slot defaults to `1` here rather than to `0`: a reveal is not a
  * fade, and something wiped in while also fading has had the wipe wasted on it.
- * Pass `fade` and it is both.
+ * An AnimateReveal's `from` below `1` makes it both.
  */
 @keyframes neba-anim-reveal {
   from {

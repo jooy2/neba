@@ -502,6 +502,21 @@ describe('ScrollZone', () => {
       expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: 308 }));
     });
 
+    // The children were measured as drawn and the strip scrolled in its own
+    // pixels, so at half size a press moved half an item.
+    it('moves one whole item inside a scaled ancestor', async () => {
+      const screen = await render(
+        <div style={{ scale: '0.5', transformOrigin: 'top left' }}>
+          <ScrollZone data-testid="zone">{cards}</ScrollZone>
+        </div>
+      );
+      const scrollBy = vi.spyOn(scroller(screen), 'scrollBy');
+
+      (screen.getByRole('button', { name: 'Scroll forward' }).element() as HTMLElement).click();
+
+      expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: 308 }));
+    });
+
     it('moves by more than one when it is asked to', async () => {
       const screen = await render(
         <ScrollZone step={2} data-testid="zone">

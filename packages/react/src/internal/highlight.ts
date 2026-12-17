@@ -242,7 +242,9 @@ export function canonicalLanguage(language: string | undefined): string | null {
   // highlighted as HTML.
   if (extra.has(key)) return key;
 
-  return aliases[key] ?? key;
+  // `Object.hasOwn`, or `__proto__` finds the table's prototype and a block
+  // with that `language` throws while it draws.
+  return Object.hasOwn(aliases, key) ? aliases[key] : key;
 }
 
 /**
@@ -309,6 +311,14 @@ function prepared(language: string): Promise<string | null> {
 }
 
 /**
+ * Whether a canonical name is one something here can colour: a language of the
+ * library's own or one a caller registered.
+ */
+export function canColour(language: string | null): boolean {
+  return language !== null && (extra.has(language) || Object.hasOwn(loaders, language));
+}
+
+/**
  * Starts fetching a language's grammar without colouring anything with it.
  *
  * For a block that is not on screen yet. The download is what takes time and
@@ -317,7 +327,7 @@ function prepared(language: string): Promise<string | null> {
  * Quiet on failure, which `highlight` meets again and answers for itself.
  */
 export function preloadLanguage(language: string): void {
-  if (extra.has(language) || Object.hasOwn(loaders, language)) {
+  if (canColour(language)) {
     prepared(language).catch(() => {});
   }
 }
@@ -340,7 +350,7 @@ export async function highlight(code: string, language: string): Promise<CodeLin
   // A name nothing here can load is answered without being remembered. It comes
   // straight from a caller's `language` prop, and a page that let readers pick
   // one would otherwise keep a settled promise for every word ever typed.
-  if (!extra.has(language) && !Object.hasOwn(loaders, language)) {
+  if (!canColour(language)) {
     return null;
   }
 

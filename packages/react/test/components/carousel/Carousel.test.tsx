@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import * as React from 'react';
 import { renderToString } from 'react-dom/server';
 import { render } from 'vitest-browser-react';
 import { Carousel } from 'neba';
@@ -234,6 +235,43 @@ describe('Carousel', () => {
       }
     });
 
+    // A refused swipe left the strip on the slide the reader swiped to, and
+    // the flag that marks a swipe swallowed the owner's next change.
+    it('goes back after a swipe a controlled owner refuses, and still follows the owner', async () => {
+      const sheet = document.createElement('style');
+
+      sheet.textContent =
+        '.flex{display:flex}.overflow-x-auto{overflow-x:auto}.shrink-0{flex-shrink:0}.basis-full{flex-basis:100%}';
+      document.head.append(sheet);
+
+      const onValueChange = vi.fn();
+      const strip = (value: number) => (
+        <Carousel value={value} onValueChange={onValueChange}>
+          {slides}
+        </Carousel>
+      );
+
+      try {
+        const screen = await render(strip(0));
+        const track = screen.getByRole('group', { name: 'Carousel' }).element() as HTMLElement;
+
+        // A slide is the track's own width, whatever the stylesheet left it at.
+        const slide = track.clientWidth;
+
+        track.scrollLeft = slide;
+
+        await vi.waitFor(() => expect(onValueChange).toHaveBeenLastCalledWith(1));
+        await expect.poll(() => track.scrollLeft).toBe(0);
+
+        await new Promise((resolve) => setTimeout(resolve, 750));
+        await screen.rerender(strip(2));
+
+        await expect.poll(() => track.scrollLeft).toBe(slide * 2);
+      } finally {
+        sheet.remove();
+      }
+    });
+
     // The first effect skipped every scroll, so the dots said slide 3 while
     // the track still showed slide 1.
     it('scrolls the strip to a defaultValue past the first slide', async () => {
@@ -429,6 +467,37 @@ describe('Carousel', () => {
       await new Promise((resolve) => setTimeout(resolve, 260));
 
       expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    // The timer listed `go`, which an inline handler rebuilds on every render,
+    // so a parent rendering faster than `interval` held the strip still.
+    it('keeps turning under a parent that renders more often than the interval', async () => {
+      const turns: number[] = [];
+
+      function Ticking() {
+        const [, setTick] = React.useState(0);
+
+        React.useEffect(() => {
+          const timer = window.setInterval(() => setTick((tick) => tick + 1), 15);
+          return () => window.clearInterval(timer);
+        }, []);
+
+        return (
+          <Carousel autoPlay interval={80} onValueChange={(next) => turns.push(next)}>
+            {slides}
+          </Carousel>
+        );
+      }
+
+      const screen = await render(
+        <>
+          <button type="button">Away</button>
+          <Ticking />
+        </>
+      );
+
+      await screen.getByRole('button', { name: 'Away' }).click();
+      await vi.waitFor(() => expect(turns.length).toBeGreaterThan(0), { timeout: 1000 });
     });
 
     // A reader who asked for less motion never sees it move, so there is no

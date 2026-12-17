@@ -19,7 +19,7 @@ import {
 } from '../../internal/chart.js';
 import { numberFormatter } from '../../internal/format.js';
 import { emptyMessages, useMessages } from '../../internal/i18n.js';
-import { thresholdColor } from '../../internal/progress.js';
+import { progressFraction, thresholdColor } from '../../internal/progress.js';
 import { cx, hasContent, metaTextClasses } from '../../internal/styles.js';
 import type { NebaThreshold } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
@@ -166,13 +166,13 @@ export function GaugeChart(rawProps: GaugeChartProps) {
   const from = -half;
   const to = half;
 
+  // `NaN` and `Infinity` are not readings: the dial draws nothing for them and
+  // says a dash, as it does for `null`, rather than filling up or writing "NaN".
+  const known = value !== null && Number.isFinite(value) ? value : null;
   const range = max - min;
-  const fraction =
-    value === null || Number.isNaN(value) || range === 0
-      ? null
-      : Math.min(1, Math.max(0, (value - min) / range));
+  const fraction = progressFraction(known, min, max);
 
-  const family = value === null ? color : thresholdColor(value, color, thresholds);
+  const family = known === null ? color : thresholdColor(known, color, thresholds);
 
   const measuredHeight = useMeasuredHeight(hostRef, typeof height === 'string');
   const plotHeight = chartHeight(height, size, measuredHeight);
@@ -280,7 +280,8 @@ export function GaugeChart(rawProps: GaugeChartProps) {
   // has no width at all, and saying "no data" there put the wrong words in the
   // HTML a crawler reads.
   const measured = width > 0;
-  const nothing = range === 0 || (measured && outer <= 0);
+  // A scale that runs nowhere, or backwards, has nothing to draw a reading on.
+  const nothing = !(range > 0) || (measured && outer <= 0);
 
   /*
    * The reading sits in the middle of the hole the arc leaves, which is not the
@@ -315,7 +316,7 @@ export function GaugeChart(rawProps: GaugeChartProps) {
    * nothing is being read either, so that is the floor, and a number still too
    * long there is left to run.
    */
-  const reading = center ?? (value === null ? '—' : formatValue(value));
+  const reading = center ?? (known === null ? '—' : formatValue(known));
   const readingUnits = typeof reading === 'string' ? textWidth(reading, 1) : 0;
   const readingSize =
     readingUnits > 0
@@ -360,18 +361,18 @@ export function GaugeChart(rawProps: GaugeChartProps) {
         // box and the reading in the middle is read as the text it already is.
         {...(label === undefined
           ? {}
-          : fraction === null || value === null
+          : fraction === null || known === null
             ? { role: 'img', 'aria-label': label }
             : {
                 role: 'meter',
                 'aria-label': label,
-                'aria-valuenow': value,
+                'aria-valuenow': known,
                 'aria-valuemin': min,
                 'aria-valuemax': max,
                 'aria-valuetext': [
                   typeof reading === 'string' || typeof reading === 'number'
                     ? String(reading)
-                    : formatValue(value),
+                    : formatValue(known),
                   typeof caption === 'string' || typeof caption === 'number' ? String(caption) : ''
                 ]
                   .filter(Boolean)

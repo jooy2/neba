@@ -379,27 +379,103 @@ describe('DateRangePicker', () => {
       });
     });
 
-    it('calls a preset that is a function, so it is computed when pressed', async () => {
+    it('works a preset that is a function out again when it is pressed', async () => {
       const onValueChange = vi.fn();
-      const build = vi.fn(() => ({ start: new Date(2026, 6, 1), end: new Date(2026, 6, 7) }));
+      let first = 1;
       const screen = await render(
         <DateRangePicker
           locale={LOCALE}
           label="Stay"
           defaultMonth={JULY}
           onValueChange={onValueChange}
-          presets={[{ label: 'Last 7 days', value: build }]}
+          presets={[
+            {
+              label: 'Last 7 days',
+              value: () => ({ start: new Date(2026, 6, first), end: new Date(2026, 6, first + 6) })
+            }
+          ]}
+        />
+      );
+
+      await screen.getByRole('button', { name: 'Stay', exact: false }).click();
+      await expect.element(screen.getByRole('button', { name: 'Last 7 days' })).toBeEnabled();
+
+      // Today moved on while the popup was open.
+      first = 3;
+      await screen.getByRole('button', { name: 'Last 7 days' }).click();
+
+      expect(onValueChange).toHaveBeenCalledWith({
+        start: new Date(2026, 6, 3),
+        end: new Date(2026, 6, 9)
+      });
+    });
+
+    it('disables a preset that starts or ends outside the bounds or on a blocked day', async () => {
+      const screen = await render(
+        <DateRangePicker
+          locale={LOCALE}
+          label="Stay"
+          defaultMonth={JULY}
+          minDate={new Date(2026, 6, 1)}
+          maxDate={new Date(2026, 6, 31)}
+          shouldDisableDate={(date) => date.getDate() === 15}
+          presets={[
+            {
+              label: 'Late June',
+              value: { start: new Date(2026, 5, 25), end: new Date(2026, 6, 2) }
+            },
+            {
+              label: 'Into August',
+              value: { start: new Date(2026, 6, 28), end: new Date(2026, 7, 3) }
+            },
+            {
+              label: 'From the 15th',
+              value: { start: new Date(2026, 6, 15), end: new Date(2026, 6, 20) }
+            },
+            {
+              label: 'Across the 15th',
+              value: { start: new Date(2026, 6, 10), end: new Date(2026, 6, 20) }
+            }
+          ]}
         />
       );
 
       await screen.getByRole('button', { name: 'Stay', exact: false }).click();
 
-      expect(build).not.toHaveBeenCalled();
+      await expect.element(screen.getByRole('button', { name: 'Late June' })).toBeDisabled();
+      await expect.element(screen.getByRole('button', { name: 'Into August' })).toBeDisabled();
+      await expect.element(screen.getByRole('button', { name: 'From the 15th' })).toBeDisabled();
+      // A blocked day between the two ends is passed over, as it is when the
+      // ends are pressed by hand.
+      await expect.element(screen.getByRole('button', { name: 'Across the 15th' })).toBeEnabled();
+    });
 
-      await screen.getByRole('button', { name: 'Last 7 days' }).click();
+    it('applies nothing when a preset has moved past a bound since the popup drew it', async () => {
+      const onValueChange = vi.fn();
+      let end = 20;
+      const screen = await render(
+        <DateRangePicker
+          locale={LOCALE}
+          label="Stay"
+          defaultMonth={JULY}
+          maxDate={new Date(2026, 6, 31)}
+          onValueChange={onValueChange}
+          presets={[
+            {
+              label: 'Until then',
+              value: () => ({ start: new Date(2026, 6, 10), end: new Date(2026, 6, end) })
+            }
+          ]}
+        />
+      );
 
-      expect(build).toHaveBeenCalledTimes(1);
-      expect(onValueChange).toHaveBeenCalled();
+      await screen.getByRole('button', { name: 'Stay', exact: false }).click();
+      await expect.element(screen.getByRole('button', { name: 'Until then' })).toBeEnabled();
+
+      end = 40;
+      await screen.getByRole('button', { name: 'Until then' }).click();
+
+      expect(onValueChange).not.toHaveBeenCalled();
     });
   });
 

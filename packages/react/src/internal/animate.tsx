@@ -249,6 +249,11 @@ export interface StaggerOptions {
   durationStep: number;
   /** Runs the list last-to-first. Only the order reverses. */
   reverse: boolean;
+  /**
+   * The shortest a child may run, in milliseconds: `MIN_BLINK_DURATION` for a
+   * blink, so a negative `durationStep` cannot speed a later child past it.
+   */
+  floor?: number;
 }
 
 /** Whether these options ask for anything the root cannot do on its own. */
@@ -273,7 +278,7 @@ export function staggerChildren(
   children: React.ReactNode,
   effectClass: string,
   slots: AnimationSlotOptions,
-  { stagger, durationStep, reverse }: StaggerOptions
+  { stagger, durationStep, reverse, floor = 0 }: StaggerOptions
 ): React.ReactNode[] {
   const items = React.Children.toArray(children);
 
@@ -284,8 +289,9 @@ export function staggerChildren(
       delay: slots.delay + order * stagger,
       // A run that has been sped up past nothing is not a run backwards; it is
       // a cut. Clamped, so a `durationStep` steeper than the list is long stops
-      // at instant rather than turning the tail into `-200ms`.
-      duration: Math.max(0, slots.duration + order * durationStep)
+      // at instant rather than turning the tail into `-200ms`, and a blink
+      // stops at its floor.
+      duration: Math.max(floor, slots.duration + order * durationStep)
     });
 
     if (!React.isValidElement(child)) {
@@ -859,7 +865,12 @@ export function useAnimateElement(params: AnimateElementParams): AnimateElement 
           : undefined
     },
     children: spread
-      ? staggerChildren(children, effectClass, slots, { stagger, durationStep, reverse })
+      ? staggerChildren(children, effectClass, slots, {
+          stagger,
+          durationStep,
+          reverse,
+          floor: effect === 'blink' ? MIN_BLINK_DURATION : 0
+        })
       : children
   };
 }

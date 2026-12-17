@@ -124,6 +124,18 @@ describe('AnimateSplit', () => {
       );
     });
 
+    it('holds every blinking piece to the blink floor', async () => {
+      const screen = await render(
+        <AnimateSplit effect="blink" duration={400} durationStep={-100}>
+          One two three
+        </AnimateSplit>
+      );
+
+      expect(
+        pieces(screen.container).map((piece) => piece.style.getPropertyValue('--n-anim-duration'))
+      ).toEqual(['400ms', '334ms', '334ms']);
+    });
+
     it('runs the line the other way when reversed', async () => {
       const screen = await render(
         <AnimateSplit stagger={50} reverse>

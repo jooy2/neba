@@ -68,6 +68,23 @@ describe('DataTable', () => {
       expect(cellText(screen.container, 1)).toEqual(['Seoul', 'Lisbon', 'Oslo']);
     });
 
+    // It read `row[key]` whatever `value` said, so a column derived from the
+    // row sorted and searched by one figure and showed another, or nothing.
+    it('shows what value reads when the column draws nothing of its own', async () => {
+      const screen = await render(
+        <DataTable
+          headers={[
+            { key: 'name' },
+            { key: 'label', label: 'Label', value: (row: Person) => `${row.name} (${row.city})` }
+          ]}
+          items={ITEMS}
+          getRowKey={key}
+        />
+      );
+
+      expect(cellText(screen.container, 1)).toEqual(['Ada (Seoul)', 'Bo (Lisbon)', 'Cy (Oslo)']);
+    });
+
     it('falls back to the key when a header has no label', async () => {
       const screen = await render(<DataTable headers={[{ key: 'city' }]} items={ITEMS} />);
 
@@ -481,6 +498,8 @@ describe('DataTable', () => {
       const headers: DataTableColumn<Person>[] = [
         {
           ...HEADERS[1],
+          // Drawn by `render`, so `read` counts the fold and not the cells.
+          render: (row) => row.city,
           value: (row) => {
             read += 1;
 
@@ -513,6 +532,8 @@ describe('DataTable', () => {
       const headers: DataTableColumn<Person>[] = [
         {
           ...HEADERS[1],
+          // Drawn by `render`, so `read` counts the fold and not the cells.
+          render: (row) => row.city,
           value: (row) => {
             read += 1;
 
@@ -539,6 +560,8 @@ describe('DataTable', () => {
       const headers: DataTableColumn<Person>[] = [
         {
           ...HEADERS[1],
+          // Drawn by `render`, so `read` counts the fold and not the cells.
+          render: (row) => row.city,
           value: (row) => {
             read += 1;
 
@@ -971,6 +994,43 @@ describe('DataTable', () => {
       });
     });
 
+    // Every keystroke in the search called `onPageChange(1)`, on page 1 and in
+    // a table with no pages at all.
+    it('takes a search back to page 1 only from another page', async () => {
+      const onPageChange = vi.fn();
+      const screen = await render(
+        <>
+          <DataTable
+            headers={HEADERS}
+            items={manyItems(10)}
+            getRowKey={key}
+            paging="pages"
+            defaultPageSize={4}
+            searchable
+            onPageChange={onPageChange}
+          />
+          <DataTable
+            headers={HEADERS}
+            items={manyItems(10)}
+            getRowKey={key}
+            searchable
+            onPageChange={onPageChange}
+          />
+        </>
+      );
+      const [paged, scrolled] = screen.getByRole('searchbox').elements();
+
+      await userEvent.type(paged, 'Pe');
+      await userEvent.type(scrolled, 'Pe');
+
+      expect(onPageChange).not.toHaveBeenCalled();
+
+      await screen.getByRole('button', { name: 'Page 2' }).click();
+      await userEvent.type(paged, 'r');
+
+      expect(onPageChange.mock.calls).toEqual([[2], [1]]);
+    });
+
     // The pages were buttons only, so a crawler never got past the first one.
     it('makes the pages links when it is given their addresses', async () => {
       const onPageChange = vi.fn();
@@ -1241,6 +1301,24 @@ describe('DataTable', () => {
 
       expect(onSelectedChange).toHaveBeenCalledWith(['b'], [ITEMS[1]]);
       await expect.element(screen.getByRole('row', { selected: true })).toBeInTheDocument();
+    });
+
+    // The tick column of a single choice had an empty heading, so a screen
+    // reader called the column nothing.
+    it('names the tick column of a single choice', async () => {
+      const screen = await render(
+        <DataTable
+          headers={HEADERS}
+          items={ITEMS}
+          getRowKey={key}
+          selectionMode="single"
+          checkboxes
+        />
+      );
+
+      await expect
+        .element(screen.getByRole('columnheader', { name: 'Select row' }))
+        .toBeInTheDocument();
     });
 
     // A finger on a row is as often the start of a scroll as a choice.
@@ -1834,6 +1912,33 @@ describe('DataTable', () => {
       await userEvent.keyboard('{Escape}');
 
       expect(screen.container.querySelectorAll('tr[aria-selected="true"]')).toHaveLength(0);
+    });
+
+    // It replaced the selection with the page, where the header tick adds the
+    // page to it: a row chosen on page 1 was dropped by Ctrl+A on page 2.
+    it('adds the page to the selection with Ctrl+A, as the header tick does', async () => {
+      const onSelectedChange = vi.fn();
+      const screen = await render(
+        <DataTable
+          headers={HEADERS}
+          items={manyItems(8)}
+          getRowKey={key}
+          selectionMode="multiple"
+          paging="pages"
+          defaultPageSize={4}
+          defaultSelected={['0']}
+          onSelectedChange={onSelectedChange}
+        />
+      );
+
+      await screen.getByRole('button', { name: 'Page 2' }).click();
+      // A Ctrl-click adds a row, so the one chosen on page 1 is still chosen.
+      await screen.getByText('City 5').click({ modifiers: ['Control'] });
+      expect(onSelectedChange.mock.lastCall?.[0]).toEqual(['0', '5']);
+
+      await userEvent.keyboard('{Control>}a{/Control}');
+
+      expect(onSelectedChange.mock.lastCall?.[0]).toEqual(['0', '5', '4', '6', '7']);
     });
 
     // `onRowActivate` answered only a double-click when nothing was chosen.

@@ -163,6 +163,23 @@ function findTarget(selector: string): Element | null {
 }
 
 /**
+ * What a step with nothing to point at hangs its card from: a point at the
+ * middle of the window, read again whenever the positioner asks.
+ *
+ * With no anchor at all Base UI has nothing to measure, so it never places the
+ * card and leaves it transparent; and an anchor of `null` after a step that had
+ * one leaves the card beside the old target. The card is pulled back up by half
+ * its own height (`centredOffset`), so it is centred on the point rather than
+ * hanging below it.
+ */
+const viewportCentre = {
+  getBoundingClientRect: () => new DOMRect(window.innerWidth / 2, window.innerHeight / 2, 0, 0)
+};
+
+const centredOffset = ({ positioner }: { positioner: { height: number } }) =>
+  -positioner.height / 2;
+
+/**
  * The dimming, with a hole in it.
  *
  * One element the size of the target carrying a shadow far larger than any
@@ -319,15 +336,18 @@ export function Tour(rawProps: TourProps) {
    * found in a layout effect because a target rendered in the same commit as the
    * tour is not in the document yet while the tour renders.
    */
-  const [anchor, setAnchor] = React.useState<Element | null>(null);
+  const [anchor, setAnchor] = React.useState<Element | typeof viewportCentre | null>(null);
 
   useLayoutEffectOnClient(() => {
     const selector = current?.target;
 
     // The page is the external system: the target is read out of a document
-    // React does not own, once per step rather than on every render.
-    setAnchor(running && selector ? findTarget(selector) : null);
+    // React does not own, once per step rather than on every render. A step
+    // whose target is not on the page is centred, as one with none is.
+    setAnchor(running ? ((selector ? findTarget(selector) : null) ?? viewportCentre) : null);
   }, [running, current?.target]);
+
+  const centred = anchor === viewportCentre;
 
   /**
    * Where the current target is, re-read on anything that could move it.
@@ -447,9 +467,9 @@ export function Tour(rawProps: TourProps) {
 
         <BaseUIPopover.Positioner
           className="neba-portal z-(--neba-z-portal) [outline:none]"
-          side={current?.side ?? 'bottom'}
-          align={current?.align ?? 'center'}
-          sideOffset={10}
+          side={centred ? 'bottom' : (current?.side ?? 'bottom')}
+          align={centred ? 'center' : (current?.align ?? 'center')}
+          sideOffset={centred ? centredOffset : 10}
           collisionPadding={12}
           anchor={anchor}
         >

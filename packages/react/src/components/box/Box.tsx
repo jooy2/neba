@@ -86,9 +86,10 @@ export const boxPaddingYClasses: Record<NebaDensity, Record<NebaSize, string>> =
 
 /**
  * The same ladder as lengths, for the one thing a class cannot do with it: add
- * a screen inset to it. Keep the two in step.
+ * a screen inset to it. The inline and the block ladders are one ladder, so it
+ * serves both. Keep the three in step.
  */
-export const boxPaddingYValues: Record<NebaDensity, Record<NebaSize, string>> = {
+export const boxPaddingValues: Record<NebaDensity, Record<NebaSize, string>> = {
   default: { xs: '0.5rem', sm: '0.75rem', md: '1rem', lg: '1.25rem', xl: '1.5rem' },
   compact: { xs: '0.375rem', sm: '0.5rem', md: '0.625rem', lg: '0.75rem', xl: '1rem' }
 };

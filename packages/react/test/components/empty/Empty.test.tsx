@@ -69,6 +69,30 @@ describe('Empty', () => {
       expect(screen.getByRole('status').element()).toHaveClass('my-own-class');
     });
 
+    // Around the whole state, the region read the buttons' labels out after
+    // the message.
+    it('leaves its actions out of the live region', async () => {
+      const screen = await render(
+        <Empty title="No projects" action={<Button>Create a project</Button>}>
+          Start one to see it here.
+        </Empty>
+      );
+
+      const region = screen.getByRole('status');
+
+      await expect.element(region).toHaveTextContent('No projectsStart one to see it here.');
+      expect(region.element().contains(screen.getByRole('button').element())).toBe(false);
+    });
+
+    it('gives up the live region around its message when the role is cleared', async () => {
+      const screen = await render(
+        <Empty role={undefined} action={<Button>Create a project</Button>} />
+      );
+
+      await expect.element(screen.getByRole('button')).toBeInTheDocument();
+      expect(screen.getByRole('status').query()).toBeNull();
+    });
+
     // A state that is simply part of the page on arrival has nothing to announce.
     it('gives up the live region when the role is cleared', async () => {
       const screen = await render(<Empty role={undefined} data-testid="empty" />);

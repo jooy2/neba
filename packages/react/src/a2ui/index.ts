@@ -50,10 +50,10 @@ import {
 } from '@a2ui/web_core/v0_9';
 import { Catalog, createBasicCatalogFunctions as createFunctionsV10 } from '@a2ui/web_core/v1_0';
 import catalog from './catalog.json' with { type: 'json' };
-import { componentsFor, nebaComponents } from './components.js';
+import { componentsFor, nebaComponents, type NebaImageSource } from './components.js';
 import { functionSchema, type ProtocolVersion } from './schema.js';
 
-export { nebaComponents } from './components.js';
+export { nebaComponents, nebaImageSource, type NebaImageSource } from './components.js';
 export { componentSchema, type CatalogSchema, type ProtocolVersion } from './schema.js';
 
 /**
@@ -177,6 +177,16 @@ export interface NebaCatalogOptions {
    * @default 'v1.0'
    */
   protocolVersion?: ProtocolVersion;
+  /**
+   * Decides where a picture the agent names may load from. It is handed an
+   * `Image`'s or an `Avatar`'s `src` and returns the address to load, which may
+   * be another one (a proxy of the host's own, say), or `undefined` to draw
+   * the component without its picture. Left out, `nebaImageSource` keeps
+   * `http`, `https`, a relative address and an inline `data:image/`. A
+   * Content Security Policy `img-src` on the page is the guard that holds
+   * whatever this says.
+   */
+  imageSource?: NebaImageSource;
 }
 
 /**
@@ -210,7 +220,7 @@ export interface NebaCatalogOptions {
 export function createNebaCatalog(
   options: NebaCatalogOptions = {}
 ): Catalog<(typeof nebaComponents)[number], FunctionImplementation> {
-  const { locale, protocolVersion = 'v1.0' } = options;
+  const { locale, protocolVersion = 'v1.0', imageSource } = options;
 
   // Checked rather than trusted: `web_core` takes any string, and pairs the
   // catalog with messages of whatever version it names, `v0.8` included.
@@ -225,7 +235,7 @@ export function createNebaCatalog(
   return new Catalog(
     catalog.catalogId,
     protocolVersion.slice(1),
-    componentsFor(protocolVersion),
+    componentsFor(protocolVersion, imageSource),
     functions(locale, protocolVersion)
   );
 }

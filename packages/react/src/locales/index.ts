@@ -15,7 +15,7 @@
  * drops a module nothing imports, and it cannot drop a key out of an object
  * literal. Eighteen languages behind an `import { Chip }` is eighteen languages
  * in the bundle of a product that speaks one. Registered, a language costs
- * about half a kilobyte and only the languages named are paid for.
+ * about 4.3 kB gzipped and only the languages named are paid for.
  *
  * Each locale is also its own entry point — `neba/locales/ko` — for a build
  * that would rather not reach through the barrel at all.

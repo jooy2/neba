@@ -128,6 +128,31 @@ describe('DateTimePicker', () => {
     });
   });
 
+  describe('Now', () => {
+    it('chooses the current moment rounded down to the rows the columns offer', async () => {
+      const onValueChange = vi.fn();
+      const screen = await render(
+        <DateTimePicker
+          locale={LOCALE}
+          label="Runs at"
+          minuteStep={15}
+          onValueChange={onValueChange}
+          defaultOpen
+        />
+      );
+
+      const before = new Date();
+      await screen.getByRole('button', { name: 'Now' }).click();
+
+      const chosen: Date = onValueChange.mock.calls[0][0];
+
+      expect(chosen.getMinutes() % 15).toBe(0);
+      expect(chosen.getSeconds()).toBe(0);
+      expect(chosen.getTime()).toBeLessThanOrEqual(before.getTime() + 1000);
+      expect(before.getTime() - chosen.getTime()).toBeLessThan(16 * 60 * 1000);
+    });
+  });
+
   describe('bounds', () => {
     // Now's seconds are 0 when they are not shown, so a `minDate` of the moment
     // the page drew blocked it for the rest of that minute.

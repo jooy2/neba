@@ -43,6 +43,7 @@ import { Statistic } from '../components/statistic/Statistic.js';
 import { Switch } from '../components/switch/Switch.js';
 import { TextField } from '../components/text-field/TextField.js';
 import { Typography } from '../components/typography/Typography.js';
+import { urlScheme } from '../internal/link.js';
 import catalog from './catalog.json' with { type: 'json' };
 import { componentSchema, type CatalogSchema, type ProtocolVersion } from './schema.js';
 
@@ -311,30 +312,59 @@ export const A2uiTypography = implement('Typography', ({ props }) => {
   );
 });
 
-export const A2uiImage = implement('Image', ({ props }) => {
-  const p = props as Bound as {
-    src?: string;
-    alt?: string;
-    ratio?: number;
-    fit?: 'cover';
-    rounded?: 'md';
-  } & Accessible;
-  const a11y = useAccessibility(p);
+/** Decides which address a picture the agent named may load from. */
+export type NebaImageSource = (src: string) => string | undefined;
 
-  return (
-    <>
-      <Image
-        src={p.src ?? ''}
-        alt={p.alt ?? ''}
-        aria-describedby={a11y.describedBy}
-        ratio={p.ratio}
-        fit={p.fit}
-        rounded={p.rounded}
-      />
-      {a11y.note}
-    </>
-  );
-});
+/**
+ * Where an agent's picture may come from, unless the catalog is told otherwise.
+ *
+ * An Image's and an Avatar's `src` is written by the agent rather than by the
+ * page, and an `<img>` fetches whatever it is handed the moment it is drawn.
+ * So a scheme the page has no reason to expect is refused rather than fetched:
+ * `http`, `https`, an address with no scheme, which resolves against the page,
+ * and an inline `data:image/` are drawn, and anything else draws the component
+ * without its picture. Which hosts a picture may come from is the page's to
+ * say, with a Content Security Policy `img-src`, or with `imageSource` on
+ * `createNebaCatalog` in place of this.
+ */
+export function nebaImageSource(src: string): string | undefined {
+  const scheme = urlScheme(src);
+
+  if (scheme === null || scheme.name === 'http' || scheme.name === 'https') {
+    return src;
+  }
+
+  return scheme.name === 'data' && /^image\//i.test(scheme.rest) ? src : undefined;
+}
+
+export const A2uiImage = implement('Image', imageView(nebaImageSource));
+
+function imageView(source: NebaImageSource): View {
+  return function A2uiImageView({ props }) {
+    const p = props as Bound as {
+      src?: string;
+      alt?: string;
+      ratio?: number;
+      fit?: 'cover';
+      rounded?: 'md';
+    } & Accessible;
+    const a11y = useAccessibility(p);
+
+    return (
+      <>
+        <Image
+          src={(p.src && source(p.src)) || ''}
+          alt={p.alt ?? ''}
+          aria-describedby={a11y.describedBy}
+          ratio={p.ratio}
+          fit={p.fit}
+          rounded={p.rounded}
+        />
+        {a11y.note}
+      </>
+    );
+  };
+}
 
 export const A2uiChip = implement('Chip', ({ props }) => {
   const p = props as Bound as {
@@ -353,17 +383,31 @@ export const A2uiChip = implement('Chip', ({ props }) => {
   );
 });
 
-export const A2uiAvatar = implement('Avatar', ({ props }) => {
-  const p = props as Bound as {
-    src?: string;
-    name?: string;
-    shape?: 'circle' | 'square';
-    size?: 'md';
-    color?: 'primary';
-  };
+export const A2uiAvatar = implement('Avatar', avatarView(nebaImageSource));
 
-  return <Avatar src={p.src} name={p.name} shape={p.shape} size={p.size} color={p.color} />;
-});
+function avatarView(source: NebaImageSource): View {
+  return function A2uiAvatarView({ props }) {
+    const p = props as Bound as {
+      src?: string;
+      name?: string;
+      shape?: 'circle' | 'square';
+      size?: 'md';
+      color?: 'primary';
+    };
+
+    // Without a picture an Avatar draws the name's initials, which is what a
+    // refused address leaves.
+    return (
+      <Avatar
+        src={(p.src && source(p.src)) || undefined}
+        name={p.name}
+        shape={p.shape}
+        size={p.size}
+        color={p.color}
+      />
+    );
+  };
+}
 
 export const A2uiStatistic = implement('Statistic', ({ props }) => {
   const p = props as Bound as {
@@ -802,13 +846,36 @@ export const nebaComponents: ReactComponentImplementation[] = [
 /** v0.9's set, built the first time a v0.9 catalog asks for it. */
 let componentsV09: ReactComponentImplementation[] | undefined;
 
-/** The eighteen implementations, with the schemas of one protocol version. */
-export function componentsFor(version: ProtocolVersion): ReactComponentImplementation[] {
-  if (version === 'v1.0') {
-    return nebaComponents;
+/** The views that load a picture, by what decides where it may come from. */
+const pictureViews: Partial<Record<ComponentName, (source: NebaImageSource) => View>> = {
+  Image: imageView,
+  Avatar: avatarView
+};
+
+/**
+ * The eighteen implementations, with the schemas of one protocol version, and
+ * the two that load a picture built again around `imageSource` when a catalog
+ * was given one.
+ */
+export function componentsFor(
+  version: ProtocolVersion,
+  imageSource?: NebaImageSource
+): ReactComponentImplementation[] {
+  const shared =
+    version === 'v1.0'
+      ? nebaComponents
+      : (componentsV09 ??= nebaComponents.map((one) =>
+          build(one.name as ComponentName, views.get(one.name)!, version)
+        ));
+
+  if (imageSource === undefined) {
+    return shared;
   }
 
-  return (componentsV09 ??= nebaComponents.map((one) =>
-    build(one.name as ComponentName, views.get(one.name)!, version)
-  ));
+  return shared.map((one) => {
+    const name = one.name as ComponentName;
+    const view = pictureViews[name];
+
+    return view ? build(name, view(imageSource), version) : one;
+  });
 }

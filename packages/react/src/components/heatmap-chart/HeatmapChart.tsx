@@ -4,6 +4,7 @@ import * as React from 'react';
 import {
   chartTableClasses,
   ChartExport,
+  exportLabel,
   ChartScaleLegend,
   ChartStatus,
   ChartSummary,
@@ -625,7 +626,7 @@ export function HeatmapChart(rawProps: HeatmapChartProps) {
           rows={exportRows}
           fileName={exportFileName}
           onExport={onExport}
-          label={chartWords.exportCsv}
+          label={exportLabel(chartWords, label)}
         />
       ) : null}
 
@@ -683,6 +684,12 @@ export function HeatmapChart(rawProps: HeatmapChartProps) {
 
             setActive({ row: next.row, index: next.index });
           } else if (event.key === 'Escape') {
+            // Only a reading is dismissed; with none, Escape belongs to
+            // whatever the chart sits in, such as a dialog.
+            if (active === null) {
+              return;
+            }
+
             setActive(null);
           } else {
             return;

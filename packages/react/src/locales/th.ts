@@ -131,7 +131,8 @@ export const th: NebaLocale = {
     end: 'สิ้นสุด',
     summary: 'จุดข้อมูล: {count} ช่วง: {min} ถึง {max}',
     summarySecondary: 'แกนรอง จุดข้อมูล: {count} ช่วง: {min} ถึง {max}',
-    exportCsv: 'ส่งออก CSV'
+    exportCsv: 'ส่งออก CSV',
+    exportNamed: 'ส่งออก {name} เป็น CSV'
   },
   panes: { handle: 'ปรับขนาดแผง' },
   scroll: { label: 'เนื้อหาที่เลื่อนได้', previous: 'เลื่อนย้อนกลับ', next: 'เลื่อนไปข้างหน้า' },

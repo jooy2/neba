@@ -678,6 +678,26 @@ describe('HeatmapChart', () => {
   });
 
   describe('keyboard', () => {
+    it('leaves Escape to what it sits in when nothing is being read', async () => {
+      const taken: boolean[] = [];
+      const screen = await render(
+        <div onKeyDown={(event) => taken.push(event.defaultPrevented)}>
+          <HeatmapChart label="Sessions" height={200} categories={HOURS} series={TRAFFIC} />
+        </div>
+      );
+      const plot = screen.getByRole('img', { name: 'Sessions' });
+
+      await expect.element(plot).toBeInTheDocument();
+      await userEvent.unhover(plot);
+      plot.element().focus();
+
+      await userEvent.keyboard('{Escape}');
+      await userEvent.keyboard('{ArrowRight}');
+      await userEvent.keyboard('{Escape}');
+
+      expect(taken).toEqual([false, true, true]);
+    });
+
     // Down used to mean the same as right, so a column could not be followed.
     it('moves along the column with the vertical arrows on a grid', async () => {
       const screen = await render(
@@ -873,7 +893,7 @@ describe('HeatmapChart', () => {
         />
       );
 
-      await screen.getByRole('button', { name: 'Export CSV' }).click();
+      await screen.getByRole('button', { name: 'Export Sessions as CSV' }).click();
       await expect.poll(() => onExport.mock.calls.length).toBe(1);
 
       const lines = (onExport.mock.calls[0][0] as string).replace('\uFEFF', '').split('\r\n');
@@ -904,7 +924,7 @@ describe('HeatmapChart', () => {
         />
       );
 
-      await screen.getByRole('button', { name: 'Export CSV' }).click();
+      await screen.getByRole('button', { name: 'Export Spend as CSV' }).click();
       await expect.poll(() => onExport.mock.calls.length).toBe(1);
 
       const lines = (onExport.mock.calls[0][0] as string).replace('\uFEFF', '').split('\r\n');

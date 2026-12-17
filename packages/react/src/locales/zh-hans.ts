@@ -134,7 +134,8 @@ export const zhHans: NebaLocale = {
     end: '结束',
     summary: '数据点：{count} 个。范围：{min} 至 {max}。',
     summarySecondary: '次坐标轴数据点：{count} 个。范围：{min} 至 {max}。',
-    exportCsv: '导出 CSV'
+    exportCsv: '导出 CSV',
+    exportNamed: '将{name}导出为 CSV'
   },
   panes: { handle: '调整窗格大小' },
   scroll: { label: '可滚动内容', previous: '向前滚动', next: '向后滚动' },

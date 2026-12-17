@@ -285,18 +285,19 @@ const statusToneClasses: Record<ChatBubbleStatus, string> = {
 /**
  * The card a link unfurls into.
  *
- * Its surface is mixed out of `currentColor` rather than out of a token,
- * because it is the one part of a bubble that has to work on both a filled
- * surface and a bare one: on `solid` the text is white and the card is a white
- * wash, on `outline` the text is the page's ink and the card is a grey one. A
- * fixed token would be invisible against one of the two.
+ * Its edge is mixed out of `currentColor` rather than out of a token, because
+ * it is the one part of a bubble that has to show on both a filled surface and
+ * a bare one. So is its wash on a bare one, where the ink has room to spare. On
+ * `solid` the ink is already as far from the fill as the family allows, and a
+ * wash of the ink, or a step of the fill laid over the fill, took the text
+ * under 4.5:1. So the card there has no wash: the text stands on the fill
+ * itself, which `fill-contrast.test.ts` holds to 4.5:1, and the pointer
+ * strengthens the edge instead.
  */
 const previewSurfaceClasses =
   'block overflow-hidden rounded-(--neba-radius-sm) border text-inherit no-underline ' +
   '[border-color:color-mix(in_oklab,currentColor_18%,transparent)] ' +
-  '[background-color:color-mix(in_oklab,currentColor_7%,transparent)] ' +
-  'hover:[background-color:color-mix(in_oklab,currentColor_12%,transparent)] ' +
-  '[transition-property:background-color] [transition-duration:var(--neba-duration)] ' +
+  '[transition-property:background-color,border-color] [transition-duration:var(--neba-duration)] ' +
   '[transition-timing-function:var(--neba-ease)] ' +
   'focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-2';
 
@@ -424,7 +425,9 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(
                     <div className="min-w-0 break-words whitespace-pre-line">{children}</div>
                   ) : null}
 
-                  {preview ? <LinkPreview preview={preview} locale={locale} /> : null}
+                  {preview ? (
+                    <LinkPreview preview={preview} variant={variant} locale={locale} />
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -479,7 +482,25 @@ function TypingDots({ label }: { label: string }) {
 }
 
 /** The unfurled link: an image, who published it, a title and two lines of summary. */
-function LinkPreview({ preview, locale }: { preview: ChatBubbleLinkPreview; locale?: string }) {
+const previewWashClasses: Record<NebaVariant, string> = {
+  solid: 'hover:[border-color:color-mix(in_oklab,currentColor_45%,transparent)]',
+  outline:
+    '[background-color:color-mix(in_oklab,currentColor_7%,transparent)] ' +
+    'hover:[background-color:color-mix(in_oklab,currentColor_12%,transparent)]',
+  text:
+    '[background-color:color-mix(in_oklab,currentColor_7%,transparent)] ' +
+    'hover:[background-color:color-mix(in_oklab,currentColor_12%,transparent)]'
+};
+
+function LinkPreview({
+  preview,
+  variant,
+  locale
+}: {
+  preview: ChatBubbleLinkPreview;
+  variant: NebaVariant;
+  locale?: string;
+}) {
   const { url, title, description, image, site, newTab = false, rel } = preview;
   const target = newTab ? '_blank' : undefined;
 
@@ -488,7 +509,7 @@ function LinkPreview({ preview, locale }: { preview: ChatBubbleLinkPreview; loca
       href={safeHref(url)}
       target={target}
       rel={safeRel(target, rel)}
-      className={previewSurfaceClasses}
+      className={previewSurfaceClasses + ' ' + previewWashClasses[variant]}
     >
       {image ? (
         // Decorative: everything the picture is saying is written underneath it.
@@ -506,16 +527,19 @@ function LinkPreview({ preview, locale }: { preview: ChatBubbleLinkPreview; loca
           src={image}
         />
       ) : null}
+      {/* The three lines are told apart by size and weight alone. Fading the
+          site and the description took them under 4.5:1 on a solid bubble,
+          whose ink is already as far from its fill as the family allows. */}
       <div className="flex flex-col gap-0.5 p-2">
         {hasContent(site) ? (
-          <span className="flex items-center gap-1 text-[0.85em] opacity-70 [&_svg]:size-[1em] [&_svg]:shrink-0">
+          <span className="flex items-center gap-1 text-[0.8em] [&_svg]:size-[1em] [&_svg]:shrink-0">
             <LinkIcon />
             <span className="truncate">{site}</span>
           </span>
         ) : null}
         {hasContent(title) ? <span className="font-semibold">{title}</span> : null}
         {hasContent(description) ? (
-          <span className="line-clamp-2 text-[0.9em] opacity-80">{description}</span>
+          <span className="line-clamp-2 text-[0.9em]">{description}</span>
         ) : null}
         <NewTabNote target={target} locale={locale} />
       </div>

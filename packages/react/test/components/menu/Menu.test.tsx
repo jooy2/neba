@@ -114,6 +114,21 @@ describe('Menu', () => {
       expect(item).toHaveAttribute('href', '#settings');
     });
 
+    // An address from a CMS row or a chat preview was not written by the
+    // page's author, and React 18 writes a `javascript:` URL as it is.
+    it('writes no href with a scheme that runs script', async () => {
+      const screen = await render(
+        <Menu defaultOpen>
+          <MenuItem href="javascript:alert(1)">Settings</MenuItem>
+        </Menu>
+      );
+
+      const item = screen.getByRole('menuitem', { name: 'Settings' }).element();
+
+      expect(item.tagName).not.toBe('A');
+      expect(item).not.toHaveAttribute('href');
+    });
+
     it('stops being a link while it is disabled', async () => {
       const screen = await render(
         <Menu defaultOpen>

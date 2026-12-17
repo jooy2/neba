@@ -131,7 +131,8 @@ export const es: NebaLocale = {
     end: 'Fin',
     summary: 'Puntos de datos: {count}. Rango: de {min} a {max}.',
     summarySecondary: 'En el eje secundario, puntos de datos: {count}. Rango: de {min} a {max}.',
-    exportCsv: 'Exportar CSV'
+    exportCsv: 'Exportar CSV',
+    exportNamed: 'Exportar {name} como CSV'
   },
   panes: { handle: 'Cambiar el tamaño de los paneles' },
   scroll: {

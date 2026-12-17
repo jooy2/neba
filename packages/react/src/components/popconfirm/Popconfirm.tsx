@@ -9,6 +9,7 @@ import { confirmMessages, useMessages } from '../../internal/i18n.js';
 import { cx, gapClasses, iconClasses } from '../../internal/styles.js';
 import type { NebaAlign, NebaColor, NebaSide, NebaSize, NebaSlots } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
+import { useLayoutEffectOnClient } from '../../internal/layout-effect.js';
 
 /** The parts a Popconfirm draws behind its root. */
 export type PopconfirmSlot = 'icon' | 'title' | 'description' | 'actions';
@@ -117,6 +118,13 @@ export function Popconfirm(rawProps: PopconfirmProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false);
   const open = openProp ?? uncontrolledOpen;
   const [running, setRunning] = React.useState(false);
+  // What `open` is now rather than when the press began: the reader may close
+  // the bubble while the work runs.
+  const openNow = React.useRef(open);
+
+  useLayoutEffectOnClient(() => {
+    openNow.current = open;
+  }, [open]);
 
   const setOpen = (next: boolean) => {
     if (openProp === undefined) {
@@ -129,7 +137,12 @@ export function Popconfirm(rawProps: PopconfirmProps) {
     try {
       setRunning(true);
       await onConfirm?.();
-      setOpen(false);
+
+      // A bubble already closed by Escape while the work ran is left closed,
+      // or a controlled owner hears it close twice.
+      if (openNow.current) {
+        setOpen(false);
+      }
     } finally {
       setRunning(false);
     }

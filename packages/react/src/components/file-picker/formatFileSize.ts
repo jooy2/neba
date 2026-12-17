@@ -19,11 +19,22 @@ export function formatFileSize(bytes: number): string {
   const units = ['kB', 'MB', 'GB', 'TB'];
   let value = bytes / 1000;
   let unit = 0;
+  let shown = roundedSize(value);
 
-  while (value >= 1000 && unit < units.length - 1) {
+  // Rounded before the unit is settled, so 999,600 B is `1.0 MB` rather than
+  // `1000 kB`.
+  while (shown >= 1000 && unit < units.length - 1) {
     value /= 1000;
     unit += 1;
+    shown = roundedSize(value);
   }
 
-  return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`;
+  // Formatted from the rounded number, so 9,960 B is `10 kB` rather than
+  // `10.0 kB`.
+  return `${shown < 10 ? shown.toFixed(1) : shown} ${units[unit]}`;
+}
+
+/** One decimal under ten, whole numbers from there. */
+function roundedSize(value: number): number {
+  return value < 10 ? Math.round(value * 10) / 10 : Math.round(value);
 }

@@ -8,6 +8,7 @@ import {
   cx,
   metaTextClasses,
   paddingXValues,
+  ringRestClasses,
   toLength
 } from '../../internal/styles.js';
 import type { NebaAlign, NebaDensity, NebaSize, NebaSlots } from '../../types.js';
@@ -162,7 +163,9 @@ const cellPaddingYValues: Record<NebaDensity, Record<NebaSize, string>> = {
  * so a one-class variant wins there without a fight.
  */
 const rowClasses =
-  '[--n-row:transparent] ' + '[transition:background-color_var(--neba-duration)_var(--neba-ease)]';
+  '[--n-row:transparent] ' +
+  // The ring's colour as well, for a row that takes the focus.
+  '[transition:background-color_var(--neba-duration)_var(--neba-ease),outline-color_var(--neba-duration)_var(--neba-ease)]';
 
 /**
  * What a row that answers a press needs beyond the pointer treatment.
@@ -179,7 +182,7 @@ const rowClasses =
  * headers, the row position and the count.
  */
 const clickableRowClasses =
-  'cursor-pointer [outline:none] ' +
+  `cursor-pointer ${ringRestClasses} ` +
   'focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:[outline-offset:-2px]';
 
 /**

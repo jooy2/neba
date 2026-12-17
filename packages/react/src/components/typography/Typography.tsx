@@ -292,8 +292,11 @@ export const Typography = React.forwardRef<HTMLElement, TypographyProps>(functio
     // `caption` and `overline` are spans, and a span has no line of its own to
     // align or to leave room under — both props did nothing on them. Not under a
     // clamp of two lines or more, which is a box of its own already, and whose
-    // `display` a `block` beside it would win or lose by stylesheet order.
-    levelElements[level] === 'span' && (align || gutter) && !(lines !== undefined && lines > 1)
+    // `display` a `block` beside it would win or lose by stylesheet order. And
+    // under `lines={1}`, whose ellipsis an inline box never draws.
+    levelElements[level] === 'span' &&
+      (align || gutter || lines) &&
+      !(lines !== undefined && lines > 1)
       ? 'block'
       : '',
     lines ? clampClasses(lines) : '',

@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { BottomNavigation, BottomNavigationItem } from 'neba';
@@ -176,6 +177,41 @@ describe('BottomNavigation', () => {
       await screen.getByRole('button', { name: 'Search' }).click();
 
       expect(onValueChange).toHaveBeenCalledWith('search');
+    });
+
+    // A link opened in a new tab left the page where it was and still moved the
+    // bar to it.
+    it('stays where it is for a link opened in another tab', async () => {
+      const onValueChange = vi.fn();
+      // Nothing here is meant to leave the page the test runs in.
+      const stay = (event: React.MouseEvent) => event.preventDefault();
+      const screen = await render(
+        <BottomNavigation defaultValue="home" onValueChange={onValueChange}>
+          <BottomNavigationItem value="home">Home</BottomNavigationItem>
+          <BottomNavigationItem value="docs" href="/docs" target="_blank" onClick={stay}>
+            Docs
+          </BottomNavigationItem>
+          <BottomNavigationItem value="news" href="/news" onClick={stay}>
+            News
+          </BottomNavigationItem>
+        </BottomNavigation>
+      );
+
+      const press = (name: string, init: MouseEventInit = {}) =>
+        screen
+          .getByRole('link', { name, exact: false })
+          .element()
+          .dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }));
+
+      press('Docs');
+      press('News', { ctrlKey: true });
+      press('News', { metaKey: true });
+
+      expect(onValueChange).not.toHaveBeenCalled();
+
+      press('News');
+
+      expect(onValueChange).toHaveBeenCalledWith('news');
     });
 
     it('keeps the choice in an uncontrolled bar', async () => {

@@ -4,8 +4,68 @@
 
 ### Added
 
+- **`createNebaCatalog` takes `imageSource`**, which decides where a picture an agent names in an `Image` or an `Avatar` may load from: it returns the address to load, a proxy of the host's own included, or `undefined` to refuse it. `nebaImageSource`, the default rule, is exported for a rule that adds to it.
 - **`Select` takes `multiple`, `indicator` and `closeOnSelect`.** With `multiple` it holds a set of values: a press on an option adds it or takes it back, the list stays open while the set is built, and the trigger lists the chosen labels in the order they were chosen while keeping the width of its widest label. `value`, `defaultValue` and `onValueChange` then speak in arrays, and a form submits one entry per value under `name`. `indicator` draws a `checkbox` or a `radio` on every row instead of a tick on the chosen ones, and a multiple select draws the checkbox by default. `closeOnSelect` decides whether a choice closes the list; a multiple select keeps it open, and turning it off on a single one keeps the list up while the reader tries one option after another.
 - **The A2UI catalog's `Select` takes `multiple`.** An agent sets it and binds `values`, a `DynamicStringList`, to an array of strings in the data model, which is where what the reader picks is written.
+- **`AppLogo` takes `locale`**, the language of the line a screen reader hears on a logo whose link opens a new tab, as a `TextLink` and a `Chip` take it.
+
+### Changed
+
+- **The A2UI adapter loads an agent's picture only from `http`, `https`, a relative address or an inline `data:image/`.** An `Image` or an `Avatar` whose `src` has any other scheme is drawn without its picture, where the `<img>` used to fetch it as written. Pass `imageSource` to `createNebaCatalog` for another rule, and give the page a Content Security Policy `img-src` for the hosts.
+- **A chart's export button is named after the chart**, "Export Sessions as CSV", and stays "Export CSV" on a chart with no `label`. A page of several charts had buttons all called the same. The new `exportNamed` message is in the `chart` namespace of every language.
+- **A `LineChart`, an `AreaChart` and a `BarChart` write the value axis' `label` into the hidden table's and the export's column headings**, after each series' name: `Web (Visits)`. A series on the `secondaryAxis` takes that axis' name, the file takes only a text name, and a chart stacked to full leaves it out. The unit was otherwise only in the picture.
+- **A `BarChart` or an `AreaChart` stacked to full counts a negative value as no share.** It was a share below zero, drawn under the plot, and its size was added to the total, which shrank every other share. The tooltip, the table and the export still give the number passed.
+- **A toast with an `actionLabel` stays until it is closed, unless it names a `timeout` of its own.** It closed after the provider's 5 seconds, often before a reader using a screen reader or a keyboard could reach the action (WCAG 2.2.1). An `update` that gives a toast an action keeps it up too. Pass a `timeout` to keep the old behaviour.
+
+### Fixed
+
+- **A `HeatmapChart` on a diverging scale colours a value and its mirror on mirrored steps.** A value exactly between two steps went up on both sides of the midpoint, so -25 on a scale of ±100 stayed neutral while +25 did not, and the Flutter package coloured the same cell differently.
+- **A chart axis given a `min` above its `max` swaps the two**, and a development build says so once in the console. A value axis drew no ticks and a time axis shrank to a single day.
+- **A `Sources` row reads the number an `index` gives it**, which is what the text cites the source by. Every number was hidden from a screen reader, so a source cited as 4 in first place was read as the first of the list with nothing tying it to the citation. A number that is only the row's place is still not read twice.
+- **A `Gallery`'s viewer holds the picture's box before the file arrives**, from the item's `ratio`, or at the viewer's full height for an item without one, so the previous and next buttons no longer jump as each picture loads. Only a turned item with a `ratio` held one before.
+- **An `aria-label` given to a `CodeBlock` names its scroll region.** It landed on the block's root, which has no role, so the region kept the title or the language as its name.
+- **A `CodeBlock` lays its code out left to right on a right-to-left page**, with its line numbers and prompts, while the bar above it follows the page. The numbers went to the right of the code and a line's punctuation was laid out from the right.
+- **Ctrl+A in a `DataTable` adds the rows on show to the selection, as the header tick does.** It replaced the selection with them, so a row chosen on another page was dropped.
+- **A `DataTable` cell with no `render` writes what the column's `value` reads.** It wrote `row[key]` whatever `value` said, so a column derived from the row sorted and searched by one figure and showed another, or nothing. The Flutter package's cells already did this.
+- **A `FilePicker` inside a `Form` is one of its fields.** It registered nothing, so its files were missing from `onSubmit`, a `required` picker left empty let the form submit, and an entry under its `name` in `errors` was never shown. `onSubmit` now receives its files as a `File[]`, with one file or none, an empty required picker holds the submit and takes the focus, and an error from `errors` is shown under the box until the files change.
+- **The `arrow` of a `Tooltip`, a `Popover` and a `HoverCard` stands out of the popup on every side.** It came one pixel out of a top or a bottom edge and not at all out of a left or a right one, where the turned wedge sat inside the popup. It now stands its whole depth out on all four, overlapping the edge by one pixel.
+- **A `Carousel` with `autoPlay` keeps turning under a parent that re-renders more often than `interval`.** An inline `onValueChange` restarted the countdown on every render, so the strip never moved.
+- **A controlled `Carousel` goes back after a swipe its owner does not take.** The strip stayed on the slide the reader swiped to while the dots named the old one, and the owner's next change of `value` was ignored.
+- **An inline `ColorPicker` takes part in a `Form`**, as a popup one does: its value reaches `onSubmit` under its `name`, a `required` empty one holds the submit back and takes the focus, and an error the form was handed under its `name` is shown under it.
+- **A `CodeBlock` whose `language` is `__proto__` draws plain text instead of throwing**, and a `Shortcut` or a `CommandPalette` `shortcut` reads a key named `constructor` or `toString` as the word it is. Both looked the name up on an object's prototype.
+- **A `useConfirm` question asked twice with the same options object opens afresh the second time**, on its confirming button and announced as a new dialog. The second was taken for the first still showing.
+- **An `Empty` with an `action` leaves the action out of its live region.** The buttons' labels were read out after the message.
+- **A `Skeleton` draws a whole number of `lines`.** `Infinity` threw, and a fraction such as `2.5` left the short last line off.
+- **A `Popconfirm` closed while its `onConfirm` ran stays closed** when the work finishes, so a controlled owner hears `onOpenChange(false)` once.
+- **The focus ring fades in on a `DataTable` sort heading and on a `Table` row that takes `onRowClick`**, as on every other control, where it snapped in.
+- **Typing in a `DataTable` search calls `onPageChange(1)` only when it moves the table from another page.** It was called on every keystroke, on page 1 and with `paging="scroll"` too.
+- **The tick column of a single-choice `DataTable` with `checkboxes` is named** "Select row" to a screen reader, where its heading was empty.
+- **A `ScrollZone`'s buttons move a whole item inside a scaled ancestor**, such as a `Mockup`'s screen, where at half size a press moved half an item.
+- **A `Radio` in a disabled `RadioGroup` is drawn disabled even with `disabled={false}` of its own**, as it already took no press.
+- **A `BottomNavigationItem` link opened in another tab, by `target="_blank"` or a modifier key, leaves the bar's current destination where it was.**
+- **A `Rating` whose `precision` does not divide a star evenly cuts it into whole parts**, so `0.4` gives thirds. Stepped by `0.4` itself, a star's last part scored past the star and the last star's past `count`.
+- **A quilted `Gallery` tile fills the cells it spans when it is pressable or has its caption below**, where it sat at the top of them.
+- **An `Image` preview names its close button in the image's `locale`**, where it took the provider's language.
+- **A `caption` or `overline` `Typography` with `lines={1}` ends in an ellipsis**, where the inline box it was drew none.
+- **A `Gallery` item with `alt: ''` is named by its place alone**, where its tile was called " — Image 1 of 12", and its viewer is titled "Enlarge image", as an `Image` preview is, where the dialog had no name.
+- **A `CodeBlock`'s `rawToggle` is drawn only for a language it can colour**, where for plain text or an unknown language it was a button that changed nothing.
+- **Every child of an `AnimateBlink`, and every piece of an `AnimateSplit` that blinks, is held to the 334 ms floor**, where a negative `durationStep` flashed the later ones faster than three times a second.
+- **A pinned `Toolbar` with `safeArea` keeps its ends clear of the side insets, and a fixed `Pill` is centred between them**, where a phone on its side put its notch over them.
+- **`formatFileSize` rounds before it settles the unit**, so 9,960 B is `10 kB` rather than `10.0 kB`, and 999,600 B is `1.0 MB` rather than `1000 kB`.
+- **A step through a `Gallery`'s viewer no longer re-renders every tile on the wall behind it.** The picture the viewer is on is held beside the viewer rather than by the gallery.
+- **An `Image` reports `loaded` once for a cached file**, where the `load` event that arrived after the file was already read as loaded called `onLoadingStatusChange` a second time.
+- **Two chart series that share a name keep a legend row and a table column each.** Both were keyed by the name, which gave React two children with the same key.
+- **A focused chart with nothing being read leaves Escape to what it sits in**, so a `Dialog` around a `LineChart`, an `AreaChart`, a `BarChart`, a `ScatterChart`, a `TimelineChart` or a `HeatmapChart` closes on it. The chart took the key even when it had no reading to dismiss.
+- **A `GaugeChart` reads a `value` that is not a finite number as no reading**, with a dash in the middle and nothing on the dial. `Infinity` filled the dial and was announced as the meter's value, and `NaN` was written out. A `max` that is not above `min` shows the empty state rather than filling the arc backwards.
+- **An `aria-label` or `aria-labelledby` on a `DatePicker`, `TimePicker`, `DateTimePicker`, `DateRangePicker`, `TreeSelect` or popup `ColorPicker` names its trigger.** It landed on the field's root, so a picker with no visible label had a trigger with no name.
+- **A picker's popup is named** by the field's label, or by the `aria-label` the picker was given. It was a dialog with no name.
+- **A `TimePicker` or `DateTimePicker` with `hour12={false}` says the chosen time on a 24-hour clock** to a screen reader. The sentence under the columns was written on the language's own clock, so `14:30` was read out as "2:30 PM".
+- **A `TreeView` rings only the focused row.** A focused open branch drew the focus ring on every row inside it as well.
+- **A click in a `TreeView` branch's indent leaves the parent alone.** It shut the branch and chose the parent row.
+- **A `DateRangePicker` preset that starts or ends outside `minDate` and `maxDate`, or on a day `shouldDisableDate` blocks, is disabled.** It applied a range the reader could not have chosen. A preset whose `value` is a function is worked out when the popup draws and again when it is pressed.
+- **The Now button of a `TimePicker` or a `DateTimePicker` chooses a row the columns offer.** It wrote the exact time, so with a `minuteStep` of 15 it chose 14:37, a minute no column could show. It now rounds down, so it never chooses a time that has not come yet.
+- **A `ChatBubble` link preview's site, title and summary clear 4.5:1 on a `solid` bubble.** The site and the summary were faded to 70% and 80%, and the card was washed in the ink, which took all three to under 3:1 on some colours. The lines are now told apart by size and weight, a solid bubble's card has no wash, and the pointer strengthens its edge instead.
+- **A `Tour` step with no `target` shows its card, centred in the window.** Base UI had nothing to place the card against, so it stayed transparent and the reader saw only the dimmed page; going back to such a step from one with a target left the card beside the old target. A step whose `target` is not on the page is centred the same way.
 
 ## 1.21.0 (2026-12-08)
 

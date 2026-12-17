@@ -5,7 +5,7 @@ import { Dialog } from '../dialog/Dialog.js';
 import { IconButton } from '../icon-button/IconButton.js';
 import { Image } from '../image/Image.js';
 import { ChevronIcon } from '../../internal/icons.js';
-import { fillMessage } from '../../internal/i18n.js';
+import { fillMessage, imageMessages, useMessages } from '../../internal/i18n.js';
 import { cx, hasContent, metaTextClasses, srOnlyClasses } from '../../internal/styles.js';
 import { isSideways, shownRatioOf } from './Gallery.js';
 import type { GalleryMessages } from '../../internal/i18n.js';
@@ -49,21 +49,24 @@ export function GalleryViewer({
   protect,
   messages
 }: GalleryViewerProps) {
+  const imageWords = useMessages(imageMessages, locale);
   const open = index !== null;
   const current = index === null ? undefined : items[index];
   const atStart = index === null || index <= 0;
   const atEnd = index === null || index >= items.length - 1;
 
-  /*
-   * A picture on its side cannot size the viewer by its own content: turned,
-   * it is out of the flow. With a ratio the box is the turned shape, as wide as
-   * the dialog allows and no taller than the unturned picture may be; without
-   * one it spans the dialog and `contain` keeps the whole picture inside.
-   */
   /** What the picture is called: the dialog's own title, said again as it changes. */
   const name = current?.title ?? current?.alt;
   const sideways = current !== undefined && isSideways(current);
-  const turnedRatio = sideways && current.ratio !== undefined ? shownRatioOf(current, 1) : null;
+  /*
+   * The box is held before the picture arrives, so the buttons centred on it
+   * do not jump when it does. With a ratio it is the shape the picture is
+   * shown in, turned or not, as wide as the dialog allows and no taller than
+   * the picture may be. Without one the frame is that height, and the picture
+   * keeps its own shape inside it; turned, it spans the frame and `contain`
+   * keeps the whole of it inside.
+   */
+  const shownRatio = current?.ratio === undefined ? null : shownRatioOf(current, 1);
 
   const go = (to: number) => {
     if (to >= 0 && to < items.length) onIndexChange(to);
@@ -99,12 +102,25 @@ export function GalleryViewer({
       }}
       size="xl"
       locale={locale}
-      title={current?.title ?? current?.alt ?? ''}
+      // A picture with an empty alt still titles the sheet, as an Image's
+      // preview does: an empty title left the dialog with no name.
+      title={
+        current === undefined
+          ? ''
+          : hasContent(current.title)
+            ? current.title
+            : current.alt || imageWords.preview
+      }
       description={current?.description}
       onKeyDown={onKeyDown}
     >
       <div className="flex flex-col gap-3">
-        <div className="relative flex items-center justify-center">
+        <div
+          className={cx(
+            'relative flex items-center justify-center',
+            shownRatio === null ? 'h-[70vh]' : ''
+          )}
+        >
           {current ? (
             <Image
               // Keyed on the picture, so moving to the next one starts its own
@@ -117,7 +133,7 @@ export function GalleryViewer({
               // `srcSet` would quietly outrank.
               srcSet={current.full === undefined ? current.srcSet : undefined}
               alt={current.alt}
-              ratio={turnedRatio ?? 'auto'}
+              ratio={shownRatio ?? 'auto'}
               fit="contain"
               rounded="md"
               rotate={current.rotate}
@@ -126,20 +142,19 @@ export function GalleryViewer({
               watermark={watermark}
               protect={protect}
               className={
-                sideways
-                  ? turnedRatio === null
-                    ? 'max-h-[70vh]'
-                    : undefined
-                  : 'max-h-[70vh] w-auto'
+                shownRatio !== null ? undefined : sideways ? 'max-h-[70vh]' : 'max-h-[70vh] w-auto'
               }
-              classNames={sideways ? undefined : { image: 'max-h-[70vh] w-auto object-contain' }}
+              classNames={
+                shownRatio !== null || sideways
+                  ? undefined
+                  : { image: 'max-h-[70vh] w-auto object-contain' }
+              }
               style={
-                sideways
-                  ? {
-                      width:
-                        turnedRatio === null ? '100%' : `min(100%, calc(70vh * ${turnedRatio}))`
-                    }
-                  : undefined
+                shownRatio !== null
+                  ? { width: `min(100%, calc(70vh * ${shownRatio}))` }
+                  : sideways
+                    ? { width: '100%' }
+                    : undefined
               }
             />
           ) : null}

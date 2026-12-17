@@ -57,6 +57,26 @@ describe('AnimateBlink', () => {
       expect(element.style.getPropertyValue('--n-anim-duration')).toBe('1200ms');
     });
 
+    // The floor held the base duration only, so a negative step sped every
+    // later child past it.
+    it('holds every child it staggers to the same floor', async () => {
+      const screen = await render(
+        <AnimateBlink duration={400} durationStep={-100}>
+          <span data-testid="a">A</span>
+          <span data-testid="b">B</span>
+          <span data-testid="c">C</span>
+        </AnimateBlink>
+      );
+
+      expect(
+        ['a', 'b', 'c'].map((id) =>
+          (screen.getByTestId(id).element() as HTMLElement).style.getPropertyValue(
+            '--n-anim-duration'
+          )
+        )
+      ).toEqual(['400ms', '334ms', '334ms']);
+    });
+
     it('dips to the floor it was given rather than to nothing', async () => {
       const screen = await render(
         <AnimateBlink min={0.45} data-testid="blink">

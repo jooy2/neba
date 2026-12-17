@@ -83,7 +83,9 @@ export function canonicalKey(token: string): string {
     return 'space';
   }
   const normalized = token.toLowerCase().replace(/[\s_-]/g, '');
-  return keyAliases[normalized] ?? normalized;
+  // `Object.hasOwn`, or a token of `__proto__` or `constructor` comes back as
+  // something off the table's prototype rather than a string.
+  return Object.hasOwn(keyAliases, normalized) ? keyAliases[normalized] : normalized;
 }
 
 /**

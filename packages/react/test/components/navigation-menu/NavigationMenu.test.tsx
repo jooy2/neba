@@ -36,6 +36,26 @@ describe('NavigationMenu', () => {
       expect(link.element().tagName).toBe('A');
     });
 
+    // An address from a CMS row was not written by the page's author, and
+    // React 18 writes a `javascript:` URL as it is.
+    it('writes no href with a scheme that runs script', async () => {
+      const screen = await render(
+        <NavigationMenu>
+          <NavigationMenuItem label="Pricing" href="javascript:alert(1)" />
+          <NavigationMenuItem label="Product" value="product">
+            <NavigationMenuLink href="javascript:alert(1)" title="Status" />
+          </NavigationMenuItem>
+        </NavigationMenu>
+      );
+
+      await expect.element(screen.getByText('Pricing')).toBeInTheDocument();
+      expect(screen.getByText('Pricing').element().closest('[href]')).toBeNull();
+
+      await screen.getByRole('button', { name: /Product/ }).click();
+      await expect.element(screen.getByText('Status')).toBeInTheDocument();
+      expect(screen.getByText('Status').element().closest('[href]')).toBeNull();
+    });
+
     // The same promise TextLink and a Menu row make: a link that lets a caller
     // choose where it opens can hand the new page a `window.opener` and a
     // `Referer` naming this one.

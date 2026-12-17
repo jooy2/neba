@@ -35,6 +35,7 @@ import type {
   NebaImageWatermark
 } from '../image/Image.js';
 import type { NebaResponsive, NebaSize, NebaSlots } from '../../types.js';
+import type { GalleryViewerProps } from './GalleryViewer.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
 
 /** The parts a Gallery draws behind its root. */
@@ -234,8 +235,10 @@ export interface GalleryProps extends Omit<
   /** The list's accessible name. Defaults to the `locale`'s word for it. */
   label?: string;
   /**
-   * Which language the viewer's buttons are named in — a BCP 47 tag such as
-   * `ko`, `pt-BR` or `zh-Hant`. Unsupported tags fall back to English.
+   * Which language the gallery's own words are in — a BCP 47 tag such as
+   * `ko`, `pt-BR` or `zh-Hant`. Unsupported tags fall back to English: the
+   * list's name, each tile's place in it, the viewer's previous, next and close
+   * buttons, and the title of a photo with no `alt`.
    */
   locale?: string;
   /** What is drawn when `items` is empty. Nothing at all by default. */
@@ -282,6 +285,48 @@ export const viewerChunk = {
 };
 
 const GalleryViewer = React.lazy(() => viewerChunk.load());
+
+interface ViewerSlotHandle {
+  /** Mounts the viewer, if it is not yet, and opens it at `index`. */
+  open: (index: number) => void;
+}
+
+/**
+ * Where the viewer goes, holding which picture it is on.
+ *
+ * Kept apart from the wall, so an arrow key in the viewer renders the viewer
+ * and not every tile behind it. The viewer is mounted by the first press that
+ * opens it and kept from then on, so the lazy viewer never suspends in a server
+ * render — where `renderToString` cannot wait for it, and React gives up on the
+ * boundary and reports an error at hydration — nor in the render that hydrates
+ * one.
+ */
+const ViewerSlot = React.forwardRef<
+  ViewerSlotHandle,
+  Omit<GalleryViewerProps, 'index' | 'onIndexChange'>
+>(function ViewerSlot(props, ref) {
+  const [summoned, setSummoned] = React.useState(false);
+  const [openAt, setOpenAt] = React.useState<number | null>(null);
+
+  React.useImperativeHandle(
+    ref,
+    () => ({
+      open(index) {
+        setSummoned(true);
+        setOpenAt(index);
+      }
+    }),
+    []
+  );
+
+  if (!summoned) return null;
+
+  return (
+    <React.Suspense fallback={null}>
+      <GalleryViewer {...props} index={openAt} onIndexChange={setOpenAt} />
+    </React.Suspense>
+  );
+});
 
 /** The default, which is also the shape most photograph grids end up. */
 const defaultColumns: NebaResponsive<number> = { xs: 2, sm: 3, lg: 4 };
@@ -522,15 +567,9 @@ export const Gallery = React.forwardRef<HTMLUListElement, GalleryProps>(
 
     const messages = useMessages(galleryMessages, locale);
     const idBase = React.useId();
-    const [openAt, setOpenAt] = React.useState<number | null>(null);
-    /*
-     * Whether the viewer has been asked for yet. It is mounted by the first
-     * press that opens it and kept from then on, so the lazy viewer never
-     * suspends in a server render — where `renderToString` cannot wait for it,
-     * and React gives up on the boundary and reports an error at hydration —
-     * nor in the render that hydrates one.
-     */
-    const [summoned, setSummoned] = React.useState(false);
+    // The picture the viewer is on lives in the viewer's slot rather than
+    // here, so stepping through it renders the viewer and not every tile.
+    const viewer = React.useRef<ViewerSlotHandle>(null);
     /*
      * Starts the viewer's download the first time a reader reaches for the
      * gallery, and does nothing on every reach after that. Listened for once,
@@ -562,8 +601,7 @@ export const Gallery = React.forwardRef<HTMLUListElement, GalleryProps>(
       onItemSelect?.(items[index], index);
 
       if (preview) {
-        setSummoned(true);
-        setOpenAt(index);
+        viewer.current?.open(index);
       }
     };
 
@@ -690,7 +728,14 @@ export const Gallery = React.forwardRef<HTMLUListElement, GalleryProps>(
           className={cx(
             'relative block overflow-hidden',
             radius,
-            layout === 'quilted' || layout === 'justified' ? 'size-full' : '',
+            // A quilted cell is a column the frame takes what is left of, after
+            // a caption drawn below it: `size-full` had no height to be a
+            // share of inside a pressable tile, and pushed a caption out.
+            layout === 'quilted'
+              ? 'min-h-0 w-full flex-1'
+              : layout === 'justified'
+                ? 'size-full'
+                : '',
             '[transition:box-shadow_var(--neba-duration)_var(--neba-ease)]',
             tileHoverClasses[hover]
           )}
@@ -715,7 +760,7 @@ export const Gallery = React.forwardRef<HTMLUListElement, GalleryProps>(
           key={item.id ?? item.src}
           className={cx(
             'group/tile relative m-0 min-w-0 list-none',
-            layout === 'justified' ? 'flex flex-col' : '',
+            layout === 'justified' || layout === 'quilted' ? 'flex flex-col' : '',
             classNames?.item
           )}
           style={tileStyle}
@@ -728,7 +773,8 @@ export const Gallery = React.forwardRef<HTMLUListElement, GalleryProps>(
               // the caption when one is drawn, since a name that hides the words
               // on the tile leaves a voice-control user nothing to say to press
               // it, and the picture's own `alt` when there is none.
-              aria-label={shown ? undefined : `${item.alt} — ${position}`}
+              // By its place alone for an empty alt, rather than " — Image 1 of 12".
+              aria-label={shown ? undefined : item.alt ? `${item.alt} — ${position}` : position}
               aria-labelledby={
                 shown
                   ? `${hasContent(item.title) ? titleId : descriptionId} ${positionId}`
@@ -743,7 +789,9 @@ export const Gallery = React.forwardRef<HTMLUListElement, GalleryProps>(
                   : undefined
               }
               className={cx(
-                'block w-full text-start',
+                layout === 'quilted'
+                  ? 'flex w-full flex-1 flex-col text-start'
+                  : 'block w-full text-start',
                 preview ? 'cursor-zoom-in' : 'cursor-pointer',
                 // No `[outline:none]` beside the ring: the house transition
                 // declares it at rest for the colour to travel from, and two
@@ -862,19 +910,16 @@ export const Gallery = React.forwardRef<HTMLUListElement, GalleryProps>(
           {children}
         </ul>
 
-        {preview && summoned ? (
-          <React.Suspense fallback={null}>
-            <GalleryViewer
-              items={items}
-              index={openAt}
-              onIndexChange={setOpenAt}
-              locale={locale}
-              filter={filter}
-              watermark={watermark}
-              protect={protect}
-              messages={messages}
-            />
-          </React.Suspense>
+        {preview ? (
+          <ViewerSlot
+            ref={viewer}
+            items={items}
+            locale={locale}
+            filter={filter}
+            watermark={watermark}
+            protect={protect}
+            messages={messages}
+          />
         ) : null}
       </>
     );

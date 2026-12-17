@@ -137,6 +137,19 @@ describe('RadioGroup', () => {
       );
     });
 
+    // `disabled={false}` on an option read over the group's `true`, so it was
+    // drawn live in a group that Base UI kept from answering.
+    it('draws an option disabled in a disabled group, whatever it says itself', async () => {
+      const screen = await render(
+        <RadioGroup label="Plan" disabled>
+          <Radio value="free" label="Free" disabled={false} />
+        </RadioGroup>
+      );
+
+      await expect.element(screen.getByText('Free')).toHaveClass('text-(--neba-disabled-fg)');
+      await expect.element(screen.getByRole('radio')).toHaveAttribute('aria-disabled', 'true');
+    });
+
     // The dot is `currentColor`, and the disabled ring set none, so a chosen
     // radio's dot took the page's text colour where a Checkbox's tick greys.
     it('draws a disabled chosen dot in the disabled ink', async () => {

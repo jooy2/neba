@@ -169,7 +169,7 @@ const macModifierRank: Record<string, number> = { ctrl: 0, alt: 1, shift: 2, met
 function inMacOrder(tokens: string[]): string[] {
   const modifiers = tokens.slice(0, -1);
 
-  if (!modifiers.every((token) => canonicalKey(token) in macModifierRank)) {
+  if (!modifiers.every((token) => Object.hasOwn(macModifierRank, canonicalKey(token)))) {
     return tokens;
   }
 
@@ -185,14 +185,14 @@ function inMacOrder(tokens: string[]): string[] {
 function labelFor(token: string, os: ResolvedOS): KeyLabel {
   const canonical = canonicalKey(token);
 
-  const arrow = arrowLabels[canonical];
-  if (arrow) {
-    return arrow;
+  // `Object.hasOwn` on both tables, or a key written as `constructor` is looked
+  // up on their prototype and drawn as nothing.
+  if (Object.hasOwn(arrowLabels, canonical)) {
+    return arrowLabels[canonical];
   }
 
-  const known = keyLabels[canonical];
-  if (known) {
-    return known[os];
+  if (Object.hasOwn(keyLabels, canonical)) {
+    return keyLabels[canonical][os];
   }
 
   // Everything else is printed as it was written, with the one courtesy that a

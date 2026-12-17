@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useRender } from '@base-ui/react/use-render';
-import { boxPaddingXClasses, boxPaddingYClasses, boxPaddingYValues } from '../box/Box.js';
+import { boxPaddingValues, boxPaddingXClasses, boxPaddingYClasses } from '../box/Box.js';
 import {
   cx,
   hasContent,
@@ -162,12 +162,15 @@ export const Toolbar = React.forwardRef<HTMLDivElement, ToolbarProps>(
         className: classNames,
         style: {
           ...surfaceSlots(color, elevation),
-          // The padding the bar already has, plus the inset on its edge. Inline,
+          // The padding the bar already has, plus the inset on its edge and on
+          // its two ends, which a phone on its side puts its notch under. Inline,
           // because it is one length added to another and no class states that.
           ...(safeArea && position !== 'static'
             ? {
                 [side === 'bottom' ? 'paddingBottom' : 'paddingTop']:
-                  `calc(${boxPaddingYValues[density][size]} + env(safe-area-inset-${side}))`
+                  `calc(${boxPaddingValues[density][size]} + env(safe-area-inset-${side}))`,
+                paddingLeft: `calc(${boxPaddingValues[density][size]} + env(safe-area-inset-left))`,
+                paddingRight: `calc(${boxPaddingValues[density][size]} + env(safe-area-inset-right))`
               }
             : null),
           ...style

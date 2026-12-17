@@ -91,6 +91,14 @@ describe('tokenize', () => {
 });
 
 describe('canonicalKey', () => {
+  it('reads a token off the alias table only, never off its prototype', () => {
+    expect(['__proto__', 'constructor', 'toString'].map(canonicalKey)).toEqual([
+      'proto',
+      'constructor',
+      'tostring'
+    ]);
+  });
+
   it('folds the spellings one key already has', () => {
     expect(['Cmd', 'Command', 'Win', 'Super'].map(canonicalKey)).toEqual([
       'meta',

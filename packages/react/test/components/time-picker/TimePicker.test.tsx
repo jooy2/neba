@@ -89,6 +89,21 @@ describe('TimePicker', () => {
       ).toHaveLength(24);
     });
 
+    // The sentence a screen reader hears under the columns left `hour12` to
+    // the locale, so a 24-hour dial was read out as "2:30 PM".
+    it('says the chosen time on the dial the columns are drawn on', async () => {
+      const screen = await render(
+        <TimePicker locale={LOCALE} label="Starts at" defaultValue={HALF_TWO} hour12={false} />
+      );
+
+      await screen.getByRole('button', { name: 'Starts at', exact: false }).click();
+
+      const said = () =>
+        document.querySelector('[role="dialog"] [aria-live="polite"]')?.textContent ?? '';
+
+      await expect.poll(said).toBe('14:30');
+    });
+
     it('thins the minute column out by minuteStep', async () => {
       const screen = await render(
         <TimePicker locale={LOCALE} label="Starts at" defaultValue={HALF_TWO} minuteStep={15} />
@@ -277,6 +292,31 @@ describe('TimePicker', () => {
       expect(next.getSeconds()).toBe(0);
       expect(next.getMilliseconds()).toBe(0);
       expect(next.toDateString()).toBe(now.toDateString());
+    });
+  });
+
+  describe('Now', () => {
+    it('chooses the current time rounded down to the rows the columns offer', async () => {
+      const onValueChange = vi.fn();
+      const screen = await render(
+        <TimePicker
+          locale={LOCALE}
+          label="Starts at"
+          minuteStep={15}
+          onValueChange={onValueChange}
+          defaultOpen
+        />
+      );
+
+      const before = new Date();
+      await screen.getByRole('button', { name: 'Now' }).click();
+
+      const chosen: Date = onValueChange.mock.calls[0][0];
+
+      expect(chosen.getMinutes() % 15).toBe(0);
+      expect(chosen.getSeconds()).toBe(0);
+      expect(chosen.getTime()).toBeLessThanOrEqual(before.getTime() + 1000);
+      expect(before.getTime() - chosen.getTime()).toBeLessThan(16 * 60 * 1000);
     });
   });
 

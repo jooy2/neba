@@ -131,7 +131,8 @@ export const ru: NebaLocale = {
     end: 'Конец',
     summary: 'Точек данных: {count}. Диапазон: от {min} до {max}.',
     summarySecondary: 'На второй оси точек данных: {count}. Диапазон: от {min} до {max}.',
-    exportCsv: 'Экспорт CSV'
+    exportCsv: 'Экспорт CSV',
+    exportNamed: 'Экспорт «{name}» в CSV'
   },
   panes: { handle: 'Изменить размер панелей' },
   scroll: {

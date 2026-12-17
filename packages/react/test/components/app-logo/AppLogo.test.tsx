@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { render } from 'vitest-browser-react';
 import { AppLogo } from 'neba';
+import { ko, registerMessages } from 'neba/locales';
+
+registerMessages('ko', ko);
 
 describe('AppLogo', () => {
   describe('rendering', () => {
@@ -257,6 +260,18 @@ describe('AppLogo', () => {
       expect(rel.split(' ').sort()).toEqual(['noopener', 'noreferrer']);
       await expect
         .element(screen.getByRole('link', { name: 'Neba (opens in a new tab)' }))
+        .toBeInTheDocument();
+    });
+
+    // It had no `locale`, so the line was in the provider's language or in
+    // English, where a TextLink and a Chip say it in their own.
+    it('says that it opens a new tab in its locale', async () => {
+      const screen = await render(
+        <AppLogo name="Neba" href="https://example.com" target="_blank" locale="ko" />
+      );
+
+      await expect
+        .element(screen.getByRole('link', { name: 'Neba (새 창에서 열림)' }))
         .toBeInTheDocument();
     });
 

@@ -131,7 +131,8 @@ export const tr: NebaLocale = {
     end: 'Bitiş',
     summary: 'Veri noktası: {count}. Aralık: {min} ile {max} arası.',
     summarySecondary: 'İkincil eksende veri noktası: {count}. Aralık: {min} ile {max} arası.',
-    exportCsv: 'CSV dışa aktar'
+    exportCsv: 'CSV dışa aktar',
+    exportNamed: '{name} verilerini CSV olarak dışa aktar'
   },
   panes: { handle: 'Bölmeleri yeniden boyutlandır' },
   scroll: { label: 'Kaydırılabilir içerik', previous: 'Geri kaydır', next: 'İleri kaydır' },

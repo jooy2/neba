@@ -161,8 +161,9 @@ export interface DataTableColumn<Row> {
    */
   pinned?: 'start' | 'end';
   /**
-   * The value behind the cell: what is sorted, and what the search is matched
-   * against. Defaults to `row[key]`.
+   * The value behind the cell: what is sorted, what the search is matched
+   * against, and what the cell shows when there is no `render`. Defaults to
+   * `row[key]`.
    */
   value?: (row: Row) => unknown;
   /**
@@ -186,7 +187,7 @@ export interface DataTableColumn<Row> {
    * something a spreadsheet can hold.
    */
   exportValue?: (row: Row) => unknown;
-  /** Leaves this column out of an export. @default true */
+  /** Whether an export writes this column; `false` leaves it out. @default true */
   exportable?: boolean;
   /**
    * Lets a cell in this column be edited in place.
@@ -541,9 +542,10 @@ const stripeSlot = { '--n-stripe': 'color-mix(in oklab, var(--neba-fg) 4%, trans
  * the button only says that pressing changes it.
  */
 const sortButtonClasses =
-  'group/sort flex w-full min-w-0 cursor-pointer items-center gap-1 ' +
-  'text-inherit [outline:none] ' +
-  '[transition:color_var(--neba-duration)_var(--neba-ease)] ' +
+  'group/sort flex w-full min-w-0 cursor-pointer items-center gap-1 text-inherit ' +
+  // The house transition, ring at rest included, so the focus ring fades in
+  // rather than snapping.
+  `${transitionClasses} ` +
   'hover:text-(--n-accent) ' +
   'focus-visible:[outline:2px_solid_var(--n-ring)] focus-visible:outline-offset-1 ' +
   '[&_svg]:pointer-events-none [&_svg]:size-[1.15em] [&_svg]:shrink-0';
@@ -1046,7 +1048,9 @@ function DataTableRow<Row>({
             ) : column.render ? (
               column.render(entry.row, position)
             ) : (
-              plainCell((entry.row as Record<string, unknown>)[column.key], look.dateLocale)
+              // What the column says the cell holds, as the sort and the search
+              // read it, so a `value` alone is enough to show a derived figure.
+              plainCell(cellValue(column, entry.row), look.dateLocale)
             )}
           </td>
         );
@@ -2374,7 +2378,11 @@ export function DataTable<Row>(rawProps: DataTableProps<Row>) {
       case 'A':
         if (selects && (event.ctrlKey || event.metaKey) && multiple) {
           event.preventDefault();
-          commitSelection(latest.current.pagedKeys);
+          // Adds the rows on show, as the header tick does, so a row chosen on
+          // another page stays chosen.
+          commitSelection([
+            ...new Set([...latest.current.selectedKeys, ...latest.current.pagedKeys])
+          ]);
         }
         break;
       case 'Escape':
@@ -3382,18 +3390,23 @@ export function DataTable<Row>(rawProps: DataTableProps<Row>) {
     editorKeyDown
   };
 
-  const selectAllTick = multiple
-    ? tickBox(
-        <Checkbox
-          size={size}
-          color={color}
-          checked={allChosen}
-          indeterminate={chosenHere > 0 && !allChosen}
-          aria-label={messages.selectAll}
-          onCheckedChange={toggleAll}
-        />
-      )
-    : null;
+  const selectAllTick = multiple ? (
+    tickBox(
+      <Checkbox
+        size={size}
+        color={color}
+        checked={allChosen}
+        indeterminate={chosenHere > 0 && !allChosen}
+        aria-label={messages.selectAll}
+        onCheckedChange={toggleAll}
+      />
+    )
+  ) : (
+    // A single choice has nothing to tick for every row, and the column
+    // still needs a name: an empty heading is a column a screen reader
+    // calls nothing.
+    <span className={srOnlyClasses}>{messages.selectRow}</span>
+  );
 
   /** The filler's cells: no content, no rule of their own, just the slack. */
   const fillerHead = filler ? (
@@ -3454,7 +3467,11 @@ export function DataTable<Row>(rawProps: DataTableProps<Row>) {
 
                 // A query that cuts the table to three pages has to take the
                 // reader with it, or page 14 answers a search with nothing.
-                goToPage(1);
+                // Only from another page, and only where there are pages: an
+                // owner heard `onPageChange(1)` on every keystroke.
+                if (paging === 'pages' && (pageProp ?? uncontrolledPage) !== 1) {
+                  goToPage(1);
+                }
                 onSearchChange?.(next);
               }}
             />

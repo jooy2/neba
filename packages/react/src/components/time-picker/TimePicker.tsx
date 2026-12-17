@@ -21,6 +21,7 @@ import {
   timeUnitSpan,
   toISOTime,
   withPlaceholder,
+  stepTimeDown,
   withTime
 } from '../../internal/date.js';
 import { cx } from '../../internal/styles.js';
@@ -72,7 +73,10 @@ export interface TimePickerProps extends PickerShellProps {
   format?: Intl.DateTimeFormatOptions;
   placeholder?: React.ReactNode;
   clearable?: boolean;
-  /** Offers the shortcut to the current time in the footer. @default true */
+  /**
+   * Offers the shortcut to the current time in the footer, rounded down to a
+   * row of the columns. @default true
+   */
   showNowButton?: boolean;
   /**
    * Closes the popup as soon as any column is touched. `false` by default and
@@ -222,12 +226,12 @@ export const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
       [format, showSeconds, hour12Prop]
     );
 
-    const now = new Date();
-    const nowValue = withTime(referenceDate ?? fallbackDay, {
-      hours: now.getHours(),
-      minutes: now.getMinutes(),
-      seconds: showSeconds ? now.getSeconds() : 0
-    });
+    // On a row of the columns, so Now chooses a time the reader could have
+    // scrolled to.
+    const nowValue = withTime(
+      referenceDate ?? fallbackDay,
+      stepTimeDown(new Date(), { hourStep, minuteStep, secondStep, hour12, seconds: showSeconds })
+    );
     const hasFooter = showNowButton || clearable || !closeOnSelect;
 
     // Holds the trigger open at the width of the longest time it could show.

@@ -181,8 +181,13 @@ export const Rating = React.forwardRef<HTMLDivElement, RatingProps>(function Rat
   const [hovered, setHovered] = React.useState<number | null>(null);
 
   const stars = Math.max(1, Math.floor(count));
-  const step = precision > 0 && precision <= 1 ? precision : 1;
-  const stepsPerStar = Math.round(1 / step);
+  // A `precision` that is not one over a whole number is taken to the nearest
+  // that is, so `0.4` is thirds: stepped by `0.4` itself, a star's last part
+  // scored past the star and the last star's past `count`.
+  const stepsPerStar = Math.max(
+    1,
+    Math.round(1 / (precision > 0 && precision <= 1 ? precision : 1))
+  );
 
   const shown = Math.max(0, Math.min(stars, hovered ?? value));
 
@@ -274,7 +279,7 @@ export const Rating = React.forwardRef<HTMLDivElement, RatingProps>(function Rat
         {readOnly
           ? null
           : Array.from({ length: stepsPerStar }, (_, part) => {
-              const score = Number((index + (part + 1) * step).toFixed(4));
+              const score = Number((index + (part + 1) / stepsPerStar).toFixed(4));
 
               return (
                 <label

@@ -107,6 +107,12 @@ describe('canonicalLanguage', () => {
     expect(canonicalLanguage('  TypeScript ')).toBe('typescript');
   });
 
+  it('reads a name off the table only, never off its prototype', () => {
+    expect(canonicalLanguage('__proto__')).toBe('__proto__');
+    expect(canonicalLanguage('constructor')).toBe('constructor');
+    expect(canonicalLanguage('toString')).toBe('tostring');
+  });
+
   it('hands back a name it has never heard of, rather than nothing', () => {
     // Whether the grammar can be loaded is a later question. This one is only
     // what the caller's spelling means.

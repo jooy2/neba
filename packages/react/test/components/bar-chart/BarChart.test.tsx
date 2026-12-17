@@ -398,6 +398,29 @@ describe('BarChart', () => {
       expect(cells).toEqual(['40', '160']);
     });
 
+    // The value axis of a chart stacked to full names the shares it draws, and
+    // the table holds the caller's numbers, so the name would mislabel them.
+    it('leaves the value axis name out of the headings when stacking to full', async () => {
+      const screen = await render(
+        <BarChart
+          label="Mix"
+          stacked="full"
+          yAxis={{ label: 'Share' }}
+          categories={['Jan']}
+          series={[
+            { name: 'New', data: [40] },
+            { name: 'Renewed', data: [160] }
+          ]}
+        />
+      );
+      const table = screen.getByRole('table', { name: 'Mix' });
+
+      await expect.element(table).toBeInTheDocument();
+      expect(
+        [...table.element().querySelectorAll('thead th')].map((cell) => cell.textContent)
+      ).toEqual(['', 'New', 'Renewed']);
+    });
+
     // The original went through `String()`, so a table of money read `1234.5678`.
     it("writes the caller's numbers through format when stacking to full", async () => {
       const screen = await render(
@@ -472,7 +495,7 @@ describe('BarChart', () => {
         />
       );
       const exported = async (calls: number) => {
-        await screen.getByRole('button', { name: 'Export CSV' }).click();
+        await screen.getByRole('button', { name: 'Export Mix as CSV' }).click();
         await expect.poll(() => onExport.mock.calls.length).toBe(calls);
 
         return (onExport.mock.calls[calls - 1][0] as string).replace('\uFEFF', '').split('\r\n')[1];

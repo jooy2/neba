@@ -446,11 +446,13 @@ export interface ImageProps extends Omit<React.ComponentPropsWithoutRef<'img'>, 
    */
   protect?: boolean | NebaImageProtection;
   /**
-   * Which language the picture names its own absence in — a BCP 47 tag such as
+   * Which language the picture's own words are in — a BCP 47 tag such as
    * `ko`, `pt-BR` or `zh-Hant`. Unsupported tags fall back to English.
    *
-   * It is read for one string, and only when a file fails and there is no `alt`
-   * to put in its place. `unavailableLabel` writes the words out instead.
+   * The words are the sentence a failed file is replaced with when there is no
+   * `alt`, which `unavailableLabel` writes out instead, and, with `preview`,
+   * the name of the button that opens it, the preview's title and its close
+   * button's name.
    */
   locale?: string;
   /**
@@ -999,6 +1001,9 @@ export const Image = React.forwardRef<HTMLImageElement, ImageProps>(function Ima
    * the newest value is in place before it runs.
    */
   const reportRef = React.useRef(onLoadingStatusChange);
+  // The status last said for this file, so a cached one that the effect below
+  // reads as loaded and whose `load` then arrives anyway is reported once.
+  const reported = React.useRef<Phase | null>(null);
 
   React.useEffect(() => {
     reportRef.current = onLoadingStatusChange;
@@ -1034,7 +1039,8 @@ export const Image = React.forwardRef<HTMLImageElement, ImageProps>(function Ima
 
     // Said as soon as a new file is asked for, so a caller hears `loading` as
     // well as how it ended.
-    reportRef.current?.(settled ?? 'loading');
+    reported.current = settled ?? 'loading';
+    reportRef.current?.(reported.current);
   }, [src, srcSet]);
 
   const settle = (next: Phase, node: HTMLImageElement) => {
@@ -1052,7 +1058,10 @@ export const Image = React.forwardRef<HTMLImageElement, ImageProps>(function Ima
       );
     }
 
-    onLoadingStatusChange?.(next);
+    if (reported.current !== next) {
+      reported.current = next;
+      onLoadingStatusChange?.(next);
+    }
   };
 
   const radius = rounded === false ? '' : radiusClasses[rounded === true ? 'md' : rounded];
@@ -1544,6 +1553,8 @@ export const Image = React.forwardRef<HTMLImageElement, ImageProps>(function Ima
             open={open}
             onOpenChange={setOpen}
             size="xl"
+            // Or its × is named in the provider's language, not the picture's.
+            locale={locale}
             title={alt || messages.preview}
           >
             <span

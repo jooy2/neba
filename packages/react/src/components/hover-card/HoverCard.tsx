@@ -17,6 +17,7 @@ import {
   surfaceSlots,
   toLength
 } from '../../internal/styles.js';
+import { popupArrowClasses } from '../../internal/popup-arrow.js';
 import type { NebaAlign, NebaSide, NebaSize, NebaStyleProps } from '../../types.js';
 import { useStyleDefaults } from '../../internal/defaults.js';
 
@@ -196,15 +197,10 @@ export function HoverCard(rawProps: HoverCardProps) {
           >
             {arrow ? (
               <PreviewCard.Arrow
-                // Drawn pointing down once and turned to match the side Base UI
-                // reports — a rotation of a glyph, which is the one allowance
-                // the no-transform rule makes.
-                className={
-                  'data-[side=top]:bottom-[-1px] ' +
-                  'data-[side=bottom]:top-[-1px] data-[side=bottom]:rotate-180 ' +
-                  'data-[side=left]:right-[-1px] data-[side=left]:-rotate-90 ' +
-                  'data-[side=right]:left-[-1px] data-[side=right]:rotate-90'
-                }
+                // Base UI reports the side; `popupArrowClasses` stands the wedge
+                // out of that edge.
+                className={popupArrowClasses}
+                style={{ '--n-arrow': `${arrowSize}px` } as React.CSSProperties}
               >
                 <svg
                   width={arrowSize}

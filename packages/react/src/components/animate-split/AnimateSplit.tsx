@@ -6,6 +6,7 @@ import {
   animBaseClass,
   animationClasses,
   isInfinite,
+  MIN_BLINK_DURATION,
   staggerChildren,
   transitionParts,
   useAnimationRun
@@ -243,7 +244,12 @@ export const AnimateSplit = React.forwardRef<HTMLElement, AnimateSplitProps>(
       )),
       `${animBaseClass} ${animationClasses[effect]}`,
       parts.slots,
-      { stagger, durationStep, reverse }
+      {
+        stagger,
+        durationStep,
+        reverse,
+        floor: effect === 'blink' ? MIN_BLINK_DURATION : 0
+      }
     );
 
     const line = groups

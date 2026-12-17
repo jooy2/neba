@@ -131,7 +131,8 @@ export const nl: NebaLocale = {
     end: 'Einde',
     summary: 'Datapunten: {count}. Bereik: {min} tot {max}.',
     summarySecondary: 'Op de tweede as datapunten: {count}. Bereik: {min} tot {max}.',
-    exportCsv: 'CSV exporteren'
+    exportCsv: 'CSV exporteren',
+    exportNamed: '{name} als CSV exporteren'
   },
   panes: { handle: 'Grootte van deelvensters wijzigen' },
   scroll: { label: 'Scrollbare inhoud', previous: 'Terugscrollen', next: 'Vooruitscrollen' },

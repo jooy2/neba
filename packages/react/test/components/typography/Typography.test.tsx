@@ -146,6 +146,23 @@ describe('Typography', () => {
       expect(element.style.getPropertyValue('--n-lines')).toBe('3');
     });
 
+    // A caption is a span, and an inline box draws no ellipsis.
+    it('makes a one-line caption or overline a block, so it can end in an ellipsis', async () => {
+      const screen = await render(
+        <>
+          <Typography level="caption" lines={1} data-testid="caption">
+            Long
+          </Typography>
+          <Typography level="overline" lines={1} data-testid="overline">
+            Long
+          </Typography>
+        </>
+      );
+
+      expect(screen.getByTestId('caption').element()).toHaveClass('block');
+      expect(screen.getByTestId('overline').element()).toHaveClass('block');
+    });
+
     // The classes went up to six, so a larger count clamped at six silently.
     it('clamps to a count past six', async () => {
       const screen = await render(

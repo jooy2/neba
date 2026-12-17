@@ -235,7 +235,11 @@ export const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
     // them are real gaps: text has leading, and a striped gradient would not
     // survive a caller putting the block in a flex row. The root then holds only
     // the stacking, which is why it drops the fill and the sweep.
-    const stacked = shape === 'line' && lines > 1;
+    //
+    // A whole number of lines, as a ProgressBox counts its plates: `Infinity`
+    // threw building the array, and a fraction left the short line off the end.
+    const count = Number.isFinite(lines) ? Math.max(1, Math.floor(lines)) : 1;
+    const stacked = shape === 'line' && count > 1;
 
     return useRender({
       render,
@@ -261,7 +265,7 @@ export const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
               children: (
                 <>
                   {spoken}
-                  {Array.from({ length: lines }, (_, index) => (
+                  {Array.from({ length: count }, (_, index) => (
                     <div
                       key={index}
                       className={cx(
@@ -270,7 +274,7 @@ export const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
                         barRadiusClasses[size],
                         lineHeightClasses[size],
                         // The last line of a paragraph does not reach the margin.
-                        index === lines - 1 ? 'w-3/5' : 'w-full'
+                        index === count - 1 ? 'w-3/5' : 'w-full'
                       )}
                     />
                   ))}

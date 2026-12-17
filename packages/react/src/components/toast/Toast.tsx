@@ -71,6 +71,11 @@ export interface ToastOptions extends ToastData {
    * How long before it dismisses itself, in milliseconds. `0` means it stays
    * until it is closed — which is the right answer for anything the reader has
    * to act on, because a toast that leaves before it is read said nothing.
+   *
+   * Left out, it is the provider's `timeout`, except on a toast with an
+   * `actionLabel`, which stays until it is closed: an action that leaves on a
+   * timer is one a slow reader or a screen reader user may never reach
+   * (WCAG 2.2.1). A `timeout` given here still applies to it.
    */
   timeout?: number;
   /**
@@ -81,7 +86,11 @@ export interface ToastOptions extends ToastData {
    * `danger` interrupt, and every other family waits.
    */
   priority?: 'low' | 'high';
-  /** The label of the action button. Passing it is what makes the button appear. */
+  /**
+   * The label of the action button. Passing it is what makes the button
+   * appear, and keeps the toast up until it is closed unless it has a
+   * `timeout` of its own.
+   */
   actionLabel?: React.ReactNode;
   onAction?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   /** Called when the toast closes, however it closed. */
@@ -108,7 +117,8 @@ export interface ToastProviderProps extends Pick<NebaStyleProps, 'variant' | 'si
   position?: ToastPosition;
   /**
    * How long a toast lasts by default, in milliseconds. `0` keeps every toast
-   * up until it is closed.
+   * up until it is closed. A toast with an `actionLabel` and no `timeout` of
+   * its own stays up whatever this says.
    * @default 5000
    */
   timeout?: number;
@@ -199,6 +209,14 @@ function priorityFor(color: NebaColor): 'low' | 'high' {
 const ToastColorContext = React.createContext<NebaColor>('primary');
 
 /**
+ * The timeout a toast takes when it names none: `0` for one with an action,
+ * which stays until it is closed, and the provider's for any other.
+ */
+function actionTimeout(actionLabel: React.ReactNode | undefined) {
+  return actionLabel === undefined ? undefined : 0;
+}
+
+/**
  * Turns a Neba toast into the object Base UI's manager stores.
  *
  * The style props go into `data` rather than becoming top-level fields, because
@@ -211,6 +229,7 @@ function toManagerOptions(options: ToastOptions, fallback: NebaColor) {
 
   return {
     ...rest,
+    timeout: rest.timeout ?? actionTimeout(actionLabel),
     priority: rest.priority ?? priorityFor(color ?? fallback),
     data: { color, variant, icon } satisfies ToastData,
     actionProps:
@@ -234,6 +253,9 @@ function toUpdateOptions(options: ToastOptions, previous: { data?: ToastData }) 
   const written = Object.fromEntries(
     Object.entries({
       ...rest,
+      // An update that gives a toast an action keeps it up, as raising it with
+      // one would have.
+      timeout: rest.timeout ?? actionTimeout(actionLabel),
       priority: rest.priority ?? (color === undefined ? undefined : priorityFor(color))
     }).filter(([, value]) => value !== undefined)
   );
