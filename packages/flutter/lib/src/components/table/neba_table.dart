@@ -1,6 +1,8 @@
 /// `NebaTable`, rows of records under a header, read across.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -9,6 +11,7 @@ import 'package:neba/src/components/box/neba_box.dart';
 import 'package:neba/src/internal/focus_ring.dart';
 import 'package:neba/src/internal/messages.dart';
 import 'package:neba/src/internal/motion.dart';
+import 'package:neba/src/internal/scroll_keys.dart';
 import 'package:neba/src/theme/scale.dart';
 import 'package:neba/src/theme/theme.dart';
 import 'package:neba/src/theme/tokens.dart';
@@ -168,6 +171,14 @@ class _NebaTableState<T> extends State<NebaTable<T>> {
   int? _hovered;
   int? _focused;
 
+  // The sideways scroll, and the focus stop it is when nothing in the table
+  // takes the focus, as a browser makes a scroll container one.
+  final ScrollController _across = ScrollController();
+  late final FocusNode _sideways = FocusNode(debugLabel: 'NebaTable', onKeyEvent: _onSidewaysKey);
+  final _NebaTableFillLink _fill = _NebaTableFillLink();
+  bool _overflows = false;
+  bool _sidewaysRinged = false;
+
   @override
   void initState() {
     super.initState();
@@ -188,7 +199,52 @@ class _NebaTableState<T> extends State<NebaTable<T>> {
       node.dispose();
     }
 
+    _across.dispose();
+    _sideways.dispose();
     super.dispose();
+  }
+
+  bool _onSidewaysMetrics(ScrollMetrics metrics, int depth) {
+    // The rows' own scroll, under a `maxHeight`, reports through here as well.
+    if (depth != 0 || metrics.axis != Axis.horizontal) {
+      return false;
+    }
+
+    final bool overflows = metrics.maxScrollExtent > metrics.minScrollExtent;
+
+    if (overflows != _overflows) {
+      setState(() => _overflows = overflows);
+
+      if (!overflows && _sideways.hasPrimaryFocus) {
+        _sideways.unfocus();
+      }
+    }
+
+    return false;
+  }
+
+  /// The keys a focused scroll box answers, on the table's own focus stop. A
+  /// key that reaches it from a control inside a cell is that control's, and
+  /// a text field's arrows are answered further up, so it is left alone.
+  KeyEventResult _onSidewaysKey(FocusNode node, KeyEvent event) {
+    if (!_overflows || !node.hasPrimaryFocus) {
+      return KeyEventResult.ignored;
+    }
+
+    return nebaScrollKey(context, event, horizontal: _across);
+  }
+
+  /// The arrows across from a focused row, which a row has no use for, as a
+  /// browser scrolls the box around a focused element that does not use them.
+  KeyEventResult _onRowArrow(KeyEvent event) {
+    final LogicalKeyboardKey key = event.logicalKey;
+
+    if (!_overflows ||
+        (key != LogicalKeyboardKey.arrowLeft && key != LogicalKeyboardKey.arrowRight)) {
+      return KeyEventResult.ignored;
+    }
+
+    return nebaScrollKey(context, event, horizontal: _across);
   }
 
   bool get _pressable => widget.onRowPressed != null;
@@ -370,7 +426,7 @@ class _NebaTableState<T> extends State<NebaTable<T>> {
                                 return KeyEventResult.handled;
                               }
 
-                              return KeyEventResult.ignored;
+                              return _onRowArrow(event);
                             },
                             child: cellOf(columns[c], row, index),
                           ),
@@ -481,19 +537,45 @@ class _NebaTableState<T> extends State<NebaTable<T>> {
     // that share what is left still fill it. A column of rows stretched across
     // the table, a sticky header's or the empty state's, is held to the
     // table's own width, which nothing else would bound here.
-    final Widget laidOut = table;
-    final bool stretched = sticky || empty;
-
-    table = LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minWidth: constraints.maxWidth),
-            child: stretched ? IntrinsicWidth(child: laidOut) : laidOut,
+    //
+    // The room is handed in by `_NebaTableFrame` rather than read through a
+    // `LayoutBuilder`, which cannot answer an intrinsic query: a table inside
+    // an `IntrinsicWidth` or an auto-sized track takes its own width.
+    table = _NebaTableFrame(
+      link: _fill,
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (ScrollMetricsNotification change) =>
+            _onSidewaysMetrics(change.metrics, change.depth),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (ScrollNotification scroll) =>
+              _onSidewaysMetrics(scroll.metrics, scroll.depth),
+          child: SingleChildScrollView(
+            controller: _across,
+            primary: false,
+            scrollDirection: Axis.horizontal,
+            child: _NebaTableFill(
+              link: _fill,
+              child: sticky || empty ? IntrinsicWidth(child: table) : table,
+            ),
           ),
-        );
-      },
+        ),
+      ),
+    );
+
+    // A focus stop only while there is something to scroll to and no row
+    // takes the focus, ringed inside its edge, where the sheet clips.
+    final bool stop = _overflows && !_pressable;
+
+    table = FocusableActionDetector(
+      focusNode: _sideways,
+      enabled: stop,
+      onShowFocusHighlight: (bool visible) => setState(() => _sidewaysRinged = visible),
+      child: NebaFocusRing(
+        visible: _sidewaysRinged && stop,
+        color: roles.ring,
+        offset: -focusRingWidth,
+        child: table,
+      ),
     );
 
     final Widget? caption = widget.caption;
@@ -546,5 +628,173 @@ class _NebaTableState<T> extends State<NebaTable<T>> {
             constraints: BoxConstraints(maxHeight: maxHeight),
             child: named,
           );
+  }
+}
+
+/// What joins the frame outside the sideways scroll to the box inside it that
+/// the table is laid out in.
+class _NebaTableFillLink {
+  _RenderNebaTableFill? fill;
+}
+
+/// The sideways scroll's frame: it hands the width it is given to the table
+/// inside the scroll, so the table fills its room and scrolls only past it.
+class _NebaTableFrame extends SingleChildRenderObjectWidget {
+  const _NebaTableFrame({required this.link, required super.child});
+
+  final _NebaTableFillLink link;
+
+  @override
+  _RenderNebaTableFrame createRenderObject(BuildContext context) => _RenderNebaTableFrame(link);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderNebaTableFrame renderObject) {
+    renderObject.link = link;
+  }
+}
+
+class _RenderNebaTableFrame extends RenderProxyBox {
+  _RenderNebaTableFrame(this.link);
+
+  _NebaTableFillLink link;
+
+  /// What the table is laid out in: the room, or none when the room is
+  /// unbounded and the table takes its own width.
+  static double _room(double width) => width.isFinite ? width : 0;
+
+  /// The width the table is laid out at in a room [width] wide: the room, or
+  /// every column at its widest when that is more, as a table given no
+  /// ceiling lays itself out.
+  double _laidAcross(double width) {
+    final RenderBox? table = link.fill?.child;
+
+    if (table == null || !width.isFinite) {
+      return width;
+    }
+
+    return math.max(width, table.getMaxIntrinsicWidth(double.infinity));
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) {
+    return link.fill?.child?.getMinIntrinsicHeight(_laidAcross(width)) ?? 0;
+  }
+
+  @override
+  double computeMaxIntrinsicHeight(double width) {
+    return link.fill?.child?.getMaxIntrinsicHeight(_laidAcross(width)) ?? 0;
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final RenderBox? table = link.fill?.child;
+
+    if (table == null) {
+      return constraints.smallest;
+    }
+
+    final Size inner = table.getDryLayout(
+      BoxConstraints(
+        minWidth: _room(constraints.maxWidth),
+        minHeight: constraints.minHeight,
+        maxHeight: constraints.maxHeight,
+      ),
+    );
+
+    return constraints.constrain(inner);
+  }
+
+  @override
+  void performLayout() {
+    final _RenderNebaTableFill? fill = link.fill;
+
+    if (fill != null) {
+      // The box is a descendant, which a layout may only change from inside
+      // a layout callback, as a `LayoutBuilder` rebuilds its child.
+      invokeLayoutCallback<BoxConstraints>((BoxConstraints constraints) {
+        fill.minWidth = _room(constraints.maxWidth);
+      });
+    }
+
+    super.performLayout();
+  }
+}
+
+/// The box the table is laid out in, inside the sideways scroll: at least as
+/// wide as the room `_NebaTableFrame` hands it.
+class _NebaTableFill extends SingleChildRenderObjectWidget {
+  const _NebaTableFill({required this.link, required super.child});
+
+  final _NebaTableFillLink link;
+
+  @override
+  _RenderNebaTableFill createRenderObject(BuildContext context) => _RenderNebaTableFill(link);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderNebaTableFill renderObject) {
+    renderObject.link = link;
+  }
+}
+
+class _RenderNebaTableFill extends RenderProxyBox {
+  _RenderNebaTableFill(this._link) {
+    _link.fill = this;
+  }
+
+  _NebaTableFillLink _link;
+
+  set link(_NebaTableFillLink value) {
+    if (identical(value, _link)) {
+      return;
+    }
+
+    if (identical(_link.fill, this)) {
+      _link.fill = null;
+    }
+
+    _link = value;
+    value.fill = this;
+  }
+
+  double _minWidth = 0;
+
+  set minWidth(double value) {
+    if (value != _minWidth) {
+      _minWidth = value;
+      markNeedsLayout();
+    }
+  }
+
+  BoxConstraints _inner(BoxConstraints constraints) {
+    return constraints.copyWith(
+      minWidth: math.min(math.max(constraints.minWidth, _minWidth), constraints.maxWidth),
+    );
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    return constraints.constrain(child?.getDryLayout(_inner(constraints)) ?? Size.zero);
+  }
+
+  @override
+  void performLayout() {
+    final RenderBox? table = child;
+
+    if (table == null) {
+      size = constraints.smallest;
+      return;
+    }
+
+    table.layout(_inner(constraints), parentUsesSize: true);
+    size = constraints.constrain(table.size);
+  }
+
+  @override
+  void dispose() {
+    if (identical(_link.fill, this)) {
+      _link.fill = null;
+    }
+
+    super.dispose();
   }
 }

@@ -238,6 +238,7 @@ A Flutter table has no class names. A cell is styled by what its column's `build
 - The rows are a Flutter `Table`, which a screen reader reads as a table of rows and cells; the header cells are column headers.
 - The empty line is one line under the header, not a short cell in the first column.
 - With `onRowPressed`, each row is a focus stop that answers Enter and Space and is ringed after a key.
+- A table that scrolls sideways can be scrolled from the keyboard. Without `onRowPressed` the table itself is a focus stop while it scrolls, and the arrow keys, Home and End move it; with it, the left and right arrows move it from a focused row.
 - A control inside a cell takes its own press; the row is pressed only by a press nothing in the cell took.
 - `locale` decides what an empty table says; `empty` writes it out instead.
 

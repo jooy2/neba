@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neba/neba.dart';
+import 'package:neba/src/internal/data_table.dart';
 import 'package:neba/src/internal/focus_ring.dart';
 
 import '../../support/host.dart';
@@ -329,6 +330,58 @@ void main() {
       expect(find.text('Jan 5, 2026'), findsOneWidget);
       expect(find.text('true'), findsOneWidget);
       expect(find.text('18'), findsOneWidget);
+    });
+  });
+
+  group('in an intrinsic-width parent', () {
+    // The table was laid out by a `LayoutBuilder`, which cannot answer an
+    // intrinsic query, so it asserted inside an `IntrinsicWidth`.
+    testWidgets('takes its columns at their narrowest', (WidgetTester tester) async {
+      await pump(
+        tester,
+        const IntrinsicWidth(
+          child: NebaDataTable<_Row>(headers: _columns, items: _people),
+        ),
+      );
+
+      // The two fixed columns, the one that shares the rest at its floor, and
+      // the sheet's hairline at each edge.
+      expect(
+        tester.getSize(find.byType(NebaDataTable<_Row>)).width,
+        160 + dataMinColumnWidth + 100 + 2,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (Widget widget) => widget is Scrollable && widget.axisDirection == AxisDirection.right,
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('still scrolls sideways with less room than that', (WidgetTester tester) async {
+      const List<NebaDataTableColumn<_Row>> wide = <NebaDataTableColumn<_Row>>[
+        NebaDataTableColumn<_Row>(key: 'name', label: Text('Name'), width: 300),
+        NebaDataTableColumn<_Row>(key: 'role', label: Text('Role'), width: 300),
+      ];
+
+      await pump(
+        tester,
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: const IntrinsicWidth(
+            child: NebaDataTable<_Row>(headers: wide, items: _people),
+          ),
+        ),
+      );
+
+      final ScrollableState across = tester.state<ScrollableState>(
+        find.byWidgetPredicate(
+          (Widget widget) => widget is Scrollable && widget.axisDirection == AxisDirection.right,
+        ),
+      );
+
+      expect(tester.getSize(find.byType(NebaDataTable<_Row>)).width, 400);
+      expect(across.position.maxScrollExtent, greaterThan(0));
     });
   });
 

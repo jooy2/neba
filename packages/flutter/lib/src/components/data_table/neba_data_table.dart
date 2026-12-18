@@ -2452,27 +2452,38 @@ class _NebaDataTableState<T> extends State<NebaDataTable<T>> with SingleTickerPr
       ),
     );
 
-    final Widget sheet = LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (bar) _bar(look),
-            if (constraints.hasBoundedHeight) Flexible(fit: FlexFit.loose, child: table) else table,
-            if (showFooter) _footer(look, range, chosen),
-            // The same two counts with no footer to draw them: a live region
-            // says nothing until a search or a selection changes a number.
-            if (!showFooter)
-              NebaVisuallyHidden(
-                child: NebaLiveRegion(
-                  role: SemanticsRole.status,
-                  child: Text(chosen.isEmpty ? range : '$range $chosen'),
+    // The table's intrinsic width is its columns', worked out from their
+    // widths rather than by laying anything out, since the `LayoutBuilder`s
+    // below cannot answer one: a table inside an `IntrinsicWidth` or an
+    // auto-sized track takes that width, and scrolls past less. An intrinsic
+    // height is still unanswerable, as a `ListView`'s is.
+    final Widget sheet = _NebaNaturalWidth(
+      width: _layoutColumns(0).width,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (bar) _bar(look),
+              if (constraints.hasBoundedHeight)
+                Flexible(fit: FlexFit.loose, child: table)
+              else
+                table,
+              if (showFooter) _footer(look, range, chosen),
+              // The same two counts with no footer to draw them: a live region
+              // says nothing until a search or a selection changes a number.
+              if (!showFooter)
+                NebaVisuallyHidden(
+                  child: NebaLiveRegion(
+                    role: SemanticsRole.status,
+                    child: Text(chosen.isEmpty ? range : '$range $chosen'),
+                  ),
                 ),
-              ),
-          ],
-        );
-      },
+            ],
+          );
+        },
+      ),
     );
 
     final Widget box = NebaBox(
@@ -4073,4 +4084,41 @@ class _RowPressRecognizer extends OneSequenceGestureRecognizer {
 
   @override
   String get debugDescription => 'neba data table row';
+}
+
+/// A table's intrinsic width, said by the table rather than measured: the
+/// width its columns take at their narrowest before it scrolls.
+class _NebaNaturalWidth extends SingleChildRenderObjectWidget {
+  const _NebaNaturalWidth({required this.width, required super.child});
+
+  final double width;
+
+  @override
+  _RenderNebaNaturalWidth createRenderObject(BuildContext context) {
+    return _RenderNebaNaturalWidth(width);
+  }
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderNebaNaturalWidth renderObject) {
+    renderObject.width = width;
+  }
+}
+
+class _RenderNebaNaturalWidth extends RenderProxyBox {
+  _RenderNebaNaturalWidth(this._width);
+
+  double _width;
+
+  set width(double value) {
+    if (value != _width) {
+      _width = value;
+      markNeedsLayout();
+    }
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => _width;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => _width;
 }
