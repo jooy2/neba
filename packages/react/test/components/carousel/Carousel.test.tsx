@@ -245,10 +245,14 @@ describe('Carousel', () => {
       document.head.append(sheet);
 
       const onValueChange = vi.fn();
+      // A whole number of pixels wide: `clientWidth` is rounded, and a track
+      // as wide as the page could be a fraction wider than the slide it gives.
       const strip = (value: number) => (
-        <Carousel value={value} onValueChange={onValueChange}>
-          {slides}
-        </Carousel>
+        <div style={{ width: 300 }}>
+          <Carousel value={value} onValueChange={onValueChange}>
+            {slides}
+          </Carousel>
+        </div>
       );
 
       try {

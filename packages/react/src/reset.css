@@ -116,8 +116,11 @@
 }
 
 /* Form controls inherit their type rather than falling back to the UA's, and
-   start from no chrome of their own for the component to build on. */
+   start from no chrome of their own for the component to build on. The padding
+   is Preflight's too: a button that sets none, such as a Gallery tile's or an
+   Image's preview trigger, kept the browser's 1px by 6px around its picture. */
 :where(button, input, optgroup, select, textarea) {
+  padding: 0;
   font: inherit;
   font-feature-settings: inherit;
   font-variation-settings: inherit;

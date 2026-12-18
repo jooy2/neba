@@ -23,6 +23,23 @@ afterAll(() => {
 });
 
 describe("an Image's frame", () => {
+  // The trigger sets no padding, and the standalone reset left a button the
+  // browser's own, so the picture sat 6px inside the box that opens it.
+  it('fills the button that opens its preview', async () => {
+    const screen = await render(
+      <div style={{ width: 200 }}>
+        <Image src={OK} alt="A ridge" ratio={1} preview />
+      </div>
+    );
+    const press = screen.getByRole('button', { name: 'A ridge' }).element();
+    const picture = press.querySelector('img')!.getBoundingClientRect();
+    const box = press.getBoundingClientRect();
+
+    expect(picture.left).toBeCloseTo(box.left, 0);
+    expect(picture.right).toBeCloseTo(box.right, 0);
+    expect(picture.top).toBeCloseTo(box.top, 0);
+  });
+
   // The line's colour defaulted to `--neba-line`, which nothing defines, and
   // an unknown colour made the whole shadow invalid.
   it('draws the line it is asked for in the house hairline', async () => {
@@ -113,14 +130,19 @@ describe("a Gallery's tiles", () => {
     const frame = press.firstElementChild!;
     const legend = frame.nextElementSibling!;
 
+    const cell = press.getBoundingClientRect();
+    const picture = frame.getBoundingClientRect();
+
     // Two rows of 100 and the gap between them.
     expect(tile.getBoundingClientRect().height).toBeCloseTo(208, 0);
-    expect(press.getBoundingClientRect().height).toBeCloseTo(208, 0);
-    // The caption at the foot of the cell, and the frame taking the rest.
-    expect(
-      Math.abs(press.getBoundingClientRect().bottom - legend.getBoundingClientRect().bottom)
-    ).toBeLessThanOrEqual(2);
-    expect(frame.getBoundingClientRect().bottom).toBeCloseTo(legend.getBoundingClientRect().top, 0);
+    expect(cell.height).toBeCloseTo(208, 0);
+    // The frame meets the cell's edges, with none of a button's own padding
+    // around it, and the caption sits at the foot of the cell.
+    expect(picture.top).toBeCloseTo(cell.top, 0);
+    expect(picture.left).toBeCloseTo(cell.left, 0);
+    expect(picture.right).toBeCloseTo(cell.right, 0);
+    expect(legend.getBoundingClientRect().bottom).toBeCloseTo(cell.bottom, 0);
+    expect(picture.bottom).toBeCloseTo(legend.getBoundingClientRect().top, 0);
   });
 
   // A box of no width still needs the gap in front of it, so the spacer went

@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- **`neba/styles.css` takes a button's and a field's own padding away, as Tailwind's Preflight does.** A button that sets none kept the browser's 1px by 6px, so a pressable Gallery tile and an Image's preview trigger drew their picture inside it. `neba/tailwind.css` is unchanged.
 - **A `HeatmapChart` on a diverging scale colours a value and its mirror on mirrored steps.** A value exactly between two steps went up on both sides of the midpoint, so -25 on a scale of ±100 stayed neutral while +25 did not, and the Flutter package coloured the same cell differently.
 - **A chart axis given a `min` above its `max` swaps the two**, and a development build says so once in the console. A value axis drew no ticks and a time axis shrank to a single day.
 - **A `Sources` row reads the number an `index` gives it**, which is what the text cites the source by. Every number was hidden from a screen reader, so a source cited as 4 in first place was read as the first of the list with nothing tying it to the citation. A number that is only the row's place is still not read twice.
