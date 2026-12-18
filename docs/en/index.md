@@ -2,13 +2,13 @@
 layout: home
 
 title: Neba
-titleTemplate: The React component library
-description: About 140 React components that already agree with each other. Accessible, dark-mode ready and typed, from one install and one line of CSS.
+titleTemplate: Components for React and Flutter
+description: About 140 components for React and Flutter that already agree with each other. Accessible, dark-mode ready and typed, with one design language across both.
 
 hero:
   name: Neba
-  text: Every piece a React screen needs
-  tagline: About 140 components that already look and behave alike. One install, one line of CSS, and no theme to assemble.
+  text: Every piece a screen needs, in React and Flutter
+  tagline: About 140 components that look and behave alike in both packages. One install, and no theme to assemble.
   actions:
     - theme: brand
       text: Get started
@@ -28,10 +28,10 @@ features:
     details: Buttons and fields through Dialog, Table, DatePicker, Toast and the charts. Enough to finish a screen.
     link: /components/
     linkText: Browse
-  - title: TypeScript first
-    details: Types ship with the package, so your editor knows every prop and the values it takes.
+  - title: Typed in both languages
+    details: The npm package ships its TypeScript declarations and the Dart package is typed throughout, so your editor knows every prop and the values it takes.
   - title: Dark mode built in
-    details: One class on an ancestor and the whole library follows. Nothing to redeclare.
+    details: It follows the system, and the provider turns it either way for the whole library. There is nothing to redeclare.
   - title: One shared vocabulary
     details: size, color, variant, density, elevation. An md is the same md everywhere.
     link: /design/prop-conventions
@@ -42,24 +42,24 @@ features:
 
 <div class="neba-why">
   <div class="neba-why-card">
-    <h3>Tested in a real browser</h3>
-    <p>Every component ships with its own tests, run across three operating systems and three engines on every change.</p>
+    <h3>Tested on every change</h3>
+    <p>Every component ships with its own tests. The React package runs them in three browser engines and the Flutter package on its oldest and newest supported releases, each on three operating systems.</p>
   </div>
   <div class="neba-why-card">
     <h3>Accessible by default</h3>
     <p>Roles, labels, keyboard operation and focus management are inside the components, not left to you.</p>
   </div>
   <div class="neba-why-card">
-    <h3>Markup a crawler can read</h3>
-    <p>Semantic elements, and the same output from the server. What the crawler sees is what the reader sees.</p>
+    <h3>One design, two packages</h3>
+    <p>Both packages draw from the same tokens and take the same props, and a test fails the build when the tokens drift apart.</p>
   </div>
   <div class="neba-why-card">
-    <h3>Runs wherever React runs</h3>
-    <p>Web, hybrid apps, Electron. The same code draws the same screen.</p>
+    <h3>Runs wherever your app does</h3>
+    <p>The React package runs on the web, server-rendered or not, in hybrid apps and in Electron. The Flutter package runs on iOS, Android, the web and the desktop.</p>
   </div>
   <div class="neba-why-card">
-    <h3>Only what you import</h3>
-    <p>Published as ESM and tree-shakeable, so a page that uses five components ships five.</p>
+    <h3>Only what you use</h3>
+    <p>The npm package is ESM and tree-shakeable, and a Flutter release build leaves out every widget it never builds. An app that uses five components ships five.</p>
   </div>
   <div class="neba-why-card">
     <h3>Ready for coding agents</h3>

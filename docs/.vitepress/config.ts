@@ -26,6 +26,8 @@ const siteUrl = packageJson.homepage.replace(/\/+$/, '');
 const repoUrl = packageJson.repository.url.replace(/^git\+/, '').replace(/\.git$/, '');
 const editLinkPattern = `${repoUrl}/edit/main/docs/:path`;
 const npmUrl = `https://www.npmjs.com/package/${packageJson.name}`;
+// The Flutter package is published under the same name, as `pubspec.yaml` says.
+const pubUrl = `https://pub.dev/packages/${packageJson.name}`;
 
 /** The card image. A square mark, which is why the Twitter card is `summary`. */
 const socialImage = `${siteUrl}/256x256.png`;
@@ -135,8 +137,8 @@ const vitePressI18nConfig: VitePressI18nOptions = {
   rootLocale: defaultLocale,
   searchProvider: 'local',
   description: {
-    ko: '버튼, 입력란, 메뉴, 대화상자, 테이블 등 다양한 요소를 아우르는 포괄적인 React UI 컴포넌트 라이브러리입니다. 접근성이 뛰어나고 테마 적용이 가능하며, 하나의 prop 어휘와 반투명한 아크릴 디자인 언어를 공유합니다. ESM 전용이며, 타입 정의가 포함되어 있고 다크 모드가 기본으로 지원됩니다.',
-    en: 'A comprehensive React UI component library — buttons, fields, menus, dialogs, tables and much more — accessible and themeable, sharing one prop vocabulary and a translucent acrylic design language. ESM only, types included, dark mode built in.'
+    ko: '버튼, 입력란, 메뉴, 대화상자, 테이블, 차트 등을 아우르는 React와 Flutter용 UI 컴포넌트 라이브러리입니다. 접근성을 갖췄고 테마를 바꿀 수 있으며, 두 패키지가 하나의 prop 어휘와 반투명한 아크릴 디자인 언어를 공유합니다. 타입과 다크 모드가 기본으로 들어 있습니다.',
+    en: 'A UI component library for React and Flutter — buttons, fields, menus, dialogs, tables, charts and much more — accessible and themeable, with one prop vocabulary and a translucent acrylic design language shared by both. Typed, with dark mode built in.'
   },
   themeConfig: {
     ko: { nav: navFor('ko', ['가이드', '컴포넌트', '예제']) },
@@ -260,7 +262,7 @@ function localesWith(filePath: string): string[] {
   return supportLocales.filter((lang) => existsSync(resolve(srcDir, lang, page)));
 }
 
-/** What the package is, for the one page in each locale that is about it. */
+/** What the library is, both packages of it, for the one page in each locale that is about it. */
 function structuredData(description: string, url: string) {
   return {
     '@context': 'https://schema.org',
@@ -269,11 +271,11 @@ function structuredData(description: string, url: string) {
     description,
     url,
     codeRepository: repoUrl,
-    programmingLanguage: 'TypeScript',
-    runtimePlatform: 'React',
+    programmingLanguage: ['TypeScript', 'Dart'],
+    runtimePlatform: ['React', 'Flutter'],
     license: 'https://opensource.org/licenses/MIT',
     author: { '@type': 'Organization', name: 'CDGet', url: 'https://cdget.com' },
-    sameAs: [repoUrl, npmUrl]
+    sameAs: [repoUrl, npmUrl, pubUrl]
   };
 }
 

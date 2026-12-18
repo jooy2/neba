@@ -1,6 +1,6 @@
 # Neba
 
-> Neba is a React UI component library published to npm as `neba`. Behaviour and accessibility come from [Base UI](https://base-ui.com) primitives; styling comes from [Tailwind CSS](https://tailwindcss.com) v4. It ships as ESM only with type declarations included, has two runtime dependencies (`@base-ui/react`, and `highlight.js` which only CodeBlock reaches and only through a dynamic import), and supports dark mode out of the box.
+> Neba is a UI component library for React, published to npm as `neba`, and for Flutter, published to pub.dev under the same name; the Flutter section below is about the second. In the React package, behaviour and accessibility come from [Base UI](https://base-ui.com) primitives; styling comes from [Tailwind CSS](https://tailwindcss.com) v4. It ships as ESM only with type declarations included, has two runtime dependencies (`@base-ui/react`, and `highlight.js` which only CodeBlock reaches and only through a dynamic import), and supports dark mode out of the box.
 
 The design language: **a Neba surface is a sheet of cut acrylic, not a moulded plastic key.** A control never moves, since there is no `transform` on press; it answers in colour and depth instead. Press is instant and release is slow. `elevation` defaults to `0`, and `0` means no shadow at all; the acrylic edge is what separates a surface from the page.
 
