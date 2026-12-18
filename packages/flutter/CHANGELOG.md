@@ -4,17 +4,17 @@ The changes to `neba` on pub.dev, the Flutter package. The React package keeps i
 
 ## vNext (2026--)
 
+### Breaking changes
+
+- **A chart's export button is named after the chart**, "Export Sessions as CSV", and stays "Export CSV" on a chart with no `label`. A page of several charts had buttons all called the same. The new `exportNamed` message is in the `chart` namespace of every language. A test that finds it by the text "Export CSV" finds it by the chart's `label` now.
+- **A `NebaLineChart`, a `NebaAreaChart` and a `NebaBarChart` write the value axis' `label` into the hidden table's and the export's column headings**, after each series' name: `Web (Visits)`. A series on the `secondaryAxis` takes that axis' name, and a chart stacked to full leaves it out. The unit was otherwise only in the picture. Code that reads the file's columns by a series' name alone has to allow for the axis name after it.
+- **A `NebaBarChart` or a `NebaAreaChart` stacked to full counts a negative value as no share.** It was a share below zero, drawn under the plot, and its size was added to the total, which shrank every other share. The tooltip, the table and the export still give the number passed. A chart whose values fall below zero keeps their sign with `NebaChartStacking.on` rather than `NebaChartStacking.full`.
+- **A `NebaProvider` inside another keeps the outer one's `colorScheme`, `light` and `dark` when it does not set them**, as it already kept its `defaults`. It started again from `NebaColorScheme.system` and the stock tokens, so a provider added only for compact defaults inside a dark app turned its subtree light. `colorScheme` is now nullable, and `null` means the outer provider's, or `system` under none. A nested provider that is meant to start again from the system's scheme passes `colorScheme: NebaColorScheme.system`.
+- **A toast with an `actionLabel` stays until it is closed, unless it names a `timeout` of its own.** It closed after the provider's 5 seconds, often before a reader using a screen reader or a keyboard could reach the action (WCAG 2.2.1). An `update` that gives a toast an action keeps it up too. Pass a `timeout` to keep the old behaviour.
+
 ### Added
 
 - **`NebaSelect.multiple`, and `indicator` and `closeOnSelect` on every `NebaSelect`.** `NebaSelect.multiple` holds a list of values: a press on an option adds it or takes it back, the list stays open while the list is built, and the trigger writes the chosen labels in the order they were chosen while keeping the width of its widest label. Its `value`, `defaultValue` and `onValueChange` speak in `List<T>`. `indicator` takes a `NebaSelectIndicator`, and `checkbox` or `radio` draws the control on every row instead of a tick on the chosen ones; a multiple select draws the checkbox by default. `closeOnSelect` decides whether a choice closes the list, as the React package's does.
-
-### Changed
-
-- **A chart's export button is named after the chart**, "Export Sessions as CSV", and stays "Export CSV" on a chart with no `label`. A page of several charts had buttons all called the same. The new `exportNamed` message is in the `chart` namespace of every language.
-- **A `NebaLineChart`, a `NebaAreaChart` and a `NebaBarChart` write the value axis' `label` into the hidden table's and the export's column headings**, after each series' name: `Web (Visits)`. A series on the `secondaryAxis` takes that axis' name, and a chart stacked to full leaves it out. The unit was otherwise only in the picture.
-- **A `NebaBarChart` or a `NebaAreaChart` stacked to full counts a negative value as no share.** It was a share below zero, drawn under the plot, and its size was added to the total, which shrank every other share. The tooltip, the table and the export still give the number passed.
-- **A `NebaProvider` inside another keeps the outer one's `colorScheme`, `light` and `dark` when it does not set them**, as it already kept its `defaults`. It started again from `NebaColorScheme.system` and the stock tokens, so a provider added only for compact defaults inside a dark app turned its subtree light. `colorScheme` is now nullable, and `null` means the outer provider's, or `system` under none.
-- **A toast with an `actionLabel` stays until it is closed, unless it names a `timeout` of its own.** It closed after the provider's 5 seconds, often before a reader using a screen reader or a keyboard could reach the action (WCAG 2.2.1). An `update` that gives a toast an action keeps it up too. Pass a `timeout` to keep the old behaviour.
 
 ### Fixed
 

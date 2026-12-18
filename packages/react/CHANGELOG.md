@@ -2,20 +2,20 @@
 
 ## vNext (2026--)
 
+### Breaking changes
+
+- **The A2UI adapter loads an agent's picture only from `http`, `https`, a relative address or an inline `data:image/`.** An `Image` or an `Avatar` whose `src` has any other scheme is drawn without its picture, where the `<img>` used to fetch it as written. Pass `imageSource` to `createNebaCatalog` for another rule, and give the page a Content Security Policy `img-src` for the hosts.
+- **A chart's export button is named after the chart**, "Export Sessions as CSV", and stays "Export CSV" on a chart with no `label`. A page of several charts had buttons all called the same. The new `exportNamed` message is in the `chart` namespace of every language. A test that finds it by the name "Export CSV" finds it by the chart's `label` now.
+- **A `LineChart`, an `AreaChart` and a `BarChart` write the value axis' `label` into the hidden table's and the export's column headings**, after each series' name: `Web (Visits)`. A series on the `secondaryAxis` takes that axis' name, the file takes only a text name, and a chart stacked to full leaves it out. The unit was otherwise only in the picture. Code that reads the file's columns by a series' name alone has to allow for the axis name after it.
+- **A `BarChart` or an `AreaChart` stacked to full counts a negative value as no share.** It was a share below zero, drawn under the plot, and its size was added to the total, which shrank every other share. The tooltip, the table and the export still give the number passed. A chart whose values fall below zero keeps their sign with `stacked` rather than `stacked="full"`.
+- **A toast with an `actionLabel` stays until it is closed, unless it names a `timeout` of its own.** It closed after the provider's 5 seconds, often before a reader using a screen reader or a keyboard could reach the action (WCAG 2.2.1). An `update` that gives a toast an action keeps it up too. Pass a `timeout` to keep the old behaviour.
+
 ### Added
 
 - **`createNebaCatalog` takes `imageSource`**, which decides where a picture an agent names in an `Image` or an `Avatar` may load from: it returns the address to load, a proxy of the host's own included, or `undefined` to refuse it. `nebaImageSource`, the default rule, is exported for a rule that adds to it.
 - **`Select` takes `multiple`, `indicator` and `closeOnSelect`.** With `multiple` it holds a set of values: a press on an option adds it or takes it back, the list stays open while the set is built, and the trigger lists the chosen labels in the order they were chosen while keeping the width of its widest label. `value`, `defaultValue` and `onValueChange` then speak in arrays, and a form submits one entry per value under `name`. `indicator` draws a `checkbox` or a `radio` on every row instead of a tick on the chosen ones, and a multiple select draws the checkbox by default. `closeOnSelect` decides whether a choice closes the list; a multiple select keeps it open, and turning it off on a single one keeps the list up while the reader tries one option after another.
 - **The A2UI catalog's `Select` takes `multiple`.** An agent sets it and binds `values`, a `DynamicStringList`, to an array of strings in the data model, which is where what the reader picks is written.
 - **`AppLogo` takes `locale`**, the language of the line a screen reader hears on a logo whose link opens a new tab, as a `TextLink` and a `Chip` take it.
-
-### Changed
-
-- **The A2UI adapter loads an agent's picture only from `http`, `https`, a relative address or an inline `data:image/`.** An `Image` or an `Avatar` whose `src` has any other scheme is drawn without its picture, where the `<img>` used to fetch it as written. Pass `imageSource` to `createNebaCatalog` for another rule, and give the page a Content Security Policy `img-src` for the hosts.
-- **A chart's export button is named after the chart**, "Export Sessions as CSV", and stays "Export CSV" on a chart with no `label`. A page of several charts had buttons all called the same. The new `exportNamed` message is in the `chart` namespace of every language.
-- **A `LineChart`, an `AreaChart` and a `BarChart` write the value axis' `label` into the hidden table's and the export's column headings**, after each series' name: `Web (Visits)`. A series on the `secondaryAxis` takes that axis' name, the file takes only a text name, and a chart stacked to full leaves it out. The unit was otherwise only in the picture.
-- **A `BarChart` or an `AreaChart` stacked to full counts a negative value as no share.** It was a share below zero, drawn under the plot, and its size was added to the total, which shrank every other share. The tooltip, the table and the export still give the number passed.
-- **A toast with an `actionLabel` stays until it is closed, unless it names a `timeout` of its own.** It closed after the provider's 5 seconds, often before a reader using a screen reader or a keyboard could reach the action (WCAG 2.2.1). An `update` that gives a toast an action keeps it up too. Pass a `timeout` to keep the old behaviour.
 
 ### Fixed
 
