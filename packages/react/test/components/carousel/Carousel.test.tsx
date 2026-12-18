@@ -245,24 +245,19 @@ describe('Carousel', () => {
       document.head.append(sheet);
 
       const onValueChange = vi.fn();
-      // A whole number of pixels wide: `clientWidth` is rounded, and a track
-      // as wide as the page could be a fraction wider than the slide it gives.
       const strip = (value: number) => (
-        <div style={{ width: 300 }}>
-          <Carousel value={value} onValueChange={onValueChange}>
-            {slides}
-          </Carousel>
-        </div>
+        <Carousel value={value} onValueChange={onValueChange}>
+          {slides}
+        </Carousel>
       );
 
       try {
         const screen = await render(strip(0));
         const track = screen.getByRole('group', { name: 'Carousel' }).element() as HTMLElement;
+        const third = screen.getByText('Charlie').element() as HTMLElement;
 
         // A slide is the track's own width, whatever the stylesheet left it at.
-        const slide = track.clientWidth;
-
-        track.scrollLeft = slide;
+        track.scrollLeft = track.clientWidth;
 
         await vi.waitFor(() => expect(onValueChange).toHaveBeenLastCalledWith(1));
         await expect.poll(() => track.scrollLeft).toBe(0);
@@ -270,7 +265,16 @@ describe('Carousel', () => {
         await new Promise((resolve) => setTimeout(resolve, 750));
         await screen.rerender(strip(2));
 
-        await expect.poll(() => track.scrollLeft).toBe(slide * 2);
+        // The third slide against the track's edge, within the fraction of a
+        // pixel a flex basis leaves, rather than an offset of twice
+        // `clientWidth`. That is rounded, and the track's own width need not be
+        // a whole number: at 153.78 pixels the strip ran out of scroll at
+        // 307.57, short of the 308 the offset asked for.
+        await expect
+          .poll(() =>
+            Math.abs(third.getBoundingClientRect().left - track.getBoundingClientRect().left)
+          )
+          .toBeLessThan(1);
       } finally {
         sheet.remove();
       }
