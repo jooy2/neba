@@ -9,6 +9,7 @@
 - **A `LineChart`, an `AreaChart` and a `BarChart` write the value axis' `label` into the hidden table's and the export's column headings**, after each series' name: `Web (Visits)`. A series on the `secondaryAxis` takes that axis' name, the file takes only a text name, and a chart stacked to full leaves it out. The unit was otherwise only in the picture. Code that reads the file's columns by a series' name alone has to allow for the axis name after it.
 - **A `BarChart` or an `AreaChart` stacked to full counts a negative value as no share.** It was a share below zero, drawn under the plot, and its size was added to the total, which shrank every other share. The tooltip, the table and the export still give the number passed. A chart whose values fall below zero keeps their sign with `stacked` rather than `stacked="full"`.
 - **A toast with an `actionLabel` stays until it is closed, unless it names a `timeout` of its own.** It closed after the provider's 5 seconds, often before a reader using a screen reader or a keyboard could reach the action (WCAG 2.2.1). An `update` that gives a toast an action keeps it up too. Pass a `timeout` to keep the old behaviour.
+- **A disabled `RadioGroup` is out of the tab order.** `@base-ui/react` 1.10.0 takes the tab stop away from a group that is disabled as a whole, where 1.9.0 kept one on the chosen option, so a keyboard reader no longer stops on a set that cannot answer. A test that tabs to a disabled group should expect the focus to pass it by.
 
 ### Added
 
@@ -17,8 +18,14 @@
 - **The A2UI catalog's `Select` takes `multiple`.** An agent sets it and binds `values`, a `DynamicStringList`, to an array of strings in the data model, which is where what the reader picks is written.
 - **`AppLogo` takes `locale`**, the language of the line a screen reader hears on a logo whose link opens a new tab, as a `TextLink` and a `Chip` take it.
 
+### Changed
+
+- **`@base-ui/react` is on 1.10.0**, which is the floor `dependencies` declares, and `highlight.js` on 11.13.0. A twelve-component app is 2.0 kB larger for it, a twenty-five-component one 1.2 kB, a `DataTable` 0.6 kB, a page shell 0.4 kB and `neba/a2ui` 3.3 kB, while an `InlineCitation` is 0.2 kB smaller and every export together weighs what it did. Neba's own code weighs what it did.
+
 ### Fixed
 
+- **Every press of a `CheckboxGroup`'s parent `Checkbox` changes the group when a ticked option is disabled**, where one press in three did nothing, and a press after `value` was changed from outside starts from that value, where it went back to a selection from before the change. Both come from `@base-ui/react` 1.10.0.
+- **`Tab` reaches a `RadioGroup` at an option that answers when the chosen one is disabled**, where it stopped on the disabled one. This comes from `@base-ui/react` 1.10.0 too.
 - **`neba/styles.css` takes a button's and a field's own padding away, as Tailwind's Preflight does.** A button that sets none kept the browser's 1px by 6px, so a pressable Gallery tile and an Image's preview trigger drew their picture inside it. `neba/tailwind.css` is unchanged.
 - **A `HeatmapChart` on a diverging scale colours a value and its mirror on mirrored steps.** A value exactly between two steps went up on both sides of the midpoint, so -25 on a scale of ±100 stayed neutral while +25 did not, and the Flutter package coloured the same cell differently.
 - **A chart axis given a `min` above its `max` swaps the two**, and a development build says so once in the console. A value axis drew no ticks and a time axis shrank to a single day.

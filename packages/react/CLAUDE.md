@@ -383,23 +383,23 @@ Where it stands, gzipped, with `react`/`react-dom` external:
 
 | What a consumer imports       | Bundle   | Of which is Neba's own code |
 | ----------------------------- | -------- | --------------------------- |
-| `Divider`                     | 2.5 kB   | 1.0 kB                      |
-| `Button`                      | 5.0 kB   | 2.3 kB                      |
-| `Chip`                        | 5.3 kB   | 3.9 kB                      |
+| `Divider`                     | 2.4 kB   | 1.0 kB                      |
+| `Button`                      | 5.1 kB   | 2.3 kB                      |
+| `Chip`                        | 5.2 kB   | 3.9 kB                      |
 | `LineChart`                   | 18.4 kB  | 17.1 kB                     |
 | `CodeBlock`                   | 6.0 kB   | 5.7 kB                      |
-| `Image`                       | 9.8 kB   | 8.2 kB                      |
-| `Gallery`                     | 13.2 kB  | 11.6 kB                     |
-| `DataTable`                   | 35.2 kB  | 23.1 kB                     |
+| `Image`                       | 9.7 kB   | 8.2 kB                      |
+| `Gallery`                     | 13.1 kB  | 11.7 kB                     |
+| `DataTable`                   | 36.0 kB  | 23.1 kB                     |
 | `CommandPalette`              | 1.9 kB   | 1.9 kB                      |
-| `InlineCitation`              | 6.6 kB   | 5.0 kB                      |
-| 12 components — a typical app | 76.8 kB  | 17.6 kB                     |
-| 25 components — a large one   | 126.3 kB | 26.3 kB                     |
-| a whole page shell            | 14.0 kB  | 10.9 kB                     |
-| all 187 exports               | 324.9 kB | 185.0 kB                    |
-| `neba/a2ui`, peers external   | 98.6 kB  | 33.9 kB                     |
+| `InlineCitation`              | 6.4 kB   | 5.0 kB                      |
+| 12 components — a typical app | 78.8 kB  | 17.6 kB                     |
+| 25 components — a large one   | 127.5 kB | 26.3 kB                     |
+| a whole page shell            | 14.4 kB  | 10.9 kB                     |
+| all 187 exports               | 325.2 kB | 185.3 kB                    |
+| `neba/a2ui`, peers external   | 101.9 kB | 33.8 kB                     |
 
-The **Bundle** column is [scripts/bundle-budget.json](scripts/bundle-budget.json), so `npm run size` keeps it honest. The second column is not budgeted and is the same measurement with `@base-ui/react` and `highlight.js` external as well — what is left once the dependencies are taken out. `Divider` is not a budgeted scenario; it is here because it is the smallest thing the library exports, and the row says what the floor is. The nine components of the `agent` group are 3.6 kB of own code for a `ToolCall` down to 1.2 kB for a `StreamingText`, and an `InlineCitation` is 6.6 kB before it is touched: its preview is a `HoverCard`, 27.1 kB of Base UI's floating machinery, fetched the first time a pointer, the focus or a finger reaches a citation, as the Image viewer is.
+The **Bundle** column is [scripts/bundle-budget.json](scripts/bundle-budget.json), so `npm run size` keeps it honest. The second column is not budgeted and is the same measurement with `@base-ui/react` and `highlight.js` external as well — what is left once the dependencies are taken out. `Divider` is not a budgeted scenario; it is here because it is the smallest thing the library exports, and the row says what the floor is. The nine components of the `agent` group are 3.6 kB of own code for a `ToolCall` down to 1.2 kB for a `StreamingText`, and an `InlineCitation` is 6.4 kB before it is touched: its preview is a `HoverCard`, 27.6 kB of Base UI's floating machinery, fetched the first time a pointer, the focus or a finger reaches a citation, as the Image viewer is.
 
 The page shell row is `PageLayout` with `Header`, `Footer`, `Sidebar`, `SidebarTrigger` and `AppLogo`. Two thirds of it used to be the Base UI dialog a collapsing sidebar becomes below its breakpoint, carried by every page with a sidebar, desktop included; `drawerChunk` in `internal/page-layout.ts` now fetches that drawer once a sidebar has collapsed, or once a reader reaches for a `SidebarTrigger`, which took the row from 30.6 kB to 13.8 kB. A sidebar never collapses on a server, so the lazy drawer never suspends in a server render.
 
@@ -407,7 +407,7 @@ The Image and Gallery rows are the same arrangement one step smaller. `Image` us
 
 A `DataTable` does the same with the Select in its footer, which only `paging="pages"` draws: it was half of the table, 65.4 kB with it and 34.9 kB without. `data-table/RowsPerPage.tsx` fetches it as a paging table mounts and draws a stand-in of the closed control until it is here — always on the server and in the hydrating render, so nothing suspends there and no Suspense boundary is sent. The stand-in reads the trigger's classes from `selectTriggerClasses` in `internal/styles.ts`, as the Select does, and draws the rest of the closed control after it; `test/styles/rows-per-page.test.tsx` is what keeps the two box for box, so a change to the Select's markup is a change to the stand-in as well. A press on the stand-in is not lost: the Select arrives with `defaultOpen` if the stand-in still holds the focus by then, so it reads as one press that took a moment.
 
-A `CommandPalette` is the same arrangement taken all the way: it draws nothing until it opens, so its entry is the shortcut, the open state and a `React.lazy` of `CommandPaletteSheet.tsx`, 1.9 kB against 38.5 kB, and the sheet is fetched while the browser is idle after the palette mounts, so the first `Mod+K` does not wait on the network.
+A `CommandPalette` is the same arrangement taken all the way: it draws nothing until it opens, so its entry is the shortcut, the open state and a `React.lazy` of `CommandPaletteSheet.tsx`, 1.9 kB against 40.2 kB, and the sheet is fetched while the browser is idle after the palette mounts, so the first `Mod+K` does not wait on the network.
 
 The CodeBlock row is the whole of what a page downloads before it draws a block, and it is 6.0 kB because **the grammars are not in it**. highlight.js is reached through `import()` — the core in one chunk, one chunk per language — so a block that colours TypeScript fetches about 11 kB more _after_ the first paint, one that colours nothing fetches none of it, and the thirty-four grammars are 63.5 kB of chunks a page never asks for in full. `npm run size` prints that async total beside every scenario, unbudgeted, so it can never quietly become the entry's problem: the day the import turns static, the 6.0 kB becomes 69.5.
 
