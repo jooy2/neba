@@ -1,0 +1,1 @@
+import{r as a}from"./index.CKsxLMuf.js";import{u as s}from"./useIsoLayoutEffect.CwN9JWlK.js";import{u}from"./useStableCallback.tuHoaj-M.js";function m(r,o){const t=a.useRef(r),e=u(o);s(()=>{t.current!==r&&e(t.current),t.current=r},[r,e])}export{m as u};

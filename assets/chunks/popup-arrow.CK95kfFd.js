@@ -1,0 +1,1 @@
+const a="data-[side=top]:bottom-[calc(1px_-_var(--n-arrow)/2)] data-[side=bottom]:top-[calc(1px_-_var(--n-arrow)/2)] data-[side=bottom]:rotate-180 data-[side=left]:right-[calc(1px_-_var(--n-arrow)*3/4)] data-[side=left]:-rotate-90 data-[side=right]:left-[calc(1px_-_var(--n-arrow)*3/4)] data-[side=right]:rotate-90";export{a as p};

@@ -1,0 +1,9 @@
+import{j as r}from"./jsx-runtime.BjG_zV1W.js";import{T as o}from"./ToolCall.BqysfDIm.js";import"./index.CKsxLMuf.js";import"./Box.DH-ZQEEa.js";import"./animate.BXFSg4Kh.js";import"./layout-effect.XmufP4wj.js";import"./observe.DzVP8UbD.js";import"./styles.O3hAFh47.js";import"./defaults.B6iMc8JS.js";import"./useRender.DvoLsRMD.js";import"./useRenderElement.C_8R90y1.js";import"./icons.CzqA0HrL.js";import"./run.sMp62jnT.js";import"./format.31JoRo3_.js";import"./cache.uQL3LqyE.js";import"./i18n.CPZ-1t8X.js";import"./CollapsiblePanel.BaqEbenS.js";import"./useStableCallback.tuHoaj-M.js";import"./formatErrorMessage.B1yh3Hc8.js";import"./useCollapsiblePanel.pA6gkV72.js";import"./useControlled.B0fv6U_0.js";import"./useBaseUiId.C4-2ooGP.js";import"./useId.CLRHhoVQ.js";import"./reason-parts.BrSwTQDG.js";import"./useTransitionStatus.obz1i54T.js";import"./useIsoLayoutEffect.CwN9JWlK.js";import"./useAnimationFrame.CzdqqT5d.js";import"./useOnMount.CRQBkTie.js";import"./addEventListener.C7Nm7Zds.js";import"./useTimeout.BhYHsITG.js";import"./useValueAsRef.2xtBAeIz.js";import"./useOpenChangeComplete.plubhtj2.js";import"./index.DKXYHc88.js";import"./getFiniteAnimations.DkqK7be7.js";import"./stateAttributesMapping.DqawBeMT.js";import"./shadowDom.DNabCUPN.js";import"./useButton.DhnAAAXo.js";import"./element.Cv7qONlw.js";import"./env.C3dPHKt2.js";import"./shared.BwuzQDa5.js";function M(){return r.jsxs("div",{className:"flex w-full max-w-lg flex-col gap-2",children:[r.jsx(o,{name:"search_docs",status:"success",duration:412,args:`{
+  "query": "acrylic surface",
+  "limit": 5
+}`,result:`{
+  "hits": 4,
+  "top": "design-language"
+}`}),r.jsx(o,{name:"read_file",status:"running",meta:"src/styles.css"}),r.jsx(o,{name:"deploy",status:"error",duration:1840,args:`{
+  "environment": "production"
+}`,error:"No such environment: production"})]})}export{M as default};
