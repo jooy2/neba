@@ -24,6 +24,7 @@
 
 ### Fixed
 
+- **A `CommandPalette` opens empty after a search typed through an input method.** In Firefox, a search typed in Korean, Japanese or Chinese was still in the field, filtering the rows, when a controlled `open` was turned off outside an event, such as after a request, and on again.
 - **A `DateTimePicker` keeps the minute its `minDate` falls in open, and Now with it, when that is the minute's last second.** A row ended on the stroke of its last second, so a `minDate` of `new Date()` blocked both when the picker was drawn in the last second of a minute.
 - **Every press of a `CheckboxGroup`'s parent `Checkbox` changes the group when a ticked option is disabled**, where one press in three did nothing, and a press after `value` was changed from outside starts from that value, where it went back to a selection from before the change. Both come from `@base-ui/react` 1.10.0.
 - **`Tab` reaches a `RadioGroup` at an option that answers when the chosen one is disabled**, where it stopped on the disabled one. This comes from `@base-ui/react` 1.10.0 too.

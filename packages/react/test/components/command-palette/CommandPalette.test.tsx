@@ -165,6 +165,35 @@ describe('CommandPalette', () => {
       await expect.element(screen.getByText('Deploy production')).toBeInTheDocument();
     });
 
+    // Firefox ends a composition with `compositionend` and an `input` of the
+    // same text, and React keeps the second one waiting. A reset made while
+    // rendering was undone by it, when the close did not come from an event.
+    it('starts empty again after a search typed through an input method', async () => {
+      const screen = await render(<CommandPalette items={ITEMS} shortcut={false} open />);
+      const field = screen.getByRole('combobox').element() as HTMLInputElement;
+
+      field.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+        field,
+        'overview'
+      );
+      field.dispatchEvent(
+        new CompositionEvent('compositionend', { bubbles: true, data: 'overview' })
+      );
+      // Drawn before the second event arrives, as it is between two real ones.
+      await expect.element(screen.getByText('Deploy production')).not.toBeInTheDocument();
+      field.dispatchEvent(
+        new InputEvent('input', { bubbles: true, inputType: 'insertCompositionText' })
+      );
+
+      await screen.rerender(<CommandPalette items={ITEMS} shortcut={false} open={false} />);
+      await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+      await screen.rerender(<CommandPalette items={ITEMS} shortcut={false} open />);
+
+      await expect.element(screen.getByRole('combobox')).toHaveValue('');
+      await expect.element(screen.getByText('Deploy production')).toBeInTheDocument();
+    });
+
     it('says so when nothing matched', async () => {
       const screen = await render(<CommandPalette items={ITEMS} shortcut={false} defaultOpen />);
 

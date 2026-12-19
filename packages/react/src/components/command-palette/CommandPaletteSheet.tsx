@@ -154,16 +154,17 @@ export function CommandPaletteSheet({
   }, []);
 
   // The query is dropped on the way out rather than on the way in, so the sheet
-  // never flashes the last search as it opens. It is read off `open` during
-  // render rather than off one close path, because there are three — Escape or
-  // the scrim, a command that runs and closes it, and a controlled `open` the
-  // caller turns off — and missing one opens the next search already filtered.
-  const [wasOpen, setWasOpen] = React.useState(open);
-
-  if (open !== wasOpen) {
-    setWasOpen(open);
+  // never flashes the last search as it opens. It is read off `open` rather
+  // than off one close path, because there are three — Escape or the scrim, a
+  // command that runs and closes it, and a controlled `open` the caller turns
+  // off — and missing one opens the next search already filtered.
+  //
+  // In an effect and not during render: React drops a render's own update when
+  // an earlier one is still waiting. Firefox leaves one behind at the end of a
+  // composition, so a search typed in Korean or Japanese came back.
+  useLayoutEffectOnClient(() => {
     if (!open) setQuery('');
-  }
+  }, [open]);
 
   // Folded once per list rather than once per comparison — `searchText`
   // normalizes, and doing that inside the filter puts a `normalize` on every
