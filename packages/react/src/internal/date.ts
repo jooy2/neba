@@ -283,6 +283,10 @@ export function timeUnitSpan(unit: TimeUnit, at: Date): [number, number] {
  * many seconds — is an hour out on a day the clocks change, because that day is
  * 23 or 25 hours long. Setting the clock fields lands on the wall-clock time the
  * row is labelled with.
+ *
+ * The second instant is the last millisecond of the row's last second. A bound
+ * of `new Date()` has milliseconds of its own, and a row that ended on the
+ * stroke of that second was blocked by a bound inside it.
  */
 export function timeUnitRange(unit: TimeUnit, at: Date): [Date, Date] {
   const [from, to] = timeUnitSpan(unit, at);
@@ -293,7 +297,10 @@ export function timeUnitRange(unit: TimeUnit, at: Date): [Date, Date] {
       seconds: seconds % 60
     });
 
-  return [instant(from), instant(to)];
+  const last = instant(to);
+  last.setMilliseconds(999);
+
+  return [instant(from), last];
 }
 
 /** The same instant with one or more clock fields replaced. */

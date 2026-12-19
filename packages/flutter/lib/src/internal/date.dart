@@ -265,6 +265,10 @@ abstract final class NebaDate {
   /// a bound that carries a day. Set on the wall clock rather than counted
   /// from midnight, which is an hour out on a day the clocks change: that
   /// day is 23 or 25 hours long.
+  ///
+  /// The second moment is the last instant of the row's last second. A bound
+  /// of [DateTime.now] has a fraction of a second of its own, and a row that
+  /// ended on the stroke of that second was blocked by a bound inside it.
   static (DateTime, DateTime) timeUnitRange(NebaTimeUnit unit, DateTime at) {
     final (int from, int to) = timeUnitSpan(unit, at);
 
@@ -277,7 +281,7 @@ abstract final class NebaDate {
       );
     }
 
-    return (moment(from), moment(to));
+    return (moment(from), moment(to).add(const Duration(milliseconds: 999, microseconds: 999)));
   }
 
   /// [date]'s weekday as the calendar counts columns: [DateTime.weekday]

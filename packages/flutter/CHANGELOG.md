@@ -18,6 +18,7 @@ The changes to `neba` on pub.dev, the Flutter package. The React package keeps i
 
 ### Fixed
 
+- **A `NebaDateTimePicker` keeps the minute its `minDate` falls in open, and Now with it, when that is the minute's last second.** A row ended on the stroke of its last second, so a `minDate` of `DateTime.now()` blocked both when the picker was drawn in the last second of a minute.
 - **A chart axis given a `min` above its `max` swaps the two**, as the React package does. Building the scale threw.
 - **A `NebaSources` row reads the number an `index` gives it**, which is what the text cites the source by. Every number was hidden from a screen reader, so a source cited as 4 in first place was read as the first of the list with nothing tying it to the citation. A number that is only the row's place is still not read twice.
 - **A `NebaGallery`'s viewer holds the picture's box before the file arrives**, from the item's `ratio`, or at the viewer's full height for an item without one, so the previous and next buttons no longer jump as each picture loads. It was sized by the file alone, and was the height of the buttons until the file arrived.

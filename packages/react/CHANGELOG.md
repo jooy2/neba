@@ -24,6 +24,7 @@
 
 ### Fixed
 
+- **A `DateTimePicker` keeps the minute its `minDate` falls in open, and Now with it, when that is the minute's last second.** A row ended on the stroke of its last second, so a `minDate` of `new Date()` blocked both when the picker was drawn in the last second of a minute.
 - **Every press of a `CheckboxGroup`'s parent `Checkbox` changes the group when a ticked option is disabled**, where one press in three did nothing, and a press after `value` was changed from outside starts from that value, where it went back to a selection from before the change. Both come from `@base-ui/react` 1.10.0.
 - **`Tab` reaches a `RadioGroup` at an option that answers when the chosen one is disabled**, where it stopped on the disabled one. This comes from `@base-ui/react` 1.10.0 too.
 - **`neba/styles.css` takes a button's and a field's own padding away, as Tailwind's Preflight does.** A button that sets none kept the browser's 1px by 6px, so a pressable Gallery tile and an Image's preview trigger drew their picture inside it. `neba/tailwind.css` is unchanged.

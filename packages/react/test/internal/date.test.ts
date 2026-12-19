@@ -265,6 +265,16 @@ describe('timeUnitRange', () => {
     ]);
   });
 
+  // `new Date()` as a bound has milliseconds, and the second it is in counts.
+  it('ends on the last millisecond of its last second', () => {
+    for (const unit of ['hour', 'minute', 'second', 'meridiem'] as const) {
+      const [from, to] = timeUnitRange(unit, at);
+
+      expect(from.getMilliseconds()).toBe(0);
+      expect(to.getMilliseconds()).toBe(999);
+    }
+  });
+
   it('stays on the day it was given', () => {
     for (const end of timeUnitRange('meridiem', new Date(2026, 10, 1, 18, 0))) {
       expect(isSameDay(end, at)).toBe(true);

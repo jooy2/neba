@@ -215,6 +215,29 @@ describe('DateTimePicker', () => {
         .not.toHaveAttribute('aria-disabled');
     });
 
+    // A minute ended on the stroke of its last second, so a bound inside that
+    // second blocked the minute it was in, and Now with it.
+    it('keeps the minute open whose last second minDate falls in', async () => {
+      const screen = await render(
+        <DateTimePicker
+          locale={LOCALE}
+          label="Runs at"
+          defaultValue={new Date(2026, 6, 27, 9, 45)}
+          minDate={new Date(2026, 6, 27, 9, 30, 59, 500)}
+          hour12={false}
+          defaultOpen
+        />
+      );
+
+      const minutes = screen.getByRole('listbox', { name: 'Minute' });
+      await expect
+        .element(minutes.getByRole('option', { name: '29' }))
+        .toHaveAttribute('aria-disabled', 'true');
+      await expect
+        .element(minutes.getByRole('option', { name: '30' }))
+        .not.toHaveAttribute('aria-disabled');
+    });
+
     // On 1 November 2026 the clocks in New York go back an hour, so 09:30 is ten
     // and a half hours after midnight rather than nine and a half. Measuring a
     // row from midnight in fixed hours blocked 09 there. The rows are compared

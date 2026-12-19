@@ -108,11 +108,11 @@ void main() {
 
       expect(NebaDate.timeUnitRange(NebaTimeUnit.hour, at), (
         DateTime(2026, 11, 1, 9),
-        DateTime(2026, 11, 1, 9, 59, 59),
+        DateTime(2026, 11, 1, 9, 59, 59, 999, 999),
       ));
       expect(NebaDate.timeUnitRange(NebaTimeUnit.meridiem, at), (
         DateTime(2026, 11, 1),
-        DateTime(2026, 11, 1, 11, 59, 59),
+        DateTime(2026, 11, 1, 11, 59, 59, 999, 999),
       ));
     });
 

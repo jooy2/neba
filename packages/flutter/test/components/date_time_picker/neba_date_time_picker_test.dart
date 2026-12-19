@@ -499,6 +499,25 @@ void main() {
       expect(await nodeOf(tester, 'Hour', '09'), option('09'));
     });
 
+    // A minute ended on the stroke of its last second, so a bound inside that
+    // second blocked the minute it was in, and Now with it.
+    testWidgets('keeps the minute open whose last second minDate falls in', (
+      WidgetTester tester,
+    ) async {
+      await pump(
+        tester,
+        NebaDateTimePicker(
+          defaultValue: DateTime(2026, 7, 27, 9, 45),
+          minDate: DateTime(2026, 7, 27, 9, 30, 59, 500),
+          hour12: false,
+        ),
+      );
+      await open(tester);
+
+      expect(await nodeOf(tester, 'Minute', '29'), option('29', enabled: false));
+      expect(await nodeOf(tester, 'Minute', '30'), option('30'));
+    });
+
     // On 1 November 2026 the clocks in New York go back an hour; the rows are
     // compared on the wall clock, which gives the same answer in every zone.
     testWidgets('reads minDate on the wall clock on a day the clocks change', (
