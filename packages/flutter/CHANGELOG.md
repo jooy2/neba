@@ -4,6 +4,8 @@ The changes to `neba` on pub.dev, the Flutter package. The React package keeps i
 
 ## vNext (2026--)
 
+## 1.22.0 (2026-12-19)
+
 ### Breaking changes
 
 - **A chart's export button is named after the chart**, "Export Sessions as CSV", and stays "Export CSV" on a chart with no `label`. A page of several charts had buttons all called the same. The new `exportNamed` message is in the `chart` namespace of every language. A test that finds it by the text "Export CSV" finds it by the chart's `label` now.

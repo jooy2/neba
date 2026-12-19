@@ -3,7 +3,7 @@ description: >-
   Neba UI for Flutter: the same components and the same translucent acrylic
   design language as the React package, one shared prop vocabulary, dark mode
   built in. No dependencies.
-version: 1.21.0
+version: 1.22.0
 repository: https://github.com/jooy2/neba
 homepage: https://neba.cdget.com
 issue_tracker: https://github.com/jooy2/neba/issues

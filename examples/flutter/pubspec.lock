@@ -160,7 +160,7 @@ packages:
       path: "../../packages/flutter"
       relative: true
     source: path
-    version: "1.21.0"
+    version: "1.22.0"
   neba_example:
     dependency: "direct main"
     description:

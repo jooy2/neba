@@ -2,6 +2,8 @@
 
 ## vNext (2026--)
 
+## 1.22.0 (2026-12-19)
+
 ### Breaking changes
 
 - **The A2UI adapter loads an agent's picture only from `http`, `https`, a relative address or an inline `data:image/`.** An `Image` or an `Avatar` whose `src` has any other scheme is drawn without its picture, where the `<img>` used to fetch it as written. Pass `imageSource` to `createNebaCatalog` for another rule, and give the page a Content Security Policy `img-src` for the hosts.
